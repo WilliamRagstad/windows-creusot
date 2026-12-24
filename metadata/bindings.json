@@ -4,6 +4,46 @@
   "revision": "ac9f713f12ba61f08ad93636c7b5d602988b8320",
   "apis": [
     {
+      "id": "windows::Win32::Globalization::GetACP",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn GetACP() -> u32",
+      "contract": "specs/src/windows/Win32/Globalization/locales.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L222"
+    },
+    {
+      "id": "windows::Win32::Globalization::GetLocaleInfoW",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn GetLocaleInfoW(u32, u32, Option<&mut [u16]>) -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/locales.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L407"
+    },
+    {
+      "id": "windows::Win32::Globalization::GetOEMCP",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn GetOEMCP() -> u32",
+      "contract": "specs/src/windows/Win32/Globalization/locales.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L450"
+    },
+    {
+      "id": "windows::Win32::Globalization::GetSystemDefaultLocaleName",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn GetSystemDefaultLocaleName(&mut [u16]) -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/locales.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L504"
+    },
+    {
+      "id": "windows::Win32::Globalization::GetUserDefaultLocaleName",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn GetUserDefaultLocaleName(&mut [u16]) -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/locales.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L597"
+    },
+    {
       "id": "windows::Win32::Globalization::LCIDToLocaleName",
       "feature": "globalization",
       "binding_feature": "Win32_Globalization",
@@ -18,6 +58,374 @@
       "signature": "unsafe fn MultiByteToWideChar(u32, MULTI_BYTE_TO_WIDE_CHAR_FLAGS, &[u8], Option<&mut [u16]>) -> i32",
       "contract": "specs/src/windows/Win32/Globalization/conversion.rs",
       "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L761"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_charDigitValue",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_charDigitValue(i32) -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1342"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_charMirror",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_charMirror(i32) -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1360"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_charType",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_charType(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1373"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_digit",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_digit(i32, i8) -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1396"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_foldCase",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_foldCase(i32, u32) -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1416"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_forDigit",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_forDigit(i32, i8) -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1421"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_getBidiPairedBracket",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_getBidiPairedBracket(i32) -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1442"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_getCombiningClass",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_getCombiningClass(i32) -> u8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1452"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isIDIgnorable",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isIDIgnorable(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1538"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isIDPart",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isIDPart(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1543"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isIDStart",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isIDStart(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1548"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isISOControl",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isISOControl(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1553"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isJavaIDPart",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isJavaIDPart(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1558"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isJavaIDStart",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isJavaIDStart(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1563"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isJavaSpaceChar",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isJavaSpaceChar(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1568"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isMirrored",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isMirrored(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1573"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isUAlphabetic",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isUAlphabetic(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1578"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isULowercase",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isULowercase(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1583"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isUUppercase",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isUUppercase(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1588"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isUWhiteSpace",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isUWhiteSpace(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1593"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isWhitespace",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isWhitespace(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1598"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isalnum",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isalnum(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1603"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isalpha",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isalpha(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1608"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isbase",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isbase(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1613"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isblank",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isblank(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1618"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_iscntrl",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_iscntrl(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1623"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isdefined",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isdefined(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1628"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isdigit",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isdigit(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1633"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isgraph",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isgraph(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1638"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_islower",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_islower(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1643"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isprint",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isprint(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1648"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_ispunct",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_ispunct(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1653"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isspace",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isspace(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1658"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_istitle",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_istitle(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1663"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isupper",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isupper(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1668"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_isxdigit",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_isxdigit(i32) -> i8",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L1673"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_tolower",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_tolower(i32) -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L2010"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_totitle",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_totitle(i32) -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L2015"
+    },
+    {
+      "id": "windows::Win32::Globalization::u_toupper",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn u_toupper(i32) -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L2020"
+    },
+    {
+      "id": "windows::Win32::Globalization::ubrk_countAvailable",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn ubrk_countAvailable() -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/availability.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L2337"
+    },
+    {
+      "id": "windows::Win32::Globalization::ucal_countAvailable",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn ucal_countAvailable() -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/availability.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L2470"
+    },
+    {
+      "id": "windows::Win32::Globalization::ucnv_countAvailable",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn ucnv_countAvailable() -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/availability.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L2911"
+    },
+    {
+      "id": "windows::Win32::Globalization::ucol_countAvailable",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn ucol_countAvailable() -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/availability.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L3295"
+    },
+    {
+      "id": "windows::Win32::Globalization::udat_countAvailable",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn udat_countAvailable() -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/availability.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L3827"
+    },
+    {
+      "id": "windows::Win32::Globalization::uloc_countAvailable",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn uloc_countAvailable() -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/availability.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L4550"
+    },
+    {
+      "id": "windows::Win32::Globalization::unum_countAvailable",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn unum_countAvailable() -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/availability.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L5169"
     },
     {
       "id": "windows::Win32::Networking::WinSock::htonl",
@@ -50,6 +458,102 @@
       "signature": "unsafe fn ntohs(u16) -> u16",
       "contract": "specs/src/windows/Win32/Networking/WinSock/byte_order.rs",
       "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Networking/WinSock/mod.rs#L1210"
+    },
+    {
+      "id": "windows::Win32::Storage::FileSystem::GetLogicalDrives",
+      "feature": "storage-filesystem",
+      "binding_feature": "Win32_Storage_FileSystem",
+      "signature": "unsafe fn GetLogicalDrives() -> u32",
+      "contract": "specs/src/windows/Win32/Storage/FileSystem/directories.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Storage/FileSystem/mod.rs#L1397"
+    },
+    {
+      "id": "windows::Win32::Storage::FileSystem::GetTempPathW",
+      "feature": "storage-filesystem",
+      "binding_feature": "Win32_Storage_FileSystem",
+      "signature": "unsafe fn GetTempPathW(Option<&mut [u16]>) -> u32",
+      "contract": "specs/src/windows/Win32/Storage/FileSystem/directories.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Storage/FileSystem/mod.rs#L1520"
+    },
+    {
+      "id": "windows::Win32::System::Environment::GetCurrentDirectoryW",
+      "feature": "system-environment",
+      "binding_feature": "Win32_System_Environment",
+      "signature": "unsafe fn GetCurrentDirectoryW(Option<&mut [u16]>) -> u32",
+      "contract": "specs/src/windows/Win32/System/Environment/directories.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/System/Environment/mod.rs#L119"
+    },
+    {
+      "id": "windows::Win32::System::SystemInformation::GetSystemDirectoryW",
+      "feature": "system-information",
+      "binding_feature": "Win32_System_SystemInformation",
+      "signature": "unsafe fn GetSystemDirectoryW(Option<&mut [u16]>) -> u32",
+      "contract": "specs/src/windows/Win32/System/SystemInformation/directories.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/System/SystemInformation/mod.rs#L109"
+    },
+    {
+      "id": "windows::Win32::System::SystemInformation::GetSystemWindowsDirectoryW",
+      "feature": "system-information",
+      "binding_feature": "Win32_System_SystemInformation",
+      "signature": "unsafe fn GetSystemWindowsDirectoryW(Option<&mut [u16]>) -> u32",
+      "contract": "specs/src/windows/Win32/System/SystemInformation/directories.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/System/SystemInformation/mod.rs#L174"
+    },
+    {
+      "id": "windows::Win32::System::SystemInformation::GetSystemWow64DirectoryW",
+      "feature": "system-information",
+      "binding_feature": "Win32_System_SystemInformation",
+      "signature": "unsafe fn GetSystemWow64DirectoryW(Option<&mut [u16]>) -> u32",
+      "contract": "specs/src/windows/Win32/System/SystemInformation/directories.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/System/SystemInformation/mod.rs#L194"
+    },
+    {
+      "id": "windows::Win32::System::SystemInformation::GetWindowsDirectoryW",
+      "feature": "system-information",
+      "binding_feature": "Win32_System_SystemInformation",
+      "signature": "unsafe fn GetWindowsDirectoryW(Option<&mut [u16]>) -> u32",
+      "contract": "specs/src/windows/Win32/System/SystemInformation/directories.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/System/SystemInformation/mod.rs#L229"
+    },
+    {
+      "id": "windows::Win32::System::Threading::GetActiveProcessorCount",
+      "feature": "system-threading",
+      "binding_feature": "Win32_System_Threading",
+      "signature": "unsafe fn GetActiveProcessorCount(u16) -> u32",
+      "contract": "specs/src/windows/Win32/System/Threading/processors.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/System/Threading/mod.rs#L699"
+    },
+    {
+      "id": "windows::Win32::System::Threading::GetActiveProcessorGroupCount",
+      "feature": "system-threading",
+      "binding_feature": "Win32_System_Threading",
+      "signature": "unsafe fn GetActiveProcessorGroupCount() -> u16",
+      "contract": "specs/src/windows/Win32/System/Threading/processors.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/System/Threading/mod.rs#L704"
+    },
+    {
+      "id": "windows::Win32::System::Threading::GetCurrentProcessorNumber",
+      "feature": "system-threading",
+      "binding_feature": "Win32_System_Threading",
+      "signature": "unsafe fn GetCurrentProcessorNumber() -> u32",
+      "contract": "specs/src/windows/Win32/System/Threading/processors.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/System/Threading/mod.rs#L720"
+    },
+    {
+      "id": "windows::Win32::System::Threading::GetMaximumProcessorCount",
+      "feature": "system-threading",
+      "binding_feature": "Win32_System_Threading",
+      "signature": "unsafe fn GetMaximumProcessorCount(u16) -> u32",
+      "contract": "specs/src/windows/Win32/System/Threading/processors.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/System/Threading/mod.rs#L782"
+    },
+    {
+      "id": "windows::Win32::System::Threading::GetMaximumProcessorGroupCount",
+      "feature": "system-threading",
+      "binding_feature": "Win32_System_Threading",
+      "signature": "unsafe fn GetMaximumProcessorGroupCount() -> u16",
+      "contract": "specs/src/windows/Win32/System/Threading/processors.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/System/Threading/mod.rs#L787"
     },
     {
       "id": "windows::Win32::System::WindowsProgramming::MulDiv",

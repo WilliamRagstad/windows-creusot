@@ -8,6 +8,9 @@ use syn::{BinOp, Error, Lit, Member, Pat, Result, UnOp};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
+    I8,
+    U8,
+    WideOutput,
     U16,
     U32,
     I32,
@@ -220,6 +223,8 @@ impl Compiler<'_> {
                         let (id, kind) = self.variable(base)?;
                         let range = match kind {
                             Kind::U16 => Integer(0, i128::from(u16::MAX)),
+                            Kind::I8 => Integer(i128::from(i8::MIN), i128::from(i8::MAX)),
+                            Kind::U8 => Integer(0, i128::from(u8::MAX)),
                             Kind::U32 => Integer(0, i128::from(u32::MAX)),
                             // The shared monitor widens signed and unsigned return values.
                             Kind::I32 if id == "result" => {
@@ -242,6 +247,9 @@ impl Compiler<'_> {
                 let base =
                     length_of(t).ok_or_else(|| Error::new_spanned(t, "expected slice@.len()"))?;
                 let (id, kind) = self.variable(base)?;
+                if kind == Kind::WideOutput {
+                    return Ok((Integer(0, i128::from(u64::MAX)), quote!(#id as i128)));
+                }
                 if kind != Kind::Bytes {
                     return Err(Error::new_spanned(t, "expected a byte slice for .len()"));
                 }

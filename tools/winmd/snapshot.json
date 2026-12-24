@@ -2,6 +2,114 @@
   "apis": [
     {
       "dll": "KERNEL32.dll",
+      "entry": "GetACP",
+      "id": "windows::Win32::Globalization::GetACP",
+      "parameters": [],
+      "projection": "unsafe fn GetACP() -> u32",
+      "return": "Windows.Win32.UINT"
+    },
+    {
+      "dll": "KERNEL32.dll",
+      "entry": "GetLocaleInfoW",
+      "id": "windows::Win32::Globalization::GetLocaleInfoW",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "Locale",
+          "optional": false,
+          "type": "Windows.Win32.LCID"
+        },
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "LCType",
+          "optional": false,
+          "type": "Windows.Win32.LCTYPE"
+        },
+        {
+          "buffer": {
+            "count": "cchData",
+            "units": "elements"
+          },
+          "direction": "Output",
+          "name": "lpLCData",
+          "optional": true,
+          "type": "Windows.Win32.LPWSTR"
+        },
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "cchData",
+          "optional": false,
+          "type": "System.Int32"
+        }
+      ],
+      "projection": "unsafe fn GetLocaleInfoW(u32, u32, Option<&mut [u16]>) -> i32",
+      "return": "System.Int32"
+    },
+    {
+      "dll": "KERNEL32.dll",
+      "entry": "GetOEMCP",
+      "id": "windows::Win32::Globalization::GetOEMCP",
+      "parameters": [],
+      "projection": "unsafe fn GetOEMCP() -> u32",
+      "return": "Windows.Win32.UINT"
+    },
+    {
+      "dll": "KERNEL32.dll",
+      "entry": "GetSystemDefaultLocaleName",
+      "id": "windows::Win32::Globalization::GetSystemDefaultLocaleName",
+      "parameters": [
+        {
+          "buffer": {
+            "count": "cchLocaleName",
+            "units": "elements"
+          },
+          "direction": "Output",
+          "name": "lpLocaleName",
+          "optional": false,
+          "type": "Windows.Win32.LPWSTR"
+        },
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "cchLocaleName",
+          "optional": false,
+          "type": "System.Int32"
+        }
+      ],
+      "projection": "unsafe fn GetSystemDefaultLocaleName(&mut [u16]) -> i32",
+      "return": "System.Int32"
+    },
+    {
+      "dll": "KERNEL32.dll",
+      "entry": "GetUserDefaultLocaleName",
+      "id": "windows::Win32::Globalization::GetUserDefaultLocaleName",
+      "parameters": [
+        {
+          "buffer": {
+            "count": "cchLocaleName",
+            "units": "elements"
+          },
+          "direction": "Output",
+          "name": "lpLocaleName",
+          "optional": false,
+          "type": "Windows.Win32.LPWSTR"
+        },
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "cchLocaleName",
+          "optional": false,
+          "type": "System.Int32"
+        }
+      ],
+      "projection": "unsafe fn GetUserDefaultLocaleName(&mut [u16]) -> i32",
+      "return": "System.Int32"
+    },
+    {
+      "dll": "KERNEL32.dll",
       "entry": "LCIDToLocaleName",
       "id": "windows::Win32::Globalization::LCIDToLocaleName",
       "parameters": [
@@ -95,6 +203,707 @@
       "return": "System.Int32"
     },
     {
+      "dll": "icuuc.dll",
+      "entry": "u_charDigitValue",
+      "id": "windows::Win32::Globalization::u_charDigitValue",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_charDigitValue(i32) -> i32",
+      "return": "Windows.Win32.int32_t"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_charMirror",
+      "id": "windows::Win32::Globalization::u_charMirror",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_charMirror(i32) -> i32",
+      "return": "Windows.Win32.UChar32"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_charType",
+      "id": "windows::Win32::Globalization::u_charType",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_charType(i32) -> i8",
+      "return": "Windows.Win32.int8_t"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_digit",
+      "id": "windows::Win32::Globalization::u_digit",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "ch",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        },
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "radix",
+          "optional": false,
+          "type": "Windows.Win32.int8_t"
+        }
+      ],
+      "projection": "unsafe fn u_digit(i32, i8) -> i32",
+      "return": "Windows.Win32.int32_t"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_foldCase",
+      "id": "windows::Win32::Globalization::u_foldCase",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        },
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "options",
+          "optional": false,
+          "type": "Windows.Win32.uint32_t"
+        }
+      ],
+      "projection": "unsafe fn u_foldCase(i32, u32) -> i32",
+      "return": "Windows.Win32.UChar32"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_forDigit",
+      "id": "windows::Win32::Globalization::u_forDigit",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "digit",
+          "optional": false,
+          "type": "Windows.Win32.int32_t"
+        },
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "radix",
+          "optional": false,
+          "type": "Windows.Win32.int8_t"
+        }
+      ],
+      "projection": "unsafe fn u_forDigit(i32, i8) -> i32",
+      "return": "Windows.Win32.UChar32"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_getBidiPairedBracket",
+      "id": "windows::Win32::Globalization::u_getBidiPairedBracket",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_getBidiPairedBracket(i32) -> i32",
+      "return": "Windows.Win32.UChar32"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_getCombiningClass",
+      "id": "windows::Win32::Globalization::u_getCombiningClass",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_getCombiningClass(i32) -> u8",
+      "return": "Windows.Win32.uint8_t"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isIDIgnorable",
+      "id": "windows::Win32::Globalization::u_isIDIgnorable",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isIDIgnorable(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isIDPart",
+      "id": "windows::Win32::Globalization::u_isIDPart",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isIDPart(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isIDStart",
+      "id": "windows::Win32::Globalization::u_isIDStart",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isIDStart(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isISOControl",
+      "id": "windows::Win32::Globalization::u_isISOControl",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isISOControl(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isJavaIDPart",
+      "id": "windows::Win32::Globalization::u_isJavaIDPart",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isJavaIDPart(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isJavaIDStart",
+      "id": "windows::Win32::Globalization::u_isJavaIDStart",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isJavaIDStart(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isJavaSpaceChar",
+      "id": "windows::Win32::Globalization::u_isJavaSpaceChar",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isJavaSpaceChar(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isMirrored",
+      "id": "windows::Win32::Globalization::u_isMirrored",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isMirrored(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isUAlphabetic",
+      "id": "windows::Win32::Globalization::u_isUAlphabetic",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isUAlphabetic(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isULowercase",
+      "id": "windows::Win32::Globalization::u_isULowercase",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isULowercase(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isUUppercase",
+      "id": "windows::Win32::Globalization::u_isUUppercase",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isUUppercase(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isUWhiteSpace",
+      "id": "windows::Win32::Globalization::u_isUWhiteSpace",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isUWhiteSpace(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isWhitespace",
+      "id": "windows::Win32::Globalization::u_isWhitespace",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isWhitespace(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isalnum",
+      "id": "windows::Win32::Globalization::u_isalnum",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isalnum(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isalpha",
+      "id": "windows::Win32::Globalization::u_isalpha",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isalpha(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isbase",
+      "id": "windows::Win32::Globalization::u_isbase",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isbase(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isblank",
+      "id": "windows::Win32::Globalization::u_isblank",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isblank(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_iscntrl",
+      "id": "windows::Win32::Globalization::u_iscntrl",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_iscntrl(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isdefined",
+      "id": "windows::Win32::Globalization::u_isdefined",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isdefined(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isdigit",
+      "id": "windows::Win32::Globalization::u_isdigit",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isdigit(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isgraph",
+      "id": "windows::Win32::Globalization::u_isgraph",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isgraph(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_islower",
+      "id": "windows::Win32::Globalization::u_islower",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_islower(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isprint",
+      "id": "windows::Win32::Globalization::u_isprint",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isprint(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_ispunct",
+      "id": "windows::Win32::Globalization::u_ispunct",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_ispunct(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isspace",
+      "id": "windows::Win32::Globalization::u_isspace",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isspace(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_istitle",
+      "id": "windows::Win32::Globalization::u_istitle",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_istitle(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isupper",
+      "id": "windows::Win32::Globalization::u_isupper",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isupper(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_isxdigit",
+      "id": "windows::Win32::Globalization::u_isxdigit",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_isxdigit(i32) -> i8",
+      "return": "Windows.Win32.UBool"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_tolower",
+      "id": "windows::Win32::Globalization::u_tolower",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_tolower(i32) -> i32",
+      "return": "Windows.Win32.UChar32"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_totitle",
+      "id": "windows::Win32::Globalization::u_totitle",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_totitle(i32) -> i32",
+      "return": "Windows.Win32.UChar32"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "u_toupper",
+      "id": "windows::Win32::Globalization::u_toupper",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "c",
+          "optional": false,
+          "type": "Windows.Win32.UChar32"
+        }
+      ],
+      "projection": "unsafe fn u_toupper(i32) -> i32",
+      "return": "Windows.Win32.UChar32"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "ubrk_countAvailable",
+      "id": "windows::Win32::Globalization::ubrk_countAvailable",
+      "parameters": [],
+      "projection": "unsafe fn ubrk_countAvailable() -> i32",
+      "return": "Windows.Win32.int32_t"
+    },
+    {
+      "dll": "icuin.dll",
+      "entry": "ucal_countAvailable",
+      "id": "windows::Win32::Globalization::ucal_countAvailable",
+      "parameters": [],
+      "projection": "unsafe fn ucal_countAvailable() -> i32",
+      "return": "Windows.Win32.int32_t"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "ucnv_countAvailable",
+      "id": "windows::Win32::Globalization::ucnv_countAvailable",
+      "parameters": [],
+      "projection": "unsafe fn ucnv_countAvailable() -> i32",
+      "return": "Windows.Win32.int32_t"
+    },
+    {
+      "dll": "icuin.dll",
+      "entry": "ucol_countAvailable",
+      "id": "windows::Win32::Globalization::ucol_countAvailable",
+      "parameters": [],
+      "projection": "unsafe fn ucol_countAvailable() -> i32",
+      "return": "Windows.Win32.int32_t"
+    },
+    {
+      "dll": "icuin.dll",
+      "entry": "udat_countAvailable",
+      "id": "windows::Win32::Globalization::udat_countAvailable",
+      "parameters": [],
+      "projection": "unsafe fn udat_countAvailable() -> i32",
+      "return": "Windows.Win32.int32_t"
+    },
+    {
+      "dll": "icuuc.dll",
+      "entry": "uloc_countAvailable",
+      "id": "windows::Win32::Globalization::uloc_countAvailable",
+      "parameters": [],
+      "projection": "unsafe fn uloc_countAvailable() -> i32",
+      "return": "Windows.Win32.int32_t"
+    },
+    {
+      "dll": "icuin.dll",
+      "entry": "unum_countAvailable",
+      "id": "windows::Win32::Globalization::unum_countAvailable",
+      "parameters": [],
+      "projection": "unsafe fn unum_countAvailable() -> i32",
+      "return": "Windows.Win32.int32_t"
+    },
+    {
       "dll": "WS2_32.dll",
       "entry": "htonl",
       "id": "windows::Win32::Networking::WinSock::htonl",
@@ -157,6 +966,226 @@
       ],
       "projection": "unsafe fn ntohs(u16) -> u16",
       "return": "Windows.Win32.u_short"
+    },
+    {
+      "dll": "KERNEL32.dll",
+      "entry": "GetLogicalDrives",
+      "id": "windows::Win32::Storage::FileSystem::GetLogicalDrives",
+      "parameters": [],
+      "projection": "unsafe fn GetLogicalDrives() -> u32",
+      "return": "Windows.Win32.DWORD"
+    },
+    {
+      "dll": "KERNEL32.dll",
+      "entry": "GetTempPathW",
+      "id": "windows::Win32::Storage::FileSystem::GetTempPathW",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "nBufferLength",
+          "optional": false,
+          "type": "Windows.Win32.DWORD"
+        },
+        {
+          "buffer": {
+            "count": "nBufferLength",
+            "units": "elements"
+          },
+          "direction": "Output",
+          "name": "lpBuffer",
+          "optional": true,
+          "type": "Windows.Win32.LPWSTR"
+        }
+      ],
+      "projection": "unsafe fn GetTempPathW(Option<&mut [u16]>) -> u32",
+      "return": "Windows.Win32.DWORD"
+    },
+    {
+      "dll": "KERNEL32.dll",
+      "entry": "GetCurrentDirectoryW",
+      "id": "windows::Win32::System::Environment::GetCurrentDirectoryW",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "nBufferLength",
+          "optional": false,
+          "type": "Windows.Win32.DWORD"
+        },
+        {
+          "buffer": {
+            "count": "nBufferLength",
+            "units": "elements"
+          },
+          "direction": "Output",
+          "name": "lpBuffer",
+          "optional": true,
+          "type": "Windows.Win32.LPWSTR"
+        }
+      ],
+      "projection": "unsafe fn GetCurrentDirectoryW(Option<&mut [u16]>) -> u32",
+      "return": "Windows.Win32.DWORD"
+    },
+    {
+      "dll": "KERNEL32.dll",
+      "entry": "GetSystemDirectoryW",
+      "id": "windows::Win32::System::SystemInformation::GetSystemDirectoryW",
+      "parameters": [
+        {
+          "buffer": {
+            "count": "uSize",
+            "units": "elements"
+          },
+          "direction": "Output",
+          "name": "lpBuffer",
+          "optional": true,
+          "type": "Windows.Win32.LPWSTR"
+        },
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "uSize",
+          "optional": false,
+          "type": "Windows.Win32.UINT"
+        }
+      ],
+      "projection": "unsafe fn GetSystemDirectoryW(Option<&mut [u16]>) -> u32",
+      "return": "Windows.Win32.UINT"
+    },
+    {
+      "dll": "KERNEL32.dll",
+      "entry": "GetSystemWindowsDirectoryW",
+      "id": "windows::Win32::System::SystemInformation::GetSystemWindowsDirectoryW",
+      "parameters": [
+        {
+          "buffer": {
+            "count": "uSize",
+            "units": "elements"
+          },
+          "direction": "Output",
+          "name": "lpBuffer",
+          "optional": true,
+          "type": "Windows.Win32.LPWSTR"
+        },
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "uSize",
+          "optional": false,
+          "type": "Windows.Win32.UINT"
+        }
+      ],
+      "projection": "unsafe fn GetSystemWindowsDirectoryW(Option<&mut [u16]>) -> u32",
+      "return": "Windows.Win32.UINT"
+    },
+    {
+      "dll": "KERNEL32.dll",
+      "entry": "GetSystemWow64DirectoryW",
+      "id": "windows::Win32::System::SystemInformation::GetSystemWow64DirectoryW",
+      "parameters": [
+        {
+          "buffer": {
+            "count": "uSize",
+            "units": "elements"
+          },
+          "direction": "Output",
+          "name": "lpBuffer",
+          "optional": true,
+          "type": "Windows.Win32.LPWSTR"
+        },
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "uSize",
+          "optional": false,
+          "type": "Windows.Win32.UINT"
+        }
+      ],
+      "projection": "unsafe fn GetSystemWow64DirectoryW(Option<&mut [u16]>) -> u32",
+      "return": "Windows.Win32.UINT"
+    },
+    {
+      "dll": "KERNEL32.dll",
+      "entry": "GetWindowsDirectoryW",
+      "id": "windows::Win32::System::SystemInformation::GetWindowsDirectoryW",
+      "parameters": [
+        {
+          "buffer": {
+            "count": "uSize",
+            "units": "elements"
+          },
+          "direction": "Output",
+          "name": "lpBuffer",
+          "optional": true,
+          "type": "Windows.Win32.LPWSTR"
+        },
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "uSize",
+          "optional": false,
+          "type": "Windows.Win32.UINT"
+        }
+      ],
+      "projection": "unsafe fn GetWindowsDirectoryW(Option<&mut [u16]>) -> u32",
+      "return": "Windows.Win32.UINT"
+    },
+    {
+      "dll": "KERNEL32.dll",
+      "entry": "GetActiveProcessorCount",
+      "id": "windows::Win32::System::Threading::GetActiveProcessorCount",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "GroupNumber",
+          "optional": false,
+          "type": "Windows.Win32.WORD"
+        }
+      ],
+      "projection": "unsafe fn GetActiveProcessorCount(u16) -> u32",
+      "return": "Windows.Win32.DWORD"
+    },
+    {
+      "dll": "KERNEL32.dll",
+      "entry": "GetActiveProcessorGroupCount",
+      "id": "windows::Win32::System::Threading::GetActiveProcessorGroupCount",
+      "parameters": [],
+      "projection": "unsafe fn GetActiveProcessorGroupCount() -> u16",
+      "return": "Windows.Win32.WORD"
+    },
+    {
+      "dll": "KERNEL32.dll",
+      "entry": "GetCurrentProcessorNumber",
+      "id": "windows::Win32::System::Threading::GetCurrentProcessorNumber",
+      "parameters": [],
+      "projection": "unsafe fn GetCurrentProcessorNumber() -> u32",
+      "return": "Windows.Win32.DWORD"
+    },
+    {
+      "dll": "KERNEL32.dll",
+      "entry": "GetMaximumProcessorCount",
+      "id": "windows::Win32::System::Threading::GetMaximumProcessorCount",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "GroupNumber",
+          "optional": false,
+          "type": "Windows.Win32.WORD"
+        }
+      ],
+      "projection": "unsafe fn GetMaximumProcessorCount(u16) -> u32",
+      "return": "Windows.Win32.DWORD"
+    },
+    {
+      "dll": "KERNEL32.dll",
+      "entry": "GetMaximumProcessorGroupCount",
+      "id": "windows::Win32::System::Threading::GetMaximumProcessorGroupCount",
+      "parameters": [],
+      "projection": "unsafe fn GetMaximumProcessorGroupCount() -> u16",
+      "return": "Windows.Win32.WORD"
     },
     {
       "dll": "KERNEL32.dll",

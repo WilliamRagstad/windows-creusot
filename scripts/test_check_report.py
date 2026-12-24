@@ -43,7 +43,7 @@ class ReportTests(unittest.TestCase):
     def test_complete_unordered_catalog_on_both_hosts(self):
         for build in (20348, 26100):
             summary = check.validate(sample(build), build)
-            self.assertIn("70000 calls", summary)
+            self.assertIn(f"{len(sample()['contracts']) * check.CASES} calls", summary)
             self.assertIn(f"{build}.1234", summary)
 
     def test_invalid_fields(self):

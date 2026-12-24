@@ -358,7 +358,7 @@ mod tests {
             let input = strategy.new_tree(&mut runner).unwrap().current();
             assert!(input.accepts());
             let effects = input.ensures(0);
-            general += usize::from(effects.iter().all(Option::is_none));
+            general += usize::from(effects[..3].iter().all(Option::is_none));
             for (counter, outcome) in activation.iter_mut().zip(effects) {
                 *counter += usize::from(outcome.is_some());
             }

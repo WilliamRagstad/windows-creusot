@@ -62,6 +62,13 @@ macro_rules! catalog {
 }
 
 catalog! {
+    "globalization" => "windows/Win32/Globalization/availability.rs",
+    "globalization" => "windows/Win32/Globalization/locales.rs",
+    "globalization" => "windows/Win32/Globalization/unicode.rs",
+    "system-threading" => "windows/Win32/System/Threading/processors.rs",
+    "system-environment" => "windows/Win32/System/Environment/directories.rs",
+    "system-information" => "windows/Win32/System/SystemInformation/directories.rs",
+    "storage-filesystem" => "windows/Win32/Storage/FileSystem/directories.rs",
     "networking-winsock" => "windows/Win32/Networking/WinSock/byte_order.rs",
     "globalization" => "windows/Win32/Globalization/conversion.rs",
     "system-windows-programming" => "windows/Win32/System/WindowsProgramming/arithmetic.rs",

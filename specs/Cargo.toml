@@ -16,7 +16,14 @@ foundation = ["windows/Win32_Foundation"]
 globalization = ["foundation", "windows/Win32_Globalization"]
 system-windows-programming = ["foundation", "windows/Win32_System_WindowsProgramming"]
 networking-winsock = ["foundation", "windows/Win32_Networking_WinSock"]
-all-contracts = ["globalization", "system-windows-programming", "networking-winsock"]
+system-threading = ["foundation", "windows/Win32_System_Threading"]
+system-information = ["foundation", "windows/Win32_System_SystemInformation"]
+system-environment = ["foundation", "windows/Win32_System_Environment"]
+storage-filesystem = ["foundation", "windows/Win32_Storage_FileSystem"]
+all-contracts = [
+    "globalization", "system-windows-programming", "networking-winsock", "system-threading",
+    "system-information", "system-environment", "storage-filesystem",
+]
 
 value-models = ["foundation", "windows/Win32_Globalization", "windows/Win32_System_Time", "windows/Win32_System_SystemInformation"]
 resource-models = [

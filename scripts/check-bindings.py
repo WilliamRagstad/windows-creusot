@@ -53,7 +53,7 @@ PARAM = re.compile(r"(?:mut\s+)?\w+\s*:\s*([^,]+)")
 def signature(match):
     name, arguments, result = match.groups()
     types = []
-    for argument in arguments.strip().removesuffix(",").split(","):
+    for argument in arguments.strip().removesuffix(",").split(",") if arguments.strip() else []:
         param = PARAM.fullmatch(argument.strip())
         require(param, f"unsupported parameter for {name}: {argument}")
         types.append(param[1].strip())

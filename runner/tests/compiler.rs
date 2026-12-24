@@ -39,15 +39,13 @@ fn native_extern_spec_registers_each_contract_once() {
         })
         .unwrap();
     let entries = vector_elements(suite);
-    for api in [
-        quote!(MultiByteToWideChar),
-        quote!(LCIDToLocaleName),
-        quote!(MulDiv),
-        quote!(htonl),
-        quote!(ntohl),
-        quote!(htons),
-        quote!(ntohs),
-    ] {
+    let inventory: serde_json::Value =
+        serde_json::from_str(include_str!("../../metadata/bindings.json")).unwrap();
+    let apis = inventory["apis"].as_array().unwrap();
+    assert_eq!(entries.len(), apis.len());
+    for row in apis {
+        let path = row["id"].as_str().unwrap();
+        let api: syn::Ident = syn::parse_str(path.rsplit("::").next().unwrap()).unwrap();
         let expected: Expr = parse_quote!(crate::runtime::descriptor::<#api>());
         assert_eq!(entries.iter().filter(|e| **e == expected).count(), 1);
     }

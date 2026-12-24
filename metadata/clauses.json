@@ -1,4 +1,44 @@
 {
+  "windows::Win32::Globalization::GetACP": {
+    "ensures": [
+      "result @ > 0"
+    ],
+    "requires": []
+  },
+  "windows::Win32::Globalization::GetLocaleInfoW": {
+    "ensures": [
+      "result @ >= 0 && result @ <= 85",
+      "(match name { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ <= (match name { None => 0 , Some (b) => (* b) @ . len () })"
+    ],
+    "requires": [
+      "locale @ == 1024 && kind @ == 92",
+      "(match name { None => 0 , Some (b) => (* b) @ . len () }) <= 2147483647"
+    ]
+  },
+  "windows::Win32::Globalization::GetOEMCP": {
+    "ensures": [
+      "result @ > 0"
+    ],
+    "requires": []
+  },
+  "windows::Win32::Globalization::GetSystemDefaultLocaleName": {
+    "ensures": [
+      "result @ >= 0 && result @ <= 85",
+      "result @ <= name @ . len ()"
+    ],
+    "requires": [
+      "name @ . len () > 0 && name @ . len () <= 2147483647"
+    ]
+  },
+  "windows::Win32::Globalization::GetUserDefaultLocaleName": {
+    "ensures": [
+      "result @ >= 0 && result @ <= 85",
+      "result @ <= name @ . len ()"
+    ],
+    "requires": [
+      "name @ . len () > 0 && name @ . len () <= 2147483647"
+    ]
+  },
   "windows::Win32::Globalization::LCIDToLocaleName": {
     "ensures": [
       "result @ >= 0",
@@ -25,6 +65,387 @@
       "(match dst { None => 0 , Some (b) => (* b) @ . len () }) <= 2147483647"
     ]
   },
+  "windows::Win32::Globalization::u_charDigitValue": {
+    "ensures": [
+      "result @ >= - 1 && result @ <= 9",
+      "c @ >= 48 && c @ <= 57 ==> result @ == c @ - 48"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_charMirror": {
+    "ensures": [
+      "result @ >= 0 && result @ <= 1114111",
+      "c @ >= 48 && c @ <= 57 ==> result @ == c @",
+      "c @ == 40 ==> result @ == 41",
+      "c @ == 41 ==> result @ == 40"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_charType": {
+    "ensures": [
+      "result @ >= 0 && result @ <= 29",
+      "c @ >= 48 && c @ <= 57 ==> result @ == 9",
+      "c @ >= 65 && c @ <= 90 ==> result @ == 1",
+      "c @ >= 97 && c @ <= 122 ==> result @ == 2"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_digit": {
+    "ensures": [
+      "result @ >= - 1 && result @ < radix @",
+      "c @ >= 48 && c @ <= 57 && c @ - 48 < radix @ ==> result @ == c @ - 48"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111",
+      "radix @ >= 2 && radix @ <= 36"
+    ]
+  },
+  "windows::Win32::Globalization::u_foldCase": {
+    "ensures": [
+      "result @ >= 0 && result @ <= 1114111",
+      "c @ >= 65 && c @ <= 90 ==> result @ == c @ + 32",
+      "c @ < 65 ==> result @ == c @",
+      "c @ > 90 && c @ <= 127 ==> result @ == c @"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111",
+      "options @ == 0"
+    ]
+  },
+  "windows::Win32::Globalization::u_forDigit": {
+    "ensures": [
+      "digit @ < 0 || digit @ >= radix @ ==> result @ == 0",
+      "digit @ >= 0 && digit @ < 10 && digit @ < radix @ ==> result @ == digit @ + 48",
+      "digit @ >= 10 && digit @ <= 35 && digit @ < radix @ ==> result @ == digit @ + 87"
+    ],
+    "requires": [
+      "radix @ >= 2 && radix @ <= 36"
+    ]
+  },
+  "windows::Win32::Globalization::u_getBidiPairedBracket": {
+    "ensures": [
+      "result @ >= 0 && result @ <= 1114111",
+      "c @ >= 48 && c @ <= 57 ==> result @ == c @",
+      "c @ == 40 ==> result @ == 41",
+      "c @ == 41 ==> result @ == 40"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_getCombiningClass": {
+    "ensures": [
+      "c @ <= 127 ==> result @ == 0"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isIDIgnorable": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == ((c @ >= 0 && c @ <= 8) || (c @ >= 14 && c @ <= 27) || c @ == 127)"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isIDPart": {
+    "ensures": [
+      "c @ >= 32 && c @ <= 126 ==> (result @ != 0) == ((c @ >= 48 && c @ <= 57) || (c @ >= 65 && c @ <= 90) || (c @ >= 97 && c @ <= 122) || c @ == 95)"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isIDStart": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == ((c @ >= 65 && c @ <= 90) || (c @ >= 97 && c @ <= 122))"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isISOControl": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == ((c @ >= 0 && c @ <= 31) || c @ == 127)"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isJavaIDPart": {
+    "ensures": [
+      "c @ >= 32 && c @ <= 126 ==> (result @ != 0) == (c @ == 36 || (c @ >= 48 && c @ <= 57) || (c @ >= 65 && c @ <= 90) || (c @ >= 97 && c @ <= 122) || c @ == 95)"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isJavaIDStart": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == (c @ == 36 || (c @ >= 65 && c @ <= 90) || (c @ >= 97 && c @ <= 122) || c @ == 95)"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isJavaSpaceChar": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == (c @ == 32)"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isMirrored": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == ((c @ >= 40 && c @ <= 41) || c @ == 60 || c @ == 62 || c @ == 91 || c @ == 93 || c @ == 123 || c @ == 125)"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isUAlphabetic": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == ((c @ >= 65 && c @ <= 90) || (c @ >= 97 && c @ <= 122))"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isULowercase": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == (c @ >= 97 && c @ <= 122)"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isUUppercase": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == (c @ >= 65 && c @ <= 90)"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isUWhiteSpace": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == ((c @ >= 9 && c @ <= 13) || c @ == 32)"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isWhitespace": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == ((c @ >= 9 && c @ <= 13) || (c @ >= 28 && c @ <= 32))"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isalnum": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == ((c @ >= 48 && c @ <= 57) || (c @ >= 65 && c @ <= 90) || (c @ >= 97 && c @ <= 122))"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isalpha": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == ((c @ >= 65 && c @ <= 90) || (c @ >= 97 && c @ <= 122))"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isbase": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == ((c @ >= 48 && c @ <= 57) || (c @ >= 65 && c @ <= 90) || (c @ >= 97 && c @ <= 122))"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isblank": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == (c @ == 9 || c @ == 32)"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_iscntrl": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == ((c @ >= 0 && c @ <= 31) || c @ == 127)"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isdefined": {
+    "ensures": [
+      "c @ <= 127 ==> result @ != 0"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isdigit": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == (c @ >= 48 && c @ <= 57)"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isgraph": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == (c @ >= 33 && c @ <= 126)"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_islower": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == (c @ >= 97 && c @ <= 122)"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isprint": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == (c @ >= 32 && c @ <= 126)"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_ispunct": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == ((c @ >= 33 && c @ <= 35) || (c @ >= 37 && c @ <= 42) || (c @ >= 44 && c @ <= 47) || (c @ >= 58 && c @ <= 59) || (c @ >= 63 && c @ <= 64) || (c @ >= 91 && c @ <= 93) || c @ == 95 || c @ == 123 || c @ == 125)"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isspace": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == ((c @ >= 9 && c @ <= 13) || (c @ >= 28 && c @ <= 32))"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_istitle": {
+    "ensures": [
+      "c @ <= 127 ==> result @ == 0"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isupper": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == (c @ >= 65 && c @ <= 90)"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_isxdigit": {
+    "ensures": [
+      "c @ <= 127 ==> (result @ != 0) == ((c @ >= 48 && c @ <= 57) || (c @ >= 65 && c @ <= 70) || (c @ >= 97 && c @ <= 102))"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_tolower": {
+    "ensures": [
+      "result @ >= 0 && result @ <= 1114111",
+      "c @ >= 65 && c @ <= 90 ==> result @ == c @ + 32",
+      "c @ < 65 ==> result @ == c @",
+      "c @ > 90 && c @ <= 127 ==> result @ == c @"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_totitle": {
+    "ensures": [
+      "result @ >= 0 && result @ <= 1114111",
+      "c @ >= 97 && c @ <= 122 ==> result @ == c @ - 32",
+      "c @ < 97 ==> result @ == c @",
+      "c @ > 122 && c @ <= 127 ==> result @ == c @"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::u_toupper": {
+    "ensures": [
+      "result @ >= 0 && result @ <= 1114111",
+      "c @ >= 97 && c @ <= 122 ==> result @ == c @ - 32",
+      "c @ < 97 ==> result @ == c @",
+      "c @ > 122 && c @ <= 127 ==> result @ == c @"
+    ],
+    "requires": [
+      "c @ >= 0 && c @ <= 1114111"
+    ]
+  },
+  "windows::Win32::Globalization::ubrk_countAvailable": {
+    "ensures": [
+      "result @ >= 0"
+    ],
+    "requires": []
+  },
+  "windows::Win32::Globalization::ucal_countAvailable": {
+    "ensures": [
+      "result @ >= 0"
+    ],
+    "requires": []
+  },
+  "windows::Win32::Globalization::ucnv_countAvailable": {
+    "ensures": [
+      "result @ >= 0"
+    ],
+    "requires": []
+  },
+  "windows::Win32::Globalization::ucol_countAvailable": {
+    "ensures": [
+      "result @ >= 0"
+    ],
+    "requires": []
+  },
+  "windows::Win32::Globalization::udat_countAvailable": {
+    "ensures": [
+      "result @ >= 0"
+    ],
+    "requires": []
+  },
+  "windows::Win32::Globalization::uloc_countAvailable": {
+    "ensures": [
+      "result @ >= 0"
+    ],
+    "requires": []
+  },
+  "windows::Win32::Globalization::unum_countAvailable": {
+    "ensures": [
+      "result @ >= 0"
+    ],
+    "requires": []
+  },
   "windows::Win32::Networking::WinSock::htonl": {
     "ensures": [
       "result @ == (n @ % 256) * 16777216 + ((n @ / 256) % 256) * 65536 + ((n @ / 65536) % 256) * 256 + n @ / 16777216"
@@ -49,11 +470,101 @@
     ],
     "requires": []
   },
+  "windows::Win32::Storage::FileSystem::GetLogicalDrives": {
+    "ensures": [
+      "result @ < 67108864"
+    ],
+    "requires": []
+  },
+  "windows::Win32::Storage::FileSystem::GetTempPathW": {
+    "ensures": [
+      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+    ],
+    "requires": [
+      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) <= 4294967295"
+    ]
+  },
+  "windows::Win32::System::Environment::GetCurrentDirectoryW": {
+    "ensures": [
+      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+    ],
+    "requires": [
+      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) <= 4294967295"
+    ]
+  },
+  "windows::Win32::System::SystemInformation::GetSystemDirectoryW": {
+    "ensures": [
+      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+    ],
+    "requires": [
+      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) <= 4294967295"
+    ]
+  },
+  "windows::Win32::System::SystemInformation::GetSystemWindowsDirectoryW": {
+    "ensures": [
+      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+    ],
+    "requires": [
+      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) <= 4294967295"
+    ]
+  },
+  "windows::Win32::System::SystemInformation::GetSystemWow64DirectoryW": {
+    "ensures": [
+      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+    ],
+    "requires": [
+      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) <= 4294967295"
+    ]
+  },
+  "windows::Win32::System::SystemInformation::GetWindowsDirectoryW": {
+    "ensures": [
+      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+    ],
+    "requires": [
+      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) <= 4294967295"
+    ]
+  },
+  "windows::Win32::System::Threading::GetActiveProcessorCount": {
+    "ensures": [
+      "group @ < 65535 ==> result @ <= 64",
+      "group @ == 65535 ==> result @ > 0"
+    ],
+    "requires": []
+  },
+  "windows::Win32::System::Threading::GetActiveProcessorGroupCount": {
+    "ensures": [
+      "result @ > 0"
+    ],
+    "requires": []
+  },
+  "windows::Win32::System::Threading::GetCurrentProcessorNumber": {
+    "ensures": [
+      "result @ < 64"
+    ],
+    "requires": []
+  },
+  "windows::Win32::System::Threading::GetMaximumProcessorCount": {
+    "ensures": [
+      "group @ < 65535 ==> result @ <= 64",
+      "group @ == 65535 ==> result @ > 0"
+    ],
+    "requires": []
+  },
+  "windows::Win32::System::Threading::GetMaximumProcessorGroupCount": {
+    "ensures": [
+      "result @ > 0"
+    ],
+    "requires": []
+  },
   "windows::Win32::System::WindowsProgramming::MulDiv": {
     "ensures": [
       "denominator @ == 0 ==> result @ == - 1",
       "numerator @ == 0 && denominator @ > 0 ==> result @ == 0",
-      "number @ >= - 1000000 && number @ <= 1000000 && numerator @ >= 1 && numerator @ <= 65535 && denominator @ == numerator @ ==> result @ == number @"
+      "number @ >= - 1000000 && number @ <= 1000000 && numerator @ >= 1 && numerator @ <= 65535 && denominator @ == numerator @ ==> result @ == number @",
+      "denominator @ > 0 && result @ != - 1 ==> 2 * (number @ * numerator @ - result @ * denominator @) <= denominator @ && 2 * (result @ * denominator @ - number @ * numerator @) <= denominator @",
+      "denominator @ < 0 && result @ != - 1 ==> 2 * (number @ * numerator @ - result @ * denominator @) <= 0 - denominator @ && 2 * (result @ * denominator @ - number @ * numerator @) <= 0 - denominator @",
+      "denominator @ > 0 && (number @ * numerator @ >= 2147483648 * denominator @ || number @ * numerator @ <= - 2147483649 * denominator @) ==> result @ == - 1",
+      "denominator @ < 0 && (number @ * numerator @ <= 2147483648 * denominator @ || number @ * numerator @ >= - 2147483649 * denominator @) ==> result @ == - 1"
     ],
     "requires": []
   }

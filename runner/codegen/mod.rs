@@ -91,26 +91,162 @@ pub fn compile(tokens: TokenStream) -> Result<TokenStream> {
 // This list contains no expected values or precondition constants.
 fn reviewed(path: &[Ident], name: &Ident, kinds: &[Kind], result: Kind) -> bool {
     use Kind::*;
-    if matches!(path, [a,b,c,d] if a == "windows" && b == "Win32" && c == "Networking" && d == "WinSock")
-    {
-        return matches!(
-            (name.to_string().as_str(), kinds, result),
-            ("htons" | "ntohs", [U16], U16) | ("htonl" | "ntohl", [U32], U32)
-        );
-    }
-    if result != I32 {
-        return false;
-    }
-    if matches!(path, [a,b,c,d] if a == "windows" && b == "Win32" && c == "System" && d == "WindowsProgramming")
-    {
-        return name == "MulDiv" && kinds == [I32, I32, I32];
-    }
-    matches!(path, [a,b,c] if a == "windows" && b == "Win32" && c == "Globalization")
-        && matches!(
-            (name.to_string().as_str(), kinds),
-            ("MultiByteToWideChar", [U32, Flags, Bytes, Output])
-                | ("LCIDToLocaleName", [U32, Output, U32])
+    let namespace = path
+        .iter()
+        .map(ToString::to_string)
+        .collect::<Vec<_>>()
+        .join("::");
+    matches!(
+        (namespace.as_str(), name.to_string().as_str(), kinds, result),
+        (
+            "windows::Win32::Globalization",
+            "ubrk_countAvailable"
+                | "ucal_countAvailable"
+                | "ucnv_countAvailable"
+                | "ucol_countAvailable"
+                | "udat_countAvailable"
+                | "uloc_countAvailable"
+                | "unum_countAvailable",
+            [],
+            I32
+        ) | (
+            "windows::Win32::Globalization",
+            "MultiByteToWideChar",
+            [U32, Flags, Bytes, Output],
+            I32
+        ) | (
+            "windows::Win32::Globalization",
+            "LCIDToLocaleName",
+            [U32, Output, U32],
+            I32
+        ) | (
+            "windows::Win32::Globalization",
+            "GetACP" | "GetOEMCP",
+            [],
+            U32
+        ) | (
+            "windows::Win32::Globalization",
+            "GetSystemDefaultLocaleName" | "GetUserDefaultLocaleName",
+            [WideOutput],
+            I32
+        ) | (
+            "windows::Win32::Globalization",
+            "GetLocaleInfoW",
+            [U32, U32, Output],
+            I32
+        ) | (
+            "windows::Win32::Globalization",
+            "u_isIDIgnorable"
+                | "u_isIDPart"
+                | "u_isIDStart"
+                | "u_isISOControl"
+                | "u_isJavaIDPart"
+                | "u_isJavaIDStart"
+                | "u_isJavaSpaceChar"
+                | "u_isMirrored"
+                | "u_isUAlphabetic"
+                | "u_isULowercase"
+                | "u_isUUppercase"
+                | "u_isUWhiteSpace"
+                | "u_isWhitespace"
+                | "u_isalnum"
+                | "u_isalpha"
+                | "u_isbase"
+                | "u_isblank"
+                | "u_iscntrl"
+                | "u_isdefined"
+                | "u_isdigit"
+                | "u_isgraph"
+                | "u_islower"
+                | "u_isprint"
+                | "u_ispunct"
+                | "u_isspace"
+                | "u_istitle"
+                | "u_isupper"
+                | "u_isxdigit"
+                | "u_charType",
+            [I32],
+            I8
+        ) | (
+            "windows::Win32::Globalization",
+            "u_charDigitValue"
+                | "u_tolower"
+                | "u_toupper"
+                | "u_totitle"
+                | "u_charMirror"
+                | "u_getBidiPairedBracket",
+            [I32],
+            I32
+        ) | (
+            "windows::Win32::Globalization",
+            "u_getCombiningClass",
+            [I32],
+            U8
+        ) | (
+            "windows::Win32::Globalization",
+            "u_foldCase",
+            [I32, U32],
+            I32
+        ) | (
+            "windows::Win32::Globalization",
+            "u_digit" | "u_forDigit",
+            [I32, I8],
+            I32
+        ) | (
+            "windows::Win32::Networking::WinSock",
+            "htons" | "ntohs",
+            [U16],
+            U16
+        ) | (
+            "windows::Win32::Networking::WinSock",
+            "htonl" | "ntohl",
+            [U32],
+            U32
+        ) | (
+            "windows::Win32::Storage::FileSystem",
+            "GetTempPathW",
+            [Output],
+            U32
+        ) | (
+            "windows::Win32::Storage::FileSystem",
+            "GetLogicalDrives",
+            [],
+            U32
+        ) | (
+            "windows::Win32::System::Environment",
+            "GetCurrentDirectoryW",
+            [Output],
+            U32
+        ) | (
+            "windows::Win32::System::SystemInformation",
+            "GetSystemDirectoryW"
+                | "GetWindowsDirectoryW"
+                | "GetSystemWindowsDirectoryW"
+                | "GetSystemWow64DirectoryW",
+            [Output],
+            U32
+        ) | (
+            "windows::Win32::System::Threading",
+            "GetActiveProcessorCount" | "GetMaximumProcessorCount",
+            [U16],
+            U32
+        ) | (
+            "windows::Win32::System::Threading",
+            "GetActiveProcessorGroupCount" | "GetMaximumProcessorGroupCount",
+            [],
+            U16
+        ) | (
+            "windows::Win32::System::Threading",
+            "GetCurrentProcessorNumber",
+            [],
+            U32
+        ) | (
+            "windows::Win32::System::WindowsProgramming",
+            "MulDiv",
+            [I32, I32, I32],
+            I32
         )
+    )
 }
 
 struct Param {
@@ -130,7 +266,10 @@ impl Param {
         if !p.attrs.is_empty() || *p.pat != parse_quote!(#id) || id == "result" {
             return Err(Error::new_spanned(arg, "invalid parameter binding"));
         }
-        let types: [(Type, Kind); 6] = [
+        let types: [(Type, Kind); 9] = [
+            (parse_quote!(i8), Kind::I8),
+            (parse_quote!(u8), Kind::U8),
+            (parse_quote!(&mut [u16]), Kind::WideOutput),
             (parse_quote!(u16), Kind::U16),
             (parse_quote!(u32), Kind::U32),
             (parse_quote!(i32), Kind::I32),
@@ -154,6 +293,9 @@ impl Param {
             }
         }
         match self.kind {
+            Kind::I8 => scalar(lo as i8, hi as i8),
+            Kind::U8 => scalar(lo as u8, hi as u8),
+            Kind::WideOutput => scalar(lo as usize, hi as usize),
             Kind::U16 => scalar(lo as u16, hi as u16),
             Kind::U32 | Kind::Flags => scalar(lo as u32, hi as u32),
             Kind::I32 => scalar(lo as i32, hi as i32),
@@ -174,6 +316,9 @@ impl Param {
 // can restrict the entire campaign. Input-only implication guards may add
 // targeted draws, while the general strategy always remains reachable.
 fn product(params: &[Param], env: &BTreeMap<String, Kind>, terms: &[Term]) -> Result<TokenStream> {
+    if params.is_empty() {
+        return Ok(quote!(Just(Self {})));
+    }
     let mut limits = bounds::infer(env, terms)?;
     let aliases = bounds::unify(env, terms, &mut limits)?;
     let mut generators = Vec::new();
@@ -202,6 +347,8 @@ fn compile_item(
     let sig = &item.sig;
     let api = &sig.ident;
     let (result_kind, return_type) = match &sig.output {
+        ReturnType::Type(_, t) if **t == parse_quote!(i8) => (Kind::I8, t),
+        ReturnType::Type(_, t) if **t == parse_quote!(u8) => (Kind::U8, t),
         ReturnType::Type(_, t) if **t == parse_quote!(i32) => (Kind::I32, t),
         ReturnType::Type(_, t) if **t == parse_quote!(u32) => (Kind::U32, t),
         ReturnType::Type(_, t) if **t == parse_quote!(u16) => (Kind::U16, t),
@@ -295,6 +442,14 @@ fn compile_item(
     for p in &params {
         let id = &p.id;
         let (ty, arg) = match p.kind {
+            Kind::I8 => (quote!(i8), quote!(self.#id)),
+            Kind::U8 => (quote!(u8), quote!(self.#id)),
+            Kind::WideOutput => {
+                let buf = format_ident!("buffer_{}", id);
+                budget.push(quote!(self.#id <= #max));
+                setup.push(quote!(let mut #buf = vec![0u16; self.#id.max(1)];));
+                (quote!(usize), quote!(&mut #buf[..self.#id]))
+            }
             Kind::U16 => (quote!(u16), quote!(self.#id)),
             Kind::U32 => (quote!(u32), quote!(self.#id)),
             Kind::I32 => (quote!(i32), quote!(self.#id)),
