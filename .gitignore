@@ -2,3 +2,6 @@ target/
 runs/
 *.exe
 __pycache__/
+
+verif/
+.why3find/

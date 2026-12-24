@@ -29,6 +29,8 @@ jobs:
           cargo clippy --locked --workspace --all-targets -- -D warnings
           python3 -B -m unittest discover -s scripts -p 'test_*.py'
           python3 scripts/check-bindings.py --inventory --runner
+          python3 scripts/check-flags.py
+          python3 scripts/reactos-evidence.py --check
           cargo run --locked -p windows-creusot-test -- --dry-run --shard 1/2 --cases 1000 --seed 42
           cargo run --locked -p windows-creusot-test -- --dry-run --shard 2/2 --cases 1000 --seed 42
 
@@ -95,3 +97,5 @@ jobs:
         run: bash scripts/check-consumer.sh
       - name: Check 1000 synthetic contracts across 25 namespaces
         run: CARGO_TARGET_DIR="$PWD/tests/consumer/target/creusot" bash scripts/check-scale.sh
+      - name: Inspect all imported Windows flag postconditions
+        run: python3 scripts/check-flags-consumer.py

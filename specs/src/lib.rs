@@ -79,3 +79,7 @@ pub mod models {
     #[cfg(feature = "value-models")]
     pub mod value;
 }
+
+// Each catalog entry is enabled independently. Ordinary builds omit the entire module.
+#[cfg(all(windows, creusot))]
+mod flags;

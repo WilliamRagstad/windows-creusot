@@ -1,0 +1,211 @@
+{
+  "advisory_only": true,
+  "conversion_harness": [
+    {
+      "file": "apitests/kernel32/MultiByteToWideChar.c",
+      "lines": [
+        246,
+        254
+      ],
+      "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/apitests/kernel32/MultiByteToWideChar.c#L246-L254"
+    },
+    {
+      "file": "apitests/kernel32/MultiByteToWideChar.c",
+      "lines": [
+        257,
+        296
+      ],
+      "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/apitests/kernel32/MultiByteToWideChar.c#L257-L296"
+    },
+    {
+      "file": "apitests/kernel32/MultiByteToWideChar.c",
+      "lines": [
+        321,
+        325
+      ],
+      "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/apitests/kernel32/MultiByteToWideChar.c#L321-L325"
+    }
+  ],
+  "records": [
+    {
+      "api": "MultiByteToWideChar",
+      "capacity_u16": 0,
+      "code_page": 65001,
+      "error_field": "0xBEAF",
+      "expected_return": 2,
+      "flags": 8,
+      "input_hex": "6100",
+      "role": "direct-case",
+      "source": {
+        "file": "apitests/kernel32/MultiByteToWideChar.c",
+        "lines": [
+          47,
+          47
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/apitests/kernel32/MultiByteToWideChar.c#L47-L47"
+      },
+      "source_bytes": 2,
+      "version_range": [
+        "0x000",
+        "0xA00"
+      ]
+    },
+    {
+      "api": "MultiByteToWideChar",
+      "capacity_u16": 4,
+      "code_page": 65001,
+      "error_field": "0xBEAF",
+      "expected_return": 2,
+      "flags": 8,
+      "input_hex": "6100",
+      "role": "direct-case",
+      "source": {
+        "file": "apitests/kernel32/MultiByteToWideChar.c",
+        "lines": [
+          56,
+          56
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/apitests/kernel32/MultiByteToWideChar.c#L56-L56"
+      },
+      "source_bytes": 2,
+      "version_range": [
+        "0x000",
+        "0xA00"
+      ]
+    },
+    {
+      "api": "MultiByteToWideChar",
+      "capacity_u16": 1,
+      "code_page": 65001,
+      "error_field": "ERROR_INSUFFICIENT_BUFFER",
+      "expected_return": 0,
+      "flags": 8,
+      "input_hex": "6100",
+      "role": "direct-case",
+      "source": {
+        "file": "apitests/kernel32/MultiByteToWideChar.c",
+        "lines": [
+          60,
+          60
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/apitests/kernel32/MultiByteToWideChar.c#L60-L60"
+      },
+      "source_bytes": 2,
+      "version_range": [
+        "0x000",
+        "0xA00"
+      ]
+    },
+    {
+      "api": "MultiByteToWideChar",
+      "capacity_u16": 0,
+      "code_page": 65001,
+      "error_field": "ERROR_NO_UNICODE_TRANSLATION",
+      "expected_return": 0,
+      "flags": 8,
+      "input_hex": "c000",
+      "role": "direct-case",
+      "source": {
+        "file": "apitests/kernel32/MultiByteToWideChar.c",
+        "lines": [
+          77,
+          77
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/apitests/kernel32/MultiByteToWideChar.c#L77-L77"
+      },
+      "source_bytes": 2,
+      "version_range": [
+        "0x000",
+        "0xA00"
+      ]
+    },
+    {
+      "api": "LCIDToLocaleName",
+      "note": "A locale ID obtained from the default locale name is expected to yield a positive count. This differs from passing 1024 directly. ReactOS x64 has a skip guard.",
+      "role": "related-case",
+      "source": {
+        "file": "winetests/kernel32/locale.c",
+        "lines": [
+          2994,
+          3009
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/locale.c#L2994-L3009"
+      }
+    },
+    {
+      "api": "MulDiv",
+      "note": "The mapping test uses scaled coordinates as a reference with a tolerance of one. It does not establish a rounding law.",
+      "role": "reference-calculation",
+      "source": {
+        "file": "apitests/gdi32/LPtoDP.c",
+        "lines": [
+          373,
+          380
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/apitests/gdi32/LPtoDP.c#L373-L380"
+      }
+    },
+    {
+      "api": "htons",
+      "note": "Port conversion prepares an argument for service lookup.",
+      "role": "setup",
+      "source": {
+        "file": "apitests/ws2_32/getservbyport.c",
+        "lines": [
+          58,
+          58
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/apitests/ws2_32/getservbyport.c#L58-L58"
+      }
+    },
+    {
+      "api": "ntohs",
+      "note": "The converted service port is compared with the low 16 bits of the lookup input. This includes the service lookup and its input conversion.",
+      "role": "composed-check",
+      "source": {
+        "file": "apitests/ws2_32/getservbyport.c",
+        "lines": [
+          123,
+          125
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/apitests/ws2_32/getservbyport.c#L123-L125"
+      }
+    },
+    {
+      "api": "htonl",
+      "note": "The loopback conversion is used to exclude addresses from a broadcast test.",
+      "role": "setup",
+      "source": {
+        "file": "apitests/ws2_32/broadcast.c",
+        "lines": [
+          90,
+          94
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/apitests/ws2_32/broadcast.c#L90-L94"
+      }
+    },
+    {
+      "api": "ntohl",
+      "note": "The loopback conversion sets up a name lookup before Winsock initialization.",
+      "role": "setup",
+      "source": {
+        "file": "apitests/ws2_32/getnameinfo.c",
+        "lines": [
+          33,
+          37
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/apitests/ws2_32/getnameinfo.c#L33-L37"
+      }
+    }
+  ],
+  "repository": "reactos/reactos",
+  "revision": "2f40c31e5e7cbee91ebfa69e0c4394455198c664",
+  "sha256_lf": {
+    "apitests/gdi32/LPtoDP.c": "00ddbc73d0d5976536dd9cc0bcab24acfbbabd9c0cacd7b7b31858d85d29c56b",
+    "apitests/kernel32/MultiByteToWideChar.c": "17c4069413a81c1922c525b1d22436c600c86496733dce108960bec7bcffa34a",
+    "apitests/ws2_32/broadcast.c": "25265e1dfbef53c833081839c1b85c44041ccf63db3bfd5e2c06e7a9bbfe1e41",
+    "apitests/ws2_32/getnameinfo.c": "7bbcc49ec6993263725142d901041b73f40b64949fb6ed623ec82e2227c082e2",
+    "apitests/ws2_32/getservbyport.c": "5be5c7e419567eee229a95c219110cc911cc50e292f45be4e96f11d8f41f5ae9",
+    "winetests/kernel32/locale.c": "683924932341e9610a16528f8413ccb756d41a29d879d855133418cb85b6dc6b"
+  }
+}

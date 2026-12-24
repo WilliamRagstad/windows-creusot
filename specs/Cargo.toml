@@ -23,6 +23,23 @@ resource-models = [
 ]
 all-models = ["value-models", "resource-models"]
 
+# Independent of the native runner. Each group selects only its binding modules.
+flags-foundation = ["foundation"]
+flags-globalization = ["foundation", "windows/Win32_Globalization"]
+flags-graphics = ["foundation", "windows/Win32_Graphics_Gdi"]
+flags-networking = ["foundation", "windows/Win32_Networking_WinSock"]
+flags-security = ["foundation", "windows/Win32_Security"]
+flags-storage = ["foundation", "windows/Win32_Storage_FileSystem"]
+flags-system = [
+    "foundation", "windows/Win32_System_Threading", "windows/Win32_System_Memory",
+    "windows/Win32_System_Diagnostics_Debug",
+]
+flags-ui = ["foundation", "windows/Win32_UI_Controls", "windows/Win32_UI_WindowsAndMessaging"]
+all-flags = [
+    "flags-foundation", "flags-globalization", "flags-graphics", "flags-networking",
+    "flags-security", "flags-storage", "flags-system", "flags-ui",
+]
+
 codegen = ["dep:proc-macro2", "dep:quote"]
 
 [dependencies]

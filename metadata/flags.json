@@ -1,0 +1,911 @@
+{
+  "package": "windows",
+  "version": "0.101.0",
+  "revision": "ac9f713f12ba61f08ad93636c7b5d602988b8320",
+  "schema_sha256": "3087a7fefad28664aaac1ab745b1539355aca812c3af2b8c4610f2f6f5f3c71f",
+  "methods": [
+    "contains",
+    "bitor",
+    "bitand",
+    "bitor_assign",
+    "bitand_assign",
+    "not"
+  ],
+  "types": [
+    {
+      "path": "windows::Win32::Foundation::DUPLICATE_HANDLE_OPTIONS",
+      "repr": "u32",
+      "feature": "flags-foundation"
+    },
+    {
+      "path": "windows::Win32::Foundation::GENERIC_ACCESS_RIGHTS",
+      "repr": "u32",
+      "feature": "flags-foundation"
+    },
+    {
+      "path": "windows::Win32::Foundation::HANDLE_FLAGS",
+      "repr": "u32",
+      "feature": "flags-foundation"
+    },
+    {
+      "path": "windows::Win32::Foundation::OBJECT_ATTRIBUTE_FLAGS",
+      "repr": "u32",
+      "feature": "flags-foundation"
+    },
+    {
+      "path": "windows::Win32::Globalization::COMPARE_STRING_FLAGS",
+      "repr": "u32",
+      "feature": "flags-globalization"
+    },
+    {
+      "path": "windows::Win32::Globalization::FOLD_STRING_MAP_FLAGS",
+      "repr": "u32",
+      "feature": "flags-globalization"
+    },
+    {
+      "path": "windows::Win32::Globalization::IS_TEXT_UNICODE_RESULT",
+      "repr": "u32",
+      "feature": "flags-globalization"
+    },
+    {
+      "path": "windows::Win32::Globalization::MULTI_BYTE_TO_WIDE_CHAR_FLAGS",
+      "repr": "u32",
+      "feature": "flags-globalization"
+    },
+    {
+      "path": "windows::Win32::Globalization::TIME_FORMAT_FLAGS",
+      "repr": "u32",
+      "feature": "flags-globalization"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::CDS_TYPE",
+      "repr": "u32",
+      "feature": "flags-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::DC_LAYOUT",
+      "repr": "u32",
+      "feature": "flags-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::DEVMODE_FIELD_FLAGS",
+      "repr": "u32",
+      "feature": "flags-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::DFCS_STATE",
+      "repr": "u32",
+      "feature": "flags-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::DISPLAY_DEVICE_STATE_FLAGS",
+      "repr": "u32",
+      "feature": "flags-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::DRAWEDGE_FLAGS",
+      "repr": "u32",
+      "feature": "flags-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::DRAWSTATE_FLAGS",
+      "repr": "u32",
+      "feature": "flags-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::DRAW_CAPTION_FLAGS",
+      "repr": "u32",
+      "feature": "flags-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::DRAW_EDGE_FLAGS",
+      "repr": "u32",
+      "feature": "flags-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::DRAW_TEXT_FORMAT",
+      "repr": "u32",
+      "feature": "flags-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::ENUM_DISPLAY_SETTINGS_FLAGS",
+      "repr": "u32",
+      "feature": "flags-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::ETO_OPTIONS",
+      "repr": "u32",
+      "feature": "flags-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::FONT_CLIP_PRECISION",
+      "repr": "u8",
+      "feature": "flags-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::GET_CHARACTER_PLACEMENT_FLAGS",
+      "repr": "u32",
+      "feature": "flags-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::GET_DCX_FLAGS",
+      "repr": "u32",
+      "feature": "flags-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::PEN_STYLE",
+      "repr": "i32",
+      "feature": "flags-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::REDRAW_WINDOW_FLAGS",
+      "repr": "u32",
+      "feature": "flags-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::ROP_CODE",
+      "repr": "u32",
+      "feature": "flags-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::TEXT_ALIGN_OPTIONS",
+      "repr": "u32",
+      "feature": "flags-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::TMPF_FLAGS",
+      "repr": "u8",
+      "feature": "flags-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::TTEMBED_FLAGS",
+      "repr": "u32",
+      "feature": "flags-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::TTLOAD_EMBEDDED_FONT_STATUS",
+      "repr": "u32",
+      "feature": "flags-graphics"
+    },
+    {
+      "path": "windows::Win32::Networking::WinSock::SEND_RECV_FLAGS",
+      "repr": "i32",
+      "feature": "flags-networking"
+    },
+    {
+      "path": "windows::Win32::Networking::WinSock::WSAPOLL_EVENT_FLAGS",
+      "repr": "i16",
+      "feature": "flags-networking"
+    },
+    {
+      "path": "windows::Win32::Security::ACE_FLAGS",
+      "repr": "u32",
+      "feature": "flags-security"
+    },
+    {
+      "path": "windows::Win32::Security::CLAIM_SECURITY_ATTRIBUTE_FLAGS",
+      "repr": "u32",
+      "feature": "flags-security"
+    },
+    {
+      "path": "windows::Win32::Security::CREATE_RESTRICTED_TOKEN_FLAGS",
+      "repr": "u32",
+      "feature": "flags-security"
+    },
+    {
+      "path": "windows::Win32::Security::OBJECT_SECURITY_INFORMATION",
+      "repr": "u32",
+      "feature": "flags-security"
+    },
+    {
+      "path": "windows::Win32::Security::SECURITY_AUTO_INHERIT_FLAGS",
+      "repr": "u32",
+      "feature": "flags-security"
+    },
+    {
+      "path": "windows::Win32::Security::SECURITY_DESCRIPTOR_CONTROL",
+      "repr": "u16",
+      "feature": "flags-security"
+    },
+    {
+      "path": "windows::Win32::Security::SYSTEM_AUDIT_OBJECT_ACE_FLAGS",
+      "repr": "u32",
+      "feature": "flags-security"
+    },
+    {
+      "path": "windows::Win32::Security::TOKEN_ACCESS_MASK",
+      "repr": "u32",
+      "feature": "flags-security"
+    },
+    {
+      "path": "windows::Win32::Security::TOKEN_PRIVILEGES_ATTRIBUTES",
+      "repr": "u32",
+      "feature": "flags-security"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::CLFS_FLAG",
+      "repr": "u32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::COPYFILE2_V2_FLAGS",
+      "repr": "u32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::COPYFILE_FLAGS",
+      "repr": "u32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::COPYPROGRESSROUTINE_PROGRESS",
+      "repr": "u32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::DEFINE_DOS_DEVICE_FLAGS",
+      "repr": "u32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::FILE_ACCESS_RIGHTS",
+      "repr": "u32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::FILE_FLAGS_AND_ATTRIBUTES",
+      "repr": "u32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::FILE_INFO_FLAGS_PERMISSIONS",
+      "repr": "u32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::FILE_NOTIFY_CHANGE",
+      "repr": "u32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::FILE_SHARE_MODE",
+      "repr": "u32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::FILE_WRITE_FLAGS",
+      "repr": "i32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::FIND_FIRST_EX_FLAGS",
+      "repr": "u32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::GET_FILE_VERSION_INFO_FLAGS",
+      "repr": "u32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::IORING_CREATE_ADVISORY_FLAGS",
+      "repr": "i32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::IORING_CREATE_REQUIRED_FLAGS",
+      "repr": "i32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::IORING_FEATURE_FLAGS",
+      "repr": "i32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::IORING_SQE_FLAGS",
+      "repr": "i32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::LOCK_FILE_FLAGS",
+      "repr": "u32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::LZOPENFILE_STYLE",
+      "repr": "u16",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::MOVE_FILE_FLAGS",
+      "repr": "u32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::REPLACE_FILE_FLAGS",
+      "repr": "u32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::SHARE_TYPE",
+      "repr": "u32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::SYMBOLIC_LINK_FLAGS",
+      "repr": "u32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::VER_FIND_FILE_STATUS",
+      "repr": "u32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::VER_INSTALL_FILE_STATUS",
+      "repr": "u32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::VS_FIXEDFILEINFO_FILE_FLAGS",
+      "repr": "u32",
+      "feature": "flags-storage"
+    },
+    {
+      "path": "windows::Win32::System::Diagnostics::Debug::CONTEXT_FLAGS",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Diagnostics::Debug::DBGPROP_ATTRIB_FLAGS",
+      "repr": "i32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Diagnostics::Debug::DBGPROP_INFO",
+      "repr": "i32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Diagnostics::Debug::FORMAT_MESSAGE_OPTIONS",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Diagnostics::Debug::IMAGE_DLL_CHARACTERISTICS",
+      "repr": "u16",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Diagnostics::Debug::IMAGE_FILE_CHARACTERISTICS",
+      "repr": "u16",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Diagnostics::Debug::IMAGE_FILE_CHARACTERISTICS2",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Diagnostics::Debug::IMAGE_SECTION_CHARACTERISTICS",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Diagnostics::Debug::MINIDUMP_MISC_INFO_FLAGS",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Diagnostics::Debug::MINIDUMP_TYPE",
+      "repr": "i32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Diagnostics::Debug::SYMBOL_INFO_FLAGS",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Diagnostics::Debug::SYM_LOAD_FLAGS",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Diagnostics::Debug::THREAD_ERROR_MODE",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Diagnostics::Debug::WOW64_CONTEXT_FLAGS",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Memory::FILE_MAP",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Memory::GLOBAL_ALLOC_FLAGS",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Memory::HEAP_FLAGS",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Memory::LOCAL_ALLOC_FLAGS",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Memory::PAGE_PROTECTION_FLAGS",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Memory::PAGE_TYPE",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Memory::SECTION_FLAGS",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Memory::SETPROCESSWORKINGSETSIZEEX_FLAGS",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Memory::VIRTUAL_ALLOCATION_TYPE",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Threading::CREATE_EVENT",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Threading::MACHINE_ATTRIBUTES",
+      "repr": "i32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Threading::PROCESS_ACCESS_RIGHTS",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Threading::PROCESS_CREATION_FLAGS",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Threading::PROCESS_DEP_FLAGS",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Threading::STARTUPINFOW_FLAGS",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Threading::SYNCHRONIZATION_ACCESS_RIGHTS",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Threading::THREAD_ACCESS_RIGHTS",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Threading::THREAD_CREATION_FLAGS",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::System::Threading::WORKER_THREAD_FLAGS",
+      "repr": "u32",
+      "feature": "flags-system"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::BP_PAINTPARAMS_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::COMBOBOX_EX_ITEM_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::DLG_DIR_LIST_FILE_TYPE",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::DRAW_THEME_PARENT_BACKGROUND_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::DTTOPTS_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::HDI_MASK",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::HEADER_HITTEST_INFO_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::IMAGELIST_CREATION_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::IMAGE_LIST_DRAW_STYLE",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::IMAGE_LIST_WRITE_STREAM_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::INITCOMMONCONTROLSEX_ICC",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::LIST_ITEM_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::LIST_ITEM_STATE_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::LIST_VIEW_BACKGROUND_IMAGE_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::LIST_VIEW_GROUP_ALIGN_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::LIST_VIEW_GROUP_STATE_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::LIST_VIEW_ITEM_COLUMN_FORMAT_FLAGS",
+      "repr": "i32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::LIST_VIEW_ITEM_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::LVCOLUMNW_FORMAT",
+      "repr": "i32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::LVCOLUMNW_MASK",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::LVFINDINFOW_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::LVGROUP_MASK",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::LVHITTESTINFO_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::LVTILEVIEWINFO_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::LVTILEVIEWINFO_MASK",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::MCGRIDINFO_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::MCHITTESTINFO_HIT_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::NMCUSTOMDRAW_DRAW_STATE_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::NMPGSCROLL_KEYS",
+      "repr": "u16",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::NMREBAR_MASK_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::NMTBDISPINFOW_MASK",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::NMTBHOTITEM_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::NM_TREEVIEW_ACTION",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::OPEN_THEME_DATA_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::SET_THEME_APP_PROPERTIES_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::TASKDIALOG_COMMON_BUTTON_FLAGS",
+      "repr": "i32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::TASKDIALOG_FLAGS",
+      "repr": "i32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::TA_PROPERTY_FLAG",
+      "repr": "i32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::TA_TRANSFORM_FLAG",
+      "repr": "i32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::TBBUTTONINFOW_MASK",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::TCITEMHEADERA_MASK",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::TOOLTIP_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::TVHITTESTINFO_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::TVITEM_MASK",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::ACCEL_VIRT_FLAGS",
+      "repr": "u8",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::ANIMATE_WINDOW_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::CASCADE_WINDOWS_HOW",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::CWP_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::DI_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::FLASHWINFO_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::GET_MENU_DEFAULT_ITEM_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::GUITHREADINFO_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::IMAGE_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::KBDLLHOOKSTRUCT_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::LAYERED_WINDOW_ATTRIBUTES_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::MENUINFO_MASK",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::MENUINFO_STYLE",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::MENU_ITEM_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::MENU_ITEM_MASK",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::MENU_ITEM_STATE",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::MENU_ITEM_TYPE",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::MESSAGEBOX_STYLE",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::MSG_WAIT_FOR_MULTIPLE_OBJECTS_EX_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::PEEK_MESSAGE_REMOVE_TYPE",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::QUEUE_STATUS_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::REGISTER_NOTIFICATION_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::SCROLLBAR_CONSTANTS",
+      "repr": "i32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::SCROLLINFO_MASK",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::SCROLL_WINDOW_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::SEND_MESSAGE_TIMEOUT_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::SET_WINDOW_POS_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::SYSTEM_PARAMETERS_INFO_ACTION",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::TRACK_POPUP_MENU_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::WINDOWPLACEMENT_FLAGS",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::WINDOW_EX_STYLE",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::WINDOW_STYLE",
+      "repr": "u32",
+      "feature": "flags-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::WNDCLASS_STYLES",
+      "repr": "u32",
+      "feature": "flags-ui"
+    }
+  ]
+}
