@@ -60,20 +60,20 @@ use scale_bridge as _;"""]
         module = f"domain_{domain:02d}"
         bridge.append(f'    "stress" => "{module}.rs",')
         bindings.append(f"pub mod {module} {{")
-        contracts = [f"win32_spec! {{ mod scale_bindings.system.{module} {{"]
+        contracts = [f"win32_spec! {{\n    mod scale_bindings.system.{module} {{"]
         for short_id in range(PER_DOMAIN):
             uid = 10000 + PER_DOMAIN * domain + short_id
             name = f"op_{short_id:02d}"
             bindings.append(f"pub unsafe fn {name}(x: i32) -> i32 {{ x }}")
-            contracts.append(f"""    #[requires(x@ == {uid})]
-    #[ensures(result@ == {uid})]
-    unsafe fn {name}(x: i32) -> i32;""")
+            contracts.append(f"""        #[requires(x@ == {uid})]
+        #[ensures(result@ == {uid})]
+        unsafe fn {name}(x: i32) -> i32;""")
             client.append(f"""#[ensures(result@ >= 0)]
 pub fn case_{uid}() -> i32 {{
     unsafe {{ scale_bindings::system::{module}::{name}({uid}) }}
 }}""")
         bindings.append("}")
-        contracts.append("}}")
+        contracts.append("    }\n}")
         write(root / "bridge/src" / f"{module}.rs", "\n".join(contracts))
     bindings.append("}")
     bridge.append("}")
