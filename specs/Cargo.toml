@@ -15,6 +15,13 @@ globalization = ["foundation", "windows/Win32_Globalization"]
 system-windows-programming = ["foundation", "windows/Win32_System_WindowsProgramming"]
 all-contracts = ["globalization", "system-windows-programming"]
 
+value-models = ["foundation", "windows/Win32_Globalization", "windows/Win32_System_Time", "windows/Win32_System_SystemInformation"]
+resource-models = [
+    "foundation", "windows/Win32_System_Memory", "windows/Win32_Storage_FileSystem",
+    "windows/Win32_System_Threading", "windows/Win32_System_IO", "windows/Win32_Networking_WinSock",
+]
+all-models = ["value-models", "resource-models"]
+
 codegen = ["dep:proc-macro2", "dep:quote"]
 
 [dependencies]

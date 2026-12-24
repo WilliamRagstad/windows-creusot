@@ -1,0 +1,28 @@
+[package]
+name = "win32-consumer"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Resolve as an external user. Workspace feature unification would hide mistakes.
+[workspace]
+resolver = "3"
+
+[features]
+contracts = ["dep:creusot-std"]
+unimported = ["contracts", "dep:windows-creusot"]
+verify = ["unimported"]
+models = ["verify", "windows-creusot/all-models"]
+
+[dependencies]
+windows = { version = "=0.101.0", features = ["Win32_System_WindowsProgramming"] }
+creusot-std = { version = "=0.16.0", optional = true }
+windows-creusot = { path = "../../specs", optional = true, default-features = false, features = ["system-windows-programming"] }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(creusot)"] }
+
+# cargo-creusot checks the version in default Cargo metadata before forwarding
+# --features verify. Make it visible there even with optional production deps.
+[dev-dependencies]
+creusot-std = "=0.16.0"

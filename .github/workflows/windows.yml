@@ -58,3 +58,34 @@ jobs:
             target/release/wincheck.exe
             windows.json
           if-no-files-found: error
+
+  downstream:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install Windows cross-target and tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y binutils-mingw-w64-x86-64
+          rustup toolchain install stable --profile minimal --target x86_64-pc-windows-gnu
+          rustup default stable
+      - name: Compare release code, relocations and dependencies
+        run: bash scripts/check-erasure.sh
+      - name: Fetch pinned Creusot 0.16.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: creusot-rs/creusot
+          ref: bd2a1c60706e73bbf0ab720f2399467d5d22ec8c
+          path: target/verifier
+          persist-credentials: false
+      - name: Build Creusot translator
+        working-directory: target/verifier
+        run: |
+          rustup toolchain install nightly-2026-10-26 --profile minimal --component rustc-dev,llvm-tools,rustfmt --target x86_64-pc-windows-gnu
+          CARGO_PROFILE_DEV_DEBUG=0 cargo +nightly-2026-10-26 build --locked -p cargo-creusot -p creusot-rustc
+          echo "$PWD/target/debug" >> "$GITHUB_PATH"
+      - name: Check external specifications in an independent consumer
+        run: bash scripts/check-consumer.sh

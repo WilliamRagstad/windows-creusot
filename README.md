@@ -65,7 +65,12 @@ before resolving verification features.
 | `globalization` | Encoding and locale functions |
 | `system-windows-programming` | Integer arithmetic |
 | `all-contracts` | All available function domains |
+| `value-models` | [T1 and T2 projections, predicates and status methods](docs/value-models.md) |
+| `resource-models` | [T3 and T4 memory permissions and resource histories](docs/resource-models.md) |
+| `all-models` | Both verification-only model families |
 | `codegen` | Token capture for development tools only |
+
+See the [standalone consumer](tests/consumer) and the [roadmap and coverage ledger](docs/coverage.md). In CI the [erasure check](scripts/check-erasure.sh) compares optimized Windows x64 object code and relocations with and without the spec dependency. The [Creusot check](scripts/check-consumer.sh) tests the import, both missing-dependency and missing-import controls, and downstream model use.
 
 ## Write a contract
 

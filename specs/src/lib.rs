@@ -65,3 +65,16 @@ catalog! {
     "globalization" => "windows/Win32/Globalization/conversion.rs",
     "system-windows-programming" => "windows/Win32/System/WindowsProgramming/arithmetic.rs",
 }
+
+/// Verification-only projections and resource relations over the original bindings.
+#[cfg(all(
+    windows,
+    creusot,
+    any(feature = "value-models", feature = "resource-models")
+))]
+pub mod models {
+    #[cfg(feature = "resource-models")]
+    pub mod resource;
+    #[cfg(feature = "value-models")]
+    pub mod value;
+}
