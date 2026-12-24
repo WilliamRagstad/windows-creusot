@@ -1,0 +1,4 @@
+target/
+runs/
+*.exe
+__pycache__/
