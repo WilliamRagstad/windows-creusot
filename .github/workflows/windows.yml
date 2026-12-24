@@ -1,31 +1,58 @@
 name: Windows conformance
+
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
-  conformance:
-    runs-on: windows-latest
+  portable:
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: rustup toolchain install stable --profile minimal --component rustfmt
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
       - run: rustup default stable
-      - run: python tools/generate.py --check
-      - run: cargo test --locked --manifest-path specs/Cargo.toml
-      - run: cargo test --locked
-      - run: cargo build --locked --release
-      - run: .\target\release\wincheck.exe --cases 10000 --seed 42 --out windows.json
-      - uses: actions/upload-artifact@v4
+      - run: cargo fmt --all -- --check
+      - run: cargo fetch --locked
+      - name: Validate generation and portable tests offline
+        env:
+          CARGO_NET_OFFLINE: "true"
+        run: |
+          cargo test --locked --workspace
+          cargo clippy --locked --workspace --all-targets -- -D warnings
+
+  conformance:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            build: 20348
+          - os: windows-2025
+            build: 26100
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal
+      - run: rustup default stable
+      - run: cargo test --locked --workspace
+      - run: cargo build --locked --release -p windows-creusot-test
+      - run: .\target\release\wincheck.exe --cases 10000 --seed 42 --out windows.json --expect-build ${{ matrix.build }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: wincheck-x64
+          name: wincheck-${{ matrix.os }}-x64
           path: |
             target/release/wincheck.exe
             windows.json
-          if-no-files-found: warn
+          if-no-files-found: error

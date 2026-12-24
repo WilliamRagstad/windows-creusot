@@ -1,115 +1,146 @@
 # windows-creusot
 
-Check a Windows API contract against a running system. The first example covers
-`MultiByteToWideChar` with strict UTF-8 and explicit byte lengths. The runner
-calls Microsoft's Rust binding, records the return value and the relevant
-output, and searches for disagreements with the specification.
+Write Win32 contracts once in Creusot and exercise them against Windows.
+The workspace contains two crates.
+
+| Crate | Responsibility |
+| --- | --- |
+| [windows-creusot](specs) | Owns the [external specifications](specs/src/contracts.rs) for Microsoft's Rust `windows` bindings |
+| [windows-creusot-test](runner) | Generates a property test per declaration and the `wincheck` CLI suite at build time |
+
+The only behavioral predicates are the declared `requires` and `ensures`.
+For a generated input x, call Windows only if all preconditions hold. Report
+a counterexample if any postcondition is false for the observed return value.
+This can falsify an overly strong postcondition. It cannot prove the contract,
+detect all missing guarantees or determine whether the preconditions exclude
+legitimate callers.
+
+## Run locally
+
+Use stable Rust. With a populated Cargo cache, all workspace tests run offline.
+
+```sh
+cargo fetch --locked
+cargo test --locked --offline --workspace
+cargo run --locked --release -p windows-creusot-test -- --list
+cargo run --locked --release -p windows-creusot-test -- --dry-run --cases 10000 --seed 42
+```
+
+On Linux and macOS, the generated tests exercise input selection. Portable
+compiler tests also inject artificial observations to check the monitor and
+shrinker. A dry run always reports `inputs-only` and zero native calls, even
+on Windows. There is no emulated Windows backend.
 
 ## Run on a Windows VM
 
-Use a modern x64 Windows VM. Run the prebuilt console executable in PowerShell,
-or build it with stable Rust and the Windows MSVC build tools.
+Download the artifact for your Windows version from
+[Windows conformance](https://github.com/WilliamRagstad/windows-creusot/actions/workflows/windows.yml)
+and run its `wincheck.exe` in PowerShell. A prebuilt binary needs neither
+Rust nor Creusot. To build from source with the Windows MSVC toolchain, run
+`cargo build --locked --release -p windows-creusot-test`. The executable is
+under `target\release`.
 
 ```powershell
-cargo build --locked --release
-.\target\release\wincheck.exe --seed 42 --cases 10000 --out windows.json
-.\target\release\wincheck.exe --replay examples\embedded-nul.json
+.\wincheck.exe --cases 10000 --seed 42 --out run.json
+.\wincheck.exe --api MultiByteToWideChar --seed 123 --cases 1000
+.\wincheck.exe --replay examples\query.json
 ```
 
-With a prebuilt executable in your current directory, use
-`.\wincheck.exe --seed 42 --cases 10000 --out windows.json`.
-No compiler, Creusot installation, network service or administrator access is
-needed at runtime. Output files must be new. Without `--out` the report goes
-to stdout. Exit code 0 means no disagreement was observed, 1 means a mismatch
-and 2 means the runner could not complete normally.
+Use a new filename with `--out`. Omitting it prints JSON to stdout. Exit code
+0 means the requested run completed without a disagreement, 1 means a failed
+postcondition and 2 means the runner could not complete the request.
+The first disagreement stops the suite. Proptest shrinks the case while
+preserving the first failing clause. Replay a failing report with
+`wincheck.exe --replay run.json`. Replay checks the current preconditions
+and allocation budget again. Keep the executable and report together when
+comparing releases.
 
-The runner exercises 51 fixed examples, then 10,000 seeded Proptest cases by
-default. It stops at the first discrepancy. For a generated failure, shrinking
-retains the original failing property and buffer mode. Replay the saved value
-with `wincheck.exe --replay windows.json`. A fixed failure already contains the
-concrete input. Success summaries contain the seed and counts. Keep the binary
-and lockfile for reproducibility across generator revisions.
+A [single input](examples/query.json) names the API and its arguments.
 
-Individual replay files contain a UTF-8 string and a capacity in UTF-16 code
-units. For example, `{"input":"a","capacity":null}` requests the required count.
-Windows can return 1 even though the capacity is zero. Compare with
-`{"input":"😀","capacity":1}`, a valid short-buffer call requiring two units.
-Replay reports include the observation. The report can contain the supplied
-string, so use synthetic data.
+```json
+{"api":"MultiByteToWideChar","input":{"page":65001,"flags":8,"src":[97],"dst":null}}
+```
 
-## Contract and scope
+An output argument is a capacity in UTF-16 code units. JSON `null` means
+an absent destination and `0` means a present empty slice. The runner allocates
+distinct initialized storage for each output. No pointer comes from JSON.
+The input format and report schema changed in 0.2. Use the matching executable
+for older reports. Examples are optional replay inputs and never run as
+additional test cases in the property campaign.
 
-[The reviewed rule set](tools/generate.py) emits a
-[Creusot external specification](specs/src/lib.rs) and
-[executable Rust checks](src/generated.rs) from one set of numeric comparisons.
-There is no general Pearlite interpreter. Regular Creusot builds erase
-`extern_spec!`. The property runner calls ordinary Rust checks explicitly,
-including in release builds.
+### Windows versions and evidence
 
-| Rule | When it is checked | Expected behavior |
+[CI](.github/workflows/windows.yml) runs the same seed and 10,000 cases per
+API on Windows Server 2022 and 2025 x64. The jobs use `--expect-build 20348`
+and `--expect-build 26100` respectively. A host mismatch is an error before
+any API checks. Use the same switch to pin a VM, or omit it to record another
+supported system. Each job uploads its executable and report separately.
+
+Each report includes the detected Windows version, build, revision, server
+flag, architecture, seed and predicates. `coverage[i]` corresponds to
+`ensures[i]`. A false top-level implication guard is counted as inactive.
+Check these counts before interpreting a pass. Shrink calls are reported
+separately. A passing run on a server image does not establish client
+compatibility or behavior across all Windows revisions.
+
+## What gets compiled
+
+1. [The spec crate](specs/src/lib.rs) expands `windows_contracts!(extern_spec)`
+   on Windows. The same macro is available to the test crate as a host build
+   dependency. Cargo tracks edits to it. No build step opens or scans `lib.rs`.
+2. [build.rs](runner/build.rs) captures the declaration tokens. The
+   [compiler](runner/codegen/mod.rs) uses Syn for the module tree and typed
+   signatures, and Creusot's [pearlite-syn](https://docs.rs/pearlite-syn/)
+   for every clause. A normal Cargo build erases `extern_spec!`, so both
+   consumers receive the tokens before that expansion.
+3. [Interval inference](runner/codegen/bounds.rs) intersects scalar and length
+   constraints from `requires`. Equality produces a constant strategy, for
+   example `page@ == 65001` yields `Just(65001u32)`. The generic
+   [strategies](runner/src/strategies.rs) draw slices within a 256-element
+   budget. Equal scalar parameters share a single draw and shrink together.
+   Byte generators include ASCII, multibyte UTF-8 and unrestricted byte sequences.
+   An absent output is possible only when the interval admits zero.
+4. The complete generated predicate filters candidates, including shrinks.
+   Bounds that have no feasible values fail the build. Residual constraints
+   can exhaust Proptest's rejection budget, which fails the run.
+5. The compiler emits typed inputs, native calls, guarded checks, test
+   functions and CLI registrations into Cargo's `OUT_DIR/suite.rs`. The
+   [runtime](runner/src/runtime.rs) evaluates the generated checks in release
+   builds as well as tests. Changing `ensures` never narrows the generator.
+
+The [executable subset](runner/codegen/expr.rs) covers boolean operations,
+implication, comparisons, integer views, the flags field, byte slice lengths
+and the exact optional slice capacity match used by the declarations.
+Only lengths of borrowed buffers are observed. Integer projections and
+constants must fit in `i128`. Quantifiers, ghost state, arbitrary functions,
+prophetic values and general pattern matching are currently unsupported.
+An unsupported clause stops generation. Testing a new unsafe API requires
+reviewing its path and signature in `reviewed` before allowing native calls.
+Adding a property within the subset requires only a spec edit.
+
+## Contract scope
+
+| Binding | Domain | Checked results |
 | --- | --- | --- |
-| `count.nonnegative` | Always | Return count is at least zero |
-| `write.capacity` | Positive output capacity | Return count fits the destination |
-| `utf8.units` | Successful conversion | UTF-16 units do not exceed input bytes |
-| `oracle.query` | Null or empty destination | Count agrees with Rust UTF-16 encoding |
-| `oracle.short` | Positive insufficient capacity | Zero and ERROR_INSUFFICIENT_BUFFER (122) |
-| `oracle.written` | Sufficient capacity | Count matches the expected length |
-| `oracle.contents` | Successful write with sufficient capacity | Output prefix matches Rust's UTF-16 sequence |
+| [MultiByteToWideChar](https://learn.microsoft.com/en-us/windows/win32/api/stringapiset/nf-stringapiset-multibytetowidechar) | Explicit nonempty byte slice, CP_UTF8, MB_ERR_INVALID_CHARS | Nonnegative count, positive capacity bounds the result, successful count fits the input byte length |
+| [LCIDToLocaleName](https://learn.microsoft.com/en-us/windows/win32/api/winnls/nf-winnls-lcidtolocalename) | LOCALE_USER_DEFAULT, zero flags | Nonnegative count bounded by LOCALE_NAME_MAX_LENGTH and by positive capacity |
+| [MulDiv](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-muldiv) | Signed input between −1,000,000 and 1,000,000, equal multiplier and divisor in 1–65,535 | Exact identity, including negative values |
 
-Only the first three are generated postconditions. The other four independently
-test the restricted input domain. A disagreement can be caused by a bad contract,
-the adapter, the oracle, or a platform difference. A passing run provides
-empirical evidence for that build. It cannot certify the OS or prove an
-unbounded contract.
+The two buffer contracts permit zero on failure. They say nothing about last-error
+codes, buffer contents or exactly which inputs must succeed. In particular,
+a binding that always returned zero would satisfy the buffer clauses and fail the identity test on nonzero inputs. Stronger
+claims belong in the specifications and may require extending the executable
+subset. Running a Creusot proof for a downstream caller is a separate step.
 
-The [adapter](src/native.rs) supplies CP_UTF8 (65001) and MB_ERR_INVALID_CHARS
-(8) and uses distinct, live slices. The runner uses 1–256 Unicode scalar values,
-up to 1,024 UTF-8 bytes and 0–1,024 output units. It includes embedded NULs,
-combining marks, non-BMP characters, both query forms, short buffers, exact fits
-and spare capacity. It never generates arbitrary pointers. It reads the thread's
-last error only on a zero result. The tail of a buffer and the contents of a
-failed write carry no semantic guarantee. All buffers start initialized, so
-these tests cannot establish an uninitialized-memory or ownership claim.
+The first contract draws on the
+[SDK SAL declaration](https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/stringapiset.h#L118-L130),
+[ReactOS tests](https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/apitests/kernel32/MultiByteToWideChar.c#L41-L52)
+and Microsoft Learn. They inform the specification without adding independent
+assertions to the runner. [theory.toml](theory.toml) selects just the contract
+source. Building, testing and running CI never submits it to an index.
 
-The external contract has a wider domain than this sample. In particular,
-nonempty byte slices can contain invalid UTF-8 and can be much larger than the
-runner's bound. Negative-length C string mode is absent from the Rust slice
-projection. The runner records activation and inactivity per clause to expose
-vacuous checks. Shrinking calls appear under `reduction`, separate from
-`coverage`. The report identifies the rule set, binding, architecture, backend
-and OS build. Capture the VM image and patch level alongside it.
-
-## Develop and check the generator
-
-Use stable Rust with rustfmt and Python 3.10 or later. Commit both generated
-sources and both lockfiles.
-
-```sh
-python3 tools/generate.py --check
-cargo test --locked
-cargo test --locked --manifest-path specs/Cargo.toml
-cargo run --release --locked -- --self-test --cases 10000 --seed 42
-```
-
-Remove `--check` to regenerate. The portable self-test uses a scalar-arithmetic
-model. It exercises data generation, checking, shrinking and replay without
-calling Windows. The tests inject false observations into each check and a
-deliberately wrong size-query implementation into the shrinker. The specs tests
-parse all clauses using Pearlite 0.16 and check the Rust signature on Windows.
-A full Creusot proof of a downstream caller remains separate work.
-
-## Sources and TFE
-
-The scope was derived from [TFE's SAL record](https://theories-for-everything.dotched.chatgpt.site/#/browse?q=lang%3Asal%20name%3AMultiByteToWideChar)
-(`src/96e17ba300e13ed9/9053f9c209f0f946`),
-[the pinned SDK declaration](https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/stringapiset.h#L118-L130),
-[Microsoft's documented query and write modes](https://learn.microsoft.com/en-us/windows/win32/api/stringapiset/nf-stringapiset-multibytetowidechar)
-and the [ReactOS cases](https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/apitests/kernel32/MultiByteToWideChar.c#L41-L52).
-The reviewed numeric rules use the documented write semantics and encoding
-lengths. The SAL initialization guard alone cannot establish the count bound.
-Test expectations never become axioms automatically.
-
-[theory.toml](theory.toml) selects the checked-in specification only. TFE can
-index it without building any code. Search a published index with
-`repo:WilliamRagstad/windows-creusot lang:creusot name:MultiByteToWideChar`.
-Native reports remain separate from the searchable specification.
+Implementation references include the
+[Creusot external spec macro](https://doc.creusot.rs/creusot_std/macros/macro.extern_spec.html),
+[ordinary Cargo expansion](https://github.com/creusot-rs/creusot/blob/v0.16.0/creusot-std-proc/src/dummy.rs#L101-L103),
+[Cargo build scripts](https://doc.rust-lang.org/cargo/reference/build-scripts.html)
+and [Proptest strategies](https://docs.rs/proptest/latest/proptest/strategy/trait.Strategy.html).

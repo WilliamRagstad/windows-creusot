@@ -1,1 +1,1 @@
-{"input":"a\u0000😀","capacity":4}
+{"api":"MultiByteToWideChar","input":{"page":65001,"flags":8,"src":[97,0,240,159,152,128],"dst":4}}

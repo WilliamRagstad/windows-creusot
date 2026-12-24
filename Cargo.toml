@@ -1,18 +1,19 @@
-[package]
-name = "wincheck"
-version = "0.1.0"
+[workspace]
+members = ["specs", "runner"]
+resolver = "3"
+
+[workspace.package]
+version = "0.2.0"
 edition = "2024"
 publish = false
-description = "Conformance checks for a restricted Win32 contract"
 
-[dependencies]
-proptest = {version = "1.11", default-features = false, features = ["std"]}
-serde = {version="1", features=["derive"]}
-serde_json = "1"
-
-[target.'cfg(windows)'.dependencies]
-windows = {version = "=0.101.0", features=["Win32_Globalization", "Win32_Foundation"]}
-windows-version = "=0.101.0"
+[workspace.dependencies]
+windows = { version = "=0.101.0", features = ["Win32_Globalization", "Win32_Foundation", "Win32_System_WindowsProgramming"] }
+windows-creusot = { path = "specs" }
+pearlite-syn = "=0.16.0"
+syn = { version = "2", features = ["full", "extra-traits"] }
+quote = "1"
+proc-macro2 = "1"
 
 [profile.release]
 strip = true

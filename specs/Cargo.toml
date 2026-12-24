@@ -1,13 +1,10 @@
 [package]
-name = "creusot-windows-specs"
-version = "0.1.0"
-edition = "2024"
-publish = false
+name = "windows-creusot"
+description = "External Creusot contracts for Win32 Rust bindings"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
 
-[dependencies]
+[target.'cfg(windows)'.dependencies]
 creusot-std = "=0.16.0"
-windows = {version = "=0.101.0", features = ["Win32_Globalization", "Win32_Foundation"]}
-
-[dev-dependencies]
-pearlite-syn = "=0.16.0"
-syn = { version = "2", features = ["full"] }
+windows.workspace = true
