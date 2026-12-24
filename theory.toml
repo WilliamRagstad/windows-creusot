@@ -1,0 +1,5 @@
+version = 1
+
+[index]
+languages = ["creusot"]
+files = ["specs/src/lib.rs"]

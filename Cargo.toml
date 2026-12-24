@@ -1,0 +1,18 @@
+[package]
+name = "wincheck"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Conformance checks for a restricted Win32 contract"
+
+[dependencies]
+proptest = {version = "1.11", default-features = false, features = ["std"]}
+serde = {version="1", features=["derive"]}
+serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows = {version = "=0.101.0", features=["Win32_Globalization", "Win32_Foundation"]}
+windows-version = "=0.101.0"
+
+[profile.release]
+strip = true

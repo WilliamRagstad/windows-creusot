@@ -1,0 +1,31 @@
+name: Windows conformance
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  conformance:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --component rustfmt
+      - run: rustup default stable
+      - run: python tools/generate.py --check
+      - run: cargo test --locked --manifest-path specs/Cargo.toml
+      - run: cargo test --locked
+      - run: cargo build --locked --release
+      - run: .\target\release\wincheck.exe --cases 10000 --seed 42 --out windows.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wincheck-x64
+          path: |
+            target/release/wincheck.exe
+            windows.json
+          if-no-files-found: warn
