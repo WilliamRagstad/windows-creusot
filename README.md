@@ -6,9 +6,9 @@ The workspace contains two crates.
 | Crate | Responsibility |
 | --- | --- |
 | [windows-creusot](specs) | Owns the [external specifications](specs/src/windows/Win32) for Microsoft's Rust `windows` bindings |
-| [windows-creusot-test](runner) | Generates a property test per declaration and the `wincheck` CLI suite at build time |
+| [windows-creusot-test](runner) | Generates a property test per executable free function and the `wincheck` CLI suite at build time |
 
-The only behavioral predicates are the declared `requires` and `ensures`.
+The runner’s only behavioral predicates are the declared `requires` and `ensures`.
 For a generated input x, call Windows only if all preconditions hold. Report
 a counterexample if any postcondition is false for the observed return value.
 This can falsify an overly strong postcondition. It cannot prove the contract,
@@ -64,6 +64,7 @@ before resolving verification features.
 | `foundation` | Common Windows types |
 | `globalization` | Encoding and locale functions |
 | `system-windows-programming` | Integer arithmetic |
+| `networking-winsock` | Host and network byte order conversions |
 | `all-contracts` | All available function domains |
 | `value-models` | [T1 and T2 projections, predicates and status methods](docs/value-models.md) |
 | `resource-models` | [T3 and T4 memory permissions and resource histories](docs/resource-models.md) |
@@ -80,19 +81,22 @@ expands the dotted path to native nested modules inside `extern_spec!`.
 
 ```rust
 win32_spec! { mod windows.Win32.System.WindowsProgramming {
-    #[requires(number@ >= -1000000 && number@ <= 1000000)]
-    #[requires(numerator@ >= 1 && numerator@ <= 65535)]
-    #[requires(denominator@ == numerator@)]
-    #[ensures(result@ == number@)]
+    /// A zero divisor and exact scaling cases. Other ratios remain unconstrained.
+    #[ensures(denominator@ == 0 ==> result@ == -1)]
+    #[ensures(numerator@ == 0 && denominator@ > 0 ==> result@ == 0)]
+    #[ensures(number@ >= -1000000 && number@ <= 1000000
+        && numerator@ >= 1 && numerator@ <= 65535
+        && denominator@ == numerator@ ==> result@ == number@)]
     unsafe fn MulDiv(number: i32, numerator: i32, denominator: i32) -> i32;
 }}
 ```
 
-The equality in `requires` makes the generator draw a single positive value
-for both factors and shrink them together. The `ensures` clause checks the
-Windows result against the original number. Add new declarations inside the
-existing block, under the same module path as the Rust binding. Changes to
-supported clauses take effect on the next Cargo build.
+All inputs to this declaration are permitted. The runner samples both
+the full domain and feasible input guards from implications. For the
+identity case it draws one positive factor for both multiplier and divisor
+and shrinks them together. A guard guides sampling without adding a caller
+obligation. Add declarations inside a block under the same module path
+as the binding. Supported changes take effect on the next Cargo build.
 
 ## Run locally
 
@@ -101,6 +105,8 @@ Use stable Rust. With a populated Cargo cache, all workspace tests run offline.
 ```sh
 cargo fetch --locked
 cargo test --locked --offline --workspace
+python3 scripts/check-bindings.py --inventory --runner
+python3 -B -m unittest discover -s scripts -p 'test_*.py'
 cargo run --locked --release -p windows-creusot-test -- --list
 cargo run --locked --release -p windows-creusot-test -- --dry-run --cases 10000 --seed 42
 ```
@@ -116,7 +122,7 @@ With Creusot 0.16.0 and the Windows GNU target installed for its pinned
 nightly, run the translation step on a Linux host.
 
 ```sh
-cargo +nightly-2026-10-26 creusot --only coma -p windows-creusot -- --target x86_64-pc-windows-gnu --locked --features all-contracts
+cargo +nightly-2026-10-26 creusot --only coma -p windows-creusot -- --target x86_64-pc-windows-gnu --locked --features all-contracts,all-models
 ```
 
 The explicit target activates the Windows declarations. This exercises the
@@ -135,8 +141,14 @@ under `target\release`.
 ```powershell
 .\wincheck.exe --cases 10000 --seed 42 --out run.json
 .\wincheck.exe --api MultiByteToWideChar --seed 123 --cases 1000
+.\wincheck.exe --shard 1/2 --seed 42 --cases 1000
 .\wincheck.exe --replay examples\query.json
 ```
+
+Use `--list` to see fully qualified Rust paths. Short names work when
+unambiguous. `--shard N/M` assigns each complete path to one deterministic
+partition numbered 1 through M. Use this with `--list` to plan jobs.
+A run of an empty partition is an error.
 
 Use a new filename with `--out`. Omitting it prints JSON to stdout. Exit code
 0 means the requested run completed without a disagreement, 1 means a failed
@@ -169,7 +181,7 @@ any API checks. Use the same switch to pin a VM, or omit it to record another
 supported system. Each job uploads its executable and report separately.
 
 Each report includes the detected Windows version, build, revision, server
-flag, architecture, seed and predicates. `coverage[i]` corresponds to
+flag, architecture, seed, API path, signature and predicates. `coverage[i]` corresponds to
 `ensures[i]`. A false top-level implication guard is counted as inactive.
 Check these counts before interpreting a pass. Shrink calls are reported
 separately. A passing run on a server image does not establish client
@@ -203,13 +215,13 @@ compatibility or behavior across all Windows revisions.
 5. The compiler emits typed inputs, native calls, guarded checks, test
    functions and CLI registrations into Cargo's `OUT_DIR/suite.rs`. The
    [runtime](runner/src/runtime.rs) evaluates the generated checks in release
-   builds as well as tests. Changing `ensures` never narrows the generator.
+   builds as well as tests. Input guards in `ensures` can bias sampling. Only `requires` limits admissible calls.
 
 The [executable subset](runner/codegen/expr.rs) covers boolean operations,
-implication, comparisons, integer views, the flags field, byte slice lengths
+implication, comparisons, bounded integer arithmetic, integer views, the flags field, byte slice lengths
 and the exact optional slice capacity match used by the declarations.
 Only lengths of borrowed buffers are observed. Integer projections and
-constants must fit in `i128`. Quantifiers, ghost state, arbitrary functions,
+constants and intermediate computations must fit in `i128`. Division and remainder require a nonnegative dividend and a positive divisor. Quantifiers, ghost state, arbitrary functions,
 prophetic values and general pattern matching are currently unsupported.
 An unsupported clause stops generation. Testing a new unsafe API requires
 reviewing its path and signature in `reviewed` before allowing native calls.
@@ -221,13 +233,20 @@ Adding a property within the subset requires only a spec edit.
 | --- | --- | --- |
 | [MultiByteToWideChar](https://learn.microsoft.com/en-us/windows/win32/api/stringapiset/nf-stringapiset-multibytetowidechar) | Explicit nonempty byte slice, CP_UTF8, MB_ERR_INVALID_CHARS | Nonnegative count, positive capacity bounds the result, successful count fits the input byte length |
 | [LCIDToLocaleName](https://learn.microsoft.com/en-us/windows/win32/api/winnls/nf-winnls-lcidtolocalename) | LOCALE_USER_DEFAULT, zero flags | Nonnegative count bounded by LOCALE_NAME_MAX_LENGTH and by positive capacity |
-| [MulDiv](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-muldiv) | Signed input between −1,000,000 and 1,000,000, equal multiplier and divisor in 1–65,535 | Exact identity, including negative values |
+| [MulDiv](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-muldiv) | All `i32` triples | Zero divisor returns −1, zero multiplier with positive divisor returns zero, exact identity for numbers in ±1,000,000 and equal factors in 1–65,535 |
+| [htons](https://learn.microsoft.com/en-us/windows/win32/api/winsock/nf-winsock-htons) and [ntohs](https://learn.microsoft.com/en-us/windows/win32/api/winsock/nf-winsock-ntohs) | All `u16` | Exact two-byte reversal |
+| [htonl](https://learn.microsoft.com/en-us/windows/win32/api/winsock/nf-winsock-htonl) and [ntohl](https://learn.microsoft.com/en-us/windows/win32/api/winsock/nf-winsock-ntohl) | All `u32` | Exact four-byte reversal |
 
 The two buffer contracts permit zero on failure. They say nothing about last-error
 codes, buffer contents or exactly which inputs must succeed. In particular,
 a binding that always returned zero would satisfy the buffer clauses and fail the identity test on nonzero inputs. Stronger
 claims belong in the specifications and may require extending the executable
 subset. Running a Creusot proof for a downstream caller is a separate step.
+
+The [binding inventory](docs/bindings.md) tracks paths, features and signatures
+for every native call. The [SAL extractor](docs/sal.md) records review candidates
+from pinned SDK headers. The [synthetic capacity check](docs/scale.md) checks
+cross-crate transport independently of real Windows coverage.
 
 The first contract draws on the
 [SDK SAL declaration](https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/stringapiset.h#L118-L130),

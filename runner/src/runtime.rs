@@ -8,6 +8,7 @@ use std::cell::RefCell;
 use std::fmt::Debug;
 
 pub trait Contract: Serialize + DeserializeOwned + Debug + Clone + 'static {
+    const SIGNATURE: &'static str;
     const NAME: &'static str;
     const REQUIRES: &'static [&'static str];
     const ENSURES: &'static [&'static str];
@@ -15,9 +16,9 @@ pub trait Contract: Serialize + DeserializeOwned + Debug + Clone + 'static {
     fn in_budget(&self) -> bool;
     fn requires(&self) -> Vec<bool>;
     // None means a top-level implication's guard was false.
-    fn ensures(&self, result: i32) -> Vec<Option<bool>>;
+    fn ensures(&self, result: i64) -> Vec<Option<bool>>;
     #[cfg(windows)]
-    fn invoke(&self) -> i32;
+    fn invoke(&self) -> i64;
 
     fn accepts(&self) -> bool {
         self.in_budget() && self.requires().into_iter().all(|v| v)
@@ -46,13 +47,14 @@ struct Coverage {
 #[derive(Serialize)]
 struct Observation {
     input: Value,
-    result: i32,
+    result: i64,
     failed: Vec<&'static str>,
 }
 
 #[derive(Serialize)]
 pub struct Report {
     api: &'static str,
+    signature: &'static str,
     requires: &'static [&'static str],
     ensures: &'static [&'static str],
     accepted: u64,
@@ -64,7 +66,7 @@ pub struct Report {
     #[serde(skip_serializing_if = "Option::is_none")]
     reduced: Option<Observation>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    replay_result: Option<i32>,
+    replay_result: Option<i64>,
 }
 
 impl Report {
@@ -75,7 +77,7 @@ impl Report {
     fn evaluate<C: Contract>(
         &mut self,
         case: &C,
-        observe: Option<fn(&C) -> i32>,
+        observe: Option<fn(&C) -> i64>,
         replay: bool,
     ) -> Result<(), TestCaseError> {
         if !case.accepts() {
@@ -140,7 +142,7 @@ impl Report {
 }
 
 fn run<C: Contract>(options: &Options, replay: Option<Value>) -> Result<Report, String> {
-    let backend: Option<fn(&C) -> i32> = if options.dry_run {
+    let backend: Option<fn(&C) -> i64> = if options.dry_run {
         None
     } else {
         #[cfg(windows)]
@@ -158,10 +160,11 @@ fn run<C: Contract>(options: &Options, replay: Option<Value>) -> Result<Report, 
 fn exercise<C: Contract>(
     options: &Options,
     replay: Option<Value>,
-    backend: Option<fn(&C) -> i32>,
+    backend: Option<fn(&C) -> i64>,
 ) -> Result<Report, String> {
     let mut report = Report {
         api: C::NAME,
+        signature: C::SIGNATURE,
         requires: C::REQUIRES,
         ensures: C::ENSURES,
         accepted: 0,
@@ -260,9 +263,9 @@ mod tests {
     #[test]
     fn injected_violation_shrinks_and_replays_the_same_clause() {
         // Test the monitor using an impossible count, with no Windows call.
-        fn faulty(input: &MultiByteToWideChar) -> i32 {
+        fn faulty(input: &MultiByteToWideChar) -> i64 {
             assert!(input.accepts());
-            input.src.len() as i32 + 1
+            input.src.len() as i64 + 1
         }
         let report = exercise(&options(), None, Some(faulty)).unwrap();
         assert_eq!(report.calls, 1);
@@ -282,7 +285,7 @@ mod tests {
 
     #[test]
     fn replay_cannot_bypass_requires_or_allocation_bounds() {
-        fn unreachable_backend(_: &MultiByteToWideChar) -> i32 {
+        fn unreachable_backend(_: &MultiByteToWideChar) -> i64 {
             panic!("must never observe out-of-domain input")
         }
         let valid = parse_replay(include_bytes!("../../examples/query.json")).unwrap();
@@ -341,5 +344,38 @@ mod tests {
                 .iter()
                 .all(|c| c.active == 0 && c.inactive == 0)
         );
+    }
+
+    #[test]
+    fn guarded_sampling_preserves_general_cases_and_targets_rare_guards() {
+        use crate::generated::MulDiv;
+        use proptest::strategy::{Strategy, ValueTree};
+        let mut runner = TestRunner::deterministic();
+        let strategy = MulDiv::strategy();
+        let mut activation = vec![0; MulDiv::ENSURES.len()];
+        let mut general = 0;
+        for _ in 0..512 {
+            let input = strategy.new_tree(&mut runner).unwrap().current();
+            assert!(input.accepts());
+            let effects = input.ensures(0);
+            general += usize::from(effects.iter().all(Option::is_none));
+            for (counter, outcome) in activation.iter_mut().zip(effects) {
+                *counter += usize::from(outcome.is_some());
+            }
+        }
+        assert!(general > 0 && activation.iter().all(|n| *n > 0));
+    }
+
+    #[test]
+    fn unsigned_results_use_the_full_domain_and_do_not_truncate() {
+        use crate::generated::{htonl, ntohs};
+        let hi = htonl { n: 255 };
+        assert_eq!(hi.ensures(0xff00_0000), [Some(true)]);
+        assert_eq!(hi.ensures(-16777216), [Some(false)]);
+        for n in 0..=u16::MAX {
+            let observed = i64::from(n.swap_bytes());
+            assert_eq!(ntohs { n }.ensures(observed), [Some(true)]);
+            assert_eq!(ntohs { n }.ensures(observed ^ 1), [Some(false)]);
+        }
     }
 }

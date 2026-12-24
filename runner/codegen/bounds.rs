@@ -16,6 +16,7 @@ pub fn infer(env: &BTreeMap<String, Kind>, requires: &[Term]) -> Result<Bounds> 
     let mut bounds = Bounds::new();
     for (name, kind) in env {
         let domain = match kind {
+            Kind::U16 => (0, i128::from(u16::MAX)),
             Kind::U32 | Kind::Flags => (0, i128::from(u32::MAX)),
             Kind::I32 => (i128::from(i32::MIN), i128::from(i32::MAX)),
             Kind::Bytes | Kind::Output => (0, MAX_ELEMENTS as i128),
@@ -62,7 +63,8 @@ fn merge(
     let (Some(x), Some(y)) = (projection(&b.left), projection(&b.right)) else {
         return Ok(());
     };
-    if !matches!(env.get(&x), Some(Kind::I32 | Kind::U32)) || env.get(&x) != env.get(&y) {
+    if !matches!(env.get(&x), Some(Kind::I32 | Kind::U32 | Kind::U16)) || env.get(&x) != env.get(&y)
+    {
         return Ok(());
     }
     let (a, b) = (groups[&x].clone(), groups[&y].clone());

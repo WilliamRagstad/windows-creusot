@@ -3,17 +3,51 @@ use std::collections::HashSet;
 use std::env::consts::{ARCH, OS};
 
 pub const HELP: &str = "\
-wincheck [--api NAME] [--seed N] [--cases N] [OPTIONS]
+wincheck [--api NAME | --shard N/M] [--seed N] [--cases N] [OPTIONS]
 wincheck --replay FILE [OPTIONS]
-wincheck --list
+wincheck --list [--shard N/M]
 
 By default, run 10000 cases per contract on Windows with seed 42.
-Use --api to select one contract or --list to print the available names.
+Use --list to print qualified API paths. Short names must be unique.
+Use --shard N/M to run or list one of M path partitions, numbered from 1.
 
 Options for generated and replayed inputs
   --dry-run          Check inputs and requires only. Skip native calls and ensures.
   --expect-build N   Require this Windows build number, ignoring the revision.
   --out FILE         Write the JSON report to a new file.";
+
+#[derive(Clone, Copy, Debug, serde::Serialize)]
+pub struct Shard {
+    index: u32,
+    total: u32,
+}
+
+impl Shard {
+    fn parse(value: &str) -> Result<Self, String> {
+        let invalid = "expected --shard N/M with 1 <= N <= M";
+        let part = |s: &str| {
+            if !s.bytes().all(|b| b.is_ascii_digit()) {
+                return Err(invalid);
+            }
+            s.parse::<u32>().map_err(|_| invalid)
+        };
+        let (index, total) = value.split_once('/').ok_or(invalid)?;
+        let (index, total) = (part(index)?, part(total)?);
+        if index == 0 || index > total {
+            return Err(invalid.into());
+        }
+        Ok(Self { index, total })
+    }
+
+    pub fn contains(self, path: &str) -> bool {
+        // FNV-1a 64 over UTF-8 keeps partitions stable across hosts,
+        // Rust toolchains and changes to registration order.
+        let hash = path.bytes().fold(0xcbf29ce484222325_u64, |h, byte| {
+            (h ^ u64::from(byte)).wrapping_mul(0x100000001b3)
+        });
+        1 + hash % u64::from(self.total) == u64::from(self.index)
+    }
+}
 
 #[derive(Debug)]
 pub struct Options {
@@ -22,6 +56,7 @@ pub struct Options {
     pub out: Option<String>,
     pub replay: Option<String>,
     pub api: Option<String>,
+    pub shard: Option<Shard>,
     pub expect_build: Option<u32>,
     pub dry_run: bool,
     pub list: bool,
@@ -35,6 +70,7 @@ impl Options {
             out: None,
             replay: None,
             api: None,
+            shard: None,
             expect_build: None,
             dry_run: false,
             list: false,
@@ -60,6 +96,7 @@ impl Options {
                 "--out" => options.out = Some(value()?),
                 "--replay" => options.replay = Some(value()?),
                 "--api" => options.api = Some(value()?),
+                "--shard" => options.shard = Some(Shard::parse(&value()?)?),
                 "--expect-build" => {
                     options.expect_build =
                         Some(value()?.parse().map_err(|_| "invalid --expect-build")?);
@@ -70,8 +107,11 @@ impl Options {
             }
             seen.insert(flag);
         }
-        if options.list && seen.len() != 1 {
-            return Err("use --list on its own".into());
+        if options.list && seen.len() != 1 + usize::from(options.shard.is_some()) {
+            return Err("only --shard can be combined with --list".into());
+        }
+        if options.shard.is_some() && (options.api.is_some() || options.replay.is_some()) {
+            return Err("--shard cannot be combined with --api or --replay".into());
         }
         if options.replay.is_some()
             && (seen.contains("--seed") || seen.contains("--cases") || options.api.is_some())
@@ -174,6 +214,56 @@ mod tests {
         ] {
             assert!(parse(args).is_err(), "{args:?}");
         }
+    }
+
+    #[test]
+    fn shard_syntax_and_conflicts() {
+        for value in [
+            "",
+            "/",
+            "1",
+            "1/",
+            "/1",
+            "+1/2",
+            "0/1",
+            "2/1",
+            "1/0",
+            "1/2/3",
+            "1/4294967296",
+            "1/-1",
+            " 1/2",
+        ] {
+            assert!(parse(&["--shard", value]).is_err(), "{value}");
+        }
+        for args in [
+            ["--shard", "1/2", "--api", "A"],
+            ["--replay", "a.json", "--shard", "1/2"],
+            ["--shard", "1/2", "--shard", "2/2"],
+        ] {
+            assert!(parse(&args).is_err());
+        }
+        let options = parse(&["--list", "--shard", "2/3"]).unwrap();
+        assert_eq!(json!(options.shard), json!({"index":2,"total":3}));
+    }
+
+    #[test]
+    fn partition_is_total_disjoint_and_reproducible() {
+        let shards = (1..=13)
+            .map(|index| Shard { index, total: 13 })
+            .collect::<Vec<_>>();
+        let mut counts = [0; 13];
+        for i in 0..1000 {
+            let path = format!("windows::Win32::Group{}::Api{}", i / 100, i % 100);
+            let owners = shards
+                .iter()
+                .filter(|s| s.contains(&path))
+                .collect::<Vec<_>>();
+            assert_eq!(owners.len(), 1);
+            counts[owners[0].index as usize - 1] += 1;
+        }
+        assert!(counts.into_iter().all(|n| n > 0));
+        // FNV-1a 64 test vector for 'a' = af63dc4c8601ec8c.
+        assert!(Shard::parse("13/16").unwrap().contains("a"));
     }
 
     #[cfg(not(windows))]

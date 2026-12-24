@@ -44,18 +44,38 @@ impl Declarations {
 pub fn compile(tokens: TokenStream) -> Result<TokenStream> {
     let Declarations(items) = syn::parse2(tokens)?;
     let mut names = BTreeSet::new();
+    let mut counts = BTreeMap::new();
+    for (_, item) in &items {
+        *counts.entry(item.sig.ident.to_string()).or_insert(0usize) += 1;
+    }
     let mut definitions = Vec::new();
     let mut registrations = Vec::new();
-    for (path, item) in items {
-        let name = &item.sig.ident;
-        if !names.insert(name.to_string()) {
-            return Err(Error::new_spanned(name, "duplicate contract name"));
+    for (index, (path, item)) in items.into_iter().enumerate() {
+        let api = &item.sig.ident;
+        let qualified = path
+            .iter()
+            .chain([api])
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join("::");
+        if !names.insert(qualified.clone()) {
+            return Err(Error::new_spanned(
+                api,
+                "duplicate contract name at same path",
+            ));
         }
+        // Keep Rust identifiers private to the generator. CLI selection and
+        // witness identity always use the full path, even for unique names.
+        let symbol = if counts[&api.to_string()] == 1 && !api.to_string().starts_with("__wc") {
+            api.clone()
+        } else {
+            format_ident!("__wc{index}")
+        };
         definitions.push(
-            compile_item(&path, &item)
-                .map_err(|e| Error::new_spanned(name, format!("{name}: {e}")))?,
+            compile_item(&path, &item, &symbol, &qualified)
+                .map_err(|e| Error::new_spanned(api, format!("{qualified}: {e}")))?,
         );
-        registrations.push(quote!(crate::runtime::descriptor::<#name>()));
+        registrations.push(quote!(crate::runtime::descriptor::<#symbol>()));
     }
     Ok(quote! {
         use proptest::strategy::{BoxedStrategy, Just, Strategy};
@@ -69,8 +89,18 @@ pub fn compile(tokens: TokenStream) -> Result<TokenStream> {
 
 // Only these bindings have been reviewed for calls from safe, owned inputs.
 // This list contains no expected values or precondition constants.
-fn reviewed(path: &[Ident], name: &Ident, kinds: &[Kind]) -> bool {
+fn reviewed(path: &[Ident], name: &Ident, kinds: &[Kind], result: Kind) -> bool {
     use Kind::*;
+    if matches!(path, [a,b,c,d] if a == "windows" && b == "Win32" && c == "Networking" && d == "WinSock")
+    {
+        return matches!(
+            (name.to_string().as_str(), kinds, result),
+            ("htons" | "ntohs", [U16], U16) | ("htonl" | "ntohl", [U32], U32)
+        );
+    }
+    if result != I32 {
+        return false;
+    }
     if matches!(path, [a,b,c,d] if a == "windows" && b == "Win32" && c == "System" && d == "WindowsProgramming")
     {
         return name == "MulDiv" && kinds == [I32, I32, I32];
@@ -100,7 +130,8 @@ impl Param {
         if !p.attrs.is_empty() || *p.pat != parse_quote!(#id) || id == "result" {
             return Err(Error::new_spanned(arg, "invalid parameter binding"));
         }
-        let types: [(Type, Kind); 5] = [
+        let types: [(Type, Kind); 6] = [
+            (parse_quote!(u16), Kind::U16),
             (parse_quote!(u32), Kind::U32),
             (parse_quote!(i32), Kind::I32),
             (parse_quote!(MULTI_BYTE_TO_WIDE_CHAR_FLAGS), Kind::Flags),
@@ -123,6 +154,7 @@ impl Param {
             }
         }
         match self.kind {
+            Kind::U16 => scalar(lo as u16, hi as u16),
             Kind::U32 | Kind::Flags => scalar(lo as u32, hi as u32),
             Kind::I32 => scalar(lo as i32, hi as i32),
             Kind::Bytes | Kind::Output => {
@@ -138,9 +170,43 @@ impl Param {
     }
 }
 
-fn compile_item(path: &[Ident], item: &ForeignItemFn) -> Result<TokenStream> {
+// Infer a product strategy from a conjunction. Only an unguarded requires
+// can restrict the entire campaign. Input-only implication guards may add
+// targeted draws, while the general strategy always remains reachable.
+fn product(params: &[Param], env: &BTreeMap<String, Kind>, terms: &[Term]) -> Result<TokenStream> {
+    let mut limits = bounds::infer(env, terms)?;
+    let aliases = bounds::unify(env, terms, &mut limits)?;
+    let mut generators = Vec::new();
+    let mut draws = Vec::new();
+    let mut init = Vec::new();
+    for p in params {
+        let id = &p.id;
+        if let Some(source) = aliases.get(&id.to_string()) {
+            let from: Ident = syn::parse_str(source)?;
+            init.push(quote!(#id: #from));
+        } else {
+            generators.push(p.strategy(limits[&id.to_string()]));
+            draws.push(id);
+            init.push(quote!(#id));
+        }
+    }
+    Ok(quote!((#(#generators,)*).prop_map(|(#(#draws,)*)| Self { #(#init),* })))
+}
+
+fn compile_item(
+    path: &[Ident],
+    item: &ForeignItemFn,
+    name: &Ident,
+    qualified: &str,
+) -> Result<TokenStream> {
     let sig = &item.sig;
-    let name = &sig.ident;
+    let api = &sig.ident;
+    let (result_kind, return_type) = match &sig.output {
+        ReturnType::Type(_, t) if **t == parse_quote!(i32) => (Kind::I32, t),
+        ReturnType::Type(_, t) if **t == parse_quote!(u32) => (Kind::U32, t),
+        ReturnType::Type(_, t) if **t == parse_quote!(u16) => (Kind::U16, t),
+        _ => return Err(Error::new_spanned(sig, "unsupported result type")),
+    };
     if sig.unsafety.is_none()
         || sig.abi.is_some()
         || sig.constness.is_some()
@@ -148,9 +214,8 @@ fn compile_item(path: &[Ident], item: &ForeignItemFn) -> Result<TokenStream> {
         || sig.generics != syn::Generics::default()
         || sig.variadic.is_some()
         || item.vis != syn::Visibility::Inherited
-        || !matches!(&sig.output, ReturnType::Type(_, t) if **t == parse_quote!(i32))
     {
-        return Err(Error::new_spanned(sig, "expected unsafe fn returning i32"));
+        return Err(Error::new_spanned(sig, "expected non-generic unsafe fn"));
     }
     let params = sig
         .inputs
@@ -158,7 +223,7 @@ fn compile_item(path: &[Ident], item: &ForeignItemFn) -> Result<TokenStream> {
         .map(Param::parse)
         .collect::<Result<Vec<_>>>()?;
     let kinds = params.iter().map(|p| p.kind).collect::<Vec<_>>();
-    if !reviewed(path, name, &kinds) {
+    if !reviewed(path, api, &kinds, result_kind) {
         return Err(Error::new_spanned(
             sig,
             "unreviewed Win32 call or signature",
@@ -202,20 +267,35 @@ fn compile_item(path: &[Ident], item: &ForeignItemFn) -> Result<TokenStream> {
             }
         })
         .collect::<Result<Vec<_>>>()?;
-    let mut limits = bounds::infer(&env, &requires)?;
-    let aliases = bounds::unify(&env, &requires, &mut limits)?;
+    let general = product(&params, &env, &requires)?;
+    let mut strategies = vec![general];
+    for term in &ensures {
+        if let Some((guard, _)) = expr::top_implication(term)
+            && expr::lower(guard, &env, false).is_ok()
+        {
+            let mut focused = requires.clone();
+            focused.push(guard.clone());
+            // A guard outside the sampling budget must not erase the base domain.
+            if let Ok(strategy) = product(&params, &env, &focused) {
+                strategies.push(strategy);
+            }
+        }
+    }
+    let strategy = if strategies.len() == 1 {
+        strategies.pop().unwrap()
+    } else {
+        quote!(proptest::prop_oneof![#(#strategies),*])
+    };
     let max = bounds::MAX_ELEMENTS;
     let mut fields = Vec::new();
     let mut bindings = Vec::new();
     let mut budget = Vec::new();
-    let mut generators = Vec::new();
     let mut args = Vec::new();
     let mut setup = Vec::new();
-    let mut draws = Vec::new();
-    let mut init = Vec::new();
     for p in &params {
         let id = &p.id;
         let (ty, arg) = match p.kind {
+            Kind::U16 => (quote!(u16), quote!(self.#id)),
             Kind::U32 => (quote!(u32), quote!(self.#id)),
             Kind::I32 => (quote!(i32), quote!(self.#id)),
             Kind::Flags => (
@@ -243,14 +323,6 @@ fn compile_item(path: &[Ident], item: &ForeignItemFn) -> Result<TokenStream> {
             quote!(let #id = self.#id;)
         });
         args.push(arg);
-        if let Some(source) = aliases.get(&id.to_string()) {
-            let from: Ident = syn::parse_str(source)?;
-            init.push(quote!(#id: #from));
-        } else {
-            generators.push(p.strategy(limits[&id.to_string()]));
-            draws.push(id);
-            init.push(quote!(#id));
-        }
     }
     let within_budget = if budget.is_empty() {
         quote!(true)
@@ -260,20 +332,35 @@ fn compile_item(path: &[Ident], item: &ForeignItemFn) -> Result<TokenStream> {
     let clause = |t: &Term| t.to_token_stream().to_string().replace("== >", "==>");
     let pre_names = requires.iter().map(clause);
     let post_names = ensures.iter().map(clause);
-    let smoke = format_ident!("properties_{}", name.to_string().to_lowercase());
+    let smoke = format_ident!("properties_{}", name);
+    let params = sig
+        .inputs
+        .iter()
+        .map(|arg| match arg {
+            FnArg::Typed(p) => match &*p.ty {
+                ty if *ty == parse_quote!(MULTI_BYTE_TO_WIDE_CHAR_FLAGS) => {
+                    quote!(::windows::Win32::Globalization::MULTI_BYTE_TO_WIDE_CHAR_FLAGS)
+                }
+                ty => quote!(#ty),
+            },
+            _ => unreachable!("checked above"),
+        })
+        .collect::<Vec<_>>();
+    let signature = quote!(unsafe fn(#(#params),*) -> #return_type).to_string();
     Ok(quote! {
+        #[allow(non_camel_case_types)]
         #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
         #[serde(deny_unknown_fields)]
         pub struct #name { #(#fields),* }
 
         impl Contract for #name {
-            const NAME: &'static str = stringify!(#name);
+            const NAME: &'static str = #qualified;
+            const SIGNATURE: &'static str = #signature;
             const REQUIRES: &'static [&'static str] = &[#(#pre_names),*];
             const ENSURES: &'static [&'static str] = &[#(#post_names),*];
 
             fn strategy() -> BoxedStrategy<Self> {
-                (#(#generators,)*)
-                    .prop_map(|(#(#draws,)*)| Self { #(#init),* })
+                #strategy
                     .prop_filter("requires", |input| input.accepts())
                     .boxed()
             }
@@ -286,22 +373,25 @@ fn compile_item(path: &[Ident], item: &ForeignItemFn) -> Result<TokenStream> {
             }
 
             #[allow(unused_variables)]
-            fn ensures(&self, result: i32) -> Vec<Option<bool>> {
+            fn ensures(&self, result: i64) -> Vec<Option<bool>> {
                 #(#bindings)*
                 vec![#(#post),*]
             }
 
             #[cfg(windows)]
-            fn invoke(&self) -> i32 {
+            fn invoke(&self) -> i64 {
                 assert!(self.accepts(), "rejected before native invocation");
                 #(#setup)*
                 // SAFETY: reviewed paths only. Each mutable slice owns its storage,
                 // lengths fit i32 and zero-capacity slices retain a backing allocation.
-                unsafe { ::#(#path::)*#name(#(#args),*) }
+                type Binding = unsafe fn(#(#params),*) -> #return_type;
+                let binding: Binding = ::#(#path::)*#api;
+                i64::from(unsafe { binding(#(#args),*) })
             }
         }
         #[cfg(test)]
         #[test]
+        #[allow(non_snake_case)]
         fn #smoke() {
             crate::runtime::smoke::<#name>();
         }

@@ -62,6 +62,7 @@ macro_rules! catalog {
 }
 
 catalog! {
+    "networking-winsock" => "windows/Win32/Networking/WinSock/byte_order.rs",
     "globalization" => "windows/Win32/Globalization/conversion.rs",
     "system-windows-programming" => "windows/Win32/System/WindowsProgramming/arithmetic.rs",
 }

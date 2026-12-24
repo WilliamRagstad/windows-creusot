@@ -8,6 +8,7 @@ use syn::{BinOp, Error, Lit, Member, Pat, Result, UnOp};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
+    U16,
     U32,
     I32,
     Flags,
@@ -61,8 +62,58 @@ pub(super) fn length_of(t: &Term) -> Option<&Term> {
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Sort {
-    Integer,
+    // Inclusive range of all possible values, ignoring any requires clauses.
+    // Replayed inputs must be safe to evaluate before they pass those clauses.
+    Integer(i128, i128),
     Boolean,
+}
+
+// Prove each intermediate fits i128 when generating the Rust expression.
+// Use both endpoint pairs for subtraction and all four corners for products.
+// Restrict division to the domain where mathematical and Rust rounding agree.
+fn arithmetic(op: &BinOp, lhs: Sort, rhs: Sort, divisor: &Term) -> Result<Sort> {
+    let (Sort::Integer(a, b), Sort::Integer(c, d)) = (lhs, rhs) else {
+        return Err(Error::new_spanned(op, "expected two integer operands"));
+    };
+    let overflow = || Error::new_spanned(op, "arithmetic may exceed the i128 runtime range");
+    let (lo, hi) = match op {
+        BinOp::Add(_) => (
+            a.checked_add(c).ok_or_else(overflow)?,
+            b.checked_add(d).ok_or_else(overflow)?,
+        ),
+        BinOp::Sub(_) => (
+            a.checked_sub(d).ok_or_else(overflow)?,
+            b.checked_sub(c).ok_or_else(overflow)?,
+        ),
+        BinOp::Mul(_) => {
+            let products = [
+                a.checked_mul(c).ok_or_else(overflow)?,
+                a.checked_mul(d).ok_or_else(overflow)?,
+                b.checked_mul(c).ok_or_else(overflow)?,
+                b.checked_mul(d).ok_or_else(overflow)?,
+            ];
+            (
+                *products.iter().min().unwrap(),
+                *products.iter().max().unwrap(),
+            )
+        }
+        BinOp::Div(_) | BinOp::Rem(_) => {
+            let n = integer_literal(divisor)?;
+            if a < 0 || n <= 0 {
+                return Err(Error::new_spanned(
+                    op,
+                    "division and remainder require a nonnegative dividend and a positive literal divisor",
+                ));
+            }
+            if matches!(op, BinOp::Div(_)) {
+                (a / n, b / n)
+            } else {
+                (0, b.min(n - 1))
+            }
+        }
+        _ => unreachable!("only arithmetic operators reach interval inference"),
+    };
+    Ok(Sort::Integer(lo, hi))
 }
 
 struct Compiler<'a> {
@@ -107,8 +158,16 @@ impl Compiler<'_> {
                 let op = &b.op;
                 let (l, left) = self.expression(&b.left)?;
                 let (r, right) = self.expression(&b.right)?;
+                let code = quote!((#left) #op (#right));
                 match op {
-                    BinOp::Eq(_) | BinOp::Ne(_) if l != r => {
+                    BinOp::Add(_)
+                    | BinOp::Sub(_)
+                    | BinOp::Mul(_)
+                    | BinOp::Div(_)
+                    | BinOp::Rem(_) => {
+                        return Ok((arithmetic(op, l, r, &b.right)?, code));
+                    }
+                    BinOp::Eq(_) | BinOp::Ne(_) if (l == Boolean) != (r == Boolean) => {
                         return Err(Error::new_spanned(t, "equality requires like types"));
                     }
                     BinOp::Eq(_) | BinOp::Ne(_) => {}
@@ -118,7 +177,7 @@ impl Compiler<'_> {
                         }
                     }
                     BinOp::Lt(_) | BinOp::Le(_) | BinOp::Gt(_) | BinOp::Ge(_) => {
-                        if l != Integer || r != Integer {
+                        if l == Boolean || r == Boolean {
                             return Err(Error::new_spanned(t, "expected two integer operands"));
                         }
                     }
@@ -129,7 +188,7 @@ impl Compiler<'_> {
                         ));
                     }
                 }
-                Ok((Boolean, quote!((#left) #op (#right))))
+                Ok((Boolean, code))
             }
             Term::Unary(u) if matches!(u.op, UnOp::Not(_)) => {
                 let inner = self.predicate(&u.expr)?;
@@ -141,10 +200,10 @@ impl Compiler<'_> {
             }
             Term::Lit(_) | Term::Unary(_) => {
                 let value = integer_literal(t)?;
-                Ok((Integer, quote!(#value)))
+                Ok((Integer(value, value), quote!(#value)))
             }
             Term::View(v) => {
-                let id = match peel(&v.term) {
+                let (id, range) = match peel(&v.term) {
                     Term::Field(f) => {
                         let (id, kind) = self.variable(&f.base)?;
                         if kind != Kind::Flags
@@ -155,20 +214,29 @@ impl Compiler<'_> {
                                 "only the .0 field of flags is supported",
                             ));
                         }
-                        id
+                        (id, Integer(0, i128::from(u32::MAX)))
                     }
                     base => {
                         let (id, kind) = self.variable(base)?;
-                        if !matches!(kind, Kind::U32 | Kind::I32) {
-                            return Err(Error::new_spanned(
-                                base,
-                                "expected a scalar view, flags.0@ or a slice length",
-                            ));
-                        }
-                        id
+                        let range = match kind {
+                            Kind::U16 => Integer(0, i128::from(u16::MAX)),
+                            Kind::U32 => Integer(0, i128::from(u32::MAX)),
+                            // The shared monitor widens signed and unsigned return values.
+                            Kind::I32 if id == "result" => {
+                                Integer(i128::from(i64::MIN), i128::from(i64::MAX))
+                            }
+                            Kind::I32 => Integer(i128::from(i32::MIN), i128::from(i32::MAX)),
+                            _ => {
+                                return Err(Error::new_spanned(
+                                    base,
+                                    "expected a scalar view, flags.0@ or a slice length",
+                                ));
+                            }
+                        };
+                        (id, range)
                     }
                 };
-                Ok((Integer, quote!(i128::from(#id))))
+                Ok((range, quote!(i128::from(#id))))
             }
             Term::MethodCall(_) => {
                 let base =
@@ -177,7 +245,7 @@ impl Compiler<'_> {
                 if kind != Kind::Bytes {
                     return Err(Error::new_spanned(t, "expected a byte slice for .len()"));
                 }
-                Ok((Integer, quote!(#id.len() as i128)))
+                Ok((Integer(0, i128::from(u64::MAX)), quote!(#id.len() as i128)))
             }
             Term::Match(m) => {
                 let (id, kind) = self.variable(&m.expr)?;
@@ -187,7 +255,10 @@ impl Compiler<'_> {
                         "expected match output { None => 0, Some(b) => (*b)@.len() }",
                     ));
                 }
-                Ok((Integer, quote!(#id.unwrap_or(0) as i128)))
+                Ok((
+                    Integer(0, i128::from(u64::MAX)),
+                    quote!(#id.unwrap_or(0) as i128),
+                ))
             }
             _ => Err(Error::new_spanned(
                 t,
@@ -276,6 +347,8 @@ mod tests {
     fn compile(input: TokenStream, post: bool) -> Result<Expr> {
         let env = BTreeMap::from([
             ("page".into(), Kind::U32),
+            ("port".into(), Kind::U16),
+            ("signed".into(), Kind::I32),
             ("flags".into(), Kind::Flags),
             ("src".into(), Kind::Bytes),
             ("dst".into(), Kind::Output),
@@ -328,6 +401,42 @@ mod tests {
     }
 
     #[test]
+    fn arithmetic_preserves_integer_views_and_grouping() {
+        let clause = quote!(result@ == (port@ % 256) * 256 + port@ / 256);
+        let expected: Expr = parse_quote!(
+            (i128::from(result))
+                == ((((i128::from(port)) % (256i128)) * (256i128))
+                    + ((i128::from(port)) / (256i128)))
+        );
+        assert_eq!(compile(clause, true).unwrap(), expected);
+        compile(quote!(page@ + 1 == 3), false).unwrap();
+        compile(quote!((page@ * 10 + 3 - 1) / 10 == page@), false).unwrap();
+        compile(quote!(signed@ * -2 <= 4294967296), false).unwrap();
+        compile(quote!((port@ - 65536) * -1 > 0), false).unwrap();
+    }
+
+    #[test]
+    fn arithmetic_rejects_runtime_overflow_and_ambiguous_rounding() {
+        for bad in [
+            quote!(port@ / 0 == 0),
+            quote!(port@ % -2 > 0),
+            quote!(port@ / (1 + 1) >= 0),
+            quote!(page@ % port@ == 0),
+            quote!(signed@ / 2 == 0),
+            quote!(result@ % 2 == 1),
+            quote!((page@ - 1) % 256 == 0),
+            quote!(true + 1 == 2),
+            quote!(page@ * page@ * page@ * page@ > 0),
+            quote!(result@ * result@ * 2 > 0),
+            quote!(170141183460469231731687303715884105727 + port@ >= 0),
+            quote!(-170141183460469231731687303715884105728 - port@ <= 0),
+            quote!((-170141183460469231731687303715884105728) * -1 > 0),
+        ] {
+            assert!(compile(bad.clone(), true).is_err(), "accepted {bad}");
+        }
+    }
+
+    #[test]
     fn rejects_scope_type_and_unsupported_expression_errors() {
         for bad in [
             quote!(result@ == 0),
@@ -342,7 +451,7 @@ mod tests {
             quote!(false < true),
             quote!(page@ && true),
             quote!(false ==> 1),
-            quote!(page@ + 1 == 3),
+            quote!(page@ & 1 == 1),
             quote!(forall<i: Int> i == i),
             quote!((^src)@.len() > 0),
             quote!(some::page@ == 0),

@@ -43,6 +43,10 @@ fn native_extern_spec_registers_each_contract_once() {
         quote!(MultiByteToWideChar),
         quote!(LCIDToLocaleName),
         quote!(MulDiv),
+        quote!(htonl),
+        quote!(ntohl),
+        quote!(htons),
+        quote!(ntohs),
     ] {
         let expected: Expr = parse_quote!(crate::runtime::descriptor::<#api>());
         assert_eq!(entries.iter().filter(|e| **e == expected).count(), 1);

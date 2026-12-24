@@ -1,0 +1,63 @@
+{
+  "package": "windows",
+  "version": "0.101.0",
+  "revision": "ac9f713f12ba61f08ad93636c7b5d602988b8320",
+  "apis": [
+    {
+      "id": "windows::Win32::Globalization::LCIDToLocaleName",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn LCIDToLocaleName(u32, Option<&mut [u16]>, u32) -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/conversion.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L701"
+    },
+    {
+      "id": "windows::Win32::Globalization::MultiByteToWideChar",
+      "feature": "globalization",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn MultiByteToWideChar(u32, MULTI_BYTE_TO_WIDE_CHAR_FLAGS, &[u8], Option<&mut [u16]>) -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/conversion.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L761"
+    },
+    {
+      "id": "windows::Win32::Networking::WinSock::htonl",
+      "feature": "networking-winsock",
+      "binding_feature": "Win32_Networking_WinSock",
+      "signature": "unsafe fn htonl(u32) -> u32",
+      "contract": "specs/src/windows/Win32/Networking/WinSock/byte_order.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Networking/WinSock/mod.rs#L1159"
+    },
+    {
+      "id": "windows::Win32::Networking::WinSock::htons",
+      "feature": "networking-winsock",
+      "binding_feature": "Win32_Networking_WinSock",
+      "signature": "unsafe fn htons(u16) -> u16",
+      "contract": "specs/src/windows/Win32/Networking/WinSock/byte_order.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Networking/WinSock/mod.rs#L1164"
+    },
+    {
+      "id": "windows::Win32::Networking::WinSock::ntohl",
+      "feature": "networking-winsock",
+      "binding_feature": "Win32_Networking_WinSock",
+      "signature": "unsafe fn ntohl(u32) -> u32",
+      "contract": "specs/src/windows/Win32/Networking/WinSock/byte_order.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Networking/WinSock/mod.rs#L1205"
+    },
+    {
+      "id": "windows::Win32::Networking::WinSock::ntohs",
+      "feature": "networking-winsock",
+      "binding_feature": "Win32_Networking_WinSock",
+      "signature": "unsafe fn ntohs(u16) -> u16",
+      "contract": "specs/src/windows/Win32/Networking/WinSock/byte_order.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Networking/WinSock/mod.rs#L1210"
+    },
+    {
+      "id": "windows::Win32::System::WindowsProgramming::MulDiv",
+      "feature": "system-windows-programming",
+      "binding_feature": "Win32_System_WindowsProgramming",
+      "signature": "unsafe fn MulDiv(i32, i32, i32) -> i32",
+      "contract": "specs/src/windows/Win32/System/WindowsProgramming/arithmetic.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/System/WindowsProgramming/mod.rs#L702"
+    }
+  ]
+}
