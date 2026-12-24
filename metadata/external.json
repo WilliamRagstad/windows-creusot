@@ -4,6 +4,159 @@
   "revision": "ac9f713f12ba61f08ad93636c7b5d602988b8320",
   "apis": [
     {
+      "contract": "specs/src/external/foundation/release.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }",
+        "match result { Ok (h) => mem == Some (h) , Err (_) => true }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::Foundation::GlobalFree",
+      "requires": [],
+      "signature": "unsafe fn GlobalFree (mem : Option < HGLOBAL >) -> WinResult < HGLOBAL >"
+    },
+    {
+      "contract": "specs/src/external/foundation/release.rs",
+      "ensures": [
+        "match mem { None => result . 0 . is_null_logic () , Some (h) => result . 0 . is_null_logic () || result == h }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::Foundation::LocalFree",
+      "requires": [],
+      "signature": "unsafe fn LocalFree (mem : Option < HLOCAL >) -> HLOCAL"
+    },
+    {
+      "contract": "specs/src/external/text/comparison.rs",
+      "ensures": [
+        "0 <= result . 0 @ && result . 0 @ <= 3",
+        "left @ == right @ ==> result . 0 @ == 0 || result . 0 @ == 2"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::CompareStringA",
+      "requires": [
+        "0 < left @. len () && left @. len () <= 2147483647",
+        "0 < right @. len () && right @. len () <= 2147483647"
+      ],
+      "signature": "unsafe fn CompareStringA (locale : u32 , flags : u32 , left : & [i8] , right : & [i8]) -> COMPARESTRING_RESULT"
+    },
+    {
+      "contract": "specs/src/external/text/comparison.rs",
+      "ensures": [
+        "0 <= result . 0 @ && result . 0 @ <= 3",
+        "left @ == right @ ==> result . 0 @ == 0 || result . 0 @ == 2"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::CompareStringEx",
+      "requires": [
+        "0 < left @. len () && left @. len () <= 2147483647",
+        "0 < right @. len () && right @. len () <= 2147483647",
+        "version == None && reserved == None && sort == None"
+      ],
+      "signature": "unsafe fn CompareStringEx < P0 : Param < PCWSTR > > (locale : P0 , flags : COMPARE_STRING_FLAGS , left : & [u16] , right : & [u16] , version : Option < * const NLSVERSIONINFO > , reserved : Option < * const core :: ffi :: c_void > , sort : Option < LPARAM >) -> COMPARESTRING_RESULT"
+    },
+    {
+      "contract": "specs/src/external/text/comparison.rs",
+      "ensures": [
+        "0 <= result . 0 @ && result . 0 @ <= 3",
+        "left @ == right @ ==> result . 0 @ == 0 || result . 0 @ == 2",
+        "! ignore_case && result . 0 @ == 2 ==> left @ == right @"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::CompareStringOrdinal",
+      "requires": [
+        "0 < left @. len () && left @. len () <= 2147483647",
+        "0 < right @. len () && right @. len () <= 2147483647"
+      ],
+      "signature": "unsafe fn CompareStringOrdinal (left : & [u16] , right : & [u16] , ignore_case : bool) -> COMPARESTRING_RESULT"
+    },
+    {
+      "contract": "specs/src/external/text/comparison.rs",
+      "ensures": [
+        "0 <= result . 0 @ && result . 0 @ <= 3",
+        "left @ == right @ ==> result . 0 @ == 0 || result . 0 @ == 2"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::CompareStringW",
+      "requires": [
+        "0 < left @. len () && left @. len () <= 2147483647",
+        "0 < right @. len () && right @. len () <= 2147483647"
+      ],
+      "signature": "unsafe fn CompareStringW (locale : u32 , flags : u32 , left : & [u16] , right : & [u16]) -> COMPARESTRING_RESULT"
+    },
+    {
+      "contract": "specs/src/external/text/comparison.rs",
+      "ensures": [
+        "- 1 <= result @ && result @ <= src @. len ()"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::FindNLSString",
+      "requires": [
+        "0 < src @. len () && src @. len () <= 2147483647",
+        "0 < value @. len () && value @. len () <= 2147483647",
+        "found == None"
+      ],
+      "signature": "unsafe fn FindNLSString (locale : u32 , flags : u32 , src : & [u16] , value : & [u16] , found : Option < * mut i32 >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/comparison.rs",
+      "ensures": [
+        "- 1 <= result @ && result @ <= src @. len ()"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::FindNLSStringEx",
+      "requires": [
+        "0 < src @. len () && src @. len () <= 2147483647",
+        "0 < value @. len () && value @. len () <= 2147483647",
+        "found == None",
+        "version == None && reserved == None && sort . 0 @ == 0"
+      ],
+      "signature": "unsafe fn FindNLSStringEx < P0 : Param < PCWSTR > > (locale : P0 , flags : u32 , src : & [u16] , value : & [u16] , found : Option < * mut i32 > , version : Option < * const NLSVERSIONINFO > , reserved : Option < * const core :: ffi :: c_void > , sort : LPARAM) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/comparison.rs",
+      "ensures": [
+        "result @ == - 1 || (0 <= result @ && result @ + value @. len () <= src @. len ())",
+        "flags @ == 1048576 && result @ >= 0 ==> result @ == 0",
+        "flags @ == 2097152 && result @ >= 0 ==> result @ + value @. len () == src @. len ()",
+        "! ignore_case && result @ >= 0 ==> forall < i : Int > 0 <= i && i < value @. len () ==> src @ [result @ + i] == value @ [i]"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::FindStringOrdinal",
+      "requires": [
+        "0 < src @. len () && src @. len () <= 2147483647",
+        "0 < value @. len () && value @. len () <= 2147483647",
+        "flags @ == 1048576 || flags @ == 2097152 || flags @ == 4194304 || flags @ == 8388608"
+      ],
+      "signature": "unsafe fn FindStringOrdinal (flags : u32 , src : & [u16] , value : & [u16] , ignore_case : bool) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/conversion.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match dst { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && ((* b) @. len () == 0 || result @ <= (* b) @. len ()) , }"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::FoldStringA",
+      "requires": [
+        "0 < src @. len () && src @. len () <= 2147483647",
+        "match dst { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn FoldStringA (flags : FOLD_STRING_MAP_FLAGS , src : & [u8] , dst : Option < & mut [u8] >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/conversion.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match dst { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && ((* b) @. len () == 0 || result @ <= (* b) @. len ()) , }"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::FoldStringW",
+      "requires": [
+        "0 < src @. len () && src @. len () <= 2147483647",
+        "match dst { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn FoldStringW (flags : FOLD_STRING_MAP_FLAGS , src : & [u16] , dst : Option < & mut [u16] >) -> i32"
+    },
+    {
       "contract": "specs/src/external/time/calendar.rs",
       "ensures": [
         "result @ >= 0",
@@ -47,6 +200,48 @@
         "match out { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
       ],
       "signature": "unsafe fn GetCalendarInfoW (locale : u32 , calendar : u32 , kind : u32 , out : Option < & mut [u16] > , number : Option < * mut u32 >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/format.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match dst { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && 0 < (* b) @. len () ==> result @ <= (* b) @. len () && (^ b) @ [result @ - 1] @ == 0) , }"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::GetCurrencyFormatA",
+      "requires": [
+        "format == None",
+        "match dst { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn GetCurrencyFormatA < P2 : Param < PCSTR > > (locale : u32 , flags : u32 , value : P2 , format : Option < * const CURRENCYFMTA > , dst : Option < & mut [u8] >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/format.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match dst { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && 0 < (* b) @. len () ==> result @ <= (* b) @. len () && (^ b) @ [result @ - 1] @ == 0) , }"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::GetCurrencyFormatEx",
+      "requires": [
+        "format == None",
+        "match dst { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn GetCurrencyFormatEx < P0 : Param < PCWSTR > , P2 : Param < PCWSTR > > (locale : P0 , flags : u32 , value : P2 , format : Option < * const CURRENCYFMTW > , dst : Option < & mut [u16] >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/format.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match dst { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && 0 < (* b) @. len () ==> result @ <= (* b) @. len () && (^ b) @ [result @ - 1] @ == 0) , }"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::GetCurrencyFormatW",
+      "requires": [
+        "format == None",
+        "match dst { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn GetCurrencyFormatW < P2 : Param < PCWSTR > > (locale : u32 , flags : u32 , value : P2 , format : Option < * const CURRENCYFMTW > , dst : Option < & mut [u16] >) -> i32"
     },
     {
       "contract": "specs/src/external/time/formats.rs",
@@ -114,6 +309,131 @@
       "signature": "unsafe fn GetDurationFormatEx < P0 : Param < PCWSTR > , P4 : Param < PCWSTR > > (locale : P0 , flags : u32 , time : Option < * const SYSTEMTIME > , ticks : u64 , format : P4 , out : Option < & mut [u16] >) -> i32"
     },
     {
+      "contract": "specs/src/external/text/locale.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match dst { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && ((* b) @. len () == 0 || result @ <= (* b) @. len ()) , }"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::GetGeoInfoA",
+      "requires": [
+        "match dst { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn GetGeoInfoA (location : i32 , kind : SYSGEOTYPE , dst : Option < & mut [u8] > , language : u16) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/locale.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match dst { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && ((* b) @. len () == 0 || result @ <= 2 * (* b) @. len ()) , }"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::GetGeoInfoEx",
+      "requires": [
+        "match dst { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn GetGeoInfoEx < P0 : Param < PCWSTR > > (location : P0 , kind : SYSGEOTYPE , dst : Option < & mut [u16] >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/locale.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match dst { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && ((* b) @. len () == 0 || result @ <= (* b) @. len ()) , }"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::GetGeoInfoW",
+      "requires": [
+        "match dst { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn GetGeoInfoW (location : i32 , kind : SYSGEOTYPE , dst : Option < & mut [u16] > , language : u16) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/locale.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match dst { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && ((* b) @. len () == 0 || result @ <= (* b) @. len ()) , }",
+        "(kind & 536870912u32) != 0u32 ==> match dst { None => true , Some (b) => (* b) @. len () > 0 ==> result @ == 0 || result @ == 4 , }"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::GetLocaleInfoA",
+      "requires": [
+        "match dst { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn GetLocaleInfoA (locale : u32 , kind : u32 , dst : Option < & mut [u8] >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/locale.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match dst { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && ((* b) @. len () == 0 || result @ <= (* b) @. len ()) , }",
+        "(kind & 536870912u32) != 0u32 ==> match dst { None => true , Some (b) => (* b) @. len () > 0 ==> result @ == 0 || result @ == 2 , }"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::GetLocaleInfoEx",
+      "requires": [
+        "match dst { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn GetLocaleInfoEx < P0 : Param < PCWSTR > > (locale : P0 , kind : u32 , dst : Option < & mut [u16] >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/format.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match dst { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && 0 < (* b) @. len () ==> result @ <= (* b) @. len () && (^ b) @ [result @ - 1] @ == 0) , }"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::GetNumberFormatA",
+      "requires": [
+        "format == None",
+        "match dst { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn GetNumberFormatA < P2 : Param < PCSTR > > (locale : u32 , flags : u32 , value : P2 , format : Option < * const NUMBERFMTA > , dst : Option < & mut [u8] >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/format.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match dst { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && 0 < (* b) @. len () ==> result @ <= (* b) @. len () && (^ b) @ [result @ - 1] @ == 0) , }"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::GetNumberFormatEx",
+      "requires": [
+        "format == None",
+        "match dst { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn GetNumberFormatEx < P0 : Param < PCWSTR > , P2 : Param < PCWSTR > > (locale : P0 , flags : u32 , value : P2 , format : Option < * const NUMBERFMTW > , dst : Option < & mut [u16] >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/format.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match dst { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && 0 < (* b) @. len () ==> result @ <= (* b) @. len () && (^ b) @ [result @ - 1] @ == 0) , }"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::GetNumberFormatW",
+      "requires": [
+        "format == None",
+        "match dst { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn GetNumberFormatW < P2 : Param < PCWSTR > > (locale : u32 , flags : u32 , value : P2 , format : Option < * const NUMBERFMTW > , dst : Option < & mut [u16] >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/locale.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match dst { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && 0 < (* b) @. len () ==> result @ <= (* b) @. len () && (^ b) @ [result @ - 1] @ == 0) , }",
+        "match dst { None => true , Some (b) => 0 < result @ && 0 < (* b) @. len () ==> result @ % 5 == 1 && (forall < i : Int > 0 <= i && 5 * i + 4 < result @ - 1 ==> (^ b) @ [5 * i + 4] @ == 59) , }"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::GetStringScripts",
+      "requires": [
+        "flags @ == 0 || flags @ == 1",
+        "count @ == - 1 || count @ > 0",
+        "match dst { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn GetStringScripts < P1 : Param < PCWSTR > > (flags : u32 , text : P1 , count : i32 , dst : Option < & mut [u16] >) -> i32"
+    },
+    {
       "contract": "specs/src/external/time/formats.rs",
       "ensures": [
         "result @ >= 0",
@@ -151,6 +471,187 @@
         "match out { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
       ],
       "signature": "unsafe fn GetTimeFormatW < P3 : Param < PCWSTR > > (locale : u32 , flags : u32 , time : Option < * const SYSTEMTIME > , format : P3 , out : Option < & mut [u16] >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/locale.rs",
+      "ensures": [
+        "result @ >= 0",
+        "(^ dst) @. len () == (* dst) @. len ()",
+        "(* dst) @. len () > 0 ==> result @ <= (* dst) @. len ()"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::GetUserDefaultGeoName",
+      "requires": [
+        "(* dst) @. len () <= 2147483647"
+      ],
+      "signature": "unsafe fn GetUserDefaultGeoName (dst : & mut [u16]) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/conversion.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match dst { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && ((* b) @. len () == 0 || result @ <= (* b) @. len ()) , }",
+        "match dst { None => true , Some (b) => (* b) @. len () > 0 ==> forall < i : Int > 0 <= i && i < result @ ==> (^ b) @ [i] @ < 128 , }"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::IdnToAscii",
+      "requires": [
+        "flags @ == 0 || flags @ == 2",
+        "0 < src @. len () && src @. len () <= 2147483647",
+        "match dst { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn IdnToAscii (flags : u32 , src : & [u16] , dst : Option < & mut [u16] >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/conversion.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match dst { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && ((* b) @. len () == 0 || result @ <= (* b) @. len ()) , }"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::IdnToNameprepUnicode",
+      "requires": [
+        "flags @ == 0 || flags @ == 2",
+        "0 < src @. len () && src @. len () <= 2147483647",
+        "match dst { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn IdnToNameprepUnicode (flags : u32 , src : & [u16] , dst : Option < & mut [u16] >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/conversion.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match dst { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && ((* b) @. len () == 0 || result @ <= (* b) @. len ()) , }"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::IdnToUnicode",
+      "requires": [
+        "flags @ == 0 || flags @ == 2",
+        "0 < src @. len () && src @. len () <= 2147483647",
+        "match dst { None => true , Some (b) => (* b) @. len () <= 2147483647 }",
+        "forall < i : Int > 0 <= i && i < src @. len () ==> src @ [i] @ < 128"
+      ],
+      "signature": "unsafe fn IdnToUnicode (flags : u32 , src : & [u16] , dst : Option < & mut [u16] >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/mapping.rs",
+      "ensures": [
+        "result @ >= 0",
+        "capacity @ > 0 ==> result @ <= capacity @"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::LCMapStringA",
+      "requires": [
+        "flags @ == 256 || flags @ == 512",
+        "0 < src @. len () && src @. len () <= 2147483647",
+        "capacity @ >= 0",
+        "match dst { None => capacity @ == 0 , Some (p) => ! p . 0 . is_null_logic () }"
+      ],
+      "signature": "unsafe fn LCMapStringA (locale : u32 , flags : u32 , src : & [u8] , dst : Option < PSTR > , capacity : i32) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/mapping.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match dst { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && ((* b) @. len () == 0 || result @ <= (* b) @. len ()) , }"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::LCMapStringEx",
+      "requires": [
+        "flags @ == 256 || flags @ == 512",
+        "0 < src @. len () && src @. len () <= 2147483647",
+        "match dst { None => true , Some (b) => (* b) @. len () <= 2147483647 }",
+        "version == None && reserved == None && sort . 0 @ == 0"
+      ],
+      "signature": "unsafe fn LCMapStringEx < P0 : Param < PCWSTR > > (locale : P0 , flags : u32 , src : & [u16] , dst : Option < & mut [u16] > , version : Option < * const NLSVERSIONINFO > , reserved : Option < * const core :: ffi :: c_void > , sort : LPARAM) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/mapping.rs",
+      "ensures": [
+        "result @ >= 0",
+        "capacity @ > 0 ==> result @ <= capacity @"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::LCMapStringW",
+      "requires": [
+        "flags @ == 256 || flags @ == 512",
+        "0 < src @. len () && src @. len () <= 2147483647",
+        "capacity @ >= 0",
+        "match dst { None => capacity @ == 0 , Some (p) => ! p . 0 . is_null_logic () }"
+      ],
+      "signature": "unsafe fn LCMapStringW (locale : u32 , flags : u32 , src : & [u16] , dst : Option < PWSTR > , capacity : i32) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/conversion.rs",
+      "ensures": [
+        "match dst { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && ((* b) @. len () == 0 || result @ <= (* b) @. len ()) , }",
+        "match dst { None => true , Some (b) => 0 < result @ && (* b) @. len () > 0 && (forall < i : Int > 0 <= i && i < src @. len () ==> src @ [i] @ < 128) ==> result @ == src @. len () && (forall < j : Int > 0 <= j && j < result @ ==> (^ b) @ [j] @ == src @ [j] @) , }"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::NormalizeString",
+      "requires": [
+        "form . 0 @ == 1 || form . 0 @ == 2 || form . 0 @ == 5 || form . 0 @ == 6",
+        "0 < src @. len () && src @. len () <= 2147483647",
+        "match dst { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn NormalizeString (form : NORM_FORM , src : & [u16] , dst : Option < & mut [u16] >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/locale.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match dst { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && 0 < (* b) @. len () ==> result @ <= (* b) @. len () && (^ b) @ [result @ - 1] @ == 0) , }"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::ResolveLocaleName",
+      "requires": [
+        "match dst { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn ResolveLocaleName < P0 : Param < PCWSTR > > (locale : P0 , dst : Option < & mut [u16] >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/conversion.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match dst { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && ((* b) @. len () == 0 || result @ <= (* b) @. len ()) , }",
+        "result @ > 0 ==> src @. len () <= result @ && result @ <= 3 * src @. len ()",
+        "result @ > 0 && (forall < i : Int > 0 <= i && i < src @. len () ==> src @ [i] @ < 128) ==> result @ == src @. len () && match dst { None => true , Some (b) => (* b) @. len () == 0 || (forall < j : Int > 0 <= j && j < result @ ==> (^ b) @ [j] @ == src @ [j] @) , }"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::WideCharToMultiByte",
+      "requires": [
+        "page @ == 65001 && flags @ == 128",
+        "used == None",
+        "0 < src @. len () && src @. len () <= 2147483647",
+        "match dst { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn WideCharToMultiByte < P6 : Param < PCSTR > > (page : u32 , flags : u32 , src : & [u16] , dst : Option < & mut [u8] > , fallback : P6 , used : Option < * mut BOOL >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/text/legacy.rs",
+      "ensures": [
+        "(^ dst) @. len () == (* dst) @. len ()",
+        "! result . 0 . is_null_logic () ==> exists < i : Int > 0 <= i && i < (^ dst) @. len () && (^ dst) @ [i] @ == 0"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::lstrcpynA",
+      "requires": [
+        "0 < (* dst) @. len () && (* dst) @. len () <= 2147483647"
+      ],
+      "signature": "unsafe fn lstrcpynA < P1 : Param < PCSTR > > (dst : & mut [u8] , src : P1) -> PSTR"
+    },
+    {
+      "contract": "specs/src/external/text/legacy.rs",
+      "ensures": [
+        "(^ dst) @. len () == (* dst) @. len ()",
+        "! result . 0 . is_null_logic () ==> exists < i : Int > 0 <= i && i < (^ dst) @. len () && (^ dst) @ [i] @ == 0"
+      ],
+      "feature": "proof-text",
+      "id": "windows::Win32::Globalization::lstrcpynW",
+      "requires": [
+        "0 < (* dst) @. len () && (* dst) @. len () <= 2147483647"
+      ],
+      "signature": "unsafe fn lstrcpynW < P1 : Param < PCWSTR > > (dst : & mut [u16] , src : P1) -> PWSTR"
     },
     {
       "contract": "specs/src/external/time/icu.rs",
@@ -581,6 +1082,120 @@
       "signature": "unsafe fn timeEndPeriod (period : u32) -> u32"
     },
     {
+      "contract": "specs/src/external/internet/interfaces.rs",
+      "ensures": [
+        "(^ alias) @. len () == (* alias) @. len ()",
+        "result . 0 @ == 0 ==> exists < i : Int > 0 <= i && i < (^ alias) @. len () && (^ alias) @ [i] @ == 0"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::NetworkManagement::IpHelper::ConvertInterfaceLuidToAlias",
+      "requires": [
+        "! luid . is_null_logic () && 0 < (* alias) @. len ()"
+      ],
+      "signature": "unsafe fn ConvertInterfaceLuidToAlias (luid : * const NET_LUID_LH , alias : & mut [u16]) -> WIN32_ERROR"
+    },
+    {
+      "contract": "specs/src/external/internet/interfaces.rs",
+      "ensures": [
+        "(^ name) @. len () == (* name) @. len ()",
+        "result . 0 @ == 0 ==> exists < i : Int > 0 <= i && i < (^ name) @. len () && (^ name) @ [i] @ == 0"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::NetworkManagement::IpHelper::ConvertInterfaceLuidToNameA",
+      "requires": [
+        "! luid . is_null_logic () && 0 < (* name) @. len ()"
+      ],
+      "signature": "unsafe fn ConvertInterfaceLuidToNameA (luid : * const NET_LUID_LH , name : & mut [u8]) -> WIN32_ERROR"
+    },
+    {
+      "contract": "specs/src/external/internet/interfaces.rs",
+      "ensures": [
+        "(^ name) @. len () == (* name) @. len ()",
+        "result . 0 @ == 0 ==> exists < i : Int > 0 <= i && i < (^ name) @. len () && (^ name) @ [i] @ == 0"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::NetworkManagement::IpHelper::ConvertInterfaceLuidToNameW",
+      "requires": [
+        "! luid . is_null_logic () && 0 < (* name) @. len ()"
+      ],
+      "signature": "unsafe fn ConvertInterfaceLuidToNameW (luid : * const NET_LUID_LH , name : & mut [u16]) -> WIN32_ERROR"
+    },
+    {
+      "contract": "specs/src/external/internet/interfaces.rs",
+      "ensures": [
+        "result . 0 @ == 0 || result . 0 @ == 87"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::NetworkManagement::IpHelper::ConvertIpv4MaskToLength",
+      "requires": [
+        "! out . is_null_logic ()"
+      ],
+      "signature": "unsafe fn ConvertIpv4MaskToLength (mask : u32 , out : * mut u8) -> WIN32_ERROR"
+    },
+    {
+      "contract": "specs/src/external/internet/interfaces.rs",
+      "ensures": [
+        "result . 0 @ == 0 || result . 0 @ == 87",
+        "prefix @ > 32 ==> result . 0 @ == 87"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::NetworkManagement::IpHelper::ConvertLengthToIpv4Mask",
+      "requires": [
+        "! out . is_null_logic ()"
+      ],
+      "signature": "unsafe fn ConvertLengthToIpv4Mask (prefix : u32 , out : * mut u32) -> WIN32_ERROR"
+    },
+    {
+      "contract": "specs/src/external/internet/interfaces.rs",
+      "ensures": [
+        "! result . 0 . is_null_logic () ==> exists < i : Int > 0 < i && i < 256 && (^ name) @ [i] @ == 0"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::NetworkManagement::IpHelper::if_indextoname",
+      "requires": [],
+      "signature": "unsafe fn if_indextoname (index : u32 , name : & mut [u8 ; 256]) -> PSTR"
+    },
+    {
+      "contract": "specs/src/external/internet/winhttp.rs",
+      "ensures": [
+        "match result { Ok (_) => exists < i : Int > 0 < i && i < 62 && (^ text) @ [i] @ == 0 , Err (_) => true }"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinHttp::WinHttpTimeFromSystemTime",
+      "requires": [
+        "! time . is_null_logic ()"
+      ],
+      "signature": "unsafe fn WinHttpTimeFromSystemTime (time : * const SYSTEMTIME , text : & mut [u16 ; 62]) -> WinResult < () >"
+    },
+    {
+      "contract": "specs/src/external/internet/wininet.rs",
+      "ensures": [
+        "(^ text) @. len () == (* text) @. len ()",
+        "match result { Ok (_) => exists < i : Int > 0 < i && i < (^ text) @. len () && (^ text) @ [i] @ == 0 , Err (_) => true , }"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinInet::InternetTimeFromSystemTime",
+      "requires": [
+        "! time . is_null_logic () && format @ == 0",
+        "30 <= (* text) @. len () && (* text) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn InternetTimeFromSystemTime (time : * const SYSTEMTIME , format : u32 , text : & mut [u8]) -> WinResult < () >"
+    },
+    {
+      "contract": "specs/src/external/internet/wininet.rs",
+      "ensures": [
+        "(^ text) @. len () == (* text) @. len ()",
+        "match result { Ok (_) => exists < i : Int > 0 < i && i < (^ text) @. len () && (^ text) @ [i] @ == 0 , Err (_) => true , }"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinInet::InternetTimeFromSystemTimeA",
+      "requires": [
+        "! time . is_null_logic () && format @ == 0",
+        "30 <= (* text) @. len () && (* text) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn InternetTimeFromSystemTimeA (time : * const SYSTEMTIME , format : u32 , text : & mut [u8]) -> WinResult < () >"
+    },
+    {
       "contract": "specs/src/external/network/winsock.rs",
       "ensures": [
         "result @ == 0 || result @ == - 1",
@@ -595,6 +1210,332 @@
       "signature": "unsafe fn GetHostNameW (name : & mut [u16]) -> i32"
     },
     {
+      "contract": "specs/src/external/internet/lookup.rs",
+      "ensures": [
+        "match node { None => false , Some (b) => (^ b) @. len () == (* b) @. len () && (result @ == 0 ==> exists < i : Int > 0 <= i && i < (^ b) @. len () && (^ b) @ [i] @ == 0) }"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::GetNameInfoW",
+      "requires": [
+        "! address . is_null_logic () && len . 0 @ > 0 && service == None",
+        "match node { None => false , Some (b) => 0 < (* b) @. len () && (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetNameInfoW (address : * const SOCKADDR , len : socklen_t , node : Option < & mut [u16] > , service : Option < & mut [u16] > , flags : i32 ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/presentation.rs",
+      "ensures": [
+        "(^ text) @. len () == (* text) @. len ()",
+        "! result . 0 . is_null_logic () ==> exists < i : Int > 0 < i && i < (^ text) @. len () && (^ text) @ [i] @ == 0"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::InetNtopW",
+      "requires": [
+        "family @ == 2 || family @ == 23",
+        "! address . is_null_logic () && 0 < (* text) @. len ()"
+      ],
+      "signature": "unsafe fn InetNtopW (family : i32 , address : * const core :: ffi :: c_void , text : & mut [u16] ,) -> PCWSTR"
+    },
+    {
+      "contract": "specs/src/external/internet/presentation.rs",
+      "ensures": [
+        "result @ == - 1 || result @ == 0 || result @ == 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::InetPtonW",
+      "requires": [
+        "family @ == 2 || family @ == 23",
+        "! out . is_null_logic ()"
+      ],
+      "signature": "unsafe fn InetPtonW < P1 : Param < PCWSTR > > (family : i32 , text : P1 , out : * mut core :: ffi :: c_void ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/format.rs",
+      "ensures": [
+        "exists < i : Int > 0 < i && i < 18 && (^ text) @ [i] @ == 0"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::RtlEthernetAddressToStringA",
+      "requires": [
+        "! address . is_null_logic ()"
+      ],
+      "signature": "unsafe fn RtlEthernetAddressToStringA (address : * const DL_EUI48 , text : & mut [u8 ; 18]) -> PSTR"
+    },
+    {
+      "contract": "specs/src/external/internet/format.rs",
+      "ensures": [
+        "exists < i : Int > 0 < i && i < 18 && (^ text) @ [i] @ == 0"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::RtlEthernetAddressToStringW",
+      "requires": [
+        "! address . is_null_logic ()"
+      ],
+      "signature": "unsafe fn RtlEthernetAddressToStringW (address : * const DL_EUI48 , text : & mut [u16 ; 18]) -> PWSTR"
+    },
+    {
+      "contract": "specs/src/external/internet/parse.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1073741811"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::RtlEthernetStringToAddressA",
+      "requires": [
+        "! end . is_null_logic () && ! address . is_null_logic ()"
+      ],
+      "signature": "unsafe fn RtlEthernetStringToAddressA < P0 : Param < PCSTR > > (text : P0 , end : * mut PCSTR , address : * mut DL_EUI48 ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/parse.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1073741811"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::RtlEthernetStringToAddressW",
+      "requires": [
+        "! end . is_null_logic () && ! address . is_null_logic ()"
+      ],
+      "signature": "unsafe fn RtlEthernetStringToAddressW < P0 : Param < PCWSTR > > (text : P0 , end : * mut PCWSTR , address : * mut DL_EUI48 ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/format.rs",
+      "ensures": [
+        "exists < i : Int > 0 < i && i < 16 && (^ text) @ [i] @ == 0"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::RtlIpv4AddressToStringA",
+      "requires": [
+        "! address . is_null_logic ()"
+      ],
+      "signature": "unsafe fn RtlIpv4AddressToStringA (address : * const IN_ADDR , text : & mut [u8 ; 16]) -> PSTR"
+    },
+    {
+      "contract": "specs/src/external/internet/format.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1073741811"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::RtlIpv4AddressToStringExA",
+      "requires": [
+        "! address . is_null_logic () && ! text . 0 . is_null_logic () && ! len . is_null_logic ()"
+      ],
+      "signature": "unsafe fn RtlIpv4AddressToStringExA (address : * const IN_ADDR , port : u16 , text : PSTR , len : * mut u32 ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/format.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1073741811"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::RtlIpv4AddressToStringExW",
+      "requires": [
+        "! address . is_null_logic () && ! text . 0 . is_null_logic () && ! len . is_null_logic ()"
+      ],
+      "signature": "unsafe fn RtlIpv4AddressToStringExW (address : * const IN_ADDR , port : u16 , text : PWSTR , len : * mut u32 ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/format.rs",
+      "ensures": [
+        "exists < i : Int > 0 < i && i < 16 && (^ text) @ [i] @ == 0"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::RtlIpv4AddressToStringW",
+      "requires": [
+        "! address . is_null_logic ()"
+      ],
+      "signature": "unsafe fn RtlIpv4AddressToStringW (address : * const IN_ADDR , text : & mut [u16 ; 16]) -> PWSTR"
+    },
+    {
+      "contract": "specs/src/external/internet/parse.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1073741811"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::RtlIpv4StringToAddressA",
+      "requires": [
+        "strict @ <= 1 && ! end . is_null_logic () && ! address . is_null_logic ()"
+      ],
+      "signature": "unsafe fn RtlIpv4StringToAddressA < P0 : Param < PCSTR > > (text : P0 , strict : u8 , end : * mut PCSTR , address : * mut IN_ADDR ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/parse.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1073741811"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::RtlIpv4StringToAddressExA",
+      "requires": [
+        "strict @ <= 1 && ! address . is_null_logic () && ! port . is_null_logic ()"
+      ],
+      "signature": "unsafe fn RtlIpv4StringToAddressExA < P0 : Param < PCSTR > > (text : P0 , strict : u8 , address : * mut IN_ADDR , port : * mut u16 ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/parse.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1073741811"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::RtlIpv4StringToAddressExW",
+      "requires": [
+        "strict @ <= 1 && ! address . is_null_logic () && ! port . is_null_logic ()"
+      ],
+      "signature": "unsafe fn RtlIpv4StringToAddressExW < P0 : Param < PCWSTR > > (text : P0 , strict : u8 , address : * mut IN_ADDR , port : * mut u16 ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/parse.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1073741811"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::RtlIpv4StringToAddressW",
+      "requires": [
+        "strict @ <= 1 && ! end . is_null_logic () && ! address . is_null_logic ()"
+      ],
+      "signature": "unsafe fn RtlIpv4StringToAddressW < P0 : Param < PCWSTR > > (text : P0 , strict : u8 , end : * mut PCWSTR , address : * mut IN_ADDR ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/format.rs",
+      "ensures": [
+        "exists < i : Int > 0 < i && i < 46 && (^ text) @ [i] @ == 0"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::RtlIpv6AddressToStringA",
+      "requires": [
+        "! address . is_null_logic ()"
+      ],
+      "signature": "unsafe fn RtlIpv6AddressToStringA (address : * const IN6_ADDR , text : & mut [u8 ; 46]) -> PSTR"
+    },
+    {
+      "contract": "specs/src/external/internet/format.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1073741811"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::RtlIpv6AddressToStringExA",
+      "requires": [
+        "! address . is_null_logic () && ! text . 0 . is_null_logic () && ! len . is_null_logic ()"
+      ],
+      "signature": "unsafe fn RtlIpv6AddressToStringExA (address : * const IN6_ADDR , scope : u32 , port : u16 , text : PSTR , len : * mut u32 ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/format.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1073741811"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::RtlIpv6AddressToStringExW",
+      "requires": [
+        "! address . is_null_logic () && ! text . 0 . is_null_logic () && ! len . is_null_logic ()"
+      ],
+      "signature": "unsafe fn RtlIpv6AddressToStringExW (address : * const IN6_ADDR , scope : u32 , port : u16 , text : PWSTR , len : * mut u32 ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/format.rs",
+      "ensures": [
+        "exists < i : Int > 0 < i && i < 46 && (^ text) @ [i] @ == 0"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::RtlIpv6AddressToStringW",
+      "requires": [
+        "! address . is_null_logic ()"
+      ],
+      "signature": "unsafe fn RtlIpv6AddressToStringW (address : * const IN6_ADDR , text : & mut [u16 ; 46]) -> PWSTR"
+    },
+    {
+      "contract": "specs/src/external/internet/parse.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1073741811"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::RtlIpv6StringToAddressA",
+      "requires": [
+        "! end . is_null_logic () && ! address . is_null_logic ()"
+      ],
+      "signature": "unsafe fn RtlIpv6StringToAddressA < P0 : Param < PCSTR > > (text : P0 , end : * mut PCSTR , address : * mut IN6_ADDR ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/parse.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1073741811"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::RtlIpv6StringToAddressExA",
+      "requires": [
+        "! address . is_null_logic () && ! scope . is_null_logic () && ! port . is_null_logic ()"
+      ],
+      "signature": "unsafe fn RtlIpv6StringToAddressExA < P0 : Param < PCSTR > > (text : P0 , address : * mut IN6_ADDR , scope : * mut u32 , port : * mut u16 ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/parse.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1073741811"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::RtlIpv6StringToAddressExW",
+      "requires": [
+        "! address . is_null_logic () && ! scope . is_null_logic () && ! port . is_null_logic ()"
+      ],
+      "signature": "unsafe fn RtlIpv6StringToAddressExW < P0 : Param < PCWSTR > > (text : P0 , address : * mut IN6_ADDR , scope : * mut u32 , port : * mut u16 ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/parse.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1073741811"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::RtlIpv6StringToAddressW",
+      "requires": [
+        "! end . is_null_logic () && ! address . is_null_logic ()"
+      ],
+      "signature": "unsafe fn RtlIpv6StringToAddressW < P0 : Param < PCWSTR > > (text : P0 , end : * mut PCWSTR , address : * mut IN6_ADDR ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/presentation.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSAAddressToStringA",
+      "requires": [
+        "! address . is_null_logic () && len @ > 0 && info == None",
+        "! text . 0 . is_null_logic () && ! capacity . is_null_logic ()"
+      ],
+      "signature": "unsafe fn WSAAddressToStringA (address : * const SOCKADDR , len : u32 , info : Option < * const WSAPROTOCOL_INFOA > , text : PSTR , capacity : * mut u32 ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/presentation.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSAAddressToStringW",
+      "requires": [
+        "! address . is_null_logic () && len @ > 0 && info == None",
+        "! text . 0 . is_null_logic () && ! capacity . is_null_logic ()"
+      ],
+      "signature": "unsafe fn WSAAddressToStringW (address : * const SOCKADDR , len : u32 , info : Option < * const WSAPROTOCOL_INFOW > , text : PWSTR , capacity : * mut u32 ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/events.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSAAsyncSelect",
+      "requires": [],
+      "signature": "unsafe fn WSAAsyncSelect (s : SOCKET , window : HWND , message : u32 , mask : i32) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/events.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSACancelAsyncRequest",
+      "requires": [],
+      "signature": "unsafe fn WSACancelAsyncRequest (task : HANDLE) -> i32"
+    },
+    {
       "contract": "specs/src/external/network/winsock.rs",
       "ensures": [
         "result @ == 0 || result @ == - 1"
@@ -603,6 +1544,19 @@
       "id": "windows::Win32::Networking::WinSock::WSACleanup",
       "requires": [],
       "signature": "unsafe fn WSACleanup () -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/socket.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSAConnect",
+      "requires": [
+        "! address . is_null_logic () && len @ > 0",
+        "caller == None && callee == None && sqos == None && gqos == None"
+      ],
+      "signature": "unsafe fn WSAConnect (s : SOCKET , address : * const SOCKADDR , len : i32 , caller : Option < * const WSABUF > , callee : Option < * mut WSABUF > , sqos : Option < * const QOS > , gqos : Option < * const QOS > ,) -> i32"
     },
     {
       "contract": "specs/src/external/network/winsock.rs",
@@ -615,6 +1569,90 @@
       "signature": "unsafe fn WSACreateEvent () -> WinResult < WSAEVENT >"
     },
     {
+      "contract": "specs/src/external/internet/socket.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSADuplicateSocketA",
+      "requires": [
+        "! info . is_null_logic ()"
+      ],
+      "signature": "unsafe fn WSADuplicateSocketA (s : SOCKET , pid : u32 , info : * mut WSAPROTOCOL_INFOA) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/socket.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSADuplicateSocketW",
+      "requires": [
+        "! info . is_null_logic ()"
+      ],
+      "signature": "unsafe fn WSADuplicateSocketW (s : SOCKET , pid : u32 , info : * mut WSAPROTOCOL_INFOW) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/lookup.rs",
+      "ensures": [
+        "result @ >= - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSAEnumNameSpaceProvidersA",
+      "requires": [
+        "! len . is_null_logic () && ! providers . is_null_logic ()"
+      ],
+      "signature": "unsafe fn WSAEnumNameSpaceProvidersA (len : * mut u32 , providers : * mut WSANAMESPACE_INFOA) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/lookup.rs",
+      "ensures": [
+        "result @ >= - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSAEnumNameSpaceProvidersW",
+      "requires": [
+        "! len . is_null_logic () && ! providers . is_null_logic ()"
+      ],
+      "signature": "unsafe fn WSAEnumNameSpaceProvidersW (len : * mut u32 , providers : * mut WSANAMESPACE_INFOW) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/events.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSAEnumNetworkEvents",
+      "requires": [
+        "! events . is_null_logic ()"
+      ],
+      "signature": "unsafe fn WSAEnumNetworkEvents (s : SOCKET , event : WSAEVENT , events : * mut WSANETWORKEVENTS) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/lookup.rs",
+      "ensures": [
+        "result @ >= - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSAEnumProtocolsA",
+      "requires": [
+        "filter == None && ! len . is_null_logic ()"
+      ],
+      "signature": "unsafe fn WSAEnumProtocolsA (filter : Option < * const i32 > , protocols : Option < * mut WSAPROTOCOL_INFOA > , len : * mut u32 ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/lookup.rs",
+      "ensures": [
+        "result @ >= - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSAEnumProtocolsW",
+      "requires": [
+        "filter == None && ! len . is_null_logic ()"
+      ],
+      "signature": "unsafe fn WSAEnumProtocolsW (filter : Option < * const i32 > , protocols : Option < * mut WSAPROTOCOL_INFOW > , len : * mut u32 ,) -> i32"
+    },
+    {
       "contract": "specs/src/external/network/winsock.rs",
       "ensures": [
         "result @ == 0 || result @ == - 1"
@@ -623,6 +1661,116 @@
       "id": "windows::Win32::Networking::WinSock::WSAEventSelect",
       "requires": [],
       "signature": "unsafe fn WSAEventSelect (s : SOCKET , event : Option < WSAEVENT > , mask : i32) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/transfer.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSAHtonl",
+      "requires": [
+        "! output . is_null_logic ()"
+      ],
+      "signature": "unsafe fn WSAHtonl (s : SOCKET , value : u32 , output : * mut u32) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/transfer.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSAHtons",
+      "requires": [
+        "! output . is_null_logic ()"
+      ],
+      "signature": "unsafe fn WSAHtons (s : SOCKET , value : u16 , output : * mut u16) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/socket.rs",
+      "ensures": [
+        "match result { Ok (leaf) => leaf . 0 != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSAJoinLeaf",
+      "requires": [
+        "! address . is_null_logic () && len @ > 0",
+        "caller == None && callee == None && sqos == None && gqos == None"
+      ],
+      "signature": "unsafe fn WSAJoinLeaf (s : SOCKET , address : * const SOCKADDR , len : i32 , caller : Option < * const WSABUF > , callee : Option < * mut WSABUF > , sqos : Option < * const QOS > , gqos : Option < * const QOS > , flags : u32 ,) -> WinResult < SOCKET >"
+    },
+    {
+      "contract": "specs/src/external/internet/transfer.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSANtohl",
+      "requires": [
+        "! output . is_null_logic ()"
+      ],
+      "signature": "unsafe fn WSANtohl (s : SOCKET , value : u32 , output : * mut u32) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/transfer.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSANtohs",
+      "requires": [
+        "! output . is_null_logic ()"
+      ],
+      "signature": "unsafe fn WSANtohs (s : SOCKET , value : u16 , output : * mut u16) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/events.rs",
+      "ensures": [
+        "- 1 <= result @ && result @ <= count @"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSAPoll",
+      "requires": [
+        "! fds . is_null_logic () && 0 < count @ && count @ <= 2147483647"
+      ],
+      "signature": "unsafe fn WSAPoll (fds : * mut WSAPOLLFD , count : u32 , timeout : i32) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/transfer.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSARecvDisconnect",
+      "requires": [
+        "data == None"
+      ],
+      "signature": "unsafe fn WSARecvDisconnect (s : SOCKET , data : Option < * const WSABUF >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/transfer.rs",
+      "ensures": [
+        "- 1 <= result @ && result @ <= (* buf) @. len ()",
+        "(^ buf) @. len () == (* buf) @. len ()"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSARecvEx",
+      "requires": [
+        "(* buf) @. len () <= 2147483647 && ! flags . is_null_logic ()"
+      ],
+      "signature": "unsafe fn WSARecvEx (s : SOCKET , buf : & mut [u8] , flags : * mut i32) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/transfer.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSASendDisconnect",
+      "requires": [
+        "data == None"
+      ],
+      "signature": "unsafe fn WSASendDisconnect (s : SOCKET , data : Option < * const WSABUF >) -> i32"
     },
     {
       "contract": "specs/src/external/network/winsock.rs",
@@ -649,6 +1797,80 @@
       "signature": "unsafe fn WSASocketW (family : i32 , kind : i32 , protocol : i32 , info : Option < * const WSAPROTOCOL_INFOW > , group : u32 , flags : u32 ,) -> WinResult < SOCKET >"
     },
     {
+      "contract": "specs/src/external/internet/socket.rs",
+      "ensures": [
+        "result @ == 0 || result @ == 10014 || result @ == 10036 || result @ == 10067 || result @ == 10091 || result @ == 10092"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSAStartup",
+      "requires": [
+        "! data . is_null_logic ()"
+      ],
+      "signature": "unsafe fn WSAStartup (version : u16 , data : * mut WSADATA) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/presentation.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSAStringToAddressA",
+      "requires": [
+        "(family @ == 2 || family @ == 23) && info == None",
+        "! address . is_null_logic () && ! len . is_null_logic ()"
+      ],
+      "signature": "unsafe fn WSAStringToAddressA < P0 : Param < PCSTR > > (text : P0 , family : i32 , info : Option < * const WSAPROTOCOL_INFOA > , address : * mut SOCKADDR , len : * mut i32 ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/presentation.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSAStringToAddressW",
+      "requires": [
+        "(family @ == 2 || family @ == 23) && info == None",
+        "! address . is_null_logic () && ! len . is_null_logic ()"
+      ],
+      "signature": "unsafe fn WSAStringToAddressW < P0 : Param < PCWSTR > > (text : P0 , family : i32 , info : Option < * const WSAPROTOCOL_INFOW > , address : * mut SOCKADDR , len : * mut i32 ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/events.rs",
+      "ensures": [
+        "result . 0 @ < events @. len () || (alertable && result . 0 @ == 192) || (timeout @ < 4294967295 && result . 0 @ == 258) || result . 0 @ == 4294967295"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::WSAWaitForMultipleEvents",
+      "requires": [
+        "0 < events @. len () && events @. len () <= 64"
+      ],
+      "signature": "unsafe fn WSAWaitForMultipleEvents (events : & [HANDLE] , all : bool , timeout : u32 , alertable : bool ,) -> WAIT_EVENT"
+    },
+    {
+      "contract": "specs/src/external/internet/socket.rs",
+      "ensures": [
+        "match result { Ok (peer) => peer . 0 != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::accept",
+      "requires": [
+        "address == None && len == None"
+      ],
+      "signature": "unsafe fn accept (s : SOCKET , address : Option < * mut SOCKADDR > , len : Option < * mut i32 >) -> WinResult < SOCKET >"
+    },
+    {
+      "contract": "specs/src/external/internet/socket.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::bind",
+      "requires": [
+        "! address . is_null_logic () && len @ > 0"
+      ],
+      "signature": "unsafe fn bind (s : SOCKET , address : * const SOCKADDR , len : i32) -> i32"
+    },
+    {
       "contract": "specs/src/external/network/winsock.rs",
       "ensures": [
         "result @ == 0 || result @ == - 1"
@@ -657,6 +1879,18 @@
       "id": "windows::Win32::Networking::WinSock::closesocket",
       "requires": [],
       "signature": "unsafe fn closesocket (s : SOCKET) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/socket.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::connect",
+      "requires": [
+        "! address . is_null_logic () && len @ > 0"
+      ],
+      "signature": "unsafe fn connect (s : SOCKET , address : * const SOCKADDR , len : i32) -> i32"
     },
     {
       "contract": "specs/src/external/network/winsock.rs",
@@ -671,6 +1905,94 @@
         "0 < (* name) @. len () && (* name) @. len () <= 2147483647"
       ],
       "signature": "unsafe fn gethostname (name : & mut [u8]) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/lookup.rs",
+      "ensures": [
+        "match node { None => false , Some (b) => (^ b) @. len () == (* b) @. len () && (result @ == 0 ==> exists < i : Int > 0 <= i && i < (^ b) @. len () && (^ b) @ [i] @ == 0) }"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::getnameinfo",
+      "requires": [
+        "! address . is_null_logic () && len . 0 @ > 0 && service == None",
+        "match node { None => false , Some (b) => 0 < (* b) @. len () && (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn getnameinfo (address : * const SOCKADDR , len : socklen_t , node : Option < & mut [u8] > , service : Option < & mut [u8] > , flags : i32 ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/socket.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::getpeername",
+      "requires": [
+        "! address . is_null_logic () && ! len . is_null_logic ()"
+      ],
+      "signature": "unsafe fn getpeername (s : SOCKET , address : * mut SOCKADDR , len : * mut i32) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/socket.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::getsockname",
+      "requires": [
+        "! address . is_null_logic () && ! len . is_null_logic ()"
+      ],
+      "signature": "unsafe fn getsockname (s : SOCKET , address : * mut SOCKADDR , len : * mut i32) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/socket.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::getsockopt",
+      "requires": [
+        "! value . 0 . is_null_logic () && ! len . is_null_logic ()"
+      ],
+      "signature": "unsafe fn getsockopt (s : SOCKET , level : i32 , option : i32 , value : PSTR , len : * mut i32) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/presentation.rs",
+      "ensures": [
+        "(^ text) @. len () == (* text) @. len ()",
+        "! result . 0 . is_null_logic () ==> exists < i : Int > 0 < i && i < (^ text) @. len () && (^ text) @ [i] @ == 0"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::inet_ntop",
+      "requires": [
+        "family @ == 2 || family @ == 23",
+        "! address . is_null_logic () && 0 < (* text) @. len ()"
+      ],
+      "signature": "unsafe fn inet_ntop (family : i32 , address : * const core :: ffi :: c_void , text : & mut [u8] ,) -> PCSTR"
+    },
+    {
+      "contract": "specs/src/external/internet/presentation.rs",
+      "ensures": [
+        "result @ == - 1 || result @ == 0 || result @ == 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::inet_pton",
+      "requires": [
+        "family @ == 2 || family @ == 23",
+        "! out . is_null_logic ()"
+      ],
+      "signature": "unsafe fn inet_pton < P1 : Param < PCSTR > > (family : i32 , text : P1 , out : * mut core :: ffi :: c_void ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/socket.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::ioctlsocket",
+      "requires": [
+        "! arg . is_null_logic ()"
+      ],
+      "signature": "unsafe fn ioctlsocket (s : SOCKET , command : i32 , arg : * mut u32) -> i32"
     },
     {
       "contract": "specs/src/external/network/winsock.rs",
@@ -696,6 +2018,33 @@
       "signature": "unsafe fn recv (s : SOCKET , buf : & mut [u8] , flags : SEND_RECV_FLAGS) -> i32"
     },
     {
+      "contract": "specs/src/external/internet/transfer.rs",
+      "ensures": [
+        "- 1 <= result @ && result @ <= (* buf) @. len ()",
+        "(^ buf) @. len () == (* buf) @. len ()"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::recvfrom",
+      "requires": [
+        "(* buf) @. len () <= 2147483647",
+        "address == None && len == None"
+      ],
+      "signature": "unsafe fn recvfrom (s : SOCKET , buf : & mut [u8] , flags : i32 , address : Option < * mut SOCKADDR > , len : Option < * mut i32 > ,) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/events.rs",
+      "ensures": [
+        "result @ >= - 1",
+        "result @ <= (if read == None { 0 } else { 64 }) + (if write == None { 0 } else { 64 }) + (if except == None { 0 } else { 64 })"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::select",
+      "requires": [
+        "read != None || write != None || except != None"
+      ],
+      "signature": "unsafe fn select (ignored : i32 , read : Option < * mut FD_SET > , write : Option < * mut FD_SET > , except : Option < * mut FD_SET > , timeout : Option < * const TIMEVAL > ,) -> i32"
+    },
+    {
       "contract": "specs/src/external/network/winsock.rs",
       "ensures": [
         "- 1 <= result @ && result @ <= buf @. len ()"
@@ -706,6 +2055,19 @@
         "buf @. len () <= 2147483647"
       ],
       "signature": "unsafe fn send (s : SOCKET , buf : & [u8] , flags : SEND_RECV_FLAGS) -> i32"
+    },
+    {
+      "contract": "specs/src/external/internet/transfer.rs",
+      "ensures": [
+        "- 1 <= result @ && result @ <= buf @. len ()"
+      ],
+      "feature": "proof-internet",
+      "id": "windows::Win32::Networking::WinSock::sendto",
+      "requires": [
+        "buf @. len () <= 2147483647",
+        "! address . is_null_logic () && len @ > 0"
+      ],
+      "signature": "unsafe fn sendto (s : SOCKET , buf : & [u8] , flags : i32 , address : * const SOCKADDR , len : i32) -> i32"
     },
     {
       "contract": "specs/src/external/network/winsock.rs",
@@ -742,6 +2104,19 @@
       "signature": "unsafe fn socket (family : i32 , kind : WINSOCK_SOCKET_TYPE , protocol : i32) -> WinResult < SOCKET >"
     },
     {
+      "contract": "specs/src/external/foundation/sid.rs",
+      "ensures": [
+        "8 <= result @ && result @ <= 68",
+        "result @ % 4 == 0"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::Security::GetLengthSid",
+      "requires": [
+        "! sid . 0 . is_null_logic ()"
+      ],
+      "signature": "unsafe fn GetLengthSid (sid : PSID) -> u32"
+    },
+    {
       "contract": "specs/src/external/storage/metadata.rs",
       "ensures": [
         "- 1 <= result @ && result @ <= 1",
@@ -755,6 +2130,50 @@
       "signature": "unsafe fn CompareFileTime (left : * const FILETIME , right : * const FILETIME) -> i32"
     },
     {
+      "contract": "specs/src/external/io/files.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::CreateFile2",
+      "requires": [],
+      "signature": "unsafe fn CreateFile2 < P0 : Param < PCWSTR > > (file : P0 , access : u32 , share : FILE_SHARE_MODE , disposition : FILE_CREATION_DISPOSITION , extended : Option < * const CREATEFILE2_EXTENDED_PARAMETERS > ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/files.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::CreateFileA",
+      "requires": [],
+      "signature": "unsafe fn CreateFileA < P0 : Param < PCSTR > > (file : P0 , access : u32 , share : FILE_SHARE_MODE , attributes : Option < * const SECURITY_ATTRIBUTES > , disposition : FILE_CREATION_DISPOSITION , flags : FILE_FLAGS_AND_ATTRIBUTES , template : Option < HANDLE > ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/files.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::CreateFileTransactedA",
+      "requires": [
+        "reserved == None"
+      ],
+      "signature": "unsafe fn CreateFileTransactedA < P0 : Param < PCSTR > > (file : P0 , access : u32 , share : FILE_SHARE_MODE , attributes : Option < * const SECURITY_ATTRIBUTES > , disposition : FILE_CREATION_DISPOSITION , flags : FILE_FLAGS_AND_ATTRIBUTES , template : Option < HANDLE > , transaction : HANDLE , version : Option < * const TXFS_MINIVERSION > , reserved : Option < * const core :: ffi :: c_void > ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/files.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::CreateFileTransactedW",
+      "requires": [
+        "reserved == None"
+      ],
+      "signature": "unsafe fn CreateFileTransactedW < P0 : Param < PCWSTR > > (file : P0 , access : u32 , share : FILE_SHARE_MODE , attributes : Option < * const SECURITY_ATTRIBUTES > , disposition : FILE_CREATION_DISPOSITION , flags : FILE_FLAGS_AND_ATTRIBUTES , template : Option < HANDLE > , transaction : HANDLE , version : Option < * const TXFS_MINIVERSION > , reserved : Option < * const core :: ffi :: c_void > ,) -> WinResult < HANDLE >"
+    },
+    {
       "contract": "specs/src/external/storage/open.rs",
       "ensures": [
         "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
@@ -765,6 +2184,16 @@
       "signature": "unsafe fn CreateFileW < P0 : Param < PCWSTR > > (path : P0 , access : u32 , share : FILE_SHARE_MODE , security : Option < * const SECURITY_ATTRIBUTES > , disposition : FILE_CREATION_DISPOSITION , flags : FILE_FLAGS_AND_ATTRIBUTES , template : Option < HANDLE > ,) -> windows :: core :: Result < HANDLE >"
     },
     {
+      "contract": "specs/src/external/io/files.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::FindFirstChangeNotificationA",
+      "requires": [],
+      "signature": "unsafe fn FindFirstChangeNotificationA < P0 : Param < PCSTR > > (path : P0 , subtree : bool , filter : FILE_NOTIFY_CHANGE ,) -> WinResult < HANDLE >"
+    },
+    {
       "contract": "specs/src/external/storage/open.rs",
       "ensures": [
         "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
@@ -773,6 +2202,94 @@
       "id": "windows::Win32::Storage::FileSystem::FindFirstChangeNotificationW",
       "requires": [],
       "signature": "unsafe fn FindFirstChangeNotificationW < P0 : Param < PCWSTR > > (path : P0 , subtree : bool , filter : FILE_NOTIFY_CHANGE ,) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/files.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::FindFirstFileA",
+      "requires": [
+        "! data . is_null_logic ()"
+      ],
+      "signature": "unsafe fn FindFirstFileA < P0 : Param < PCSTR > > (file : P0 , data : * mut WIN32_FIND_DATAA ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/files.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::FindFirstFileExA",
+      "requires": [
+        "filter == None",
+        "! data . is_null_logic ()"
+      ],
+      "signature": "unsafe fn FindFirstFileExA < P0 : Param < PCSTR > > (file : P0 , level : FINDEX_INFO_LEVELS , data : * mut core :: ffi :: c_void , search : FINDEX_SEARCH_OPS , filter : Option < * const core :: ffi :: c_void > , flags : FIND_FIRST_EX_FLAGS ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/files.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::FindFirstFileExW",
+      "requires": [
+        "filter == None",
+        "! data . is_null_logic ()"
+      ],
+      "signature": "unsafe fn FindFirstFileExW < P0 : Param < PCWSTR > > (file : P0 , level : FINDEX_INFO_LEVELS , data : * mut core :: ffi :: c_void , search : FINDEX_SEARCH_OPS , filter : Option < * const core :: ffi :: c_void > , flags : FIND_FIRST_EX_FLAGS ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/files.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::FindFirstFileNameTransactedW",
+      "requires": [
+        "flags @ == 0 && ! length . is_null_logic ()"
+      ],
+      "signature": "unsafe fn FindFirstFileNameTransactedW < P0 : Param < PCWSTR > > (file : P0 , flags : u32 , length : * mut u32 , name : PWSTR , transaction : Option < HANDLE > ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/files.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::FindFirstFileNameW",
+      "requires": [
+        "flags @ == 0 && ! length . is_null_logic ()"
+      ],
+      "signature": "unsafe fn FindFirstFileNameW < P0 : Param < PCWSTR > > (file : P0 , flags : u32 , length : * mut u32 , name : PWSTR ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/files.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::FindFirstFileTransactedA",
+      "requires": [
+        "filter == None",
+        "! data . is_null_logic ()"
+      ],
+      "signature": "unsafe fn FindFirstFileTransactedA < P0 : Param < PCSTR > > (file : P0 , level : FINDEX_INFO_LEVELS , data : * mut core :: ffi :: c_void , search : FINDEX_SEARCH_OPS , filter : Option < * const core :: ffi :: c_void > , flags : u32 , transaction : HANDLE ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/files.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::FindFirstFileTransactedW",
+      "requires": [
+        "filter == None",
+        "! data . is_null_logic ()"
+      ],
+      "signature": "unsafe fn FindFirstFileTransactedW < P0 : Param < PCWSTR > > (file : P0 , level : FINDEX_INFO_LEVELS , data : * mut core :: ffi :: c_void , search : FINDEX_SEARCH_OPS , filter : Option < * const core :: ffi :: c_void > , flags : u32 , transaction : HANDLE ,) -> WinResult < HANDLE >"
     },
     {
       "contract": "specs/src/external/storage/open.rs",
@@ -787,6 +2304,32 @@
       "signature": "unsafe fn FindFirstFileW < P0 : Param < PCWSTR > > (pattern : P0 , data : * mut WIN32_FIND_DATAW) -> windows :: core :: Result < HANDLE >"
     },
     {
+      "contract": "specs/src/external/io/files.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::FindFirstStreamTransactedW",
+      "requires": [
+        "match flags { None => true , Some (bits) => bits @ == 0 }",
+        "! data . is_null_logic ()"
+      ],
+      "signature": "unsafe fn FindFirstStreamTransactedW < P0 : Param < PCWSTR > > (file : P0 , level : STREAM_INFO_LEVELS , data : * mut core :: ffi :: c_void , flags : Option < u32 > , transaction : HANDLE ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/files.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::FindFirstStreamW",
+      "requires": [
+        "match flags { None => true , Some (bits) => bits @ == 0 }",
+        "! data . is_null_logic ()"
+      ],
+      "signature": "unsafe fn FindFirstStreamW < P0 : Param < PCWSTR > > (file : P0 , level : STREAM_INFO_LEVELS , data : * mut core :: ffi :: c_void , flags : Option < u32 > ,) -> WinResult < HANDLE >"
+    },
+    {
       "contract": "specs/src/external/storage/open.rs",
       "ensures": [
         "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }",
@@ -799,6 +2342,34 @@
         "0 < (* name) @. len () && (* name) @. len () <= 4294967295"
       ],
       "signature": "unsafe fn FindFirstVolumeA (name : & mut [u8]) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/volumes.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }",
+        "(^ mount) @. len () == (* mount) @. len ()",
+        "match result { Ok (_) => exists < i : Int > 0 <= i && i < (^ mount) @. len () && (^ mount) @ [i] @ == 0 , Err (_) => true , }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::FindFirstVolumeMountPointA",
+      "requires": [
+        "0 < (* mount) @. len () && (* mount) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn FindFirstVolumeMountPointA < P0 : Param < PCSTR > > (root : P0 , mount : & mut [u8] ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/volumes.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }",
+        "(^ mount) @. len () == (* mount) @. len ()",
+        "match result { Ok (_) => exists < i : Int > 0 <= i && i < (^ mount) @. len () && (^ mount) @ [i] @ == 0 , Err (_) => true , }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::FindFirstVolumeMountPointW",
+      "requires": [
+        "0 < (* mount) @. len () && (* mount) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn FindFirstVolumeMountPointW < P0 : Param < PCWSTR > > (root : P0 , mount : & mut [u16] ,) -> WinResult < HANDLE >"
     },
     {
       "contract": "specs/src/external/storage/open.rs",
@@ -891,6 +2462,58 @@
       "signature": "unsafe fn GetFinalPathNameByHandleW (file : HANDLE , out : & mut [u16] , flags : GETFINALPATHNAMEBYHANDLE_FLAGS ,) -> u32"
     },
     {
+      "contract": "specs/src/external/io/paths.rs",
+      "ensures": [
+        "match buffer { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && result @ < (^ b) @. len () ==> (^ b) @ [result @] @ == 0) , }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::GetFullPathNameA",
+      "requires": [
+        "part == None",
+        "match buffer { None => true , Some (b) => (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetFullPathNameA < P0 : Param < PCSTR > > (file : P0 , buffer : Option < & mut [u8] > , part : Option < * mut PSTR > ,) -> u32"
+    },
+    {
+      "contract": "specs/src/external/io/paths.rs",
+      "ensures": [
+        "match buffer { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && result @ < (^ b) @. len () ==> (^ b) @ [result @] @ == 0) , }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::GetFullPathNameTransactedA",
+      "requires": [
+        "part == None",
+        "match buffer { None => true , Some (b) => (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetFullPathNameTransactedA < P0 : Param < PCSTR > > (file : P0 , buffer : Option < & mut [u8] > , part : Option < * mut PSTR > , transaction : HANDLE ,) -> u32"
+    },
+    {
+      "contract": "specs/src/external/io/paths.rs",
+      "ensures": [
+        "match buffer { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && result @ < (^ b) @. len () ==> (^ b) @ [result @] @ == 0) , }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::GetFullPathNameTransactedW",
+      "requires": [
+        "part == None",
+        "match buffer { None => true , Some (b) => (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetFullPathNameTransactedW < P0 : Param < PCWSTR > > (file : P0 , buffer : Option < & mut [u16] > , part : Option < * mut PWSTR > , transaction : HANDLE ,) -> u32"
+    },
+    {
+      "contract": "specs/src/external/io/paths.rs",
+      "ensures": [
+        "match buffer { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && result @ < (^ b) @. len () ==> (^ b) @ [result @] @ == 0) , }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::GetFullPathNameW",
+      "requires": [
+        "part == None",
+        "match buffer { None => true , Some (b) => (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetFullPathNameW < P0 : Param < PCWSTR > > (file : P0 , buffer : Option < & mut [u16] > , part : Option < * mut PWSTR > ,) -> u32"
+    },
+    {
       "contract": "specs/src/external/storage/paths.rs",
       "ensures": [
         "match out { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && result @ < (^ b) @. len () ==> (^ b) @ [result @ - 1] @ == 0 && (^ b) @ [result @] @ == 0) , }"
@@ -913,6 +2536,78 @@
         "match out { None => true , Some (b) => (* b) @. len () <= 4294967295 }"
       ],
       "signature": "unsafe fn GetLogicalDriveStringsW (out : Option < & mut [u16] >) -> u32"
+    },
+    {
+      "contract": "specs/src/external/io/paths.rs",
+      "ensures": [
+        "match long { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && result @ < (^ b) @. len () ==> (^ b) @ [result @] @ == 0) , }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::GetLongPathNameA",
+      "requires": [
+        "match long { None => true , Some (b) => (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetLongPathNameA < P0 : Param < PCSTR > > (short : P0 , long : Option < & mut [u8] >) -> u32"
+    },
+    {
+      "contract": "specs/src/external/io/paths.rs",
+      "ensures": [
+        "match long { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && result @ < (^ b) @. len () ==> (^ b) @ [result @] @ == 0) , }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::GetLongPathNameTransactedA",
+      "requires": [
+        "match long { None => true , Some (b) => (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetLongPathNameTransactedA < P0 : Param < PCSTR > > (short : P0 , long : Option < & mut [u8] > , transaction : HANDLE ,) -> u32"
+    },
+    {
+      "contract": "specs/src/external/io/paths.rs",
+      "ensures": [
+        "match long { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && result @ < (^ b) @. len () ==> (^ b) @ [result @] @ == 0) , }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::GetLongPathNameTransactedW",
+      "requires": [
+        "match long { None => true , Some (b) => (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetLongPathNameTransactedW < P0 : Param < PCWSTR > > (short : P0 , long : Option < & mut [u16] > , transaction : HANDLE ,) -> u32"
+    },
+    {
+      "contract": "specs/src/external/io/paths.rs",
+      "ensures": [
+        "match long { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && result @ < (^ b) @. len () ==> (^ b) @ [result @] @ == 0) , }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::GetLongPathNameW",
+      "requires": [
+        "match long { None => true , Some (b) => (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetLongPathNameW < P0 : Param < PCWSTR > > (short : P0 , long : Option < & mut [u16] >) -> u32"
+    },
+    {
+      "contract": "specs/src/external/io/paths.rs",
+      "ensures": [
+        "match short { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && result @ < (^ b) @. len () ==> (^ b) @ [result @] @ == 0) , }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::GetShortPathNameA",
+      "requires": [
+        "match short { None => true , Some (b) => (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetShortPathNameA < P0 : Param < PCSTR > > (long : P0 , short : Option < & mut [u8] >) -> u32"
+    },
+    {
+      "contract": "specs/src/external/io/paths.rs",
+      "ensures": [
+        "match short { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && result @ < (^ b) @. len () ==> (^ b) @ [result @] @ == 0) , }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::GetShortPathNameW",
+      "requires": [
+        "match short { None => true , Some (b) => (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetShortPathNameW < P0 : Param < PCWSTR > > (long : P0 , short : Option < & mut [u16] >) -> u32"
     },
     {
       "contract": "specs/src/external/storage/paths.rs",
@@ -951,6 +2646,58 @@
       "signature": "unsafe fn GetTempPathA (out : Option < & mut [u8] >) -> u32"
     },
     {
+      "contract": "specs/src/external/io/volumes.rs",
+      "ensures": [
+        "(^ volume) @. len () == (* volume) @. len ()",
+        "match result { Ok (_) => exists < i : Int > 0 <= i && i < (^ volume) @. len () && (^ volume) @ [i] @ == 0 , Err (_) => true , }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::GetVolumeNameForVolumeMountPointA",
+      "requires": [
+        "0 < (* volume) @. len () && (* volume) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn GetVolumeNameForVolumeMountPointA < P0 : Param < PCSTR > > (mount : P0 , volume : & mut [u8] ,) -> WinResult < () >"
+    },
+    {
+      "contract": "specs/src/external/io/volumes.rs",
+      "ensures": [
+        "(^ volume) @. len () == (* volume) @. len ()",
+        "match result { Ok (_) => exists < i : Int > 0 <= i && i < (^ volume) @. len () && (^ volume) @ [i] @ == 0 , Err (_) => true , }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::GetVolumeNameForVolumeMountPointW",
+      "requires": [
+        "0 < (* volume) @. len () && (* volume) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn GetVolumeNameForVolumeMountPointW < P0 : Param < PCWSTR > > (mount : P0 , volume : & mut [u16] ,) -> WinResult < () >"
+    },
+    {
+      "contract": "specs/src/external/io/volumes.rs",
+      "ensures": [
+        "(^ volume) @. len () == (* volume) @. len ()",
+        "match result { Ok (_) => exists < i : Int > 0 <= i && i < (^ volume) @. len () && (^ volume) @ [i] @ == 0 , Err (_) => true , }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::GetVolumePathNameA",
+      "requires": [
+        "0 < (* volume) @. len () && (* volume) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn GetVolumePathNameA < P0 : Param < PCSTR > > (path : P0 , volume : & mut [u8]) -> WinResult < () >"
+    },
+    {
+      "contract": "specs/src/external/io/volumes.rs",
+      "ensures": [
+        "(^ volume) @. len () == (* volume) @. len ()",
+        "match result { Ok (_) => exists < i : Int > 0 <= i && i < (^ volume) @. len () && (^ volume) @ [i] @ == 0 , Err (_) => true , }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::GetVolumePathNameW",
+      "requires": [
+        "0 < (* volume) @. len () && (* volume) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn GetVolumePathNameW < P0 : Param < PCWSTR > > (path : P0 , volume : & mut [u16] ,) -> WinResult < () >"
+    },
+    {
       "contract": "specs/src/external/storage/open.rs",
       "ensures": [
         "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
@@ -963,6 +2710,30 @@
       "signature": "unsafe fn OpenFileById (volume : HANDLE , id : * const FILE_ID_DESCRIPTOR , access : u32 , share : FILE_SHARE_MODE , security : Option < * const SECURITY_ATTRIBUTES > , flags : FILE_FLAGS_AND_ATTRIBUTES ,) -> windows :: core :: Result < HANDLE >"
     },
     {
+      "contract": "specs/src/external/io/volumes.rs",
+      "ensures": [
+        "match buffer { Some (b) => result @ <= (* b) @. len () && (^ b) @. len () == (* b) @. len () , None => false }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::QueryDosDeviceA",
+      "requires": [
+        "match buffer { Some (b) => 0 < (* b) @. len () && (* b) @. len () <= 4294967295 , None => false }"
+      ],
+      "signature": "unsafe fn QueryDosDeviceA < P0 : Param < PCSTR > > (device : P0 , buffer : Option < & mut [u8] >) -> u32"
+    },
+    {
+      "contract": "specs/src/external/io/volumes.rs",
+      "ensures": [
+        "match buffer { Some (b) => result @ <= (* b) @. len () && (^ b) @. len () == (* b) @. len () , None => false }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::QueryDosDeviceW",
+      "requires": [
+        "match buffer { Some (b) => 0 < (* b) @. len () && (* b) @. len () <= 4294967295 , None => false }"
+      ],
+      "signature": "unsafe fn QueryDosDeviceW < P0 : Param < PCWSTR > > (device : P0 , buffer : Option < & mut [u16] >) -> u32"
+    },
+    {
       "contract": "specs/src/external/storage/open.rs",
       "ensures": [
         "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
@@ -971,6 +2742,32 @@
       "id": "windows::Win32::Storage::FileSystem::ReOpenFile",
       "requires": [],
       "signature": "unsafe fn ReOpenFile (original : HANDLE , access : u32 , share : FILE_SHARE_MODE , flags : FILE_FLAGS_AND_ATTRIBUTES ,) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/paths.rs",
+      "ensures": [
+        "match buffer { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && result @ < (^ b) @. len () ==> (^ b) @ [result @] @ == 0) , }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::SearchPathA",
+      "requires": [
+        "part == None",
+        "match buffer { None => true , Some (b) => (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn SearchPathA < P0 : Param < PCSTR > , P1 : Param < PCSTR > , P2 : Param < PCSTR > > (path : P0 , file : P1 , extension : P2 , buffer : Option < & mut [u8] > , part : Option < * mut PSTR > ,) -> u32"
+    },
+    {
+      "contract": "specs/src/external/io/paths.rs",
+      "ensures": [
+        "match buffer { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && result @ < (^ b) @. len () ==> (^ b) @ [result @] @ == 0) , }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::Storage::FileSystem::SearchPathW",
+      "requires": [
+        "part == None",
+        "match buffer { None => true , Some (b) => (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn SearchPathW < P0 : Param < PCWSTR > , P1 : Param < PCWSTR > , P2 : Param < PCWSTR > > (path : P0 , file : P1 , extension : P2 , buffer : Option < & mut [u16] > , part : Option < * mut PWSTR > ,) -> u32"
     },
     {
       "contract": "specs/src/external/com/initialize.rs",
@@ -998,6 +2795,441 @@
       "signature": "unsafe fn CoInitializeEx (reserved : Option < * const core :: ffi :: c_void > , mode : COINIT) -> HRESULT"
     },
     {
+      "contract": "specs/src/external/io/console.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Console::CreateConsoleScreenBuffer",
+      "requires": [
+        "flags @ == 1 && reserved == None"
+      ],
+      "signature": "unsafe fn CreateConsoleScreenBuffer (access : u32 , share : u32 , attributes : Option < * const SECURITY_ATTRIBUTES > , flags : u32 , reserved : Option < * const core :: ffi :: c_void > ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/console.rs",
+      "ensures": [
+        "(^ title) @. len () == (* title) @. len ()",
+        "result @ > 0 ==> exists < i : Int > 0 <= i && i < (^ title) @. len () && (^ title) @ [i] @ == 0"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Console::GetConsoleOriginalTitleA",
+      "requires": [
+        "0 < (* title) @. len () && (* title) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn GetConsoleOriginalTitleA (title : & mut [u8]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/io/console.rs",
+      "ensures": [
+        "(^ title) @. len () == (* title) @. len ()",
+        "result @ > 0 ==> exists < i : Int > 0 <= i && i < (^ title) @. len () && (^ title) @ [i] @ == 0"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Console::GetConsoleOriginalTitleW",
+      "requires": [
+        "0 < (* title) @. len () && (* title) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn GetConsoleOriginalTitleW (title : & mut [u16]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/io/console.rs",
+      "ensures": [
+        "(^ title) @. len () == (* title) @. len ()",
+        "result @ > 0 ==> exists < i : Int > 0 <= i && i < (^ title) @. len () && (^ title) @ [i] @ == 0"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Console::GetConsoleTitleA",
+      "requires": [
+        "0 < (* title) @. len () && (* title) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn GetConsoleTitleA (title : & mut [u8]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/io/console.rs",
+      "ensures": [
+        "(^ title) @. len () == (* title) @. len ()",
+        "result @ > 0 ==> exists < i : Int > 0 <= i && i < (^ title) @. len () && (^ title) @ [i] @ == 0"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Console::GetConsoleTitleW",
+      "requires": [
+        "0 < (* title) @. len () && (* title) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn GetConsoleTitleW (title : & mut [u16]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/io/console.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Console::GetStdHandle",
+      "requires": [],
+      "signature": "unsafe fn GetStdHandle (which : STD_HANDLE) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/foundation/atoms.rs",
+      "ensures": [
+        "result @ == 0 || result == atom",
+        "1 <= atom @ && atom @ <= 49151 ==> result @ == 0"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::DataExchange::DeleteAtom",
+      "requires": [],
+      "signature": "unsafe fn DeleteAtom (atom : u16) -> u16"
+    },
+    {
+      "contract": "specs/src/external/foundation/atoms.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "result @ < (^ out) @. len ()",
+        "0 < result @ && 1 <= atom @ && atom @ <= 49151 ==> (^ out) @ [0] @ == 35"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::DataExchange::GetAtomNameA",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 2147483647"
+      ],
+      "signature": "unsafe fn GetAtomNameA (atom : u16 , out : & mut [u8]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/atoms.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "result @ < (^ out) @. len ()",
+        "0 < result @ && 1 <= atom @ && atom @ <= 49151 ==> (^ out) @ [0] @ == 35"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::DataExchange::GetAtomNameW",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 2147483647"
+      ],
+      "signature": "unsafe fn GetAtomNameW (atom : u16 , out : & mut [u16]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/atoms.rs",
+      "ensures": [
+        "result @ == 0"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::DataExchange::GlobalDeleteAtom",
+      "requires": [],
+      "signature": "unsafe fn GlobalDeleteAtom (atom : u16) -> u16"
+    },
+    {
+      "contract": "specs/src/external/foundation/atoms.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "result @ < (^ out) @. len ()",
+        "0 < result @ && 1 <= atom @ && atom @ <= 49151 ==> (^ out) @ [0] @ == 35"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::DataExchange::GlobalGetAtomNameA",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 2147483647"
+      ],
+      "signature": "unsafe fn GlobalGetAtomNameA (atom : u16 , out : & mut [u8]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/atoms.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "result @ < (^ out) @. len ()",
+        "0 < result @ && 1 <= atom @ && atom @ <= 49151 ==> (^ out) @ [0] @ == 35"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::DataExchange::GlobalGetAtomNameW",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 2147483647"
+      ],
+      "signature": "unsafe fn GlobalGetAtomNameW (atom : u16 , out : & mut [u16]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/io/ports.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }",
+        "match (existing , result) { (Some (old) , Ok (port)) => old == port , _ => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::IO::CreateIoCompletionPort",
+      "requires": [
+        "file . 0 . addr_logic () == usize :: MAX ==> existing == None",
+        "match existing { Some (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , None => true }"
+      ],
+      "signature": "unsafe fn CreateIoCompletionPort (file : HANDLE , existing : Option < HANDLE > , key : usize , concurrency : u32 ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/foundation/resources.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::LibraryLoader::BeginUpdateResourceA",
+      "requires": [],
+      "signature": "unsafe fn BeginUpdateResourceA < P0 : Param < PCSTR > > (file : P0 , delete_existing : bool) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/foundation/resources.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::LibraryLoader::BeginUpdateResourceW",
+      "requires": [],
+      "signature": "unsafe fn BeginUpdateResourceW < P0 : Param < PCWSTR > > (file : P0 , delete_existing : bool) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/foundation/resources.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::LibraryLoader::FindResourceA",
+      "requires": [],
+      "signature": "unsafe fn FindResourceA < P1 : Param < PCSTR > , P2 : Param < PCSTR > > (module : Option < HMODULE > , name : P1 , kind : P2 ,) -> WinResult < HRSRC >"
+    },
+    {
+      "contract": "specs/src/external/foundation/resources.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::LibraryLoader::FindResourceExA",
+      "requires": [],
+      "signature": "unsafe fn FindResourceExA < P1 : Param < PCSTR > , P2 : Param < PCSTR > > (module : Option < HMODULE > , kind : P1 , name : P2 , language : u16 ,) -> WinResult < HRSRC >"
+    },
+    {
+      "contract": "specs/src/external/foundation/resources.rs",
+      "ensures": [
+        "result . 0 @ == 0"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::LibraryLoader::FreeResource",
+      "requires": [],
+      "signature": "unsafe fn FreeResource (data : HGLOBAL) -> BOOL"
+    },
+    {
+      "contract": "specs/src/external/foundation/modules.rs",
+      "ensures": [
+        "match out { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && result @ < (^ b) @. len () ==> (^ b) @ [result @] @ == 0) , }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::LibraryLoader::GetDllDirectoryA",
+      "requires": [
+        "match out { None => true , Some (b) => (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetDllDirectoryA (out : Option < & mut [u8] >) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/modules.rs",
+      "ensures": [
+        "match out { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && result @ < (^ b) @. len () ==> (^ b) @ [result @] @ == 0) , }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::LibraryLoader::GetDllDirectoryW",
+      "requires": [
+        "match out { None => true , Some (b) => (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetDllDirectoryW (out : Option < & mut [u16] >) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/modules.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "result @ <= (^ out) @. len ()",
+        "0 < result @ && result @ < (^ out) @. len () ==> (^ out) @ [result @] @ == 0"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::LibraryLoader::GetModuleFileNameA",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn GetModuleFileNameA (module : Option < HMODULE > , out : & mut [u8]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/modules.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "result @ <= (^ out) @. len ()",
+        "0 < result @ && result @ < (^ out) @. len () ==> (^ out) @ [result @] @ == 0"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::LibraryLoader::GetModuleFileNameW",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn GetModuleFileNameW (module : Option < HMODULE > , out : & mut [u16]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/modules.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () , Err (_) => true }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::LibraryLoader::GetModuleHandleA",
+      "requires": [],
+      "signature": "unsafe fn GetModuleHandleA < P0 : Param < PCSTR > > (name : P0) -> WinResult < HMODULE >"
+    },
+    {
+      "contract": "specs/src/external/foundation/modules.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () , Err (_) => true }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::LibraryLoader::GetModuleHandleW",
+      "requires": [],
+      "signature": "unsafe fn GetModuleHandleW < P0 : Param < PCWSTR > > (name : P0) -> WinResult < HMODULE >"
+    },
+    {
+      "contract": "specs/src/external/foundation/modules.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () , Err (_) => true }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::LibraryLoader::LoadLibraryA",
+      "requires": [],
+      "signature": "unsafe fn LoadLibraryA < P0 : Param < PCSTR > > (name : P0) -> WinResult < HMODULE >"
+    },
+    {
+      "contract": "specs/src/external/foundation/modules.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () , Err (_) => true }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::LibraryLoader::LoadLibraryExA",
+      "requires": [
+        "file == None"
+      ],
+      "signature": "unsafe fn LoadLibraryExA < P0 : Param < PCSTR > > (name : P0 , file : Option < HANDLE > , flags : LOAD_LIBRARY_FLAGS ,) -> WinResult < HMODULE >"
+    },
+    {
+      "contract": "specs/src/external/foundation/modules.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () , Err (_) => true }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::LibraryLoader::LoadLibraryExW",
+      "requires": [
+        "file == None"
+      ],
+      "signature": "unsafe fn LoadLibraryExW < P0 : Param < PCWSTR > > (name : P0 , file : Option < HANDLE > , flags : LOAD_LIBRARY_FLAGS ,) -> WinResult < HMODULE >"
+    },
+    {
+      "contract": "specs/src/external/foundation/modules.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () , Err (_) => true }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::LibraryLoader::LoadLibraryW",
+      "requires": [],
+      "signature": "unsafe fn LoadLibraryW < P0 : Param < PCWSTR > > (name : P0) -> WinResult < HMODULE >"
+    },
+    {
+      "contract": "specs/src/external/foundation/modules.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () , Err (_) => true }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::LibraryLoader::LoadPackagedLibrary",
+      "requires": [
+        "reserved == None || reserved == Some (0u32)"
+      ],
+      "signature": "unsafe fn LoadPackagedLibrary < P0 : Param < PCWSTR > > (name : P0 , reserved : Option < u32 >) -> WinResult < HMODULE >"
+    },
+    {
+      "contract": "specs/src/external/foundation/resources.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::LibraryLoader::LoadResource",
+      "requires": [],
+      "signature": "unsafe fn LoadResource (module : Option < HMODULE > , info : HRSRC) -> WinResult < HGLOBAL >"
+    },
+    {
+      "contract": "specs/src/external/io/mailslots.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Mailslots::CreateMailslotA",
+      "requires": [],
+      "signature": "unsafe fn CreateMailslotA < P0 : Param < PCSTR > > (name : P0 , maximum : u32 , timeout : u32 , attributes : Option < * const SECURITY_ATTRIBUTES > ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/mailslots.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Mailslots::CreateMailslotW",
+      "requires": [],
+      "signature": "unsafe fn CreateMailslotW < P0 : Param < PCWSTR > > (name : P0 , maximum : u32 , timeout : u32 , attributes : Option < * const SECURITY_ATTRIBUTES > ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/mapping.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Memory::CreateFileMapping2",
+      "requires": [
+        "match extended { None => true , Some (args) => (* args) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn CreateFileMapping2 < P6 : Param < PCWSTR > > (file : HANDLE , attributes : Option < * const SECURITY_ATTRIBUTES > , access : u32 , protect : PAGE_PROTECTION_FLAGS , allocation : u32 , maximum : u64 , name : P6 , extended : Option < & mut [MEM_EXTENDED_PARAMETER] > ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/mapping.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Memory::CreateFileMappingA",
+      "requires": [],
+      "signature": "unsafe fn CreateFileMappingA < P5 : Param < PCSTR > > (file : HANDLE , attributes : Option < * const SECURITY_ATTRIBUTES > , protect : PAGE_PROTECTION_FLAGS , size_high : u32 , size_low : u32 , name : P5 ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/mapping.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Memory::CreateFileMappingFromApp",
+      "requires": [],
+      "signature": "unsafe fn CreateFileMappingFromApp < P4 : Param < PCWSTR > > (file : HANDLE , attributes : Option < * const SECURITY_ATTRIBUTES > , protect : PAGE_PROTECTION_FLAGS , maximum : u64 , name : P4 ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/mapping.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Memory::CreateFileMappingNumaA",
+      "requires": [],
+      "signature": "unsafe fn CreateFileMappingNumaA < P5 : Param < PCSTR > > (file : HANDLE , attributes : Option < * const SECURITY_ATTRIBUTES > , protect : PAGE_PROTECTION_FLAGS , size_high : u32 , size_low : u32 , name : P5 , node : u32 ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/mapping.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Memory::CreateFileMappingNumaW",
+      "requires": [],
+      "signature": "unsafe fn CreateFileMappingNumaW < P5 : Param < PCWSTR > > (file : HANDLE , attributes : Option < * const SECURITY_ATTRIBUTES > , protect : PAGE_PROTECTION_FLAGS , size_high : u32 , size_low : u32 , name : P5 , node : u32 ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/mapping.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Memory::CreateFileMappingW",
+      "requires": [],
+      "signature": "unsafe fn CreateFileMappingW < P5 : Param < PCWSTR > > (file : HANDLE , attributes : Option < * const SECURITY_ATTRIBUTES > , protect : PAGE_PROTECTION_FLAGS , size_high : u32 , size_low : u32 , name : P5 ,) -> WinResult < HANDLE >"
+    },
+    {
       "contract": "specs/src/external/memory/pages.rs",
       "ensures": [
         "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
@@ -1018,6 +3250,19 @@
       "id": "windows::Win32::System::Memory::GetProcessHeap",
       "requires": [],
       "signature": "unsafe fn GetProcessHeap () -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/mapping.rs",
+      "ensures": [
+        "(^ heaps) @. len () == (* heaps) @. len ()",
+        "forall < i : Int > 0 <= i && i < result @ && i < (^ heaps) @. len () ==> ! (^ heaps) @ [i] . 0 . is_null_logic () && (^ heaps) @ [i] . 0 . addr_logic () != usize :: MAX"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Memory::GetProcessHeaps",
+      "requires": [
+        "0 < (* heaps) @. len () && (* heaps) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn GetProcessHeaps (heaps : & mut [HANDLE]) -> u32"
     },
     {
       "contract": "specs/src/external/memory/heap.rs",
@@ -1169,7 +3414,7 @@
     {
       "contract": "specs/src/external/com/automation.rs",
       "ensures": [
-        "match result { Ok (b) => b . 0 @ == 0 || b . 0 @ == - 1 , Err (_) => true }"
+        "match result { Ok (b) => (x @ == 0 && b . 0 @ == 0) || (x @ != 0 && b . 0 @ == - 1) , Err (_) => true }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarBoolFromI1",
@@ -1179,7 +3424,7 @@
     {
       "contract": "specs/src/external/com/automation.rs",
       "ensures": [
-        "match result { Ok (b) => b . 0 @ == 0 || b . 0 @ == - 1 , Err (_) => true }"
+        "match result { Ok (b) => (x @ == 0 && b . 0 @ == 0) || (x @ != 0 && b . 0 @ == - 1) , Err (_) => true }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarBoolFromI2",
@@ -1189,7 +3434,7 @@
     {
       "contract": "specs/src/external/com/automation.rs",
       "ensures": [
-        "match result { Ok (b) => b . 0 @ == 0 || b . 0 @ == - 1 , Err (_) => true }"
+        "match result { Ok (b) => (x @ == 0 && b . 0 @ == 0) || (x @ != 0 && b . 0 @ == - 1) , Err (_) => true }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarBoolFromI4",
@@ -1199,7 +3444,7 @@
     {
       "contract": "specs/src/external/com/automation.rs",
       "ensures": [
-        "match result { Ok (b) => b . 0 @ == 0 || b . 0 @ == - 1 , Err (_) => true }"
+        "match result { Ok (b) => (x @ == 0 && b . 0 @ == 0) || (x @ != 0 && b . 0 @ == - 1) , Err (_) => true }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarBoolFromI8",
@@ -1209,7 +3454,7 @@
     {
       "contract": "specs/src/external/com/automation.rs",
       "ensures": [
-        "match result { Ok (b) => b . 0 @ == 0 || b . 0 @ == - 1 , Err (_) => true }"
+        "match result { Ok (b) => (x @ == 0 && b . 0 @ == 0) || (x @ != 0 && b . 0 @ == - 1) , Err (_) => true }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarBoolFromUI1",
@@ -1219,7 +3464,7 @@
     {
       "contract": "specs/src/external/com/automation.rs",
       "ensures": [
-        "match result { Ok (b) => b . 0 @ == 0 || b . 0 @ == - 1 , Err (_) => true }"
+        "match result { Ok (b) => (x @ == 0 && b . 0 @ == 0) || (x @ != 0 && b . 0 @ == - 1) , Err (_) => true }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarBoolFromUI2",
@@ -1229,7 +3474,7 @@
     {
       "contract": "specs/src/external/com/automation.rs",
       "ensures": [
-        "match result { Ok (b) => b . 0 @ == 0 || b . 0 @ == - 1 , Err (_) => true }"
+        "match result { Ok (b) => (x @ == 0 && b . 0 @ == 0) || (x @ != 0 && b . 0 @ == - 1) , Err (_) => true }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarBoolFromUI4",
@@ -1239,7 +3484,7 @@
     {
       "contract": "specs/src/external/com/automation.rs",
       "ensures": [
-        "match result { Ok (b) => b . 0 @ == 0 || b . 0 @ == - 1 , Err (_) => true }"
+        "match result { Ok (b) => (x @ == 0 && b . 0 @ == 0) || (x @ != 0 && b . 0 @ == - 1) , Err (_) => true }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarBoolFromUI8",
@@ -1531,6 +3776,240 @@
       "signature": "unsafe fn QueryPerformanceFrequency (frequency : * mut i64) -> WinResult < () >"
     },
     {
+      "contract": "specs/src/external/io/pipes.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }",
+        "instances @ > 255 ==> match result { Ok (_) => false , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Pipes::CreateNamedPipeA",
+      "requires": [
+        "instances @ > 0"
+      ],
+      "signature": "unsafe fn CreateNamedPipeA < P0 : Param < PCSTR > > (name : P0 , open_mode : FILE_FLAGS_AND_ATTRIBUTES , pipe_mode : NAMED_PIPE_MODE , instances : u32 , output_size : u32 , input_size : u32 , timeout : u32 , attributes : Option < * const SECURITY_ATTRIBUTES > ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/pipes.rs",
+      "ensures": [
+        "! result . 0 . is_null_logic ()",
+        "instances @ > 255 ==> result . 0 . addr_logic () == usize :: MAX"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Pipes::CreateNamedPipeW",
+      "requires": [
+        "instances @ > 0"
+      ],
+      "signature": "unsafe fn CreateNamedPipeW < P0 : Param < PCWSTR > > (name : P0 , open_mode : FILE_FLAGS_AND_ATTRIBUTES , pipe_mode : NAMED_PIPE_MODE , instances : u32 , output_size : u32 , input_size : u32 , timeout : u32 , attributes : Option < * const SECURITY_ATTRIBUTES > ,) -> HANDLE"
+    },
+    {
+      "contract": "specs/src/external/foundation/process_names.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "result @ <= (^ out) @. len ()"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::ProcessStatus::GetMappedFileNameA",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn GetMappedFileNameA (process : HANDLE , address : * const core :: ffi :: c_void , out : & mut [u8]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/process_names.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "result @ <= (^ out) @. len ()"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::ProcessStatus::GetMappedFileNameW",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn GetMappedFileNameW (process : HANDLE , address : * const core :: ffi :: c_void , out : & mut [u16]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/process_names.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "result @ <= (^ out) @. len ()"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::ProcessStatus::GetModuleBaseNameA",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn GetModuleBaseNameA (process : HANDLE , module : Option < HMODULE > , out : & mut [u8]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/process_names.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "result @ <= (^ out) @. len ()"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::ProcessStatus::GetModuleBaseNameW",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn GetModuleBaseNameW (process : HANDLE , module : Option < HMODULE > , out : & mut [u16]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/process_names.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "result @ <= (^ out) @. len ()"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::ProcessStatus::GetModuleFileNameExA",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn GetModuleFileNameExA (process : Option < HANDLE > , module : Option < HMODULE > , out : & mut [u8]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/process_names.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "result @ <= (^ out) @. len ()"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::ProcessStatus::GetModuleFileNameExW",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn GetModuleFileNameExW (process : Option < HANDLE > , module : Option < HMODULE > , out : & mut [u16]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/process_names.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "result @ <= (^ out) @. len ()"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::ProcessStatus::GetProcessImageFileNameA",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn GetProcessImageFileNameA (process : HANDLE , out : & mut [u8]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/process_names.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "result @ <= (^ out) @. len ()"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::ProcessStatus::GetProcessImageFileNameW",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn GetProcessImageFileNameW (process : HANDLE , out : & mut [u16]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/process_names.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "result @ <= (^ out) @. len ()"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::ProcessStatus::K32GetMappedFileNameA",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn K32GetMappedFileNameA (process : HANDLE , address : * const core :: ffi :: c_void , out : & mut [u8]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/process_names.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "result @ <= (^ out) @. len ()"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::ProcessStatus::K32GetMappedFileNameW",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn K32GetMappedFileNameW (process : HANDLE , address : * const core :: ffi :: c_void , out : & mut [u16]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/process_names.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "result @ <= (^ out) @. len ()"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::ProcessStatus::K32GetModuleBaseNameA",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn K32GetModuleBaseNameA (process : HANDLE , module : Option < HMODULE > , out : & mut [u8]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/process_names.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "result @ <= (^ out) @. len ()"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::ProcessStatus::K32GetModuleBaseNameW",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn K32GetModuleBaseNameW (process : HANDLE , module : Option < HMODULE > , out : & mut [u16]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/process_names.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "result @ <= (^ out) @. len ()"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::ProcessStatus::K32GetModuleFileNameExA",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn K32GetModuleFileNameExA (process : Option < HANDLE > , module : Option < HMODULE > , out : & mut [u8]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/process_names.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "result @ <= (^ out) @. len ()"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::ProcessStatus::K32GetModuleFileNameExW",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn K32GetModuleFileNameExW (process : Option < HANDLE > , module : Option < HMODULE > , out : & mut [u16]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/process_names.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "result @ <= (^ out) @. len ()"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::ProcessStatus::K32GetProcessImageFileNameA",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn K32GetProcessImageFileNameA (process : HANDLE , out : & mut [u8]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/process_names.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "result @ <= (^ out) @. len ()"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::ProcessStatus::K32GetProcessImageFileNameW",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn K32GetProcessImageFileNameW (process : HANDLE , out : & mut [u16]) -> u32"
+    },
+    {
       "contract": "specs/src/external/time/system.rs",
       "ensures": [
         "crate :: models :: value :: calendar_date (result)",
@@ -1542,6 +4021,16 @@
       "id": "windows::Win32::System::SystemInformation::GetLocalTime",
       "requires": [],
       "signature": "unsafe fn GetLocalTime () -> SYSTEMTIME"
+    },
+    {
+      "contract": "specs/src/external/foundation/policy.rs",
+      "ensures": [
+        "0 <= result . 0 @ && result . 0 @ <= 3"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::SystemInformation::GetSystemDEPPolicy",
+      "requires": [],
+      "signature": "unsafe fn GetSystemDEPPolicy () -> DEP_SYSTEM_POLICY_TYPE"
     },
     {
       "contract": "specs/src/external/time/system.rs",
@@ -1577,6 +4066,88 @@
       "signature": "unsafe fn GetSystemTimePreciseAsFileTime () -> FILETIME"
     },
     {
+      "contract": "specs/src/external/io/multimedia.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Threading::AvSetMmMaxThreadCharacteristicsA",
+      "requires": [
+        "! index . is_null_logic ()"
+      ],
+      "signature": "unsafe fn AvSetMmMaxThreadCharacteristicsA < P0 : Param < PCSTR > , P1 : Param < PCSTR > > (first : P0 , second : P1 , index : * mut u32 ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/multimedia.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Threading::AvSetMmMaxThreadCharacteristicsW",
+      "requires": [
+        "! index . is_null_logic ()"
+      ],
+      "signature": "unsafe fn AvSetMmMaxThreadCharacteristicsW < P0 : Param < PCWSTR > , P1 : Param < PCWSTR > > (first : P0 , second : P1 , index : * mut u32 ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/multimedia.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Threading::AvSetMmThreadCharacteristicsA",
+      "requires": [
+        "! index . is_null_logic ()"
+      ],
+      "signature": "unsafe fn AvSetMmThreadCharacteristicsA < P0 : Param < PCSTR > > (name : P0 , index : * mut u32 ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/multimedia.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Threading::AvSetMmThreadCharacteristicsW",
+      "requires": [
+        "! index . is_null_logic ()"
+      ],
+      "signature": "unsafe fn AvSetMmThreadCharacteristicsW < P0 : Param < PCWSTR > > (name : P0 , index : * mut u32 ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/synchronization.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Threading::CreateEventA",
+      "requires": [],
+      "signature": "unsafe fn CreateEventA < P3 : Param < PCSTR > > (attributes : Option < * const SECURITY_ATTRIBUTES > , manual_reset : bool , initial_state : bool , name : P3 ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/synchronization.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Threading::CreateEventExA",
+      "requires": [
+        "flags . 0 @ <= 3"
+      ],
+      "signature": "unsafe fn CreateEventExA < P1 : Param < PCSTR > > (attributes : Option < * const SECURITY_ATTRIBUTES > , name : P1 , flags : CREATE_EVENT , access : u32 ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/synchronization.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Threading::CreateEventExW",
+      "requires": [
+        "flags . 0 @ <= 3"
+      ],
+      "signature": "unsafe fn CreateEventExW < P1 : Param < PCWSTR > > (attributes : Option < * const SECURITY_ATTRIBUTES > , name : P1 , flags : CREATE_EVENT , access : u32 ,) -> WinResult < HANDLE >"
+    },
+    {
       "contract": "specs/src/external/threading/sync.rs",
       "ensures": [
         "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
@@ -1587,6 +4158,40 @@
       "signature": "unsafe fn CreateEventW < P3 : Param < PCWSTR > > (attributes : Option < * const SECURITY_ATTRIBUTES > , manual_reset : bool , initial_state : bool , name : P3 ,) -> windows :: core :: Result < HANDLE >"
     },
     {
+      "contract": "specs/src/external/io/synchronization.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Threading::CreateMutexA",
+      "requires": [],
+      "signature": "unsafe fn CreateMutexA < P2 : Param < PCSTR > > (attributes : Option < * const SECURITY_ATTRIBUTES > , initial_owner : bool , name : P2 ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/synchronization.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Threading::CreateMutexExA",
+      "requires": [
+        "flags @ <= 1"
+      ],
+      "signature": "unsafe fn CreateMutexExA < P1 : Param < PCSTR > > (attributes : Option < * const SECURITY_ATTRIBUTES > , name : P1 , flags : u32 , access : u32 ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/synchronization.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Threading::CreateMutexExW",
+      "requires": [
+        "flags @ <= 1"
+      ],
+      "signature": "unsafe fn CreateMutexExW < P1 : Param < PCWSTR > > (attributes : Option < * const SECURITY_ATTRIBUTES > , name : P1 , flags : u32 , access : u32 ,) -> WinResult < HANDLE >"
+    },
+    {
       "contract": "specs/src/external/threading/sync.rs",
       "ensures": [
         "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
@@ -1595,6 +4200,44 @@
       "id": "windows::Win32::System::Threading::CreateMutexW",
       "requires": [],
       "signature": "unsafe fn CreateMutexW < P2 : Param < PCWSTR > > (attributes : Option < * const SECURITY_ATTRIBUTES > , initial_owner : bool , name : P2 ,) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/synchronization.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Threading::CreateSemaphoreA",
+      "requires": [
+        "maximum @ > 0 && 0 <= initial @ && initial @ <= maximum @"
+      ],
+      "signature": "unsafe fn CreateSemaphoreA < P3 : Param < PCSTR > > (attributes : Option < * const SECURITY_ATTRIBUTES > , initial : i32 , maximum : i32 , name : P3 ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/synchronization.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Threading::CreateSemaphoreExA",
+      "requires": [
+        "maximum @ > 0 && 0 <= initial @ && initial @ <= maximum @",
+        "match flags { None => true , Some (bits) => bits @ == 0 }"
+      ],
+      "signature": "unsafe fn CreateSemaphoreExA < P3 : Param < PCSTR > > (attributes : Option < * const SECURITY_ATTRIBUTES > , initial : i32 , maximum : i32 , name : P3 , flags : Option < u32 > , access : u32 ,) -> WinResult < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/synchronization.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Threading::CreateSemaphoreExW",
+      "requires": [
+        "maximum @ > 0 && 0 <= initial @ && initial @ <= maximum @",
+        "match flags { None => true , Some (bits) => bits @ == 0 }"
+      ],
+      "signature": "unsafe fn CreateSemaphoreExW < P3 : Param < PCWSTR > > (attributes : Option < * const SECURITY_ATTRIBUTES > , initial : i32 , maximum : i32 , name : P3 , flags : Option < u32 > , access : u32 ,) -> WinResult < HANDLE >"
     },
     {
       "contract": "specs/src/external/threading/sync.rs",
@@ -1617,6 +4260,16 @@
       "id": "windows::Win32::System::Threading::CreateTimerQueue",
       "requires": [],
       "signature": "unsafe fn CreateTimerQueue () -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/io/synchronization.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Threading::CreateWaitableTimerExW",
+      "requires": [],
+      "signature": "unsafe fn CreateWaitableTimerExW < P1 : Param < PCWSTR > > (attributes : Option < * const SECURITY_ATTRIBUTES > , name : P1 , flags : u32 , access : u32 ,) -> WinResult < HANDLE >"
     },
     {
       "contract": "specs/src/external/threading/sync.rs",
@@ -1687,6 +4340,16 @@
       "id": "windows::Win32::System::Threading::GetThreadPriority",
       "requires": [],
       "signature": "unsafe fn GetThreadPriority (thread : HANDLE) -> i32"
+    },
+    {
+      "contract": "specs/src/external/io/synchronization.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-io",
+      "id": "windows::Win32::System::Threading::OpenEventA",
+      "requires": [],
+      "signature": "unsafe fn OpenEventA < P2 : Param < PCSTR > > (access : SYNCHRONIZATION_ACCESS_RIGHTS , inherit : bool , name : P2 ,) -> WinResult < HANDLE >"
     },
     {
       "contract": "specs/src/external/threading/sync.rs",
@@ -1846,6 +4509,126 @@
         "! zone . is_null_logic ()"
       ],
       "signature": "unsafe fn GetTimeZoneInformation (zone : * mut TIME_ZONE_INFORMATION) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/profiles.rs",
+      "ensures": [
+        "match out { None => false , Some (b) => (^ b) @. len () == (* b) @. len () && result @ < (^ b) @. len () , }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::WindowsProgramming::GetPrivateProfileSectionA",
+      "requires": [
+        "match out { None => false , Some (b) => 2 <= (* b) @. len () && (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetPrivateProfileSectionA < P0 : Param < PCSTR > , P3 : Param < PCSTR > > (application : P0 , out : Option < & mut [u8] > , file : P3 ,) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/profiles.rs",
+      "ensures": [
+        "match out { None => false , Some (b) => (^ b) @. len () == (* b) @. len () && result @ < (^ b) @. len () , }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::WindowsProgramming::GetPrivateProfileSectionNamesA",
+      "requires": [
+        "match out { None => false , Some (b) => 2 <= (* b) @. len () && (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetPrivateProfileSectionNamesA < P2 : Param < PCSTR > > (out : Option < & mut [u8] > , file : P2 ,) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/profiles.rs",
+      "ensures": [
+        "match out { None => false , Some (b) => (^ b) @. len () == (* b) @. len () && result @ < (^ b) @. len () , }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::WindowsProgramming::GetPrivateProfileSectionNamesW",
+      "requires": [
+        "match out { None => false , Some (b) => 2 <= (* b) @. len () && (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetPrivateProfileSectionNamesW < P2 : Param < PCWSTR > > (out : Option < & mut [u16] > , file : P2 ,) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/profiles.rs",
+      "ensures": [
+        "match out { None => false , Some (b) => (^ b) @. len () == (* b) @. len () && result @ < (^ b) @. len () , }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::WindowsProgramming::GetPrivateProfileSectionW",
+      "requires": [
+        "match out { None => false , Some (b) => 2 <= (* b) @. len () && (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetPrivateProfileSectionW < P0 : Param < PCWSTR > , P3 : Param < PCWSTR > > (application : P0 , out : Option < & mut [u16] > , file : P3 ,) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/profiles.rs",
+      "ensures": [
+        "match out { None => false , Some (b) => (^ b) @. len () == (* b) @. len () && result @ < (^ b) @. len () , }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::WindowsProgramming::GetPrivateProfileStringA",
+      "requires": [
+        "match out { None => false , Some (b) => 2 <= (* b) @. len () && (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetPrivateProfileStringA < P0 : Param < PCSTR > , P1 : Param < PCSTR > , P2 : Param < PCSTR > , P5 : Param < PCSTR > > (application : P0 , key : P1 , fallback : P2 , out : Option < & mut [u8] > , file : P5 ,) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/profiles.rs",
+      "ensures": [
+        "match out { None => false , Some (b) => (^ b) @. len () == (* b) @. len () && result @ < (^ b) @. len () , }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::WindowsProgramming::GetPrivateProfileStringW",
+      "requires": [
+        "match out { None => false , Some (b) => 2 <= (* b) @. len () && (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetPrivateProfileStringW < P0 : Param < PCWSTR > , P1 : Param < PCWSTR > , P2 : Param < PCWSTR > , P5 : Param < PCWSTR > > (application : P0 , key : P1 , fallback : P2 , out : Option < & mut [u16] > , file : P5 ,) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/profiles.rs",
+      "ensures": [
+        "match out { None => false , Some (b) => (^ b) @. len () == (* b) @. len () && result @ < (^ b) @. len () , }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::WindowsProgramming::GetProfileSectionA",
+      "requires": [
+        "match out { None => false , Some (b) => 2 <= (* b) @. len () && (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetProfileSectionA < P0 : Param < PCSTR > > (application : P0 , out : Option < & mut [u8] > ,) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/profiles.rs",
+      "ensures": [
+        "match out { None => false , Some (b) => (^ b) @. len () == (* b) @. len () && result @ < (^ b) @. len () , }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::WindowsProgramming::GetProfileSectionW",
+      "requires": [
+        "match out { None => false , Some (b) => 2 <= (* b) @. len () && (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetProfileSectionW < P0 : Param < PCWSTR > > (application : P0 , out : Option < & mut [u16] > ,) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/profiles.rs",
+      "ensures": [
+        "match out { None => false , Some (b) => (^ b) @. len () == (* b) @. len () && result @ < (^ b) @. len () , }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::WindowsProgramming::GetProfileStringA",
+      "requires": [
+        "match out { None => false , Some (b) => 2 <= (* b) @. len () && (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetProfileStringA < P0 : Param < PCSTR > , P1 : Param < PCSTR > , P2 : Param < PCSTR > > (application : P0 , key : P1 , fallback : P2 , out : Option < & mut [u8] > ,) -> u32"
+    },
+    {
+      "contract": "specs/src/external/foundation/profiles.rs",
+      "ensures": [
+        "match out { None => false , Some (b) => (^ b) @. len () == (* b) @. len () && result @ < (^ b) @. len () , }"
+      ],
+      "feature": "proof-foundation",
+      "id": "windows::Win32::System::WindowsProgramming::GetProfileStringW",
+      "requires": [
+        "match out { None => false , Some (b) => 2 <= (* b) @. len () && (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetProfileStringW < P0 : Param < PCWSTR > , P1 : Param < PCWSTR > , P2 : Param < PCWSTR > > (application : P0 , key : P1 , fallback : P2 , out : Option < & mut [u16] > ,) -> u32"
     },
     {
       "contract": "specs/src/external/time/auxiliary.rs",

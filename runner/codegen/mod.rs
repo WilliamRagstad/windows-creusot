@@ -1,4 +1,6 @@
 //! Translate external declarations into typed inputs, generators, calls and checks.
+#[cfg(feature = "automation-tests")]
+pub mod automation;
 mod bounds;
 mod expr;
 
@@ -99,6 +101,21 @@ fn reviewed(path: &[Ident], name: &Ident, kinds: &[Kind], result: Kind) -> bool 
     matches!(
         (namespace.as_str(), name.to_string().as_str(), kinds, result),
         (
+            "windows::Win32::NetworkManagement::IpHelper",
+            "GetFriendlyIfIndex",
+            [U32],
+            U32
+        ) | (
+            "windows::Win32::Foundation",
+            "RtlNtStatusToDosError",
+            [Status],
+            U32
+        ) | (
+            "windows::Win32::Security",
+            "GetSidLengthRequired",
+            [U8],
+            U32
+        ) | (
             "windows::Win32::Globalization",
             "ubrk_countAvailable"
                 | "ucal_countAvailable"
@@ -266,9 +283,10 @@ impl Param {
         if !p.attrs.is_empty() || *p.pat != parse_quote!(#id) || id == "result" {
             return Err(Error::new_spanned(arg, "invalid parameter binding"));
         }
-        let types: [(Type, Kind); 9] = [
+        let types: [(Type, Kind); 10] = [
             (parse_quote!(i8), Kind::I8),
             (parse_quote!(u8), Kind::U8),
+            (parse_quote!(NTSTATUS), Kind::Status),
             (parse_quote!(&mut [u16]), Kind::WideOutput),
             (parse_quote!(u16), Kind::U16),
             (parse_quote!(u32), Kind::U32),
@@ -298,7 +316,7 @@ impl Param {
             Kind::WideOutput => scalar(lo as usize, hi as usize),
             Kind::U16 => scalar(lo as u16, hi as u16),
             Kind::U32 | Kind::Flags => scalar(lo as u32, hi as u32),
-            Kind::I32 => scalar(lo as i32, hi as i32),
+            Kind::I32 | Kind::Status => scalar(lo as i32, hi as i32),
             Kind::Bytes | Kind::Output => {
                 let (lo, hi) = (lo as usize, hi as usize);
                 let generator = if self.kind == Kind::Bytes {
@@ -453,6 +471,7 @@ fn compile_item(
             Kind::U16 => (quote!(u16), quote!(self.#id)),
             Kind::U32 => (quote!(u32), quote!(self.#id)),
             Kind::I32 => (quote!(i32), quote!(self.#id)),
+            Kind::Status => (quote!(i32), quote!(::windows::core::NTSTATUS(self.#id))),
             Kind::Flags => (
                 quote!(u32),
                 quote!(::windows::Win32::Globalization::MULTI_BYTE_TO_WIDE_CHAR_FLAGS(self.#id)),
@@ -493,6 +512,9 @@ fn compile_item(
         .iter()
         .map(|arg| match arg {
             FnArg::Typed(p) => match &*p.ty {
+                ty if *ty == parse_quote!(NTSTATUS) => {
+                    quote!(::windows::Win32::Foundation::NTSTATUS)
+                }
                 ty if *ty == parse_quote!(MULTI_BYTE_TO_WIDE_CHAR_FLAGS) => {
                     quote!(::windows::Win32::Globalization::MULTI_BYTE_TO_WIDE_CHAR_FLAGS)
                 }

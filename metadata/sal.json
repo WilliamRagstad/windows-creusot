@@ -1,6 +1,3189 @@
 {
   "records": [
     {
+      "api": "BeginUpdateResourceA",
+      "inputs": [
+        {
+          "line": 4411,
+          "name": "pFileName",
+          "type": "LPCSTR"
+        },
+        {
+          "line": 4412,
+          "name": "bDeleteExistingResources",
+          "type": "BOOL"
+        }
+      ],
+      "lines": [
+        4407,
+        4413
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L4407-L4413",
+      "success_guard": null
+    },
+    {
+      "api": "BeginUpdateResourceW",
+      "inputs": [
+        {
+          "line": 4418,
+          "name": "pFileName",
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 4419,
+          "name": "bDeleteExistingResources",
+          "type": "BOOL"
+        }
+      ],
+      "lines": [
+        4414,
+        4420
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L4414-L4420",
+      "success_guard": null
+    },
+    {
+      "api": "CompareStringA",
+      "inputs": [
+        {
+          "line": 1693,
+          "name": "Locale",
+          "type": "LCID"
+        },
+        {
+          "line": 1694,
+          "name": "dwCmpFlags",
+          "type": "DWORD"
+        },
+        {
+          "line": 1695,
+          "name": "lpString1",
+          "optional": false,
+          "reads_bytes": "cchCount1",
+          "type": "PCNZCH"
+        },
+        {
+          "line": 1696,
+          "name": "cchCount1",
+          "type": "int"
+        },
+        {
+          "line": 1697,
+          "name": "lpString2",
+          "optional": false,
+          "reads_bytes": "cchCount2",
+          "type": "PCNZCH"
+        },
+        {
+          "line": 1698,
+          "name": "cchCount2",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        1689,
+        1698
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L1689-L1698",
+      "success_guard": null
+    },
+    {
+      "api": "CompareStringEx",
+      "inputs": [
+        {
+          "line": 34,
+          "name": "lpLocaleName",
+          "optional": true,
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 35,
+          "name": "dwCmpFlags",
+          "type": "DWORD"
+        },
+        {
+          "line": 37,
+          "name": "cchCount1",
+          "type": "int"
+        },
+        {
+          "line": 39,
+          "name": "cchCount2",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        30,
+        43
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_In_NLS_string_",
+          "line": 36
+        },
+        {
+          "kind": "_In_NLS_string_",
+          "line": 38
+        },
+        {
+          "kind": "_Reserved_",
+          "line": 40
+        },
+        {
+          "kind": "_Reserved_",
+          "line": 41
+        },
+        {
+          "kind": "_Reserved_",
+          "line": 42
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/stringapiset.h#L30-L43",
+      "success_guard": null
+    },
+    {
+      "api": "CompareStringOrdinal",
+      "inputs": [
+        {
+          "line": 50,
+          "name": "cchCount1",
+          "type": "int"
+        },
+        {
+          "line": 52,
+          "name": "cchCount2",
+          "type": "int"
+        },
+        {
+          "line": 53,
+          "name": "bIgnoreCase",
+          "type": "BOOL"
+        }
+      ],
+      "lines": [
+        45,
+        54
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_In_NLS_string_",
+          "line": 49
+        },
+        {
+          "kind": "_In_NLS_string_",
+          "line": 51
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/stringapiset.h#L45-L54",
+      "success_guard": null
+    },
+    {
+      "api": "CompareStringW",
+      "inputs": [
+        {
+          "line": 62,
+          "name": "Locale",
+          "type": "LCID"
+        },
+        {
+          "line": 63,
+          "name": "dwCmpFlags",
+          "type": "DWORD"
+        },
+        {
+          "line": 65,
+          "name": "cchCount1",
+          "type": "int"
+        },
+        {
+          "line": 67,
+          "name": "cchCount2",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        58,
+        68
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_In_NLS_string_",
+          "line": 64
+        },
+        {
+          "kind": "_In_NLS_string_",
+          "line": 66
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/stringapiset.h#L58-L68",
+      "success_guard": null
+    },
+    {
+      "api": "CreateFileMappingA",
+      "inputs": [
+        {
+          "line": 3326,
+          "name": "hFile",
+          "type": "HANDLE"
+        },
+        {
+          "line": 3327,
+          "name": "lpFileMappingAttributes",
+          "optional": true,
+          "type": "LPSECURITY_ATTRIBUTES"
+        },
+        {
+          "line": 3328,
+          "name": "flProtect",
+          "type": "DWORD"
+        },
+        {
+          "line": 3329,
+          "name": "dwMaximumSizeHigh",
+          "type": "DWORD"
+        },
+        {
+          "line": 3330,
+          "name": "dwMaximumSizeLow",
+          "type": "DWORD"
+        },
+        {
+          "line": 3331,
+          "name": "lpName",
+          "optional": true,
+          "type": "LPCSTR"
+        }
+      ],
+      "lines": [
+        3321,
+        3332
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Ret_maybenull_",
+          "line": 3322
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L3321-L3332",
+      "success_guard": null
+    },
+    {
+      "api": "CreateFileMappingNumaA",
+      "inputs": [
+        {
+          "line": 3350,
+          "name": "hFile",
+          "type": "HANDLE"
+        },
+        {
+          "line": 3351,
+          "name": "lpFileMappingAttributes",
+          "optional": true,
+          "type": "LPSECURITY_ATTRIBUTES"
+        },
+        {
+          "line": 3352,
+          "name": "flProtect",
+          "type": "DWORD"
+        },
+        {
+          "line": 3353,
+          "name": "dwMaximumSizeHigh",
+          "type": "DWORD"
+        },
+        {
+          "line": 3354,
+          "name": "dwMaximumSizeLow",
+          "type": "DWORD"
+        },
+        {
+          "line": 3355,
+          "name": "lpName",
+          "optional": true,
+          "type": "LPCSTR"
+        },
+        {
+          "line": 3356,
+          "name": "nndPreferred",
+          "type": "DWORD"
+        }
+      ],
+      "lines": [
+        3345,
+        3357
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Ret_maybenull_",
+          "line": 3346
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L3345-L3357",
+      "success_guard": null
+    },
+    {
+      "api": "CreateFileTransactedA",
+      "inputs": [
+        {
+          "line": 5433,
+          "name": "lpFileName",
+          "type": "LPCSTR"
+        },
+        {
+          "line": 5434,
+          "name": "dwDesiredAccess",
+          "type": "DWORD"
+        },
+        {
+          "line": 5435,
+          "name": "dwShareMode",
+          "type": "DWORD"
+        },
+        {
+          "line": 5436,
+          "name": "lpSecurityAttributes",
+          "optional": true,
+          "type": "LPSECURITY_ATTRIBUTES"
+        },
+        {
+          "line": 5437,
+          "name": "dwCreationDisposition",
+          "type": "DWORD"
+        },
+        {
+          "line": 5438,
+          "name": "dwFlagsAndAttributes",
+          "type": "DWORD"
+        },
+        {
+          "line": 5439,
+          "name": "hTemplateFile",
+          "optional": true,
+          "type": "HANDLE"
+        },
+        {
+          "line": 5440,
+          "name": "hTransaction",
+          "type": "HANDLE"
+        },
+        {
+          "line": 5441,
+          "name": "pusMiniVersion",
+          "optional": true,
+          "type": "PUSHORT"
+        }
+      ],
+      "lines": [
+        5429,
+        5443
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Reserved_",
+          "line": 5442
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L5429-L5443",
+      "success_guard": null
+    },
+    {
+      "api": "CreateFileTransactedW",
+      "inputs": [
+        {
+          "line": 5448,
+          "name": "lpFileName",
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 5449,
+          "name": "dwDesiredAccess",
+          "type": "DWORD"
+        },
+        {
+          "line": 5450,
+          "name": "dwShareMode",
+          "type": "DWORD"
+        },
+        {
+          "line": 5451,
+          "name": "lpSecurityAttributes",
+          "optional": true,
+          "type": "LPSECURITY_ATTRIBUTES"
+        },
+        {
+          "line": 5452,
+          "name": "dwCreationDisposition",
+          "type": "DWORD"
+        },
+        {
+          "line": 5453,
+          "name": "dwFlagsAndAttributes",
+          "type": "DWORD"
+        },
+        {
+          "line": 5454,
+          "name": "hTemplateFile",
+          "optional": true,
+          "type": "HANDLE"
+        },
+        {
+          "line": 5455,
+          "name": "hTransaction",
+          "type": "HANDLE"
+        },
+        {
+          "line": 5456,
+          "name": "pusMiniVersion",
+          "optional": true,
+          "type": "PUSHORT"
+        }
+      ],
+      "lines": [
+        5444,
+        5458
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Reserved_",
+          "line": 5457
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L5444-L5458",
+      "success_guard": null
+    },
+    {
+      "api": "CreateMailslotA",
+      "inputs": [
+        {
+          "line": 2571,
+          "name": "lpName",
+          "type": "LPCSTR"
+        },
+        {
+          "line": 2572,
+          "name": "nMaxMessageSize",
+          "type": "DWORD"
+        },
+        {
+          "line": 2573,
+          "name": "lReadTimeout",
+          "type": "DWORD"
+        },
+        {
+          "line": 2574,
+          "name": "lpSecurityAttributes",
+          "optional": true,
+          "type": "LPSECURITY_ATTRIBUTES"
+        }
+      ],
+      "lines": [
+        2567,
+        2575
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L2567-L2575",
+      "success_guard": null
+    },
+    {
+      "api": "CreateMailslotW",
+      "inputs": [
+        {
+          "line": 2580,
+          "name": "lpName",
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 2581,
+          "name": "nMaxMessageSize",
+          "type": "DWORD"
+        },
+        {
+          "line": 2582,
+          "name": "lReadTimeout",
+          "type": "DWORD"
+        },
+        {
+          "line": 2583,
+          "name": "lpSecurityAttributes",
+          "optional": true,
+          "type": "LPSECURITY_ATTRIBUTES"
+        }
+      ],
+      "lines": [
+        2576,
+        2584
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L2576-L2584",
+      "success_guard": null
+    },
+    {
+      "api": "CreateNamedPipeA",
+      "inputs": [
+        {
+          "line": 6412,
+          "name": "lpName",
+          "type": "LPCSTR"
+        },
+        {
+          "line": 6413,
+          "name": "dwOpenMode",
+          "type": "DWORD"
+        },
+        {
+          "line": 6414,
+          "name": "dwPipeMode",
+          "type": "DWORD"
+        },
+        {
+          "line": 6415,
+          "name": "nMaxInstances",
+          "type": "DWORD"
+        },
+        {
+          "line": 6416,
+          "name": "nOutBufferSize",
+          "type": "DWORD"
+        },
+        {
+          "line": 6417,
+          "name": "nInBufferSize",
+          "type": "DWORD"
+        },
+        {
+          "line": 6418,
+          "name": "nDefaultTimeOut",
+          "type": "DWORD"
+        },
+        {
+          "line": 6419,
+          "name": "lpSecurityAttributes",
+          "optional": true,
+          "type": "LPSECURITY_ATTRIBUTES"
+        }
+      ],
+      "lines": [
+        6408,
+        6420
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L6408-L6420",
+      "success_guard": null
+    },
+    {
+      "api": "CreateSemaphoreA",
+      "inputs": [
+        {
+          "line": 3216,
+          "name": "lpSemaphoreAttributes",
+          "optional": true,
+          "type": "LPSECURITY_ATTRIBUTES"
+        },
+        {
+          "line": 3217,
+          "name": "lInitialCount",
+          "type": "LONG"
+        },
+        {
+          "line": 3218,
+          "name": "lMaximumCount",
+          "type": "LONG"
+        },
+        {
+          "line": 3219,
+          "name": "lpName",
+          "optional": true,
+          "type": "LPCSTR"
+        }
+      ],
+      "lines": [
+        3211,
+        3220
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Ret_maybenull_",
+          "line": 3212
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L3211-L3220",
+      "success_guard": null
+    },
+    {
+      "api": "CreateSemaphoreExA",
+      "inputs": [
+        {
+          "line": 3285,
+          "name": "lpSemaphoreAttributes",
+          "optional": true,
+          "type": "LPSECURITY_ATTRIBUTES"
+        },
+        {
+          "line": 3286,
+          "name": "lInitialCount",
+          "type": "LONG"
+        },
+        {
+          "line": 3287,
+          "name": "lMaximumCount",
+          "type": "LONG"
+        },
+        {
+          "line": 3288,
+          "name": "lpName",
+          "optional": true,
+          "type": "LPCSTR"
+        },
+        {
+          "line": 3290,
+          "name": "dwDesiredAccess",
+          "type": "DWORD"
+        }
+      ],
+      "lines": [
+        3280,
+        3291
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Ret_maybenull_",
+          "line": 3281
+        },
+        {
+          "kind": "_Reserved_",
+          "line": 3289
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L3280-L3291",
+      "success_guard": null
+    },
+    {
+      "api": "DeleteAtom",
+      "inputs": [
+        {
+          "line": 2026,
+          "name": "nAtom",
+          "type": "ATOM"
+        }
+      ],
+      "lines": [
+        2022,
+        2027
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L2022-L2027",
+      "success_guard": null
+    },
+    {
+      "api": "FindFirstFileNameTransactedW",
+      "inputs": [
+        {
+          "line": 6393,
+          "name": "lpFileName",
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 6394,
+          "name": "dwFlags",
+          "type": "DWORD"
+        },
+        {
+          "line": 6397,
+          "name": "hTransaction",
+          "optional": true,
+          "type": "HANDLE"
+        }
+      ],
+      "lines": [
+        6389,
+        6398
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Inout_",
+          "line": 6395
+        },
+        {
+          "kind": "_Out_writes_",
+          "line": 6396
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L6389-L6398",
+      "success_guard": null
+    },
+    {
+      "api": "FindFirstFileTransactedA",
+      "inputs": [
+        {
+          "line": 5660,
+          "name": "lpFileName",
+          "type": "LPCSTR"
+        },
+        {
+          "line": 5661,
+          "name": "fInfoLevelId",
+          "type": "FINDEX_INFO_LEVELS"
+        },
+        {
+          "line": 5663,
+          "name": "fSearchOp",
+          "type": "FINDEX_SEARCH_OPS"
+        },
+        {
+          "line": 5665,
+          "name": "dwAdditionalFlags",
+          "type": "DWORD"
+        },
+        {
+          "line": 5666,
+          "name": "hTransaction",
+          "type": "HANDLE"
+        }
+      ],
+      "lines": [
+        5656,
+        5667
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Out_writes_bytes_",
+          "line": 5662
+        },
+        {
+          "kind": "_Reserved_",
+          "line": 5664
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L5656-L5667",
+      "success_guard": null
+    },
+    {
+      "api": "FindFirstFileTransactedW",
+      "inputs": [
+        {
+          "line": 5672,
+          "name": "lpFileName",
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 5673,
+          "name": "fInfoLevelId",
+          "type": "FINDEX_INFO_LEVELS"
+        },
+        {
+          "line": 5675,
+          "name": "fSearchOp",
+          "type": "FINDEX_SEARCH_OPS"
+        },
+        {
+          "line": 5677,
+          "name": "dwAdditionalFlags",
+          "type": "DWORD"
+        },
+        {
+          "line": 5678,
+          "name": "hTransaction",
+          "type": "HANDLE"
+        }
+      ],
+      "lines": [
+        5668,
+        5679
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Out_writes_bytes_",
+          "line": 5674
+        },
+        {
+          "kind": "_Reserved_",
+          "line": 5676
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L5668-L5679",
+      "success_guard": null
+    },
+    {
+      "api": "FindFirstStreamTransactedW",
+      "inputs": [
+        {
+          "line": 6382,
+          "name": "lpFileName",
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 6383,
+          "name": "InfoLevel",
+          "type": "STREAM_INFO_LEVELS"
+        },
+        {
+          "line": 6386,
+          "name": "hTransaction",
+          "type": "HANDLE"
+        }
+      ],
+      "lines": [
+        6378,
+        6387
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Out_writes_bytes_",
+          "line": 6384
+        },
+        {
+          "kind": "_Reserved_",
+          "line": 6385
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L6378-L6387",
+      "success_guard": null
+    },
+    {
+      "api": "FindFirstVolumeA",
+      "inputs": [
+        {
+          "line": 8375,
+          "name": "cchBufferLength",
+          "type": "DWORD"
+        }
+      ],
+      "lines": [
+        8370,
+        8376
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "cchBufferLength",
+          "line": 8374,
+          "name": "lpszVolumeName",
+          "optional": false,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L8370-L8376",
+      "success_guard": null
+    },
+    {
+      "api": "FindFirstVolumeMountPointA",
+      "inputs": [
+        {
+          "line": 8403,
+          "name": "lpszRootPathName",
+          "type": "LPCSTR"
+        },
+        {
+          "line": 8405,
+          "name": "cchBufferLength",
+          "type": "DWORD"
+        }
+      ],
+      "lines": [
+        8399,
+        8406
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "cchBufferLength",
+          "line": 8404,
+          "name": "lpszVolumeMountPoint",
+          "optional": false,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L8399-L8406",
+      "success_guard": null
+    },
+    {
+      "api": "FindFirstVolumeMountPointW",
+      "inputs": [
+        {
+          "line": 8411,
+          "name": "lpszRootPathName",
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 8413,
+          "name": "cchBufferLength",
+          "type": "DWORD"
+        }
+      ],
+      "lines": [
+        8407,
+        8414
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "cchBufferLength",
+          "line": 8412,
+          "name": "lpszVolumeMountPoint",
+          "optional": false,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L8407-L8414",
+      "success_guard": null
+    },
+    {
+      "api": "FindNLSString",
+      "inputs": [
+        {
+          "line": 1746,
+          "name": "Locale",
+          "type": "LCID"
+        },
+        {
+          "line": 1747,
+          "name": "dwFindNLSStringFlags",
+          "type": "DWORD"
+        },
+        {
+          "line": 1748,
+          "name": "lpStringSource",
+          "optional": false,
+          "reads_u16": "cchSource",
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 1749,
+          "name": "cchSource",
+          "type": "int"
+        },
+        {
+          "line": 1750,
+          "name": "lpStringValue",
+          "optional": false,
+          "reads_u16": "cchValue",
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 1751,
+          "name": "cchValue",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        1742,
+        1752
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Out_opt_",
+          "line": 1752
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L1742-L1752",
+      "success_guard": null
+    },
+    {
+      "api": "FindNLSStringEx",
+      "inputs": [
+        {
+          "line": 3065,
+          "name": "lpLocaleName",
+          "optional": true,
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 3066,
+          "name": "dwFindNLSStringFlags",
+          "type": "DWORD"
+        },
+        {
+          "line": 3067,
+          "name": "lpStringSource",
+          "optional": false,
+          "reads_u16": "cchSource",
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 3068,
+          "name": "cchSource",
+          "type": "int"
+        },
+        {
+          "line": 3069,
+          "name": "lpStringValue",
+          "optional": false,
+          "reads_u16": "cchValue",
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 3070,
+          "name": "cchValue",
+          "type": "int"
+        },
+        {
+          "line": 3072,
+          "name": "lpVersionInformation",
+          "optional": true,
+          "type": "LPNLSVERSIONINFO"
+        },
+        {
+          "line": 3073,
+          "name": "lpReserved",
+          "optional": true,
+          "type": "LPVOID"
+        },
+        {
+          "line": 3074,
+          "name": "sortHandle",
+          "optional": true,
+          "type": "LPARAM"
+        }
+      ],
+      "lines": [
+        3061,
+        3075
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Out_opt_",
+          "line": 3071
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L3061-L3075",
+      "success_guard": null
+    },
+    {
+      "api": "FindResourceA",
+      "inputs": [
+        {
+          "line": 4337,
+          "name": "hModule",
+          "optional": true,
+          "type": "HMODULE"
+        },
+        {
+          "line": 4338,
+          "name": "lpName",
+          "type": "LPCSTR"
+        },
+        {
+          "line": 4339,
+          "name": "lpType",
+          "type": "LPCSTR"
+        }
+      ],
+      "lines": [
+        4332,
+        4340
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Ret_maybenull_",
+          "line": 4333
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L4332-L4340",
+      "success_guard": null
+    },
+    {
+      "api": "FindResourceExA",
+      "inputs": [
+        {
+          "line": 4350,
+          "name": "hModule",
+          "optional": true,
+          "type": "HMODULE"
+        },
+        {
+          "line": 4351,
+          "name": "lpType",
+          "type": "LPCSTR"
+        },
+        {
+          "line": 4352,
+          "name": "lpName",
+          "type": "LPCSTR"
+        },
+        {
+          "line": 4353,
+          "name": "wLanguage",
+          "type": "WORD"
+        }
+      ],
+      "lines": [
+        4345,
+        4354
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Ret_maybenull_",
+          "line": 4346
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L4345-L4354",
+      "success_guard": null
+    },
+    {
+      "api": "FoldStringA",
+      "inputs": [
+        {
+          "line": 2675,
+          "name": "dwMapFlags",
+          "type": "DWORD"
+        },
+        {
+          "line": 2676,
+          "name": "lpSrcStr",
+          "optional": false,
+          "reads_bytes": "cchSrc",
+          "type": "LPCSTR"
+        },
+        {
+          "line": 2677,
+          "name": "cchSrc",
+          "type": "int"
+        },
+        {
+          "line": 2679,
+          "name": "cchDest",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        2671,
+        2679
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "cchDest",
+          "line": 2678,
+          "name": "lpDestStr",
+          "optional": true,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L2671-L2679",
+      "success_guard": null
+    },
+    {
+      "api": "FoldStringW",
+      "inputs": [
+        {
+          "line": 78,
+          "name": "dwMapFlags",
+          "type": "DWORD"
+        },
+        {
+          "line": 80,
+          "name": "cchSrc",
+          "type": "int"
+        },
+        {
+          "line": 82,
+          "name": "cchDest",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        74,
+        83
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "cchDest",
+          "line": 81,
+          "name": "lpDestStr",
+          "optional": true,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [
+        {
+          "kind": "_In_NLS_string_",
+          "line": 79
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/stringapiset.h#L74-L83",
+      "success_guard": null
+    },
+    {
+      "api": "GetActiveProcessorCount",
+      "inputs": [
+        {
+          "line": 8887,
+          "name": "GroupNumber",
+          "type": "WORD"
+        }
+      ],
+      "lines": [
+        8883,
+        8888
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L8883-L8888",
+      "success_guard": null
+    },
+    {
+      "api": "GetAtomNameA",
+      "inputs": [
+        {
+          "line": 4595,
+          "name": "nAtom",
+          "type": "ATOM"
+        },
+        {
+          "line": 4597,
+          "name": "nSize",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        4591,
+        4598
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "nSize",
+          "declared_count_bytes": "return + 1",
+          "line": 4596,
+          "name": "lpBuffer",
+          "optional": false,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L4591-L4598",
+      "success_guard": null
+    },
+    {
+      "api": "GetAtomNameW",
+      "inputs": [
+        {
+          "line": 4603,
+          "name": "nAtom",
+          "type": "ATOM"
+        },
+        {
+          "line": 4605,
+          "name": "nSize",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        4599,
+        4606
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "nSize",
+          "declared_count_u16": "return + 1",
+          "line": 4604,
+          "name": "lpBuffer",
+          "optional": false,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L4599-L4606",
+      "success_guard": null
+    },
+    {
+      "api": "GetCalendarInfoA",
+      "inputs": [
+        {
+          "line": 1860,
+          "name": "Locale",
+          "type": "LCID"
+        },
+        {
+          "line": 1861,
+          "name": "Calendar",
+          "type": "CALID"
+        },
+        {
+          "line": 1862,
+          "name": "CalType",
+          "type": "CALTYPE"
+        },
+        {
+          "line": 1864,
+          "name": "cchData",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        1856,
+        1865
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "cchData",
+          "line": 1863,
+          "name": "lpCalData",
+          "optional": true,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [
+        {
+          "kind": "_Out_opt_",
+          "line": 1865
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L1856-L1865",
+      "success_guard": null
+    },
+    {
+      "api": "GetCalendarInfoEx",
+      "inputs": [
+        {
+          "line": 2943,
+          "name": "lpLocaleName",
+          "optional": true,
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 2944,
+          "name": "Calendar",
+          "type": "CALID"
+        },
+        {
+          "line": 2945,
+          "name": "lpReserved",
+          "optional": true,
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 2946,
+          "name": "CalType",
+          "type": "CALTYPE"
+        },
+        {
+          "line": 2948,
+          "name": "cchData",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        2939,
+        2950
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "cchData",
+          "line": 2947,
+          "name": "lpCalData",
+          "optional": true,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [
+        {
+          "kind": "_Out_opt_",
+          "line": 2949
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L2939-L2950",
+      "success_guard": null
+    },
+    {
+      "api": "GetCalendarInfoW",
+      "inputs": [
+        {
+          "line": 1871,
+          "name": "Locale",
+          "type": "LCID"
+        },
+        {
+          "line": 1872,
+          "name": "Calendar",
+          "type": "CALID"
+        },
+        {
+          "line": 1873,
+          "name": "CalType",
+          "type": "CALTYPE"
+        },
+        {
+          "line": 1875,
+          "name": "cchData",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        1867,
+        1876
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "cchData",
+          "line": 1874,
+          "name": "lpCalData",
+          "optional": true,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [
+        {
+          "kind": "_Out_opt_",
+          "line": 1876
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L1867-L1876",
+      "success_guard": null
+    },
+    {
+      "api": "GetCurrencyFormatA",
+      "inputs": [
+        {
+          "line": 2050,
+          "name": "Locale",
+          "type": "LCID"
+        },
+        {
+          "line": 2051,
+          "name": "dwFlags",
+          "type": "DWORD"
+        },
+        {
+          "line": 2052,
+          "name": "lpValue",
+          "type": "LPCSTR"
+        },
+        {
+          "line": 2053,
+          "name": "lpFormat",
+          "optional": true,
+          "type": "CONST CURRENCYFMTA *"
+        },
+        {
+          "line": 2055,
+          "name": "cchCurrency",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        2046,
+        2055
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "cchCurrency",
+          "line": 2054,
+          "name": "lpCurrencyStr",
+          "optional": true,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L2046-L2055",
+      "success_guard": null
+    },
+    {
+      "api": "GetCurrencyFormatEx",
+      "inputs": [
+        {
+          "line": 2995,
+          "name": "lpLocaleName",
+          "optional": true,
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 2996,
+          "name": "dwFlags",
+          "type": "DWORD"
+        },
+        {
+          "line": 2997,
+          "name": "lpValue",
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 2998,
+          "name": "lpFormat",
+          "optional": true,
+          "type": "CONST CURRENCYFMTW *"
+        },
+        {
+          "line": 3000,
+          "name": "cchCurrency",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        2991,
+        3001
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "cchCurrency",
+          "line": 2999,
+          "name": "lpCurrencyStr",
+          "optional": true,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L2991-L3001",
+      "success_guard": null
+    },
+    {
+      "api": "GetCurrencyFormatW",
+      "inputs": [
+        {
+          "line": 2061,
+          "name": "Locale",
+          "type": "LCID"
+        },
+        {
+          "line": 2062,
+          "name": "dwFlags",
+          "type": "DWORD"
+        },
+        {
+          "line": 2063,
+          "name": "lpValue",
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 2064,
+          "name": "lpFormat",
+          "optional": true,
+          "type": "CONST CURRENCYFMTW *"
+        },
+        {
+          "line": 2066,
+          "name": "cchCurrency",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        2057,
+        2066
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "cchCurrency",
+          "line": 2065,
+          "name": "lpCurrencyStr",
+          "optional": true,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L2057-L2066",
+      "success_guard": null
+    },
+    {
+      "api": "GetDllDirectoryA",
+      "inputs": [
+        {
+          "line": 5210,
+          "name": "nBufferLength",
+          "type": "DWORD"
+        }
+      ],
+      "lines": [
+        5205,
+        5212
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "nBufferLength",
+          "initialized_bytes": {
+            "count": "return + 1",
+            "when": "success && lpBuffer != NULL && nBufferLength > 0"
+          },
+          "line": 5211,
+          "name": "lpBuffer",
+          "optional": true,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L5205-L5212",
+      "success_guard": {
+        "line": 5206,
+        "predicate": "return != 0 && return < nBufferLength"
+      }
+    },
+    {
+      "api": "GetDllDirectoryW",
+      "inputs": [
+        {
+          "line": 5218,
+          "name": "nBufferLength",
+          "type": "DWORD"
+        }
+      ],
+      "lines": [
+        5213,
+        5220
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "nBufferLength",
+          "initialized_u16": {
+            "count": "return + 1",
+            "when": "success && lpBuffer != NULL && nBufferLength > 0"
+          },
+          "line": 5219,
+          "name": "lpBuffer",
+          "optional": true,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L5213-L5220",
+      "success_guard": {
+        "line": 5214,
+        "predicate": "return != 0 && return < nBufferLength"
+      }
+    },
+    {
+      "api": "GetDurationFormat",
+      "inputs": [
+        {
+          "line": 2002,
+          "name": "Locale",
+          "type": "LCID"
+        },
+        {
+          "line": 2003,
+          "name": "dwFlags",
+          "type": "DWORD"
+        },
+        {
+          "line": 2004,
+          "name": "lpDuration",
+          "optional": true,
+          "type": "CONST SYSTEMTIME *"
+        },
+        {
+          "line": 2005,
+          "name": "ullDuration",
+          "type": "ULONGLONG"
+        },
+        {
+          "line": 2006,
+          "name": "lpFormat",
+          "optional": true,
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 2008,
+          "name": "cchDuration",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        1998,
+        2008
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "cchDuration",
+          "line": 2007,
+          "name": "lpDurationStr",
+          "optional": true,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L1998-L2008",
+      "success_guard": null
+    },
+    {
+      "api": "GetDurationFormatEx",
+      "inputs": [
+        {
+          "line": 2963,
+          "name": "lpLocaleName",
+          "optional": true,
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 2964,
+          "name": "dwFlags",
+          "type": "DWORD"
+        },
+        {
+          "line": 2965,
+          "name": "lpDuration",
+          "optional": true,
+          "type": "CONST SYSTEMTIME *"
+        },
+        {
+          "line": 2966,
+          "name": "ullDuration",
+          "type": "ULONGLONG"
+        },
+        {
+          "line": 2967,
+          "name": "lpFormat",
+          "optional": true,
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 2969,
+          "name": "cchDuration",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        2959,
+        2970
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "cchDuration",
+          "line": 2968,
+          "name": "lpDurationStr",
+          "optional": true,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L2959-L2970",
+      "success_guard": null
+    },
+    {
+      "api": "GetFullPathNameTransactedA",
+      "inputs": [
+        {
+          "line": 5358,
+          "name": "lpFileName",
+          "type": "LPCSTR"
+        },
+        {
+          "line": 5359,
+          "name": "nBufferLength",
+          "type": "DWORD"
+        },
+        {
+          "line": 5362,
+          "name": "hTransaction",
+          "type": "HANDLE"
+        }
+      ],
+      "lines": [
+        5353,
+        5363
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "nBufferLength",
+          "initialized_bytes": {
+            "count": "return + 1",
+            "when": "success && lpBuffer != NULL && nBufferLength > 0"
+          },
+          "line": 5360,
+          "name": "lpBuffer",
+          "optional": true,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [
+        {
+          "kind": "_Outptr_opt_",
+          "line": 5361
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L5353-L5363",
+      "success_guard": {
+        "line": 5354,
+        "predicate": "return != 0 && return < nBufferLength"
+      }
+    },
+    {
+      "api": "GetFullPathNameTransactedW",
+      "inputs": [
+        {
+          "line": 5369,
+          "name": "lpFileName",
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 5370,
+          "name": "nBufferLength",
+          "type": "DWORD"
+        },
+        {
+          "line": 5373,
+          "name": "hTransaction",
+          "type": "HANDLE"
+        }
+      ],
+      "lines": [
+        5364,
+        5374
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "nBufferLength",
+          "initialized_u16": {
+            "count": "return + 1",
+            "when": "success && lpBuffer != NULL && nBufferLength > 0"
+          },
+          "line": 5371,
+          "name": "lpBuffer",
+          "optional": true,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [
+        {
+          "kind": "_Outptr_opt_",
+          "line": 5372
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L5364-L5374",
+      "success_guard": {
+        "line": 5365,
+        "predicate": "return != 0 && return < nBufferLength"
+      }
+    },
+    {
+      "api": "GetGeoInfoA",
+      "inputs": [
+        {
+          "line": 2248,
+          "name": "Location",
+          "type": "GEOID"
+        },
+        {
+          "line": 2249,
+          "name": "GeoType",
+          "type": "GEOTYPE"
+        },
+        {
+          "line": 2251,
+          "name": "cchData",
+          "type": "int"
+        },
+        {
+          "line": 2252,
+          "name": "LangId",
+          "type": "LANGID"
+        }
+      ],
+      "lines": [
+        2244,
+        2252
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "cchData",
+          "line": 2250,
+          "name": "lpGeoData",
+          "optional": true,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L2244-L2252",
+      "success_guard": null
+    },
+    {
+      "api": "GetGeoInfoEx",
+      "inputs": [
+        {
+          "line": 2275,
+          "name": "location",
+          "type": "PWSTR"
+        },
+        {
+          "line": 2276,
+          "name": "geoType",
+          "type": "GEOTYPE"
+        },
+        {
+          "line": 2278,
+          "name": "geoDataCount",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        2271,
+        2278
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "geoDataCount",
+          "line": 2277,
+          "name": "geoData",
+          "optional": true,
+          "type": "PWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L2271-L2278",
+      "success_guard": null
+    },
+    {
+      "api": "GetGeoInfoW",
+      "inputs": [
+        {
+          "line": 2259,
+          "name": "Location",
+          "type": "GEOID"
+        },
+        {
+          "line": 2260,
+          "name": "GeoType",
+          "type": "GEOTYPE"
+        },
+        {
+          "line": 2262,
+          "name": "cchData",
+          "type": "int"
+        },
+        {
+          "line": 2263,
+          "name": "LangId",
+          "type": "LANGID"
+        }
+      ],
+      "lines": [
+        2255,
+        2263
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "cchData",
+          "line": 2261,
+          "name": "lpGeoData",
+          "optional": true,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L2255-L2263",
+      "success_guard": null
+    },
+    {
+      "api": "GetHostNameW",
+      "inputs": [
+        {
+          "line": 2266,
+          "name": "namelen",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        2261,
+        2267
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "namelen",
+          "line": 2265,
+          "name": "name",
+          "optional": false,
+          "type": "PWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L2261-L2267",
+      "success_guard": null
+    },
+    {
+      "api": "GetLocaleInfoA",
+      "inputs": [
+        {
+          "line": 1817,
+          "name": "Locale",
+          "type": "LCID"
+        },
+        {
+          "line": 1818,
+          "name": "LCType",
+          "type": "LCTYPE"
+        },
+        {
+          "line": 1820,
+          "name": "cchData",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        1813,
+        1821
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "cchData",
+          "line": 1819,
+          "name": "lpLCData",
+          "optional": true,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L1813-L1821",
+      "success_guard": null
+    },
+    {
+      "api": "GetLocaleInfoEx",
+      "inputs": [
+        {
+          "line": 2927,
+          "name": "lpLocaleName",
+          "optional": true,
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 2928,
+          "name": "LCType",
+          "type": "LCTYPE"
+        },
+        {
+          "line": 2930,
+          "name": "cchData",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        2923,
+        2931
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "cchData",
+          "declared_count_u16": "return",
+          "line": 2929,
+          "name": "lpLCData",
+          "optional": true,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L2923-L2931",
+      "success_guard": null
+    },
+    {
+      "api": "GetLocaleInfoW",
+      "inputs": [
+        {
+          "line": 1803,
+          "name": "Locale",
+          "type": "LCID"
+        },
+        {
+          "line": 1804,
+          "name": "LCType",
+          "type": "LCTYPE"
+        },
+        {
+          "line": 1806,
+          "name": "cchData",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        1799,
+        1806
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "cchData",
+          "line": 1805,
+          "name": "lpLCData",
+          "optional": true,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L1799-L1806",
+      "success_guard": null
+    },
+    {
+      "api": "GetLogicalDriveStringsA",
+      "inputs": [
+        {
+          "line": 3394,
+          "name": "nBufferLength",
+          "type": "DWORD"
+        }
+      ],
+      "lines": [
+        3389,
+        3396
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "nBufferLength",
+          "declared_count_bytes": "return + 1",
+          "line": 3395,
+          "name": "lpBuffer",
+          "optional": true,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L3389-L3396",
+      "success_guard": {
+        "line": 3390,
+        "predicate": "return != 0 && return <= nBufferLength"
+      }
+    },
+    {
+      "api": "GetLongPathNameTransactedA",
+      "inputs": [
+        {
+          "line": 1416,
+          "name": "lpszShortPath",
+          "type": "LPCSTR"
+        },
+        {
+          "line": 1418,
+          "name": "cchBuffer",
+          "type": "DWORD"
+        },
+        {
+          "line": 1419,
+          "name": "hTransaction",
+          "type": "HANDLE"
+        }
+      ],
+      "lines": [
+        1411,
+        1420
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "cchBuffer",
+          "initialized_bytes": {
+            "count": "return + 1",
+            "when": "success && lpszLongPath != NULL && cchBuffer > 0"
+          },
+          "line": 1417,
+          "name": "lpszLongPath",
+          "optional": true,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L1411-L1420",
+      "success_guard": {
+        "line": 1412,
+        "predicate": "return != 0 && return < cchBuffer"
+      }
+    },
+    {
+      "api": "GetLongPathNameTransactedW",
+      "inputs": [
+        {
+          "line": 1426,
+          "name": "lpszShortPath",
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 1428,
+          "name": "cchBuffer",
+          "type": "DWORD"
+        },
+        {
+          "line": 1429,
+          "name": "hTransaction",
+          "type": "HANDLE"
+        }
+      ],
+      "lines": [
+        1421,
+        1430
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "cchBuffer",
+          "initialized_u16": {
+            "count": "return + 1",
+            "when": "success && lpszLongPath != NULL && cchBuffer > 0"
+          },
+          "line": 1427,
+          "name": "lpszLongPath",
+          "optional": true,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L1421-L1430",
+      "success_guard": {
+        "line": 1422,
+        "predicate": "return != 0 && return < cchBuffer"
+      }
+    },
+    {
+      "api": "GetMaximumProcessorCount",
+      "inputs": [
+        {
+          "line": 8894,
+          "name": "GroupNumber",
+          "type": "WORD"
+        }
+      ],
+      "lines": [
+        8890,
+        8895
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L8890-L8895",
+      "success_guard": null
+    },
+    {
+      "api": "GetNumberFormatA",
+      "inputs": [
+        {
+          "line": 2022,
+          "name": "Locale",
+          "type": "LCID"
+        },
+        {
+          "line": 2023,
+          "name": "dwFlags",
+          "type": "DWORD"
+        },
+        {
+          "line": 2024,
+          "name": "lpValue",
+          "type": "LPCSTR"
+        },
+        {
+          "line": 2025,
+          "name": "lpFormat",
+          "optional": true,
+          "type": "CONST NUMBERFMTA *"
+        },
+        {
+          "line": 2027,
+          "name": "cchNumber",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        2018,
+        2027
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "cchNumber",
+          "line": 2026,
+          "name": "lpNumberStr",
+          "optional": true,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L2018-L2027",
+      "success_guard": null
+    },
+    {
+      "api": "GetNumberFormatEx",
+      "inputs": [
+        {
+          "line": 2983,
+          "name": "lpLocaleName",
+          "optional": true,
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 2984,
+          "name": "dwFlags",
+          "type": "DWORD"
+        },
+        {
+          "line": 2985,
+          "name": "lpValue",
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 2986,
+          "name": "lpFormat",
+          "optional": true,
+          "type": "CONST NUMBERFMTW *"
+        },
+        {
+          "line": 2988,
+          "name": "cchNumber",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        2979,
+        2989
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "cchNumber",
+          "line": 2987,
+          "name": "lpNumberStr",
+          "optional": true,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L2979-L2989",
+      "success_guard": null
+    },
+    {
+      "api": "GetNumberFormatW",
+      "inputs": [
+        {
+          "line": 2033,
+          "name": "Locale",
+          "type": "LCID"
+        },
+        {
+          "line": 2034,
+          "name": "dwFlags",
+          "type": "DWORD"
+        },
+        {
+          "line": 2035,
+          "name": "lpValue",
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 2036,
+          "name": "lpFormat",
+          "optional": true,
+          "type": "CONST NUMBERFMTW *"
+        },
+        {
+          "line": 2038,
+          "name": "cchNumber",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        2029,
+        2038
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "cchNumber",
+          "line": 2037,
+          "name": "lpNumberStr",
+          "optional": true,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L2029-L2038",
+      "success_guard": null
+    },
+    {
+      "api": "GetPrivateProfileSectionA",
+      "inputs": [
+        {
+          "line": 4887,
+          "name": "lpAppName",
+          "type": "LPCSTR"
+        },
+        {
+          "line": 4889,
+          "name": "nSize",
+          "type": "DWORD"
+        },
+        {
+          "line": 4890,
+          "name": "lpFileName",
+          "optional": true,
+          "type": "LPCSTR"
+        }
+      ],
+      "lines": [
+        4883,
+        4891
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "nSize",
+          "declared_count_bytes": "return + 1",
+          "line": 4888,
+          "name": "lpReturnedString",
+          "optional": true,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L4883-L4891",
+      "success_guard": null
+    },
+    {
+      "api": "GetPrivateProfileSectionNamesA",
+      "inputs": [
+        {
+          "line": 4964,
+          "name": "nSize",
+          "type": "DWORD"
+        },
+        {
+          "line": 4965,
+          "name": "lpFileName",
+          "optional": true,
+          "type": "LPCSTR"
+        }
+      ],
+      "lines": [
+        4959,
+        4966
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "nSize",
+          "declared_count_bytes": "return + 1",
+          "line": 4963,
+          "name": "lpszReturnBuffer",
+          "optional": true,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L4959-L4966",
+      "success_guard": null
+    },
+    {
+      "api": "GetPrivateProfileSectionNamesW",
+      "inputs": [
+        {
+          "line": 4972,
+          "name": "nSize",
+          "type": "DWORD"
+        },
+        {
+          "line": 4973,
+          "name": "lpFileName",
+          "optional": true,
+          "type": "LPCWSTR"
+        }
+      ],
+      "lines": [
+        4967,
+        4974
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "nSize",
+          "declared_count_u16": "return + 1",
+          "line": 4971,
+          "name": "lpszReturnBuffer",
+          "optional": true,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L4967-L4974",
+      "success_guard": null
+    },
+    {
+      "api": "GetPrivateProfileSectionW",
+      "inputs": [
+        {
+          "line": 4896,
+          "name": "lpAppName",
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 4898,
+          "name": "nSize",
+          "type": "DWORD"
+        },
+        {
+          "line": 4899,
+          "name": "lpFileName",
+          "optional": true,
+          "type": "LPCWSTR"
+        }
+      ],
+      "lines": [
+        4892,
+        4900
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "nSize",
+          "declared_count_u16": "return + 1",
+          "line": 4897,
+          "name": "lpReturnedString",
+          "optional": true,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L4892-L4900",
+      "success_guard": null
+    },
+    {
+      "api": "GetPrivateProfileStringA",
+      "inputs": [
+        {
+          "line": 4807,
+          "name": "lpAppName",
+          "optional": true,
+          "type": "LPCSTR"
+        },
+        {
+          "line": 4808,
+          "name": "lpKeyName",
+          "optional": true,
+          "type": "LPCSTR"
+        },
+        {
+          "line": 4809,
+          "name": "lpDefault",
+          "optional": true,
+          "type": "LPCSTR"
+        },
+        {
+          "line": 4811,
+          "name": "nSize",
+          "type": "DWORD"
+        },
+        {
+          "line": 4812,
+          "name": "lpFileName",
+          "optional": true,
+          "type": "LPCSTR"
+        }
+      ],
+      "lines": [
+        4803,
+        4813
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "nSize",
+          "declared_count_bytes": "return + 1",
+          "line": 4810,
+          "name": "lpReturnedString",
+          "optional": true,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L4803-L4813",
+      "success_guard": null
+    },
+    {
+      "api": "GetPrivateProfileStringW",
+      "inputs": [
+        {
+          "line": 4818,
+          "name": "lpAppName",
+          "optional": true,
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 4819,
+          "name": "lpKeyName",
+          "optional": true,
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 4820,
+          "name": "lpDefault",
+          "optional": true,
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 4822,
+          "name": "nSize",
+          "type": "DWORD"
+        },
+        {
+          "line": 4823,
+          "name": "lpFileName",
+          "optional": true,
+          "type": "LPCWSTR"
+        }
+      ],
+      "lines": [
+        4814,
+        4824
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "nSize",
+          "declared_count_u16": "return + 1",
+          "line": 4821,
+          "name": "lpReturnedString",
+          "optional": true,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L4814-L4824",
+      "success_guard": null
+    },
+    {
+      "api": "GetProfileSectionA",
+      "inputs": [
+        {
+          "line": 4705,
+          "name": "lpAppName",
+          "type": "LPCSTR"
+        },
+        {
+          "line": 4707,
+          "name": "nSize",
+          "type": "DWORD"
+        }
+      ],
+      "lines": [
+        4701,
+        4708
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "nSize",
+          "declared_count_bytes": "return + 1",
+          "line": 4706,
+          "name": "lpReturnedString",
+          "optional": true,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L4701-L4708",
+      "success_guard": null
+    },
+    {
+      "api": "GetProfileSectionW",
+      "inputs": [
+        {
+          "line": 4713,
+          "name": "lpAppName",
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 4715,
+          "name": "nSize",
+          "type": "DWORD"
+        }
+      ],
+      "lines": [
+        4709,
+        4716
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "nSize",
+          "declared_count_u16": "return + 1",
+          "line": 4714,
+          "name": "lpReturnedString",
+          "optional": true,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L4709-L4716",
+      "success_guard": null
+    },
+    {
+      "api": "GetProfileStringA",
+      "inputs": [
+        {
+          "line": 4645,
+          "name": "lpAppName",
+          "optional": true,
+          "type": "LPCSTR"
+        },
+        {
+          "line": 4646,
+          "name": "lpKeyName",
+          "optional": true,
+          "type": "LPCSTR"
+        },
+        {
+          "line": 4647,
+          "name": "lpDefault",
+          "optional": true,
+          "type": "LPCSTR"
+        },
+        {
+          "line": 4649,
+          "name": "nSize",
+          "type": "DWORD"
+        }
+      ],
+      "lines": [
+        4641,
+        4650
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "nSize",
+          "declared_count_bytes": "return + 1",
+          "line": 4648,
+          "name": "lpReturnedString",
+          "optional": true,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L4641-L4650",
+      "success_guard": null
+    },
+    {
+      "api": "GetProfileStringW",
+      "inputs": [
+        {
+          "line": 4655,
+          "name": "lpAppName",
+          "optional": true,
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 4656,
+          "name": "lpKeyName",
+          "optional": true,
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 4657,
+          "name": "lpDefault",
+          "optional": true,
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 4659,
+          "name": "nSize",
+          "type": "DWORD"
+        }
+      ],
+      "lines": [
+        4651,
+        4660
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "nSize",
+          "declared_count_u16": "return + 1",
+          "line": 4658,
+          "name": "lpReturnedString",
+          "optional": true,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L4651-L4660",
+      "success_guard": null
+    },
+    {
+      "api": "GetShortPathNameA",
+      "inputs": [
+        {
+          "line": 1401,
+          "name": "lpszLongPath",
+          "type": "LPCSTR"
+        },
+        {
+          "line": 1403,
+          "name": "cchBuffer",
+          "type": "DWORD"
+        }
+      ],
+      "lines": [
+        1396,
+        1404
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "cchBuffer",
+          "initialized_bytes": {
+            "count": "return + 1",
+            "when": "success && lpszShortPath != NULL && cchBuffer > 0"
+          },
+          "line": 1402,
+          "name": "lpszShortPath",
+          "optional": true,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L1396-L1404",
+      "success_guard": {
+        "line": 1397,
+        "predicate": "return != 0 && return < cchBuffer"
+      }
+    },
+    {
+      "api": "GetSystemDefaultLocaleName",
+      "inputs": [
+        {
+          "line": 3022,
+          "name": "cchLocaleName",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        3017,
+        3023
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "cchLocaleName",
+          "line": 3021,
+          "name": "lpLocaleName",
+          "optional": false,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L3017-L3023",
+      "success_guard": null
+    },
+    {
+      "api": "GetUserDefaultGeoName",
+      "inputs": [
+        {
+          "line": 2331,
+          "name": "geoNameCount",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        2326,
+        2332
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "geoNameCount",
+          "line": 2330,
+          "name": "geoName",
+          "optional": false,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L2326-L2332",
+      "success_guard": null
+    },
+    {
+      "api": "GetUserDefaultLocaleName",
+      "inputs": [
+        {
+          "line": 3008,
+          "name": "cchLocaleName",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        3003,
+        3009
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "cchLocaleName",
+          "line": 3007,
+          "name": "lpLocaleName",
+          "optional": false,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L3003-L3009",
+      "success_guard": null
+    },
+    {
+      "api": "GetVolumeNameForVolumeMountPointA",
+      "inputs": [
+        {
+          "line": 8500,
+          "name": "lpszVolumeMountPoint",
+          "type": "LPCSTR"
+        },
+        {
+          "line": 8502,
+          "name": "cchBufferLength",
+          "type": "DWORD"
+        }
+      ],
+      "lines": [
+        8496,
+        8503
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "cchBufferLength",
+          "line": 8501,
+          "name": "lpszVolumeName",
+          "optional": false,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L8496-L8503",
+      "success_guard": null
+    },
+    {
+      "api": "GetVolumePathNameA",
+      "inputs": [
+        {
+          "line": 8515,
+          "name": "lpszFileName",
+          "type": "LPCSTR"
+        },
+        {
+          "line": 8517,
+          "name": "cchBufferLength",
+          "type": "DWORD"
+        }
+      ],
+      "lines": [
+        8511,
+        8518
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "cchBufferLength",
+          "line": 8516,
+          "name": "lpszVolumePathName",
+          "optional": false,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L8511-L8518",
+      "success_guard": null
+    },
+    {
+      "api": "GlobalAlloc",
+      "inputs": [
+        {
+          "line": 1095,
+          "name": "uFlags",
+          "type": "UINT"
+        },
+        {
+          "line": 1096,
+          "name": "dwBytes",
+          "type": "SIZE_T"
+        }
+      ],
+      "lines": [
+        1088,
+        1097
+      ],
+      "outputs": [],
+      "post_writable_bytes": {
+        "count": "dwBytes",
+        "line": 1090,
+        "when": "success"
+      },
+      "skipped": [
+        {
+          "kind": "DECLSPEC_ALLOCATOR",
+          "line": 1091
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L1088-L1097",
+      "success_guard": {
+        "line": 1089,
+        "predicate": "return != NULL"
+      }
+    },
+    {
+      "api": "GlobalDeleteAtom",
+      "inputs": [
+        {
+          "line": 2012,
+          "name": "nAtom",
+          "type": "ATOM"
+        }
+      ],
+      "lines": [
+        2008,
+        2013
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L2008-L2013",
+      "success_guard": null
+    },
+    {
+      "api": "GlobalFree",
+      "inputs": [],
+      "lines": [
+        1171,
+        1178
+      ],
+      "outputs": [],
+      "release_parameters": [
+        {
+          "line": 1177,
+          "name": "hMem",
+          "optional": true,
+          "type": "HGLOBAL"
+        }
+      ],
+      "skipped": [
+        {
+          "kind": "_Ret_maybenull_",
+          "line": 1172
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L1171-L1178",
+      "success_guard": {
+        "line": 1173,
+        "predicate": "return==0"
+      }
+    },
+    {
+      "api": "GlobalGetAtomNameA",
+      "inputs": [
+        {
+          "line": 4537,
+          "name": "nAtom",
+          "type": "ATOM"
+        },
+        {
+          "line": 4539,
+          "name": "nSize",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        4533,
+        4540
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "nSize",
+          "declared_count_bytes": "return + 1",
+          "line": 4538,
+          "name": "lpBuffer",
+          "optional": false,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L4533-L4540",
+      "success_guard": null
+    },
+    {
+      "api": "GlobalGetAtomNameW",
+      "inputs": [
+        {
+          "line": 4545,
+          "name": "nAtom",
+          "type": "ATOM"
+        },
+        {
+          "line": 4547,
+          "name": "nSize",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        4541,
+        4548
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "nSize",
+          "declared_count_u16": "return + 1",
+          "line": 4546,
+          "name": "lpBuffer",
+          "optional": false,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L4541-L4548",
+      "success_guard": null
+    },
+    {
+      "api": "GlobalHandle",
+      "inputs": [
+        {
+          "line": 1162,
+          "name": "pMem",
+          "type": "LPCVOID"
+        }
+      ],
+      "lines": [
+        1157,
+        1163
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Ret_maybenull_",
+          "line": 1158
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L1157-L1163",
+      "success_guard": null
+    },
+    {
+      "api": "GlobalReAlloc",
+      "inputs": [
+        {
+          "line": 1112,
+          "name": "dwBytes",
+          "type": "SIZE_T"
+        },
+        {
+          "line": 1113,
+          "name": "uFlags",
+          "type": "UINT"
+        }
+      ],
+      "lines": [
+        1105,
+        1114
+      ],
+      "outputs": [],
+      "release_parameters": [
+        {
+          "line": 1111,
+          "name": "hMem",
+          "optional": false,
+          "type": "HGLOBAL"
+        }
+      ],
+      "skipped": [
+        {
+          "kind": "_Ret_reallocated_bytes_",
+          "line": 1106
+        },
+        {
+          "kind": "DECLSPEC_ALLOCATOR",
+          "line": 1107
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L1105-L1114",
+      "success_guard": null
+    },
+    {
       "api": "LCIDToLocaleName",
       "inputs": [
         {
@@ -34,6 +3217,317 @@
       ],
       "skipped": [],
       "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L1979-L1986",
+      "success_guard": null
+    },
+    {
+      "api": "LCMapStringA",
+      "inputs": [
+        {
+          "line": 1782,
+          "name": "Locale",
+          "type": "LCID"
+        },
+        {
+          "line": 1783,
+          "name": "dwMapFlags",
+          "type": "DWORD"
+        },
+        {
+          "line": 1784,
+          "name": "lpSrcStr",
+          "optional": false,
+          "reads_bytes": "cchSrc",
+          "type": "LPCSTR"
+        },
+        {
+          "line": 1785,
+          "name": "cchSrc",
+          "type": "int"
+        },
+        {
+          "line": 1787,
+          "name": "cchDest",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        1778,
+        1787
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Out_writes_opt_",
+          "line": 1786
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L1778-L1787",
+      "success_guard": null
+    },
+    {
+      "api": "LCMapStringEx",
+      "inputs": [
+        {
+          "line": 3088,
+          "name": "lpLocaleName",
+          "optional": true,
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 3089,
+          "name": "dwMapFlags",
+          "type": "DWORD"
+        },
+        {
+          "line": 3090,
+          "name": "lpSrcStr",
+          "optional": false,
+          "reads_u16": "cchSrc",
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 3091,
+          "name": "cchSrc",
+          "type": "int"
+        },
+        {
+          "line": 3093,
+          "name": "cchDest",
+          "type": "int"
+        },
+        {
+          "line": 3094,
+          "name": "lpVersionInformation",
+          "optional": true,
+          "type": "LPNLSVERSIONINFO"
+        },
+        {
+          "line": 3095,
+          "name": "lpReserved",
+          "optional": true,
+          "type": "LPVOID"
+        },
+        {
+          "line": 3096,
+          "name": "sortHandle",
+          "optional": true,
+          "type": "LPARAM"
+        }
+      ],
+      "lines": [
+        3084,
+        3097
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "cchDest",
+          "line": 3092,
+          "name": "lpDestStr",
+          "optional": true,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L3084-L3097",
+      "success_guard": null
+    },
+    {
+      "api": "LCMapStringW",
+      "inputs": [
+        {
+          "line": 1767,
+          "name": "Locale",
+          "type": "LCID"
+        },
+        {
+          "line": 1768,
+          "name": "dwMapFlags",
+          "type": "DWORD"
+        },
+        {
+          "line": 1769,
+          "name": "lpSrcStr",
+          "optional": false,
+          "reads_u16": "cchSrc",
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 1770,
+          "name": "cchSrc",
+          "type": "int"
+        },
+        {
+          "line": 1772,
+          "name": "cchDest",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        1763,
+        1772
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Out_writes_opt_",
+          "line": 1771
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L1763-L1772",
+      "success_guard": null
+    },
+    {
+      "api": "LoadPackagedLibrary",
+      "inputs": [
+        {
+          "line": 3421,
+          "name": "lpwLibFileName",
+          "type": "LPCWSTR"
+        }
+      ],
+      "lines": [
+        3416,
+        3423
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Ret_maybenull_",
+          "line": 3417
+        },
+        {
+          "kind": "_Reserved_",
+          "line": 3422
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L3416-L3423",
+      "success_guard": null
+    },
+    {
+      "api": "LocalAlloc",
+      "inputs": [
+        {
+          "line": 1242,
+          "name": "uFlags",
+          "type": "UINT"
+        },
+        {
+          "line": 1243,
+          "name": "uBytes",
+          "type": "SIZE_T"
+        }
+      ],
+      "lines": [
+        1235,
+        1244
+      ],
+      "outputs": [],
+      "post_writable_bytes": {
+        "count": "uBytes",
+        "line": 1237,
+        "when": "success"
+      },
+      "skipped": [
+        {
+          "kind": "DECLSPEC_ALLOCATOR",
+          "line": 1238
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L1235-L1244",
+      "success_guard": {
+        "line": 1236,
+        "predicate": "return != NULL"
+      }
+    },
+    {
+      "api": "LocalFree",
+      "inputs": [],
+      "lines": [
+        1330,
+        1337
+      ],
+      "outputs": [],
+      "release_parameters": [
+        {
+          "line": 1336,
+          "name": "hMem",
+          "optional": true,
+          "type": "HLOCAL"
+        }
+      ],
+      "skipped": [
+        {
+          "kind": "_Ret_maybenull_",
+          "line": 1332
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L1330-L1337",
+      "success_guard": {
+        "line": 1331,
+        "predicate": "return==0"
+      }
+    },
+    {
+      "api": "LocalHandle",
+      "inputs": [
+        {
+          "line": 1282,
+          "name": "pMem",
+          "type": "LPCVOID"
+        }
+      ],
+      "lines": [
+        1277,
+        1283
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Ret_maybenull_",
+          "line": 1278
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L1277-L1283",
+      "success_guard": null
+    },
+    {
+      "api": "LocalReAlloc",
+      "inputs": [
+        {
+          "line": 1253,
+          "name": "uBytes",
+          "type": "SIZE_T"
+        },
+        {
+          "line": 1254,
+          "name": "uFlags",
+          "type": "UINT"
+        }
+      ],
+      "lines": [
+        1246,
+        1255
+      ],
+      "outputs": [],
+      "release_parameters": [
+        {
+          "line": 1252,
+          "name": "hMem",
+          "optional": true,
+          "type": "HLOCAL"
+        }
+      ],
+      "skipped": [
+        {
+          "kind": "_Ret_reallocated_bytes_",
+          "line": 1247
+        },
+        {
+          "kind": "DECLSPEC_ALLOCATOR",
+          "line": 1248
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L1246-L1255",
       "success_guard": null
     },
     {
@@ -123,6 +3617,1189 @@
       }
     },
     {
+      "api": "OpenFileById",
+      "inputs": [
+        {
+          "line": 9472,
+          "name": "hVolumeHint",
+          "type": "HANDLE"
+        },
+        {
+          "line": 9473,
+          "name": "lpFileId",
+          "type": "LPFILE_ID_DESCRIPTOR"
+        },
+        {
+          "line": 9474,
+          "name": "dwDesiredAccess",
+          "type": "DWORD"
+        },
+        {
+          "line": 9475,
+          "name": "dwShareMode",
+          "type": "DWORD"
+        },
+        {
+          "line": 9476,
+          "name": "lpSecurityAttributes",
+          "optional": true,
+          "type": "LPSECURITY_ATTRIBUTES"
+        },
+        {
+          "line": 9477,
+          "name": "dwFlagsAndAttributes",
+          "type": "DWORD"
+        }
+      ],
+      "lines": [
+        9468,
+        9478
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L9468-L9478",
+      "success_guard": null
+    },
+    {
+      "api": "OpenFileMappingA",
+      "inputs": [
+        {
+          "line": 3375,
+          "name": "dwDesiredAccess",
+          "type": "DWORD"
+        },
+        {
+          "line": 3376,
+          "name": "bInheritHandle",
+          "type": "BOOL"
+        },
+        {
+          "line": 3377,
+          "name": "lpName",
+          "type": "LPCSTR"
+        }
+      ],
+      "lines": [
+        3371,
+        3378
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L3371-L3378",
+      "success_guard": null
+    },
+    {
+      "api": "QueryDosDeviceA",
+      "inputs": [
+        {
+          "line": 5411,
+          "name": "lpDeviceName",
+          "optional": true,
+          "type": "LPCSTR"
+        },
+        {
+          "line": 5413,
+          "name": "ucchMax",
+          "type": "DWORD"
+        }
+      ],
+      "lines": [
+        5407,
+        5414
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "ucchMax",
+          "declared_count_bytes": "return",
+          "line": 5412,
+          "name": "lpTargetPath",
+          "optional": true,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L5407-L5414",
+      "success_guard": null
+    },
+    {
+      "api": "ReOpenFile",
+      "inputs": [
+        {
+          "line": 5479,
+          "name": "hOriginalFile",
+          "type": "HANDLE"
+        },
+        {
+          "line": 5480,
+          "name": "dwDesiredAccess",
+          "type": "DWORD"
+        },
+        {
+          "line": 5481,
+          "name": "dwShareMode",
+          "type": "DWORD"
+        },
+        {
+          "line": 5482,
+          "name": "dwFlagsAndAttributes",
+          "type": "DWORD"
+        }
+      ],
+      "lines": [
+        5475,
+        5483
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L5475-L5483",
+      "success_guard": null
+    },
+    {
+      "api": "ResolveLocaleName",
+      "inputs": [
+        {
+          "line": 3182,
+          "name": "lpNameToResolve",
+          "optional": true,
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 3184,
+          "name": "cchLocaleName",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        3178,
+        3185
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "cchLocaleName",
+          "line": 3183,
+          "name": "lpLocaleName",
+          "optional": true,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L3178-L3185",
+      "success_guard": null
+    },
+    {
+      "api": "SignalObjectAndWait",
+      "inputs": [
+        {
+          "line": 3030,
+          "name": "hObjectToSignal",
+          "type": "HANDLE"
+        },
+        {
+          "line": 3031,
+          "name": "hObjectToWaitOn",
+          "type": "HANDLE"
+        },
+        {
+          "line": 3032,
+          "name": "dwMilliseconds",
+          "type": "DWORD"
+        },
+        {
+          "line": 3033,
+          "name": "bAlertable",
+          "type": "BOOL"
+        }
+      ],
+      "lines": [
+        3026,
+        3034
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L3026-L3034",
+      "success_guard": null
+    },
+    {
+      "api": "WSAAsyncSelect",
+      "inputs": [
+        {
+          "line": 2689,
+          "name": "s",
+          "type": "SOCKET"
+        },
+        {
+          "line": 2690,
+          "name": "hWnd",
+          "type": "HWND"
+        },
+        {
+          "line": 2691,
+          "name": "wMsg",
+          "type": "u_int"
+        },
+        {
+          "line": 2692,
+          "name": "lEvent",
+          "type": "long"
+        }
+      ],
+      "lines": [
+        2685,
+        2693
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L2685-L2693",
+      "success_guard": null
+    },
+    {
+      "api": "WSACancelAsyncRequest",
+      "inputs": [
+        {
+          "line": 2671,
+          "name": "hAsyncTaskHandle",
+          "type": "HANDLE"
+        }
+      ],
+      "lines": [
+        2667,
+        2672
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L2667-L2672",
+      "success_guard": null
+    },
+    {
+      "api": "WSAConnect",
+      "inputs": [
+        {
+          "line": 2761,
+          "name": "s",
+          "type": "SOCKET"
+        },
+        {
+          "line": 2762,
+          "name": "name",
+          "optional": false,
+          "reads_bytes": "namelen",
+          "type": "const struct sockaddr FAR *"
+        },
+        {
+          "line": 2763,
+          "name": "namelen",
+          "type": "int"
+        },
+        {
+          "line": 2764,
+          "name": "lpCallerData",
+          "optional": true,
+          "type": "LPWSABUF"
+        },
+        {
+          "line": 2766,
+          "name": "lpSQOS",
+          "optional": true,
+          "type": "LPQOS"
+        },
+        {
+          "line": 2767,
+          "name": "lpGQOS",
+          "optional": true,
+          "type": "LPQOS"
+        }
+      ],
+      "lines": [
+        2757,
+        2768
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Out_opt_",
+          "line": 2765
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L2757-L2768",
+      "success_guard": null
+    },
+    {
+      "api": "WSADuplicateSocketA",
+      "inputs": [
+        {
+          "line": 2856,
+          "name": "s",
+          "type": "SOCKET"
+        },
+        {
+          "line": 2857,
+          "name": "dwProcessId",
+          "type": "DWORD"
+        }
+      ],
+      "lines": [
+        2852,
+        2859
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Out_",
+          "line": 2858
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L2852-L2859",
+      "success_guard": null
+    },
+    {
+      "api": "WSADuplicateSocketW",
+      "inputs": [
+        {
+          "line": 2865,
+          "name": "s",
+          "type": "SOCKET"
+        },
+        {
+          "line": 2866,
+          "name": "dwProcessId",
+          "type": "DWORD"
+        }
+      ],
+      "lines": [
+        2861,
+        2868
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Out_",
+          "line": 2867
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L2861-L2868",
+      "success_guard": null
+    },
+    {
+      "api": "WSAEnumNetworkEvents",
+      "inputs": [
+        {
+          "line": 2904,
+          "name": "s",
+          "type": "SOCKET"
+        },
+        {
+          "line": 2905,
+          "name": "hEventObject",
+          "type": "WSAEVENT"
+        }
+      ],
+      "lines": [
+        2900,
+        2907
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Out_",
+          "line": 2906
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L2900-L2907",
+      "success_guard": null
+    },
+    {
+      "api": "WSAEnumProtocolsA",
+      "inputs": [
+        {
+          "line": 2926,
+          "name": "lpiProtocols",
+          "optional": true,
+          "type": "LPINT"
+        }
+      ],
+      "lines": [
+        2922,
+        2929
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Out_writes_bytes_to_opt_",
+          "line": 2927
+        },
+        {
+          "kind": "_Inout_",
+          "line": 2928
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L2922-L2929",
+      "success_guard": null
+    },
+    {
+      "api": "WSAEnumProtocolsW",
+      "inputs": [
+        {
+          "line": 2935,
+          "name": "lpiProtocols",
+          "optional": true,
+          "type": "LPINT"
+        }
+      ],
+      "lines": [
+        2931,
+        2938
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Out_writes_bytes_to_opt_",
+          "line": 2936
+        },
+        {
+          "kind": "_Inout_",
+          "line": 2937
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L2931-L2938",
+      "success_guard": null
+    },
+    {
+      "api": "WSAEventSelect",
+      "inputs": [
+        {
+          "line": 2974,
+          "name": "s",
+          "type": "SOCKET"
+        },
+        {
+          "line": 2975,
+          "name": "hEventObject",
+          "optional": true,
+          "type": "WSAEVENT"
+        },
+        {
+          "line": 2976,
+          "name": "lNetworkEvents",
+          "type": "long"
+        }
+      ],
+      "lines": [
+        2970,
+        2977
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L2970-L2977",
+      "success_guard": null
+    },
+    {
+      "api": "WSAHtonl",
+      "inputs": [
+        {
+          "line": 3048,
+          "name": "s",
+          "type": "SOCKET"
+        },
+        {
+          "line": 3049,
+          "name": "hostlong",
+          "type": "u_long"
+        }
+      ],
+      "lines": [
+        3044,
+        3051
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Out_",
+          "line": 3050
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L3044-L3051",
+      "success_guard": null
+    },
+    {
+      "api": "WSAHtons",
+      "inputs": [
+        {
+          "line": 3069,
+          "name": "s",
+          "type": "SOCKET"
+        },
+        {
+          "line": 3070,
+          "name": "hostshort",
+          "type": "u_short"
+        }
+      ],
+      "lines": [
+        3065,
+        3072
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Out_",
+          "line": 3071
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L3065-L3072",
+      "success_guard": null
+    },
+    {
+      "api": "WSAJoinLeaf",
+      "inputs": [
+        {
+          "line": 3123,
+          "name": "s",
+          "type": "SOCKET"
+        },
+        {
+          "line": 3124,
+          "name": "name",
+          "optional": false,
+          "reads_bytes": "namelen",
+          "type": "const struct sockaddr FAR *"
+        },
+        {
+          "line": 3125,
+          "name": "namelen",
+          "type": "int"
+        },
+        {
+          "line": 3126,
+          "name": "lpCallerData",
+          "optional": true,
+          "type": "LPWSABUF"
+        },
+        {
+          "line": 3128,
+          "name": "lpSQOS",
+          "optional": true,
+          "type": "LPQOS"
+        },
+        {
+          "line": 3129,
+          "name": "lpGQOS",
+          "optional": true,
+          "type": "LPQOS"
+        },
+        {
+          "line": 3130,
+          "name": "dwFlags",
+          "type": "DWORD"
+        }
+      ],
+      "lines": [
+        3119,
+        3131
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Out_opt_",
+          "line": 3127
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L3119-L3131",
+      "success_guard": null
+    },
+    {
+      "api": "WSANtohl",
+      "inputs": [
+        {
+          "line": 3154,
+          "name": "s",
+          "type": "SOCKET"
+        },
+        {
+          "line": 3155,
+          "name": "netlong",
+          "type": "u_long"
+        }
+      ],
+      "lines": [
+        3150,
+        3157
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Out_",
+          "line": 3156
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L3150-L3157",
+      "success_guard": null
+    },
+    {
+      "api": "WSANtohs",
+      "inputs": [
+        {
+          "line": 3175,
+          "name": "s",
+          "type": "SOCKET"
+        },
+        {
+          "line": 3176,
+          "name": "netshort",
+          "type": "u_short"
+        }
+      ],
+      "lines": [
+        3171,
+        3178
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Out_",
+          "line": 3177
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L3171-L3178",
+      "success_guard": null
+    },
+    {
+      "api": "WSAPoll",
+      "inputs": [
+        {
+          "line": 4140,
+          "name": "fds",
+          "type": "ULONG"
+        },
+        {
+          "line": 4141,
+          "name": "timeout",
+          "type": "INT"
+        }
+      ],
+      "lines": [
+        4135,
+        4142
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Inout_",
+          "line": 4139
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L4135-L4142",
+      "success_guard": null
+    },
+    {
+      "api": "WSARecvDisconnect",
+      "inputs": [
+        {
+          "line": 3229,
+          "name": "s",
+          "type": "SOCKET"
+        },
+        {
+          "line": 3230,
+          "name": "lpInboundDisconnectData",
+          "optional": true,
+          "type": "LPWSABUF"
+        }
+      ],
+      "lines": [
+        3225,
+        3231
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "__out_data_source",
+          "line": 3230
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L3225-L3231",
+      "success_guard": null
+    },
+    {
+      "api": "WSASendDisconnect",
+      "inputs": [
+        {
+          "line": 3350,
+          "name": "s",
+          "type": "SOCKET"
+        },
+        {
+          "line": 3351,
+          "name": "lpOutboundDisconnectData",
+          "optional": true,
+          "type": "LPWSABUF"
+        }
+      ],
+      "lines": [
+        3346,
+        3352
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L3346-L3352",
+      "success_guard": null
+    },
+    {
+      "api": "WSASocketA",
+      "inputs": [
+        {
+          "line": 3425,
+          "name": "af",
+          "type": "int"
+        },
+        {
+          "line": 3426,
+          "name": "type",
+          "type": "int"
+        },
+        {
+          "line": 3427,
+          "name": "protocol",
+          "type": "int"
+        },
+        {
+          "line": 3428,
+          "name": "lpProtocolInfo",
+          "optional": true,
+          "type": "LPWSAPROTOCOL_INFOA"
+        },
+        {
+          "line": 3429,
+          "name": "g",
+          "type": "GROUP"
+        },
+        {
+          "line": 3430,
+          "name": "dwFlags",
+          "type": "DWORD"
+        }
+      ],
+      "lines": [
+        3420,
+        3431
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Must_inspect_result_",
+          "line": 3421
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L3420-L3431",
+      "success_guard": null
+    },
+    {
+      "api": "WSASocketW",
+      "inputs": [
+        {
+          "line": 3438,
+          "name": "af",
+          "type": "int"
+        },
+        {
+          "line": 3439,
+          "name": "type",
+          "type": "int"
+        },
+        {
+          "line": 3440,
+          "name": "protocol",
+          "type": "int"
+        },
+        {
+          "line": 3441,
+          "name": "lpProtocolInfo",
+          "optional": true,
+          "type": "LPWSAPROTOCOL_INFOW"
+        },
+        {
+          "line": 3442,
+          "name": "g",
+          "type": "GROUP"
+        },
+        {
+          "line": 3443,
+          "name": "dwFlags",
+          "type": "DWORD"
+        }
+      ],
+      "lines": [
+        3433,
+        3444
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Must_inspect_result_",
+          "line": 3434
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L3433-L3444",
+      "success_guard": null
+    },
+    {
+      "api": "WSAStartup",
+      "inputs": [
+        {
+          "line": 2360,
+          "name": "wVersionRequested",
+          "type": "WORD"
+        }
+      ],
+      "lines": [
+        2355,
+        2362
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Must_inspect_result_",
+          "line": 2356
+        },
+        {
+          "kind": "_Out_",
+          "line": 2361
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L2355-L2362",
+      "success_guard": null
+    },
+    {
+      "api": "WSAWaitForMultipleEvents",
+      "inputs": [
+        {
+          "line": 3489,
+          "name": "cEvents",
+          "type": "DWORD"
+        },
+        {
+          "line": 3491,
+          "name": "fWaitAll",
+          "type": "BOOL"
+        },
+        {
+          "line": 3492,
+          "name": "dwTimeout",
+          "type": "DWORD"
+        },
+        {
+          "line": 3493,
+          "name": "fAlertable",
+          "type": "BOOL"
+        }
+      ],
+      "lines": [
+        3485,
+        3494
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_In_reads_",
+          "line": 3490
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L3485-L3494",
+      "success_guard": null
+    },
+    {
+      "api": "WideCharToMultiByte",
+      "inputs": [
+        {
+          "line": 138,
+          "name": "CodePage",
+          "type": "UINT"
+        },
+        {
+          "line": 139,
+          "name": "dwFlags",
+          "type": "DWORD"
+        },
+        {
+          "line": 141,
+          "name": "cchWideChar",
+          "type": "int"
+        },
+        {
+          "line": 143,
+          "name": "cbMultiByte",
+          "type": "int"
+        },
+        {
+          "line": 144,
+          "name": "lpDefaultChar",
+          "optional": true,
+          "type": "LPCCH"
+        }
+      ],
+      "lines": [
+        132,
+        146
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "cbMultiByte",
+          "initialized_bytes": {
+            "count": "return",
+            "when": "success && lpMultiByteStr != NULL && cbMultiByte > 0"
+          },
+          "line": 142,
+          "name": "lpMultiByteStr",
+          "optional": true,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [
+        {
+          "kind": "_When_",
+          "line": 134
+        },
+        {
+          "kind": "_In_NLS_string_",
+          "line": 140
+        },
+        {
+          "kind": "_Out_opt_",
+          "line": 145
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/stringapiset.h#L132-L146",
+      "success_guard": {
+        "line": 133,
+        "predicate": "return != 0"
+      }
+    },
+    {
+      "api": "accept",
+      "inputs": [
+        {
+          "line": 1634,
+          "name": "s",
+          "type": "SOCKET"
+        }
+      ],
+      "lines": [
+        1629,
+        1637
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Must_inspect_result_",
+          "line": 1630
+        },
+        {
+          "kind": "_Out_writes_bytes_opt_",
+          "line": 1635
+        },
+        {
+          "kind": "_Inout_opt_",
+          "line": 1636
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L1629-L1637",
+      "success_guard": null
+    },
+    {
+      "api": "bind",
+      "inputs": [
+        {
+          "line": 1656,
+          "name": "s",
+          "type": "SOCKET"
+        },
+        {
+          "line": 1657,
+          "name": "name",
+          "optional": false,
+          "reads_bytes": "namelen",
+          "type": "const struct sockaddr FAR *"
+        },
+        {
+          "line": 1658,
+          "name": "namelen",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        1652,
+        1659
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L1652-L1659",
+      "success_guard": null
+    },
+    {
+      "api": "closesocket",
+      "inputs": [
+        {
+          "line": 1677,
+          "name": "s",
+          "type": "SOCKET"
+        }
+      ],
+      "lines": [
+        1673,
+        1678
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L1673-L1678",
+      "success_guard": null
+    },
+    {
+      "api": "connect",
+      "inputs": [
+        {
+          "line": 1694,
+          "name": "s",
+          "type": "SOCKET"
+        },
+        {
+          "line": 1695,
+          "name": "name",
+          "optional": false,
+          "reads_bytes": "namelen",
+          "type": "const struct sockaddr FAR *"
+        },
+        {
+          "line": 1696,
+          "name": "namelen",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        1690,
+        1697
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L1690-L1697",
+      "success_guard": null
+    },
+    {
+      "api": "gethostname",
+      "inputs": [
+        {
+          "line": 2246,
+          "name": "namelen",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        2241,
+        2247
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "namelen",
+          "line": 2245,
+          "name": "name",
+          "optional": false,
+          "type": "char FAR *"
+        }
+      ],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L2241-L2247",
+      "success_guard": null
+    },
+    {
+      "api": "getpeername",
+      "inputs": [
+        {
+          "line": 1738,
+          "name": "s",
+          "type": "SOCKET"
+        }
+      ],
+      "lines": [
+        1734,
+        1741
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Out_writes_bytes_to_",
+          "line": 1739
+        },
+        {
+          "kind": "_Inout_",
+          "line": 1740
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L1734-L1741",
+      "success_guard": null
+    },
+    {
+      "api": "getsockname",
+      "inputs": [
+        {
+          "line": 1759,
+          "name": "s",
+          "type": "SOCKET"
+        }
+      ],
+      "lines": [
+        1755,
+        1762
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Out_writes_bytes_to_",
+          "line": 1760
+        },
+        {
+          "kind": "_Inout_",
+          "line": 1761
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L1755-L1762",
+      "success_guard": null
+    },
+    {
+      "api": "getsockopt",
+      "inputs": [
+        {
+          "line": 1780,
+          "name": "s",
+          "type": "SOCKET"
+        },
+        {
+          "line": 1781,
+          "name": "level",
+          "type": "int"
+        },
+        {
+          "line": 1782,
+          "name": "optname",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        1776,
+        1785
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Out_writes_bytes_",
+          "line": 1783
+        },
+        {
+          "kind": "_Inout_",
+          "line": 1784
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L1776-L1785",
+      "success_guard": null
+    },
+    {
       "api": "htonl",
       "inputs": [
         {
@@ -159,6 +4836,123 @@
       "success_guard": null
     },
     {
+      "api": "listen",
+      "inputs": [
+        {
+          "line": 1958,
+          "name": "s",
+          "type": "SOCKET"
+        },
+        {
+          "line": 1959,
+          "name": "backlog",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        1954,
+        1960
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L1954-L1960",
+      "success_guard": null
+    },
+    {
+      "api": "lstrcpynA",
+      "inputs": [
+        {
+          "line": 2838,
+          "name": "lpString2",
+          "type": "LPCSTR"
+        },
+        {
+          "line": 2839,
+          "name": "iMaxLength",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        2829,
+        2840
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "iMaxLength",
+          "line": 2837,
+          "name": "lpString1",
+          "optional": false,
+          "type": "LPSTR"
+        }
+      ],
+      "skipped": [
+        {
+          "kind": "_Check_return_",
+          "line": 2830
+        },
+        {
+          "kind": "_Post_satisfies_",
+          "line": 2832
+        },
+        {
+          "kind": "_Ret_maybenull_",
+          "line": 2833
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L2829-L2840",
+      "success_guard": {
+        "line": 2831,
+        "predicate": "return != NULL"
+      }
+    },
+    {
+      "api": "lstrcpynW",
+      "inputs": [
+        {
+          "line": 2850,
+          "name": "lpString2",
+          "type": "LPCWSTR"
+        },
+        {
+          "line": 2851,
+          "name": "iMaxLength",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        2841,
+        2852
+      ],
+      "outputs": [
+        {
+          "capacity_u16": "iMaxLength",
+          "line": 2849,
+          "name": "lpString1",
+          "optional": false,
+          "type": "LPWSTR"
+        }
+      ],
+      "skipped": [
+        {
+          "kind": "_Check_return_",
+          "line": 2842
+        },
+        {
+          "kind": "_Post_satisfies_",
+          "line": 2844
+        },
+        {
+          "kind": "_Ret_maybenull_",
+          "line": 2845
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L2841-L2852",
+      "success_guard": {
+        "line": 2843,
+        "predicate": "return != NULL"
+      }
+    },
+    {
       "api": "ntohl",
       "inputs": [
         {
@@ -193,9 +4987,316 @@
       "skipped": [],
       "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L1990-L1995",
       "success_guard": null
+    },
+    {
+      "api": "recv",
+      "inputs": [
+        {
+          "line": 2011,
+          "name": "s",
+          "type": "SOCKET"
+        },
+        {
+          "line": 2013,
+          "name": "len",
+          "type": "int"
+        },
+        {
+          "line": 2014,
+          "name": "flags",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        2007,
+        2015
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "len",
+          "declared_count_bytes": "return",
+          "line": 2012,
+          "name": "buf",
+          "optional": false,
+          "type": "char FAR *"
+        }
+      ],
+      "skipped": [
+        {
+          "kind": "__out_data_source",
+          "line": 2012
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L2007-L2015",
+      "success_guard": null
+    },
+    {
+      "api": "recvfrom",
+      "inputs": [
+        {
+          "line": 2034,
+          "name": "s",
+          "type": "SOCKET"
+        },
+        {
+          "line": 2036,
+          "name": "len",
+          "type": "int"
+        },
+        {
+          "line": 2037,
+          "name": "flags",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        2030,
+        2040
+      ],
+      "outputs": [
+        {
+          "capacity_bytes": "len",
+          "declared_count_bytes": "return",
+          "line": 2035,
+          "name": "buf",
+          "optional": false,
+          "type": "char FAR *"
+        }
+      ],
+      "skipped": [
+        {
+          "kind": "__out_data_source",
+          "line": 2035
+        },
+        {
+          "kind": "_Out_writes_bytes_to_opt_",
+          "line": 2038
+        },
+        {
+          "kind": "_Inout_opt_",
+          "line": 2039
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L2030-L2040",
+      "success_guard": null
+    },
+    {
+      "api": "select",
+      "inputs": [
+        {
+          "line": 2061,
+          "name": "nfds",
+          "type": "int"
+        },
+        {
+          "line": 2065,
+          "name": "timeout",
+          "optional": true,
+          "type": "const struct timeval FAR *"
+        }
+      ],
+      "lines": [
+        2057,
+        2066
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Inout_opt_",
+          "line": 2062
+        },
+        {
+          "kind": "_Inout_opt_",
+          "line": 2063
+        },
+        {
+          "kind": "_Inout_opt_",
+          "line": 2064
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L2057-L2066",
+      "success_guard": null
+    },
+    {
+      "api": "send",
+      "inputs": [
+        {
+          "line": 2086,
+          "name": "s",
+          "type": "SOCKET"
+        },
+        {
+          "line": 2087,
+          "name": "buf",
+          "optional": false,
+          "reads_bytes": "len",
+          "type": "const char FAR *"
+        },
+        {
+          "line": 2088,
+          "name": "len",
+          "type": "int"
+        },
+        {
+          "line": 2089,
+          "name": "flags",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        2082,
+        2090
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L2082-L2090",
+      "success_guard": null
+    },
+    {
+      "api": "sendto",
+      "inputs": [
+        {
+          "line": 2109,
+          "name": "s",
+          "type": "SOCKET"
+        },
+        {
+          "line": 2110,
+          "name": "buf",
+          "optional": false,
+          "reads_bytes": "len",
+          "type": "const char FAR *"
+        },
+        {
+          "line": 2111,
+          "name": "len",
+          "type": "int"
+        },
+        {
+          "line": 2112,
+          "name": "flags",
+          "type": "int"
+        },
+        {
+          "line": 2113,
+          "name": "to",
+          "optional": false,
+          "reads_bytes": "tolen",
+          "type": "const struct sockaddr FAR *"
+        },
+        {
+          "line": 2114,
+          "name": "tolen",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        2105,
+        2115
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L2105-L2115",
+      "success_guard": null
+    },
+    {
+      "api": "setsockopt",
+      "inputs": [
+        {
+          "line": 2136,
+          "name": "s",
+          "type": "SOCKET"
+        },
+        {
+          "line": 2137,
+          "name": "level",
+          "type": "int"
+        },
+        {
+          "line": 2138,
+          "name": "optname",
+          "type": "int"
+        },
+        {
+          "line": 2139,
+          "name": "optval",
+          "optional": true,
+          "reads_bytes": "optlen",
+          "type": "const char FAR *"
+        },
+        {
+          "line": 2140,
+          "name": "optlen",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        2132,
+        2141
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L2132-L2141",
+      "success_guard": null
+    },
+    {
+      "api": "shutdown",
+      "inputs": [
+        {
+          "line": 2161,
+          "name": "s",
+          "type": "SOCKET"
+        },
+        {
+          "line": 2162,
+          "name": "how",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        2157,
+        2163
+      ],
+      "outputs": [],
+      "skipped": [],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L2157-L2163",
+      "success_guard": null
+    },
+    {
+      "api": "socket",
+      "inputs": [
+        {
+          "line": 2181,
+          "name": "af",
+          "type": "int"
+        },
+        {
+          "line": 2182,
+          "name": "type",
+          "type": "int"
+        },
+        {
+          "line": 2183,
+          "name": "protocol",
+          "type": "int"
+        }
+      ],
+      "lines": [
+        2176,
+        2184
+      ],
+      "outputs": [],
+      "skipped": [
+        {
+          "kind": "_Must_inspect_result_",
+          "line": 2177
+        }
+      ],
+      "source": "https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinSock2.h#L2176-L2184",
+      "success_guard": null
     }
   ],
   "revision": "d6d7983138d82991cdaf76f855dc0ab3b70bb8a5",
-  "schema": "windows-creusot/sal/1",
+  "schema": "windows-creusot/sal/2",
   "status": "candidate-only"
 }

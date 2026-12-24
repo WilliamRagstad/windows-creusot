@@ -22,6 +22,7 @@ def sample(build=20348):
         api = row["id"]
         name = api.rsplit("::", 1)[1]
         signature = row["signature"].replace(f"fn {name}(", "fn (")
+        signature = signature.replace("NTSTATUS", ":: windows :: Win32 :: Foundation :: NTSTATUS")
         signature = signature.replace("MULTI_BYTE_TO_WIDE_CHAR_FLAGS",
                                       ":: windows :: Win32 :: Globalization :: MULTI_BYTE_TO_WIDE_CHAR_FLAGS")
         runs.append({

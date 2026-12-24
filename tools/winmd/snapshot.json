@@ -1,6 +1,22 @@
 {
   "apis": [
     {
+      "dll": "ntdll.dll",
+      "entry": "RtlNtStatusToDosError",
+      "id": "windows::Win32::Foundation::RtlNtStatusToDosError",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "Status",
+          "optional": false,
+          "type": "Windows.Win32.NTSTATUS"
+        }
+      ],
+      "projection": "unsafe fn RtlNtStatusToDosError(NTSTATUS) -> u32",
+      "return": "Windows.Win32.ULONG"
+    },
+    {
       "dll": "KERNEL32.dll",
       "entry": "GetACP",
       "id": "windows::Win32::Globalization::GetACP",
@@ -904,6 +920,22 @@
       "return": "Windows.Win32.int32_t"
     },
     {
+      "dll": "IPHLPAPI.DLL",
+      "entry": "GetFriendlyIfIndex",
+      "id": "windows::Win32::NetworkManagement::IpHelper::GetFriendlyIfIndex",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "IfIndex",
+          "optional": false,
+          "type": "Windows.Win32.DWORD"
+        }
+      ],
+      "projection": "unsafe fn GetFriendlyIfIndex(u32) -> u32",
+      "return": "Windows.Win32.DWORD"
+    },
+    {
       "dll": "WS2_32.dll",
       "entry": "htonl",
       "id": "windows::Win32::Networking::WinSock::htonl",
@@ -966,6 +998,22 @@
       ],
       "projection": "unsafe fn ntohs(u16) -> u16",
       "return": "Windows.Win32.u_short"
+    },
+    {
+      "dll": "ADVAPI32.dll",
+      "entry": "GetSidLengthRequired",
+      "id": "windows::Win32::Security::GetSidLengthRequired",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "nSubAuthorityCount",
+          "optional": false,
+          "type": "Windows.Win32.UCHAR"
+        }
+      ],
+      "projection": "unsafe fn GetSidLengthRequired(u8) -> u32",
+      "return": "Windows.Win32.DWORD"
     },
     {
       "dll": "KERNEL32.dll",

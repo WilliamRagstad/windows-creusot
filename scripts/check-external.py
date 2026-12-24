@@ -128,7 +128,7 @@ def main():
     if not args.write and SNAPSHOT.read_text() != rendered:
         raise SystemExit("external contract inventory drift: review and regenerate with --write")
     entries = snapshot["apis"]
-    print(f"Proof-only functions: {len(entries)}; clauses: "
+    print(f"Additional external functions: {len(entries)}; clauses: "
           f"{sum(len(a['requires']) for a in entries)} requires, "
           f"{sum(len(a['ensures']) for a in entries)} ensures")
     if args.consumer:

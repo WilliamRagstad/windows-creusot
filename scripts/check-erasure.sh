@@ -42,11 +42,11 @@ if grep -E '^(windows-creusot |creusot-std )' "$out/surface.tree"; then
     exit 1
 fi
 grep -q '^windows-creusot ' "$out/complete.tree"
-for f in flags status utf8 locale short long; do
+for f in flags status utf8 locale short long sid_bytes ascii_round_trip processor drives hour status_code conversion; do
     grep -q "<consumer_${f}>:" "$out/complete.dump"
 done
-for api in htons ntohs htonl ntohl MultiByteToWideChar LCIDToLocaleName; do
+for api in htons ntohs htonl ntohl MultiByteToWideChar LCIDToLocaleName GetSidLengthRequired u_tolower u_toupper GetCurrentProcessorNumber GetLogicalDrives GetSystemTime RtlNtStatusToDosError VarI2FromI4; do
     grep -Eq "IMAGE_REL_AMD64_.*$api" "$out/complete.dump"
 done
 diff -u "$out/surface.dump" "$out/complete.dump"
-echo "Seven representative native APIs, a status method and a flag method have identical release code and relocations"
+echo "Fifteen representative native APIs, a status method and a flag method have identical release code and relocations"

@@ -18,6 +18,12 @@ fn main() {
     let suite = codegen::compile(contracts).unwrap_or_else(|e| panic!("contract compiler: {e}"));
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     fs::write(out.join("suite.rs"), suite.to_string()).unwrap();
+    #[cfg(feature = "automation-tests")]
+    {
+        let tests = codegen::automation::compile(windows_creusot::automation_declarations())
+            .unwrap_or_else(|e| panic!("Automation compiler: {e}"));
+        fs::write(out.join("automation_tests.rs"), tests.to_string()).unwrap();
+    }
     #[cfg(any(
         feature = "flag-tests-base",
         feature = "flag-tests-rendering",

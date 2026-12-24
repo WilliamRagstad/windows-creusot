@@ -13,8 +13,15 @@ contracts = ["dep:creusot-std"]
 unimported = ["contracts", "dep:windows-creusot"]
 verify = ["unimported"]
 models = ["verify", "windows-creusot/all-models"]
-surface = ["windows/Win32_Networking_WinSock", "windows/Win32_Globalization"]
-complete = ["surface", "models", "windows-creusot/all-contracts", "windows-creusot/flags-foundation"]
+surface = [
+    "windows/Win32_Networking_WinSock", "windows/Win32_Globalization",
+    "windows/Win32_Security", "windows/Win32_System_Threading",
+    "windows/Win32_Storage_FileSystem", "windows/Win32_System_SystemInformation", "windows/Win32_System_Ole",
+]
+complete = [
+    "surface", "models", "windows-creusot/all-contracts", "windows-creusot/flags-foundation",
+    "windows-creusot/proof-time", "windows-creusot/proof-com",
+]
 
 [dependencies]
 windows = { version = "=0.101.0", features = ["Win32_System_WindowsProgramming"] }

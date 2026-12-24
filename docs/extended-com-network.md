@@ -1,11 +1,11 @@
 # COM, Automation and Winsock contracts
 
-These 50 proof-only specifications target Microsoft's `windows = 0.101.0`.
+These 50 external specifications target Microsoft's `windows = 0.101.0`.
 They add 11 preconditions and 55 postconditions. A separate Creusot 0.16
 consumer translated calls to all 50 x64 Windows GNU bindings with the strict
 contractless-call lint. Each caller's Coma contained the binding call and its
-postcondition. Translation checks attachment. The claims about native behavior
-remain trusted assumptions outside the generated Windows runtime suite.
+postcondition. Translation checks attachment. The 34 Automation conversions are also tested on Windows. The remaining 16 calls
+depend on COM or networking state and have no native campaign.
 
 | Source | Functions | Scope |
 | --- | ---: | --- |
@@ -41,7 +41,16 @@ This permits reasoning about narrowing without assuming truncation or success.
 See [VarI2FromI4](https://learn.microsoft.com/windows/win32/api/oleauto/nf-oleauto-vari2fromi4)
 and [VarUI4FromUI8](https://learn.microsoft.com/windows/win32/api/oleauto/nf-oleauto-varui4fromui8).
 Boolean outputs are restricted to the two [VARIANT_BOOL encodings](https://learn.microsoft.com/openspecs/windows_protocols/ms-oaut/7b39eb24-9d39-498a-bcd8-75c38e5823d0).
-Error values remain unspecified.
+Zero converts to false. Nonzero converts to true. Error values remain unspecified.
+
+Run `cargo test --locked -p windows-creusot-test --features automation-tests --test automation`
+on Windows. The [generator](../runner/codegen/automation.rs) checks the projected
+signature and lowers the success branch of the original Pearlite postcondition.
+Every test samples 512 integers with seed 42, including small and boundary values.
+At least one conversion must succeed in each test so that an all-error
+implementation cannot pass the campaign. This is a coverage check. It adds
+no new assumption to the contract. The tests execute separately from
+`wincheck` and do not require COM objects or apartment initialization.
 
 Structured storage needs a separate model. The projected
 [StgIsStorageFile and StgIsStorageILockBytes](https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/System/Com/StructuredStorage/mod.rs#L886)

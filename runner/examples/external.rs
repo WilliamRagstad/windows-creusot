@@ -1,4 +1,4 @@
-//! Inventory the proof-only declarations and generate strict downstream callers.
+//! Inventory the additional declarations and generate strict downstream callers.
 //! Run through scripts/check-external.py. This program never executes a Windows API.
 use proc_macro2::{Ident, TokenStream};
 use quote::{ToTokens, format_ident, quote};
@@ -158,6 +158,7 @@ fn main() {
     }
     source.extend(quote! {
         pub mod native {
+            use windows::core::NTSTATUS;
             use windows::Win32::Globalization::MULTI_BYTE_TO_WIDE_CHAR_FLAGS;
             #native
         }

@@ -78,3 +78,58 @@ pub fn long(n: u32) -> u32 {
     }
     unsafe { ntohl(net) }
 }
+
+// These are ordinary client calculations. Their postconditions rely on imported
+// facts about the original Windows calls, with no verifier-only runtime branches.
+#[cfg_attr(not(creusot), unsafe(export_name = "consumer_sid_bytes"))]
+#[cfg_attr(creusot, requires(count@ <= 15))]
+#[cfg_attr(creusot, ensures(result@ <= 68 && result@ % 4 == 0))]
+pub fn sid_bytes(count: u8) -> u32 {
+    if count > 15 {
+        return 0;
+    }
+    unsafe { windows::Win32::Security::GetSidLengthRequired(count) }
+}
+
+#[cfg_attr(not(creusot), unsafe(export_name = "consumer_ascii_round_trip"))]
+#[cfg_attr(creusot, requires(97 <= c@ && c@ <= 122))]
+#[cfg_attr(creusot, ensures(result == c))]
+pub fn ascii_round_trip(c: i32) -> i32 {
+    use windows::Win32::Globalization::{u_tolower, u_toupper};
+    if c < 97 || c > 122 {
+        return c;
+    }
+    unsafe { u_tolower(u_toupper(c)) }
+}
+
+#[cfg_attr(not(creusot), unsafe(export_name = "consumer_processor"))]
+#[cfg_attr(creusot, ensures(result@ <= 63))]
+pub fn processor() -> u32 {
+    unsafe { windows::Win32::System::Threading::GetCurrentProcessorNumber() }
+}
+
+#[cfg_attr(not(creusot), unsafe(export_name = "consumer_drives"))]
+#[cfg_attr(creusot, ensures(result@ < 67108864))]
+pub fn drives() -> u32 {
+    unsafe { windows::Win32::Storage::FileSystem::GetLogicalDrives() }
+}
+
+#[cfg_attr(not(creusot), unsafe(export_name = "consumer_hour"))]
+#[cfg_attr(creusot, ensures(result@ < 24))]
+pub fn hour() -> u16 {
+    unsafe { windows::Win32::System::SystemInformation::GetSystemTime() }.wHour
+}
+
+#[cfg_attr(not(creusot), unsafe(export_name = "consumer_status_code"))]
+#[cfg_attr(creusot, ensures(result@ == 5))]
+pub fn status_code() -> u32 {
+    unsafe {
+        windows::Win32::Foundation::RtlNtStatusToDosError(windows::core::NTSTATUS(-1073741790))
+    }
+}
+
+#[cfg_attr(not(creusot), unsafe(export_name = "consumer_conversion"))]
+#[cfg_attr(creusot, ensures(match result { Ok(y) => y@ == x@, Err(_) => true }))]
+pub fn conversion(x: i32) -> windows::core::Result<i16> {
+    unsafe { windows::Win32::System::Ole::VarI2FromI4(x) }
+}

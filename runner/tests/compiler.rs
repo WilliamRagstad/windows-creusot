@@ -179,3 +179,47 @@ fn invalid_contracts_fail_at_generation() {
         assert!(err.to_string().contains(diagnostic), "{err}");
     }
 }
+
+#[cfg(feature = "automation-tests")]
+#[test]
+fn automation_checks_follow_the_success_branch_and_reject_unreviewed_calls() {
+    use codegen::automation::compile;
+    let suite = compile(windows_creusot::automation_declarations()).unwrap();
+    assert_eq!(syn::parse2::<File>(suite).unwrap().items.len(), 34);
+    let example = |body: TokenStream| {
+        quote! { mod windows { mod Win32 { mod System { mod Ole {
+            #[ensures(#body)] unsafe fn VarI2FromI4(x:i32) -> WinResult<i16>;
+        } } } } }
+    };
+    let eq = compile(example(
+        quote!(match result { Ok(y) => y@ == x@, Err(_) => true }),
+    ))
+    .unwrap();
+    let ne = compile(example(
+        quote!(match result { Ok(y) => y@ != x@, Err(_) => true }),
+    ))
+    .unwrap();
+    assert_ne!(eq.to_string(), ne.to_string());
+    for bad in [
+        quote!(match result { Ok(y) => y@ == x@, Err(_) => false }),
+        quote!(match result { Ok(y) => x@ == x@, Err(_) => true }),
+        quote!(match result { Ok(y) => y@ == z@, Err(_) => true }),
+    ] {
+        assert!(compile(example(bad)).is_err());
+    }
+    assert!(
+        compile(quote!(
+            mod windows {
+                mod Win32 {
+                    mod System {
+                        mod Ole {
+                            #[ensures(match result { Ok(y) => y@ == x@, Err(_) => true })]
+                            unsafe fn VarI2FromI4(x: u64) -> WinResult<i16>;
+                        }
+                    }
+                }
+            }
+        ))
+        .is_err()
+    );
+}

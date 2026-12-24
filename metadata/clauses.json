@@ -1,4 +1,33 @@
 {
+  "windows::Win32::Foundation::RtlNtStatusToDosError": {
+    "ensures": [
+      "status . 0 @ == 0 ==> result @ == 0",
+      "status . 0 @ == 259 ==> result @ == 997",
+      "status . 0 @ == - 2147483643 ==> result @ == 234",
+      "status . 0 @ == - 2147483642 ==> result @ == 18",
+      "status . 0 @ == - 1073741823 ==> result @ == 31",
+      "status . 0 @ == - 1073741822 ==> result @ == 1",
+      "status . 0 @ == - 1073741816 ==> result @ == 6",
+      "status . 0 @ == - 1073741811 ==> result @ == 87",
+      "status . 0 @ == - 1073741809 ==> result @ == 2",
+      "status . 0 @ == - 1073741807 ==> result @ == 38",
+      "status . 0 @ == - 1073741801 ==> result @ == 8",
+      "status . 0 @ == - 1073741790 ==> result @ == 5",
+      "status . 0 @ == - 1073741727 ==> result @ == 1314",
+      "status . 0 @ == - 1073741789 ==> result @ == 122",
+      "status . 0 @ == - 1073741772 ==> result @ == 2",
+      "status . 0 @ == - 1073741771 ==> result @ == 183",
+      "status . 0 @ == - 1073741766 ==> result @ == 3",
+      "status . 0 @ == - 1073741757 ==> result @ == 32",
+      "status . 0 @ == - 1073741697 ==> result @ == 112",
+      "status . 0 @ == - 1073741740 ==> result @ == 33",
+      "status . 0 @ == - 1073741637 ==> result @ == 50",
+      "status . 0 @ == - 1073741493 ==> result @ == 109",
+      "status . 0 @ == - 1073741567 ==> result @ == 145",
+      "status . 0 @ == - 1073741536 ==> result @ == 995"
+    ],
+    "requires": []
+  },
   "windows::Win32::Globalization::GetACP": {
     "ensures": [
       "result @ > 0"
@@ -446,6 +475,12 @@
     ],
     "requires": []
   },
+  "windows::Win32::NetworkManagement::IpHelper::GetFriendlyIfIndex": {
+    "ensures": [
+      "result @ == ifindex @ % 16777216"
+    ],
+    "requires": []
+  },
   "windows::Win32::Networking::WinSock::htonl": {
     "ensures": [
       "result @ == (n @ % 256) * 16777216 + ((n @ / 256) % 256) * 65536 + ((n @ / 65536) % 256) * 256 + n @ / 16777216"
@@ -469,6 +504,14 @@
       "result @ == (n @ % 256) * 256 + n @ / 256"
     ],
     "requires": []
+  },
+  "windows::Win32::Security::GetSidLengthRequired": {
+    "ensures": [
+      "result @ == 8 + 4 * count @"
+    ],
+    "requires": [
+      "count @ <= 15"
+    ]
   },
   "windows::Win32::Storage::FileSystem::GetLogicalDrives": {
     "ensures": [

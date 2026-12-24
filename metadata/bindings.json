@@ -4,6 +4,14 @@
   "revision": "ac9f713f12ba61f08ad93636c7b5d602988b8320",
   "apis": [
     {
+      "id": "windows::Win32::Foundation::RtlNtStatusToDosError",
+      "feature": "foundation-status",
+      "binding_feature": "Win32_Foundation",
+      "signature": "unsafe fn RtlNtStatusToDosError(NTSTATUS) -> u32",
+      "contract": "specs/src/windows/Win32/Foundation/status.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Foundation/mod.rs#L43"
+    },
+    {
       "id": "windows::Win32::Globalization::GetACP",
       "feature": "globalization",
       "binding_feature": "Win32_Globalization",
@@ -428,6 +436,14 @@
       "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L5169"
     },
     {
+      "id": "windows::Win32::NetworkManagement::IpHelper::GetFriendlyIfIndex",
+      "feature": "network-management-iphelper",
+      "binding_feature": "Win32_NetworkManagement_IpHelper",
+      "signature": "unsafe fn GetFriendlyIfIndex(u32) -> u32",
+      "contract": "specs/src/windows/Win32/NetworkManagement/IpHelper/index.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/NetworkManagement/IpHelper/mod.rs#L370"
+    },
+    {
       "id": "windows::Win32::Networking::WinSock::htonl",
       "feature": "networking-winsock",
       "binding_feature": "Win32_Networking_WinSock",
@@ -458,6 +474,14 @@
       "signature": "unsafe fn ntohs(u16) -> u16",
       "contract": "specs/src/windows/Win32/Networking/WinSock/byte_order.rs",
       "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Networking/WinSock/mod.rs#L1210"
+    },
+    {
+      "id": "windows::Win32::Security::GetSidLengthRequired",
+      "feature": "security",
+      "binding_feature": "Win32_Security",
+      "signature": "unsafe fn GetSidLengthRequired(u8) -> u32",
+      "contract": "specs/src/windows/Win32/Security/sid.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Security/mod.rs#L497"
     },
     {
       "id": "windows::Win32::Storage::FileSystem::GetLogicalDrives",

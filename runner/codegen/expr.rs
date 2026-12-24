@@ -15,6 +15,7 @@ pub enum Kind {
     U32,
     I32,
     Flags,
+    Status,
     Bytes,
     Output,
 }
@@ -209,15 +210,19 @@ impl Compiler<'_> {
                 let (id, range) = match peel(&v.term) {
                     Term::Field(f) => {
                         let (id, kind) = self.variable(&f.base)?;
-                        if kind != Kind::Flags
+                        if !matches!(kind, Kind::Flags | Kind::Status)
                             || !matches!(&f.member, Member::Unnamed(n) if n.index == 0)
                         {
                             return Err(Error::new_spanned(
                                 f,
-                                "only the .0 field of flags is supported",
+                                "only the .0 field of flags or status is supported",
                             ));
                         }
-                        (id, Integer(0, i128::from(u32::MAX)))
+                        if kind == Kind::Status {
+                            (id, Integer(i128::from(i32::MIN), i128::from(i32::MAX)))
+                        } else {
+                            (id, Integer(0, i128::from(u32::MAX)))
+                        }
                     }
                     base => {
                         let (id, kind) = self.variable(base)?;

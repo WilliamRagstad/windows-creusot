@@ -1,12 +1,16 @@
 //! External specifications for Microsoft's windows crate.
 //! Enable only the domains used by the downstream Creusot build.
 
+#![recursion_limit = "512"]
 #[cfg(windows)]
 #[allow(unused_imports)]
 use creusot_std::prelude::*;
 #[cfg(all(windows, feature = "globalization"))]
 #[allow(unused_imports)]
 use windows::Win32::Globalization::MULTI_BYTE_TO_WIDE_CHAR_FLAGS;
+#[cfg(all(windows, feature = "foundation-status"))]
+#[allow(unused_imports)]
+use windows::core::NTSTATUS;
 
 // Fold a dotted Rust path from the leaf outwards, preserving the original
 // declaration tokens for both Creusot and the independent test compiler.
@@ -62,6 +66,9 @@ macro_rules! catalog {
 }
 
 catalog! {
+    "network-management-iphelper" => "windows/Win32/NetworkManagement/IpHelper/index.rs",
+    "foundation-status" => "windows/Win32/Foundation/status.rs",
+    "security" => "windows/Win32/Security/sid.rs",
     "globalization" => "windows/Win32/Globalization/availability.rs",
     "globalization" => "windows/Win32/Globalization/locales.rs",
     "globalization" => "windows/Win32/Globalization/unicode.rs",
@@ -98,3 +105,10 @@ pub use flags::flag_declarations;
 
 #[cfg(all(windows, creusot))]
 mod external;
+
+/// Scalar OLE Automation contracts for the Windows test build.
+#[cfg(feature = "codegen")]
+pub fn automation_declarations() -> proc_macro2::TokenStream {
+    use capture::tokens as extern_spec;
+    include!("external/com/automation.rs")
+}

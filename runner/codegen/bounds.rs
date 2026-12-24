@@ -20,7 +20,7 @@ pub fn infer(env: &BTreeMap<String, Kind>, requires: &[Term]) -> Result<Bounds> 
             Kind::U8 => (0, i128::from(u8::MAX)),
             Kind::U16 => (0, i128::from(u16::MAX)),
             Kind::U32 | Kind::Flags => (0, i128::from(u32::MAX)),
-            Kind::I32 => (i128::from(i32::MIN), i128::from(i32::MAX)),
+            Kind::I32 | Kind::Status => (i128::from(i32::MIN), i128::from(i32::MAX)),
             Kind::Bytes | Kind::Output | Kind::WideOutput => (0, MAX_ELEMENTS as i128),
         };
         bounds.insert(name.clone(), domain);
