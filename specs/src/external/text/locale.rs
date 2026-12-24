@@ -36,7 +36,7 @@ win32_spec! {
         unsafe fn ResolveLocaleName<P0: Param<PCWSTR>>(locale: P0, dst: Option<&mut [u16]>) -> i32;
 
         #[requires(flags@ == 0 || flags@ == 1)]
-        #[requires(count@ == -1 || count@ > 0)]
+        #[requires(count@ >= -1)]
         #[requires(match dst { None => true, Some(b) => (*b)@.len() <= 2147483647 })]
         #[ensures(result@ >= 0)]
         #[ensures(match dst {

@@ -18,6 +18,12 @@ creusot-std = { version = "=0.16.0", optional = true }
 creusot-std = "=0.16.0"
 ```
 
+Use `all-contracts` for the CLI-tested APIs or enable individual domains.
+For example, combine `proof-storage`, `proof-io`, `handles-foundation` and
+`resource-models` to reason about file handles and completion. Select
+`all-external` for all additional free functions. Flag, handle and model groups
+are separately selectable. A sentinel test cannot establish resource ownership.
+
 Pin the Git revision or commit your lockfile. Keep the runner and the
 `codegen` feature out of application dependencies. With no domain enabled
 the crate contributes no external contracts. The release build needs

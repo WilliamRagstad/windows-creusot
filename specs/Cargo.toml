@@ -30,19 +30,26 @@ all-contracts = [
     "system-information", "system-environment", "storage-filesystem",
 ]
 
-value-models = ["foundation", "windows/Win32_Globalization", "windows/Win32_System_Time", "windows/Win32_System_SystemInformation"]
+value-models = [
+    "foundation", "windows/Win32_Globalization", "windows/Win32_System_Time",
+    "windows/Win32_System_SystemInformation",
+]
 resource-models = [
     "foundation", "windows/Win32_System_Memory", "windows/Win32_Storage_FileSystem",
     "windows/Win32_System_Threading", "windows/Win32_System_IO", "windows/Win32_Networking_WinSock",
 ]
 all-models = ["value-models", "resource-models"]
+
 # Stateful and projected calls require independent caller proofs.
 proof-com = ["foundation", "windows/Win32_System_Com", "windows/Win32_System_Ole"]
 proof-network = ["networking-winsock"]
 proof-memory = ["foundation", "windows/Win32_System_Memory"]
 proof-storage = ["storage-filesystem", "windows/Win32_Security"]
 proof-threading = ["system-threading", "windows/Win32_Security"]
-proof-time = ["value-models", "windows/Win32_System_Performance", "windows/Win32_System_WindowsProgramming", "windows/Win32_Media"]
+proof-time = [
+    "value-models", "windows/Win32_System_Performance", "windows/Win32_System_WindowsProgramming",
+    "windows/Win32_Media",
+]
 proof-geometry = ["foundation", "windows/Win32_Graphics_Gdi"]
 proof-text = ["foundation", "windows/Win32_Globalization"]
 proof-foundation = [
@@ -50,13 +57,21 @@ proof-foundation = [
     "windows/Win32_System_LibraryLoader", "windows/Win32_System_ProcessStatus",
     "windows/Win32_System_SystemInformation", "windows/Win32_System_WindowsProgramming",
 ]
-proof-io = ["foundation", "windows/Win32_Storage_FileSystem", "windows/Win32_Security", "windows/Win32_System_IO", "windows/Win32_System_Console", "windows/Win32_System_Pipes", "windows/Win32_System_Mailslots", "windows/Win32_System_Memory", "windows/Win32_System_Threading"]
+proof-io = [
+    "foundation", "windows/Win32_Storage_FileSystem", "windows/Win32_Security",
+    "windows/Win32_System_IO", "windows/Win32_System_Console", "windows/Win32_System_Pipes",
+    "windows/Win32_System_Mailslots", "windows/Win32_System_Memory",
+    "windows/Win32_System_Threading",
+]
 proof-internet = [
     "networking-winsock", "windows/Win32_NetworkManagement_IpHelper", "windows/Win32_NetworkManagement_Ndis",
     "windows/Win32_Networking_WinHttp", "windows/Win32_Networking_WinInet",
 ]
-all-external = ["proof-internet", "proof-io", "proof-foundation", "proof-text", "proof-geometry", "proof-time", "proof-com", "proof-network", "proof-memory", "proof-storage", "proof-threading"]
-
+all-external = [
+    "proof-internet", "proof-io", "proof-foundation", "proof-text", "proof-geometry",
+    "proof-time", "proof-com", "proof-network", "proof-memory", "proof-storage",
+    "proof-threading",
+]
 
 # Independent of the native runner. Each group selects only its binding modules.
 flags-devices = [
@@ -242,6 +257,135 @@ all-flags = [
     "flags-winrt",
     "flags-ui-shell",
     "flags-ui-text",
+]
+
+# Per-binding sentinel predicates. The catalog is separate from the flag methods.
+handles-com = [
+    "foundation",
+    "windows/Win32_System_Com",
+    "windows/Win32_System_Ole",
+]
+handles-devices = [
+    "foundation",
+    "windows/Win32_Devices_Bluetooth",
+    "windows/Win32_Devices_DeviceAndDriverInstallation",
+    "windows/Win32_Devices_DeviceQuery",
+    "windows/Win32_Devices_Display",
+    "windows/Win32_Devices_Enumeration_Pnp",
+    "windows/Win32_Devices_SerialCommunication",
+    "windows/Win32_Devices_Tapi",
+    "windows/Win32_Devices_Usb",
+]
+handles-foundation = [
+    "foundation",
+]
+handles-globalization = [
+    "foundation",
+    "windows/Win32_Globalization",
+]
+handles-graphics = [
+    "foundation",
+    "windows/Win32_Graphics_Gdi",
+    "windows/Win32_Graphics_OpenGL",
+    "windows/Win32_Graphics_Printing_PrintTicket",
+]
+handles-media = [
+    "foundation",
+    "windows/Win32_Media",
+    "windows/Win32_Media_Audio",
+    "windows/Win32_Media_Multimedia",
+    "windows/Win32_Media_Speech",
+]
+handles-network = [
+    "foundation",
+    "windows/Win32_NetworkManagement_IpHelper",
+    "windows/Win32_NetworkManagement_QoS",
+    "windows/Win32_NetworkManagement_Rras",
+    "windows/Win32_Networking_ActiveDirectory",
+    "windows/Win32_Networking_WebSocket",
+    "windows/Win32_Networking_WinInet",
+    "windows/Win32_Networking_WinSock",
+]
+handles-security = [
+    "foundation",
+    "windows/Win32_Security",
+    "windows/Win32_Security_Authentication_Identity",
+    "windows/Win32_Security_Authorization",
+    "windows/Win32_Security_Cryptography",
+    "windows/Win32_Security_DiagnosticDataQuery",
+]
+handles-services = [
+    "foundation",
+    "windows/Win32_System_ApplicationInstallationAndServicing",
+    "windows/Win32_System_Iis",
+    "windows/Win32_System_Search",
+    "windows/Win32_System_WinRT",
+    "windows/Win32_System_WinRT_Metadata",
+]
+handles-shell = [
+    "foundation",
+    "windows/Win32_UI_Shell",
+    "windows/Win32_UI_TabletPC",
+]
+handles-storage = [
+    "foundation",
+    "windows/Win32_Storage_CloudFilters",
+    "windows/Win32_Storage_Compression",
+    "windows/Win32_Storage_FileHistory",
+    "windows/Win32_Storage_FileSystem",
+    "windows/Win32_Storage_InstallableFileSystems",
+    "windows/Win32_Storage_Jet",
+    "windows/Win32_Storage_Packaging_Appx",
+    "windows/Win32_Storage_ProjectedFileSystem",
+    "windows/Win32_Storage_StructuredStorage",
+]
+handles-system = [
+    "foundation",
+    "windows/Win32_System_Antimalware",
+    "windows/Win32_System_Console",
+    "windows/Win32_System_DataExchange",
+    "windows/Win32_System_Diagnostics_Etw",
+    "windows/Win32_System_Diagnostics_ProcessSnapshotting",
+    "windows/Win32_System_ErrorReporting",
+    "windows/Win32_System_EventLog",
+    "windows/Win32_System_HostCompute",
+    "windows/Win32_System_HostComputeSystem",
+    "windows/Win32_System_Hypervisor",
+    "windows/Win32_System_Performance",
+    "windows/Win32_System_Power",
+    "windows/Win32_System_Registry",
+    "windows/Win32_System_Services",
+    "windows/Win32_System_StationsAndDesktops",
+    "windows/Win32_System_Threading",
+    "windows/Win32_System_WindowsProgramming",
+]
+handles-ui = [
+    "foundation",
+    "windows/Win32_UI_Accessibility",
+    "windows/Win32_UI_ColorSystem",
+    "windows/Win32_UI_Controls",
+    "windows/Win32_UI_HiDpi",
+    "windows/Win32_UI_Input",
+    "windows/Win32_UI_Input_Ime",
+    "windows/Win32_UI_Input_KeyboardAndMouse",
+    "windows/Win32_UI_Input_Touch",
+    "windows/Win32_UI_InteractionContext",
+    "windows/Win32_UI_WindowsAndMessaging",
+]
+all-handles = [
+    "handles-com",
+    "handles-devices",
+    "handles-foundation",
+    "handles-globalization",
+    "handles-graphics",
+    "handles-media",
+    "handles-network",
+    "handles-security",
+    "handles-services",
+    "handles-shell",
+    "handles-storage",
+    "handles-system",
+    "handles-ui",
 ]
 
 codegen = ["dep:proc-macro2", "dep:quote"]

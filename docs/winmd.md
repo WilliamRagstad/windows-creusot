@@ -1,6 +1,6 @@
 # Checking native WinMD signatures
 
-The standalone [WinMD checker](../tools/winmd) compares seven x64 imports with
+The standalone [WinMD checker](../tools/winmd) compares the 73 CLI functions’ x64 imports with
 a [reviewed snapshot](../tools/winmd/snapshot.json). It pairs each native row
 with its full Rust ID and projected signature from
 [bindings.json](../metadata/bindings.json). Run the [Rust binding check](bindings.md)
@@ -34,7 +34,7 @@ type. It preserves typedef names. The Rust projection is reviewed alongside
 these fields. The check does not derive Rust types or prove the projection is
 sound.
 
-The two decoded output buffer relationships illustrate where review matters.
+Two examples of decoded output buffer relationships illustrate where review matters.
 
 | Function | Optional output | Element count |
 | --- | --- | --- |

@@ -112,3 +112,6 @@ pub fn automation_declarations() -> proc_macro2::TokenStream {
     use capture::tokens as extern_spec;
     include!("external/com/automation.rs")
 }
+
+#[cfg(all(windows, creusot))]
+mod handles;

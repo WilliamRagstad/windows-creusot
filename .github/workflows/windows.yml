@@ -41,6 +41,8 @@ jobs:
           python3 -B -m unittest discover -s scripts -p 'test_*.py'
           python3 scripts/check-bindings.py --inventory --runner
           python3 scripts/check-flags.py
+          python3 scripts/check-handles.py
+          python3 scripts/check-coverage.py
           python3 scripts/check-external.py
           python3 scripts/reactos-evidence.py --check
           cargo run --locked -p windows-creusot-test -- --dry-run --shard 1/2 --cases 1000 --seed 42
@@ -120,3 +122,5 @@ jobs:
         run: python3 scripts/check-external.py --consumer
       - name: Inspect all imported Windows flag postconditions
         run: python3 scripts/check-flags-consumer.py
+      - name: Inspect all imported handle sentinels
+        run: python3 scripts/check-handles.py --consumer

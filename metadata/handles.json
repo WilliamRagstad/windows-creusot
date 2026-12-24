@@ -1,0 +1,1555 @@
+{
+  "package": "windows",
+  "version": "0.101.0",
+  "revision": "ac9f713f12ba61f08ad93636c7b5d602988b8320",
+  "method": "is_invalid",
+  "types": [
+    {
+      "path": "windows::Win32::Devices::Bluetooth::HANDLE_SDP_TYPE",
+      "repr": "u64",
+      "source": "self.0 == -1 as _ || self.0 == 0",
+      "ensures": "self.0@ == 0 || self.0 == u64::MAX",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::Bluetooth::HBLUETOOTH_DEVICE_FIND",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::Bluetooth::HBLUETOOTH_RADIO_FIND",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::DeviceAndDriverInstallation::HCMNOTIFICATION",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::DeviceAndDriverInstallation::HDEVINFO",
+      "repr": "isize",
+      "source": "self.0 == -1 || self.0 == 0",
+      "ensures": "self.0@ == 0 || self.0@ == -1",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::DeviceQuery::HDEVQUERY",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::Display::DHPDEV",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::Display::DHSURF",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::Display::HBM",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::Display::HDEV",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::Display::HDRVOBJ",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::Display::HFASTMUTEX",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::Display::HSEMAPHORE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::Display::HSURF",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::Enumeration::Pnp::HSWDEVICE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::SerialCommunication::HCOMDB",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::Tapi::HDRVCALL",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::Tapi::HDRVDIALOGINSTANCE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::Tapi::HDRVLINE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::Tapi::HDRVMSPLINE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::Tapi::HDRVPHONE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::Tapi::HPROVIDER",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::Tapi::HTAPICALL",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::Tapi::HTAPILINE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::Tapi::HTAPIPHONE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::Usb::USB_CHANGE_REGISTRATION_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Devices::Usb::WINUSB_INTERFACE_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-devices"
+    },
+    {
+      "path": "windows::Win32::Foundation::HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-foundation"
+    },
+    {
+      "path": "windows::Win32::Foundation::HGLOBAL",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-foundation"
+    },
+    {
+      "path": "windows::Win32::Foundation::HINSTANCE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-foundation"
+    },
+    {
+      "path": "windows::Win32::Foundation::HLOCAL",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-foundation"
+    },
+    {
+      "path": "windows::Win32::Foundation::HLSURF",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-foundation"
+    },
+    {
+      "path": "windows::Win32::Foundation::HMODULE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-foundation"
+    },
+    {
+      "path": "windows::Win32::Foundation::HRSRC",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-foundation"
+    },
+    {
+      "path": "windows::Win32::Foundation::HSPRITE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-foundation"
+    },
+    {
+      "path": "windows::Win32::Foundation::HSTR",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-foundation"
+    },
+    {
+      "path": "windows::Win32::Foundation::HUMPD",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-foundation"
+    },
+    {
+      "path": "windows::Win32::Foundation::HWND",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-foundation"
+    },
+    {
+      "path": "windows::Win32::Globalization::HSAVEDUILANGUAGES",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-globalization"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::HBITMAP",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::HBRUSH",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::HDC",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::HENHMETAFILE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::HFONT",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::HGDIOBJ",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::HMETAFILE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::HMONITOR",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::HPALETTE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::HPEN",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Gdi::HRGN",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::OpenGL::HGLRC",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-graphics"
+    },
+    {
+      "path": "windows::Win32::Graphics::Printing::PrintTicket::HPTPROVIDER",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-graphics"
+    },
+    {
+      "path": "windows::Win32::Media::Audio::HACMDRIVER",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Audio::HACMDRIVERID",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Audio::HACMOBJ",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Audio::HACMSTREAM",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Audio::HMIDI",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Audio::HMIDIIN",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Audio::HMIDIOUT",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Audio::HMIDISTRM",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Audio::HMIXER",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Audio::HMIXEROBJ",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Audio::HWAVE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Audio::HWAVEIN",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Audio::HWAVEOUT",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::HTASK",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Multimedia::HDRVR",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Multimedia::HIC",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Multimedia::HMMIO",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Multimedia::HVIDEO",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Speech::SPGRAMMARHANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Speech::SPPHRASEPROPERTYHANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Speech::SPPHRASERULEHANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Speech::SPRECOCONTEXTHANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Speech::SPRULEHANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Speech::SPSTATEHANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Speech::SPTRANSITIONID",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::Media::Speech::SPWORDHANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-media"
+    },
+    {
+      "path": "windows::Win32::NetworkManagement::IpHelper::HIFTIMESTAMPCHANGE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-network"
+    },
+    {
+      "path": "windows::Win32::NetworkManagement::QoS::LPM_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-network"
+    },
+    {
+      "path": "windows::Win32::NetworkManagement::QoS::RHANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-network"
+    },
+    {
+      "path": "windows::Win32::NetworkManagement::Rras::HRASCONN",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-network"
+    },
+    {
+      "path": "windows::Win32::Networking::ActiveDirectory::ADS_SEARCH_HANDLE",
+      "repr": "isize",
+      "source": "self.0 == -1 || self.0 == 0",
+      "ensures": "self.0@ == 0 || self.0@ == -1",
+      "feature": "handles-network"
+    },
+    {
+      "path": "windows::Win32::Networking::WebSocket::WEB_SOCKET_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-network"
+    },
+    {
+      "path": "windows::Win32::Networking::WinInet::HTTP_PUSH_WAIT_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-network"
+    },
+    {
+      "path": "windows::Win32::Networking::WinSock::SOCKET",
+      "repr": "usize",
+      "source": "self.0 == -1 as _",
+      "ensures": "self.0 == usize::MAX",
+      "feature": "handles-network"
+    },
+    {
+      "path": "windows::Win32::Networking::WinSock::WSAEVENT",
+      "repr": "isize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-network"
+    },
+    {
+      "path": "windows::Win32::Security::Authentication::Identity::LSA_HANDLE",
+      "repr": "isize",
+      "source": "self.0 == -1 || self.0 == 0",
+      "ensures": "self.0@ == 0 || self.0@ == -1",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::Authorization::AUTHZ_ACCESS_CHECK_RESULTS_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::Authorization::AUTHZ_AUDIT_EVENT_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::Authorization::AUTHZ_AUDIT_EVENT_TYPE_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::Authorization::AUTHZ_CAP_CHANGE_SUBSCRIPTION_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::Authorization::AUTHZ_CLIENT_CONTEXT_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::Authorization::AUTHZ_RESOURCE_MANAGER_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::Authorization::AUTHZ_SECURITY_EVENT_PROVIDER_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::Cryptography::BCRYPT_ALG_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::Cryptography::BCRYPT_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::Cryptography::BCRYPT_HASH_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::Cryptography::BCRYPT_KEY_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::Cryptography::BCRYPT_SECRET_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::Cryptography::HCERTCHAINENGINE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::Cryptography::HCERTSTORE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::Cryptography::HCERTSTOREPROV",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::Cryptography::HCRYPTASYNC",
+      "repr": "isize",
+      "source": "self.0 == -1 || self.0 == 0",
+      "ensures": "self.0@ == 0 || self.0@ == -1",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::Cryptography::HCRYPTPROV_LEGACY",
+      "repr": "usize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::Cryptography::HCRYPTPROV_OR_NCRYPT_KEY_HANDLE",
+      "repr": "usize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::Cryptography::NCRYPT_HANDLE",
+      "repr": "usize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::Cryptography::NCRYPT_HASH_HANDLE",
+      "repr": "usize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::Cryptography::NCRYPT_KEY_HANDLE",
+      "repr": "usize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::Cryptography::NCRYPT_PROV_HANDLE",
+      "repr": "usize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::Cryptography::NCRYPT_SECRET_HANDLE",
+      "repr": "usize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::DiagnosticDataQuery::HDIAGNOSTIC_DATA_QUERY_SESSION",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::DiagnosticDataQuery::HDIAGNOSTIC_EVENT_CATEGORY_DESCRIPTION",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::DiagnosticDataQuery::HDIAGNOSTIC_EVENT_PRODUCER_DESCRIPTION",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::DiagnosticDataQuery::HDIAGNOSTIC_EVENT_TAG_DESCRIPTION",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::DiagnosticDataQuery::HDIAGNOSTIC_RECORD",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::DiagnosticDataQuery::HDIAGNOSTIC_REPORT",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::NCRYPT_DESCRIPTOR_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::NCRYPT_STREAM_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::PSECURITY_DESCRIPTOR",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::PSID",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Security::SAFER_LEVEL_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-security"
+    },
+    {
+      "path": "windows::Win32::Storage::CloudFilters::CF_CONNECTION_KEY",
+      "repr": "i64",
+      "source": "self.0 == -1 || self.0 == 0",
+      "ensures": "self.0@ == 0 || self.0@ == -1",
+      "feature": "handles-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::Compression::COMPRESSOR_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::Compression::DECOMPRESSOR_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileHistory::FH_SERVICE_PIPE_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::FileSystem::HIORING",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::InstallableFileSystems::HFILTER",
+      "repr": "isize",
+      "source": "self.0 == -1 || self.0 == 0",
+      "ensures": "self.0@ == 0 || self.0@ == -1",
+      "feature": "handles-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::InstallableFileSystems::HFILTER_INSTANCE",
+      "repr": "isize",
+      "source": "self.0 == -1 || self.0 == 0",
+      "ensures": "self.0@ == 0 || self.0@ == -1",
+      "feature": "handles-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::Jet::JET_INSTANCE",
+      "repr": "usize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::Jet::JET_LS",
+      "repr": "usize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::Jet::JET_OSSNAPID",
+      "repr": "usize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::Jet::JET_SESID",
+      "repr": "usize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::Packaging::Appx::PACKAGEDEPENDENCY_CONTEXT",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::Packaging::Appx::PACKAGE_VIRTUALIZATION_CONTEXT_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::ProjectedFileSystem::PRJ_DIR_ENTRY_BUFFER_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::ProjectedFileSystem::PRJ_NAMESPACE_VIRTUALIZATION_CONTEXT",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::StructuredStorage::JET_API_PTR",
+      "repr": "usize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::StructuredStorage::JET_HANDLE",
+      "repr": "usize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-storage"
+    },
+    {
+      "path": "windows::Win32::Storage::StructuredStorage::JET_TABLEID",
+      "repr": "usize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-storage"
+    },
+    {
+      "path": "windows::Win32::System::Antimalware::HAMSICONTEXT",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::Antimalware::HAMSISESSION",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::ApplicationInstallationAndServicing::MSIHANDLE",
+      "repr": "u32",
+      "source": "self.0 == -1 as _ || self.0 == 0",
+      "ensures": "self.0@ == 0 || self.0 == u32::MAX",
+      "feature": "handles-services"
+    },
+    {
+      "path": "windows::Win32::System::Com::CO_DEVICE_CATALOG_COOKIE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-com"
+    },
+    {
+      "path": "windows::Win32::System::Com::CO_MTA_USAGE_COOKIE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-com"
+    },
+    {
+      "path": "windows::Win32::System::Com::MachineGlobalObjectTableRegistrationToken",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-com"
+    },
+    {
+      "path": "windows::Win32::System::Console::HPCON",
+      "repr": "isize",
+      "source": "self.0 == -1 || self.0 == 0",
+      "ensures": "self.0@ == 0 || self.0@ == -1",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::DataExchange::HCONV",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::DataExchange::HCONVLIST",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::DataExchange::HDDEDATA",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::DataExchange::HSZ",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::Diagnostics::Etw::TDH_HANDLE",
+      "repr": "isize",
+      "source": "self.0 == -1 || self.0 == 0",
+      "ensures": "self.0@ == 0 || self.0@ == -1",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::Diagnostics::ProcessSnapshotting::HPSS",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::Diagnostics::ProcessSnapshotting::HPSSWALK",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::ErrorReporting::HREPORT",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::ErrorReporting::HREPORTSTORE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::EventLog::EVT_HANDLE",
+      "repr": "isize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::HostCompute::HCS_CALLBACK",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::HostComputeSystem::HCS_OPERATION",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::HostComputeSystem::HCS_PROCESS",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::HostComputeSystem::HCS_SYSTEM",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::Hypervisor::WHV_PARTITION_HANDLE",
+      "repr": "isize",
+      "source": "self.0 == -1 || self.0 == 0",
+      "ensures": "self.0@ == 0 || self.0@ == -1",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::Iis::HCONN",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-services"
+    },
+    {
+      "path": "windows::Win32::System::Ole::OLE_HANDLE",
+      "repr": "u32",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-com"
+    },
+    {
+      "path": "windows::Win32::System::Performance::PDH_HCOUNTER",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::Performance::PDH_HLOG",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::Performance::PDH_HQUERY",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::Power::HPOWERNOTIFY",
+      "repr": "isize",
+      "source": "self.0 == -1 || self.0 == 0",
+      "ensures": "self.0@ == 0 || self.0@ == -1",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::Registry::HKEY",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::Search::HACCESSOR",
+      "repr": "usize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-services"
+    },
+    {
+      "path": "windows::Win32::System::Services::SC_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::Services::SERVICE_STATUS_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::StationsAndDesktops::HDESK",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::StationsAndDesktops::HWINSTA",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::Threading::LPPROC_THREAD_ATTRIBUTE_LIST",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::Threading::PTP_CALLBACK_INSTANCE",
+      "repr": "isize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::Threading::PTP_CLEANUP_GROUP",
+      "repr": "isize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::Threading::PTP_IO",
+      "repr": "isize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::Threading::PTP_POOL",
+      "repr": "isize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::Threading::PTP_TIMER",
+      "repr": "isize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::Threading::PTP_WAIT",
+      "repr": "isize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::Threading::PTP_WORK",
+      "repr": "isize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::WinRT::APARTMENT_SHUTDOWN_REGISTRATION_COOKIE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-services"
+    },
+    {
+      "path": "windows::Win32::System::WinRT::HSTRING_BUFFER",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-services"
+    },
+    {
+      "path": "windows::Win32::System::WinRT::Metadata::ROPARAMIIDHANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-services"
+    },
+    {
+      "path": "windows::Win32::System::WindowsProgramming::FEATURE_STATE_CHANGE_SUBSCRIPTION",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::System::WindowsProgramming::HWINWATCH",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-system"
+    },
+    {
+      "path": "windows::Win32::UI::Accessibility::HUIAEVENT",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Accessibility::HUIANODE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Accessibility::HUIAPATTERNOBJECT",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Accessibility::HUIATEXTRANGE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Accessibility::HWINEVENTHOOK",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::ColorSystem::HCOLORSPACE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::HDPA",
+      "repr": "isize",
+      "source": "self.0 == -1 || self.0 == 0",
+      "ensures": "self.0@ == 0 || self.0@ == -1",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::HDSA",
+      "repr": "isize",
+      "source": "self.0 == -1 || self.0 == 0",
+      "ensures": "self.0@ == 0 || self.0@ == -1",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::HIMAGELIST",
+      "repr": "isize",
+      "source": "self.0 == -1 || self.0 == 0",
+      "ensures": "self.0@ == 0 || self.0@ == -1",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::HPROPSHEETPAGE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::HSYNTHETICPOINTERDEVICE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Controls::HTHEME",
+      "repr": "isize",
+      "source": "self.0 == 0",
+      "ensures": "self.0@ == 0",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::HiDpi::DPI_AWARENESS_CONTEXT",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Input::HRAWINPUT",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Input::Ime::HIMC",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Input::Ime::HIMCC",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Input::KeyboardAndMouse::HKL",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Input::Touch::HGESTUREINFO",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Input::Touch::HTOUCHINPUT",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::InteractionContext::HINTERACTIONCONTEXT",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::Shell::HDROP",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-shell"
+    },
+    {
+      "path": "windows::Win32::UI::Shell::HPSXA",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-shell"
+    },
+    {
+      "path": "windows::Win32::UI::TabletPC::HRECOALT",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-shell"
+    },
+    {
+      "path": "windows::Win32::UI::TabletPC::HRECOCONTEXT",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-shell"
+    },
+    {
+      "path": "windows::Win32::UI::TabletPC::HRECOGNIZER",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-shell"
+    },
+    {
+      "path": "windows::Win32::UI::TabletPC::HRECOLATTICE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-shell"
+    },
+    {
+      "path": "windows::Win32::UI::TabletPC::HRECOWORDLIST",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-shell"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::HACCEL",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::HCURSOR",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::HDEVNOTIFY",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::HDWP",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::HHOOK",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::HICON",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-ui"
+    },
+    {
+      "path": "windows::Win32::UI::WindowsAndMessaging::HMENU",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-ui"
+    }
+  ]
+}

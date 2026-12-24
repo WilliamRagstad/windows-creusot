@@ -5,15 +5,17 @@ Verify code that calls Microsoft's `windows` crate directly. The
 binding types, signatures and call sites stay unchanged. No wrappers,
 assertions or resource tracking run in your application.
 
-The [coverage ledger](docs/coverage.md) separates **7 native functions**,
-**7 status methods** and **1,074 flag methods**. It also tracks 73 logical
-definitions, eight lemmas and the remaining Windows priorities. This revision
-targets `windows = 0.101.0` and Creusot 0.16.0.
+The [coverage ledger](docs/coverage.md) tracks **463 Windows functions**
+and **5,352 Rust methods** for `windows = 0.101.0` and Creusot 0.16.0.
+The [namespace table](docs/sdk-coverage.md) includes every Win32 module in
+that projection, including the ones with no contracts. Of the 463 functions,
+73 have generated `wincheck` campaigns and 34 have separate OLE Automation
+tests. The other 356 are verification assumptions without native tests.
 
 | Component | Used by | Purpose |
 | --- | --- | --- |
 | [windows-creusot](specs) | Verification builds | Native `extern_spec!` declarations and T1–T4 models |
-| [windows-creusot-test](runner) | Developers and CI | Generate the `wincheck` CLI and optional Windows flag property tests |
+| [windows-creusot-test](runner) | Developers and CI | Generate the `wincheck` CLI and separate Automation and flag property tests |
 | [WinMD checker](tools/winmd) | Maintainers | Compare native metadata against reviewed projected signatures in a separate workspace |
 
 Creusot assumes external contracts when proving callers. The runner uses
@@ -83,21 +85,28 @@ before resolving verification features.
 | `globalization` | Encoding and locale functions |
 | `system-windows-programming` | Integer arithmetic |
 | `networking-winsock` | Host and network byte order conversions |
-| `all-contracts` | All available function domains |
-| `value-models` | [T1 and T2 projections, predicates and status methods](docs/value-models.md) |
-| `resource-models` | [T3 and T4 memory permissions and resource histories](docs/resource-models.md) |
-| `all-models` | Both verification-only model families |
-| `flags-foundation`, `flags-globalization`, `flags-graphics`, `flags-networking` | 4, 5, 22 and 2 flag types respectively |
-| `flags-security`, `flags-storage`, `flags-system`, `flags-ui` | 9, 26, 33 and 78 flag types respectively |
-| `all-flags` | All [179 flag types and their six methods](docs/flags-consumer.md) |
+| `foundation-status`, `security` | NTSTATUS translation and SID sizing |
+| `network-management-iphelper` | Legacy interface index |
+| `system-threading`, `system-environment`, `system-information`, `storage-filesystem` | Processor groups, system and directory queries |
+| `all-contracts` | All 73 [CLI functions](metadata/bindings.json) |
+| `proof-foundation`, `proof-text` | [Status, resources and modules](docs/extended-foundation.md), [text conversions and locale queries](docs/extended-text.md) |
+| `proof-time`, `proof-geometry` | [Clocks and date formats](docs/extended-time.md), [GDI and regions](docs/extended-geometry.md) |
+| `proof-memory`, `proof-storage`, `proof-threading`, `proof-io` | [Heaps, files and synchronization](docs/extended-resources.md), [I/O, pipes and console](docs/extended-io.md) |
+| `proof-network`, `proof-internet`, `proof-com` | [Winsock and COM](docs/extended-com-network.md), [IP Helper and Internet APIs](docs/extended-internet.md) |
+| `all-external` | All 390 [additional functions](metadata/external.json), including the 34 Automation conversions |
+| `value-models`, `resource-models`, `all-models` | [T1 and T2 values](docs/value-models.md), [geometry](docs/extended-geometry.md) and [T3 and T4 resources](docs/resource-models.md) |
+| `flags-*`, `all-flags` | [33 groups and 854 flag types](docs/flags-consumer.md), six methods per type |
+| `handles-*`, `all-handles` | [13 groups and 221 handle types](docs/handles.md), one sentinel test per type |
 | `codegen` | Token capture for development tools only |
 
 Features are additive. For example, combine `networking-winsock` and
 `flags-networking` for the four byte-order functions and socket flag methods.
 Use `value-models` for expressions such as
 `windows_creusot::models::value::succeeded(hr)`. The models are visible
-under `cfg(creusot)` on Windows targets. `all-contracts` covers the free
-functions. The model and flag groups are separately selectable.
+under `cfg(creusot)` on Windows targets. Combine `all-contracts` and
+`all-external` for the whole free-function catalog. Prefer narrow domain
+features in applications. Enabling every flag and handle group in the same
+build loads much of the SDK and can exhaust compiler memory.
 
 The [standalone consumer](tests/consumer) checks direct calls, including
 [buffer queries and byte-order round trips](tests/consumer/src/surface.rs).
@@ -115,12 +124,24 @@ expands the dotted path to native nested modules inside `extern_spec!`.
 ```rust
 win32_spec! {
     mod windows.Win32.System.WindowsProgramming {
-        /// A zero divisor and exact scaling cases. Other ratios remain unconstrained.
+        /// Signed scaling with nearest-integer rounding. A return of -1 is ambiguous.
         #[ensures(denominator@ == 0 ==> result@ == -1)]
         #[ensures(numerator@ == 0 && denominator@ > 0 ==> result@ == 0)]
         #[ensures(number@ >= -1000000 && number@ <= 1000000
             && numerator@ >= 1 && numerator@ <= 65535
             && denominator@ == numerator@ ==> result@ == number@)]
+        // Bound the residual by half a unit without signed integer division.
+        #[ensures(denominator@ > 0 && result@ != -1 ==>
+            2 * (number@ * numerator@ - result@ * denominator@) <= denominator@
+            && 2 * (result@ * denominator@ - number@ * numerator@) <= denominator@)]
+        #[ensures(denominator@ < 0 && result@ != -1 ==>
+            2 * (number@ * numerator@ - result@ * denominator@) <= 0 - denominator@
+            && 2 * (result@ * denominator@ - number@ * numerator@) <= 0 - denominator@)]
+        // Whole-unit overflow on either side. Leave the half-unit boundaries open.
+        #[ensures(denominator@ > 0 && (number@ * numerator@ >= 2147483648 * denominator@
+            || number@ * numerator@ <= -2147483649 * denominator@) ==> result@ == -1)]
+        #[ensures(denominator@ < 0 && (number@ * numerator@ <= 2147483648 * denominator@
+            || number@ * numerator@ >= -2147483649 * denominator@) ==> result@ == -1)]
         unsafe fn MulDiv(number: i32, numerator: i32, denominator: i32) -> i32;
     }
 }
@@ -133,14 +154,22 @@ and shrinks them together. A guard guides sampling without adding a caller
 obligation. Add declarations inside a block under the same module path
 as the binding. Supported changes take effect on the next Cargo build.
 
+Use [the external modules](specs/src/external/mod.rs) for additional
+contracts, including stateful functions and generic parameters.
+`python3 scripts/check-external.py --consumer` checks the attached clauses
+from a fresh consumer across both catalogs. The inventory tool runs independently of the library build.
+
 ## Run locally
 
 Use stable Rust and Python 3.11+. With a populated Cargo cache, the workspace tests run offline.
 
 ```sh
 cargo fetch --locked
-cargo test --locked --offline --workspace --features flag-tests
+cargo test --locked --offline --workspace --features automation-tests
 python3 scripts/check-flags.py
+python3 scripts/check-handles.py
+python3 scripts/check-external.py
+python3 scripts/check-coverage.py
 python3 scripts/check-bindings.py --inventory --runner
 python3 -B -m unittest discover -s scripts -p 'test_*.py'
 cargo run --locked --release -p windows-creusot-test -- --list
@@ -158,7 +187,7 @@ With Creusot 0.16.0 and the Windows GNU target installed for its pinned
 nightly, run the translation step on a Linux host.
 
 ```sh
-cargo +nightly-2026-10-26 creusot --only coma -p windows-creusot -- --target x86_64-pc-windows-gnu --locked --features all-contracts,all-models,all-flags
+cargo +nightly-2026-10-26 creusot --only coma -p windows-creusot -- --target x86_64-pc-windows-gnu --locked --features all-contracts,all-models,all-external
 ```
 
 The explicit target activates the Windows declarations. This exercises the
@@ -167,9 +196,10 @@ Why3 or prove the behavior of the Windows implementation.
 
 With a full Creusot installation including Why3find and the provers,
 run `bash scripts/prove.sh`. The [proof workflow](.github/workflows/proofs.yml)
-checks downstream Rust functions and the eight model lemmas. Separately,
+checks downstream Rust functions and 18 model lemmas. Separately,
 `python3 scripts/check-flags-consumer.py` inspects every imported flag
-method's postcondition in the generated Coma. See [the verification
+method's postcondition in the generated Coma. The corresponding handle
+check is `python3 scripts/check-handles.py --consumer`. See [the verification
 checklist](docs/coverage.md#how-to-verify-a-change) for the other checks.
 
 ## Run on a Windows VM
@@ -225,8 +255,10 @@ supported system. Each job uploads its executable and report separately.
 CI [compares each report](scripts/check-report.py) with the full reviewed
 clause list and requires every postcondition to be exercised.
 
+Run the [Automation checks](docs/extended-com-network.md) with
+`cargo test --locked -p windows-creusot-test --features automation-tests --test automation`.
 On a Windows development machine,
-`cargo test --locked -p windows-creusot-test --features flag-tests --test flag_bindings`
+`python scripts/test-flags.py`
 also runs [generated flag tests](docs/flags-consumer.md) with shrinking,
 including pre-state and final-state checks for assignment. They run in a
 separate test binary and add no assertions to applications or `wincheck.exe`.
@@ -269,7 +301,7 @@ compatibility or behavior across all Windows revisions.
    builds as well as tests. Input guards in `ensures` can bias sampling. Only `requires` limits admissible calls.
 
 For free functions the [executable subset](runner/codegen/expr.rs) covers boolean operations,
-implication, comparisons, bounded integer arithmetic, integer views, the flags field, byte slice lengths
+implication, comparisons, bounded integer arithmetic, integer views, flag and NTSTATUS words, byte and UTF-16 slice lengths
 and the exact optional slice capacity match used by the declarations.
 Only lengths of borrowed buffers are observed. Integer projections, constants
 and intermediate computations must fit in `i128`. Division and remainder
@@ -281,17 +313,20 @@ An unsupported clause stops generation. Testing a new unsafe API requires
 reviewing its path and signature in `reviewed` before allowing native calls.
 Adding a property within the subset requires only a spec edit.
 
-## Contract scope
+## Selected executable contracts
 
 | Binding | Domain | Checked results |
 | --- | --- | --- |
 | [MultiByteToWideChar](https://learn.microsoft.com/en-us/windows/win32/api/stringapiset/nf-stringapiset-multibytetowidechar) | Explicit nonempty byte slice, CP_UTF8, MB_ERR_INVALID_CHARS | Nonnegative count, positive capacity bounds the result, successful count fits the input byte length |
 | [LCIDToLocaleName](https://learn.microsoft.com/en-us/windows/win32/api/winnls/nf-winnls-lcidtolocalename) | LOCALE_USER_DEFAULT, zero flags | Nonnegative count bounded by LOCALE_NAME_MAX_LENGTH and by positive capacity |
-| [MulDiv](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-muldiv) | All `i32` triples | Zero divisor returns −1, zero multiplier with positive divisor returns zero, exact identity for numbers in ±1,000,000 and equal factors in 1–65,535 |
+| [MulDiv](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-muldiv) | All `i32` triples | Zero divisor returns −1, zero multiplier with positive divisor returns zero, exact bounded identity, signed rounding residual and sufficient overflow conditions |
 | [htons](https://learn.microsoft.com/en-us/windows/win32/api/winsock/nf-winsock-htons) and [ntohs](https://learn.microsoft.com/en-us/windows/win32/api/winsock/nf-winsock-ntohs) | All `u16` | Exact two-byte reversal |
 | [htonl](https://learn.microsoft.com/en-us/windows/win32/api/winsock/nf-winsock-htonl) and [ntohl](https://learn.microsoft.com/en-us/windows/win32/api/winsock/nf-winsock-ntohl) | All `u32` | Exact four-byte reversal |
 
-The two buffer contracts permit zero on failure. They say nothing about last-error
+The [complete executable inventory](metadata/clauses.json) includes the
+Unicode classification and casing guards, locale and directory bounds,
+processor counts, SID sizing and status mappings. The two buffer contracts
+in the table permit zero on failure. They say nothing about last-error
 codes, buffer contents or exactly which inputs must succeed. In particular,
 a binding that always returned zero would satisfy the buffer clauses and fail the identity test on nonzero inputs. Stronger
 claims belong in the specifications and may require extending the executable

@@ -1,101 +1,114 @@
 # Roadmap and Windows coverage
 
-This ledger tracks the `windows`-only milestone. The supported combination
-is the Microsoft Rust projection **0.101.0** and Creusot **0.16.0**.
-Use the [feature guide](../README.md#use-from-another-crate) to select a
-subset. The default feature set is empty.
+[The generated namespace inventory](sdk-coverage.md) covers all 335 Win32
+modules in Microsoft's `windows = 0.101.0` projection, with zeroes for
+uncovered areas. We target Creusot 0.16.0. The [feature guide](../README.md#use-from-another-crate)
+explains how to import only the domains a caller uses. Default features are empty.
 
-## What the counts mean
+## How to interpret the counts
+
+**5,815 external specifications** cover **463 distinct Win32 free functions**
+and **5,352 Rust methods**. The free functions contain 397 preconditions and
+668 postconditions. The raw projection has 18,121 top-level public function
+declarations before conditional compilation. The selected free functions
+span 26 namespaces. Including methods on flag and handle types brings that to
+143 namespaces. These totals count declarations, regardless of contract strength.
 
 | Unit | Count | Evidence |
 | --- | ---: | --- |
-| Native Win32 free functions | 7 | [Signatures](../metadata/bindings.json), [clauses](../metadata/clauses.json), Windows calls and downstream callers |
-| Rust status methods | 7 | [Extern specs](../specs/src/models/value.rs) and independent client proofs |
-| Rust flag methods | 1,074 | [179 projected types](../metadata/flags.json) × six operations, source checks, downstream postconditions and generated tests |
-| T1–T4 logical definitions | 73 | [47 value definitions](value-models.md) and [26 resource definitions](resource-models.md) |
-| Model lemmas | 8 | Four value and four resource goals sent to Why3find |
-| Synthetic functions | 1,000 | [25 namespaces](scale.md) for collision and capacity testing only |
+| Functions in `wincheck` | 73 | [Signatures](../metadata/bindings.json), [60 preconditions and 136 postconditions](../metadata/clauses.json), [native metadata](winmd.md) and generated Windows campaigns |
+| OLE conversions | 34 | [Original specs](../specs/src/external/com/automation.rs), [separate Windows tests](../runner/tests/automation.rs) and a required success observation per API |
+| Other free functions | 356 | [Additional inventory](../metadata/external.json) includes these and the 34 conversions. Each has a strict Creusot caller. These 356 have no generated native tests |
+| Flag methods | 5,124 | [854 projected types](flags-consumer.md) × six operations, exact source checks, downstream formulas and Windows property tests |
+| Handle methods | 221 | [Sentinel comparisons](handles.md) across 74 namespaces. A non-sentinel handle conveys no authority or lifetime |
+| Status methods | 7 | [Original methods](../specs/src/models/value.rs) and [independent proofs](../tests/consumer/src/lib.rs) |
 
-There are **1,088 external function and method specifications**. Only
-seven call a native Win32 entry point. The 35 value types, 14 resource
-types and 179 flag types cover 227 distinct binding types.
-`MULTI_BYTE_TO_WIDE_CHAR_FLAGS` participates in two families.
+Separately, 89 open logic definitions model values, geometry and resources.
+The 18 lemma goals comprise four [value](value-models.md), ten [geometry](extended-geometry.md)
+and four [resource](resource-models.md) lemmas. The 1,000 [synthetic functions](scale.md)
+used to test scaling and name collisions contribute nothing to the totals.
 
 ## Phase acceptance
 
-| Phase | Acceptance check | Scope and remaining work |
+| Phase | Current checks | Limits |
 | --- | --- | --- |
-| P0 · Direct calls | [Independent workspace](../tests/consumer) imports the specs, checks the original bindings and fails when the import or dependency is removed. [Release comparison](../scripts/check-erasure.sh) requires identical machine code and relocations | Windows x64 GNU objects. Runtime and proof tools stay separate. Other architectures and MSVC code comparisons remain open |
-| P1 · Structure | Namespace files use a dotted helper that expands to native `extern_spec!`. The same declarations feed the test compiler. CI checks fully qualified IDs, signatures and duplicate short names | Domain features are additive. No automatic discovery from scanning `lib.rs` |
-| P2 · Binding compatibility | Git client, pinned Rust sources and native WinMD rows agree on the selected APIs. A changed package, path, feature or signature fails review | Only `windows`. Raw `windows-sys` projects different types and is explicitly deferred |
-| P3 · Types | T1–T4 definitions, eight lemmas, seven status methods and the flag families. [Proof job](../.github/workflows/proofs.yml) checks client and model goals | Resource relations require a caller-supplied history or permission. No blanket validity or ownership invariant |
-| P4 · Source evidence | [WinMD](winmd.md), [SDK SAL](sal.md) and [ReactOS](reactos.md) use pinned inputs. Candidates have traceable sources and review limits | Selected declarations and cases. General annotation mining, automatic promotion and an `xtask` are deferred |
-| P5 · Executable properties | Generated native calls use reviewed adapters. Preconditions select inputs. Postconditions produce monitors, guard counts and shrunk failures. [Flag tests](flags-consumer.md) observe updates | Executable Pearlite subset. No runtime interpretation of permissions, quantifiers or arbitrary history |
-| P6 · Scale and CI | [Conformance jobs](../.github/workflows/windows.yml) cover two Windows builds. Source drift, report completeness, sharding, synthetic collisions and 1,074 real method imports are checked | Sharding uses whole native paths. Server x64 only. No desktop, ARM64 or older Windows guarantee |
-| P7 · Distribution | [Git dependency](../specs/README.md), standalone client, lockfiles, crate packaging, compatibility rules and examples | Git distribution. Registry publication and TFE submission are on hold |
+| P0 · Direct calls | [Independent workspace](../tests/consumer) uses the upstream bindings. Negative controls remove the import and dependency in turn. [Release comparison](../scripts/check-erasure.sh) covers 15 Win32 calls plus flag and status operations | Windows x64 GNU objects, including machine code, relocations and section sizes. Compile time and other targets can differ |
+| P1 · Structure | Dotted `win32_spec!` modules expand to native `extern_spec!`. [Exact path and feature checks](bindings.md) guard both catalogs | New native adapters require a separate safety review |
+| P2 · Binding compatibility | Locked Rust projection, [WinMD](winmd.md) rows for CLI calls, independent caller per free function and source checks for method families | `windows` only. No `windows-sys` ABI equivalence claim |
+| P3 · Types | T1–T4 models, status, mask and handle methods. [Proof job](../.github/workflows/proofs.yml) checks 19 caller goals and 18 model lemmas | Resource predicates require explicit permissions and history. No proof of Windows itself |
+| P4 · Source evidence | [143 SDK declarations](sal.md) across four pinned headers. [ReactOS cases](reactos.md) plus [24 status mappings](extended-foundation.md) inform review | No automatic promotion of a candidate into a trusted specification |
+| P5 · Executable properties | 73 CLI functions, 34 Automation conversions and 854 flag types have contract-derived runtime tests. The CLI counts active guards and shrinks failures | No runtime interpretation of quantifiers, arbitrary pointer state or permission histories |
+| P6 · Scale and CI | [Conformance jobs](../.github/workflows/windows.yml) use two Windows Server x64 images. Separate builds bound the memory needed for the flag and handle catalogs | No desktop, ARM64 or older release guarantee. Building every feature at once is memory intensive |
+| P7 · Distribution | [Git dependency](../specs/README.md), standalone client, lockfiles, packaging and examples | Registry publication, `xtask` and TFE submission remain on hold |
 
 ## Initial priorities
 
-| Area | Implemented | Left for a later review |
+| Area | Implemented | Open |
 | --- | --- | --- |
-| Foundation and status | `BOOL`, `VARIANT_BOOL`, `HRESULT`, `NTSTATUS`, `WIN32_ERROR`, IDs, geometry, property keys, message words | API-specific failure sentinels, last-error state and richer return projections |
-| Arithmetic and time | `MulDiv` zero divisor, zero multiplier and bounded identity cases. Calendar, clock, time-zone and `FILETIME` models | Full rounding and overflow specification, time-zone transitions and clock-dependent native tests |
-| Text and globalization | `MultiByteToWideChar` for strict UTF-8. `LCIDToLocaleName` for the user default. Counted buffers, terminators and UTF-16 predicates | Exact output contents, success criteria, more encodings and `WideCharToMultiByte` |
-| Networking | Exact `htons`, `ntohs`, `htonl`, `ntohl` contracts. `SOCKET` histories, shutdown directions and `WSABUF` bounds | Real socket creation, I/O, cancellation and shutdown sequences |
-| Storage, memory and threading | File bounds, memory snapshots, handle generations, process pairs and overlapped completion relations | Native allocation, handle acquisition, duplication and close, file and asynchronous I/O fixtures |
-| Graphics, UI and security | Transparent flag operations plus value-level geometry | UI lifetimes, callbacks, message delivery and permission checks specific to each API |
-| COM | Local reference credits and release relation | Interface-specific methods, apartment state and system-wide lifetime claims |
+| Foundation and arithmetic | [Error translation, release conventions, SID sizes, modules and resources](extended-foundation.md). `MulDiv` scaling, signed residual bounds and sufficient overflow conditions | Last-error history, all status codes, rounding tie direction and the ambiguous −1 return |
+| Text and globalization | [Encoding, IDN, normalization, comparison, locale and formatting](extended-text.md). Native UTF-8 count checks, locale names and ICU classifiers, digits, case and mirrors | Full Unicode tables, arbitrary code pages, linguistic equivalence and exact contents on all inputs |
+| Time and geometry | [Clocks, calendar, format and zone APIs](extended-time.md). [Half-open rectangles, intersection, bounding union, offsets, inflation, GDI modes and regions](extended-geometry.md) | DST transition histories, wall clock monotonicity, rasterized results and UI lifetimes |
+| Memory | [Heap, local/global blocks, virtual memory and mappings](extended-resources.md), plus [mapping handles](extended-io.md) | Allocation permissions, aliasing and deallocation state across real sequences |
+| Storage and files | [Metadata, file opens, path buffers, enumeration](extended-resources.md), [volumes, pipes, console and completion ports](extended-io.md). Native directory sizes and logical drive bitmask | File contents, transfer counts through raw output pointers, pending I/O and cancellation |
+| Threading | Processor counts and groups, [IDs, priorities, events, mutexes, semaphores, timers and wait results](extended-resources.md) | Scheduling, fairness and lifetime protocols across threads |
+| Network | Four exact byte-order functions, interface-index projection, [socket creation and transfers](extended-com-network.md), [readiness, address conversion, lookup and HTTP helpers](extended-internet.md) | Live network and protocol state, asynchronous transfer lifetimes and service-dependent responses |
+| COM | [Apartment initialization results and OLE conversions](extended-com-network.md), reference-credit relations and COM flag groups | Apartment balancing across callbacks, precise interface ownership, structured storage and union payloads |
 
-The two buffer contracts deliberately limit their permitted inputs.
-They allow a zero result on failure. The runner could accept an implementation
-that always returned zero for those two functions. `MulDiv` accepts all
-triples, with guarantees only where a guard applies. These distinctions
-matter when interpreting both a proof and a green Windows campaign.
+External contracts constrain observations on valid calls. They do not make
+unsafe operations safe. Some allow zero or an error on every input. Some
+classify only the ASCII subset or a small set of status codes. Independent
+attachment checks establish that Creusot imports the stated clauses.
+Solver success establishes caller properties under those assumptions.
+Windows samples can refute a claim on a particular build.
 
 ## How to verify a change
 
-1. Check the [binding inventory](bindings.md), [native snapshot](winmd.md)
-   and [flag source schema](flags-consumer.md). Review upstream evidence
-   before accepting a new assumption. The SDK and ReactOS checkout checks
-   are reproducible locally. Default CI checks their recorded evidence.
-2. Run `cargo test --locked --workspace --features flag-tests` on Windows
-   and run the [VM campaign](../README.md#run-on-a-windows-vm). CI requires
-   10,000 calls per native function per server, every postcondition active
-   and the full frozen clause list. The flag driver samples 512 pairs per
-   type. Method tests and native call counts are reported separately.
-3. On Linux, run `bash scripts/check-consumer.sh`, `bash scripts/check-scale.sh`
-   and `python3 scripts/check-flags-consumer.py` with the pinned translator.
-   Translation checks metadata attachment. Run `bash scripts/prove.sh` with
-   the complete verifier installation for deductive proofs.
-4. Run `bash scripts/check-erasure.sh` with the Windows GNU target and MinGW
-   binutils. The fixtures cover all seven native APIs and representative
-   status and flag methods. This checks optimized object code, relocations
-   and section sizes. It makes no promise about compile time or every program.
-5. Check the isolated crate with
-   `cargo package --locked -p windows-creusot --target x86_64-pc-windows-gnu --features all-contracts,all-models,all-flags`.
-   Inspect the dependency tree and review any new build dependency.
+1. Run the [local commands](../README.md#run-locally). Compare the pinned
+   [SDK](sal.md) and [ReactOS](reactos.md) evidence locally when updating inputs.
+   Run `python3 scripts/check-coverage.py --write` after reviewing inventory changes.
+   CI checks the committed table without rewriting it.
+2. On Windows run `python scripts/test-flags.py`, the [Automation test](extended-com-network.md)
+   and the [VM campaign](../README.md#run-on-a-windows-vm). The CLI requires
+   10,000 calls per function per host and an active observation for every postcondition.
+   Each Automation function and flag type receives 512 generated cases.
+3. On Linux run `bash scripts/check-consumer.sh`, `bash scripts/check-scale.sh`,
+   `python3 scripts/check-external.py --consumer`, `python3 scripts/check-flags-consumer.py`
+   and `python3 scripts/check-handles.py --consumer` with the pinned translator.
+   Then run `bash scripts/prove.sh` with Why3find and the provers.
+4. Check release erasure with `bash scripts/check-erasure.sh` and MinGW binutils.
+   Verify the distributable package with
+   `cargo package --locked -p windows-creusot --target x86_64-pc-windows-gnu --features all-contracts,all-models,all-external,flags-foundation`.
 
-An external specification is an assumption available to a caller.
-A successful client proof establishes the caller's property under those
-assumptions. A failing native test can disprove an assumption on that
-Windows build. Passing samples cannot establish it for all executions.
+## Recorded campaigns
 
-## Baseline measurements
+The [8bae9e9](https://github.com/WilliamRagstad/windows-creusot/commit/8bae9e95901802c3dff28c03f5ca23ffc2f7127c)
+Windows jobs ran these campaigns with seed 42. The archived reports contain
+the original signatures, clauses and per-clause activation counts. They came
+from the two Windows jobs, independent of the Linux flag inspection that
+subsequently needed a correction for leading underscores in Coma type names.
 
-The [native and downstream run](https://github.com/WilliamRagstad/windows-creusot/actions/runs/51677281436)
-for [a22562b](https://github.com/WilliamRagstad/windows-creusot/commit/a22562b09f5007678deb620d9bd3b6aee1b55bfd)
-produced the following results with seed 42. The table covers that
-workflow only. Consult the separate [proof history](https://github.com/WilliamRagstad/windows-creusot/actions/workflows/proofs.yml)
-for solver results.
+| Host and job | CLI report | Active clauses | Failures | OLE tests | Flag types |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Server 2022 x64, 20348.6019](https://github.com/WilliamRagstad/windows-creusot/actions/runs/51682802253/job/159762072965) | [730,000 calls](../metadata/campaigns/8bae9e9/windows-20348.json) | 136/136 | 0 | 34/34 | 854/854 |
+| [Server 2025 x64, 26100.34034](https://github.com/WilliamRagstad/windows-creusot/actions/runs/51682802253/job/159762072974) | [730,000 calls](../metadata/campaigns/8bae9e9/windows-26100.json) | 136/136 | 0 | 34/34 | 854/854 |
 
-| x64 host | Win32 calls | Postconditions exercised | Disagreements | Flag tests passed |
-| --- | ---: | ---: | ---: | ---: |
-| Server 2022, 20348.6019 | 70,000 | 13/13 | 0 | 179/179 |
-| Server 2025, 26100.34034 | 70,000 | 13/13 | 0 | 179/179 |
+Each CLI campaign had 700,281 active postcondition evaluations. The least
+frequently activated clause ran 366 times. Guarded clauses can be inactive
+on some calls and multiple clauses can be active on a single call.
+The two additional campaigns contributed 17,408 Automation calls and
+2,623,488 flag assertions per host. The [solver run](https://github.com/WilliamRagstad/windows-creusot/actions/runs/51682802091)
+proved 19 consumer goals and 18 model lemmas on that revision.
 
-Both campaigns activated the three `MulDiv` guards 2,602, 2,452 and
-2,439 times respectively. Equal seeds intentionally exercise the same
-input sequence on the two OS versions. Running on both hosts checks OS compatibility with a shared input sample.
+The original [seven-function baseline](https://github.com/WilliamRagstad/windows-creusot/actions/runs/51677281436)
+ran 70,000 calls on each of Server 2022 and 2025 x64. The
+[70-function expansion](https://github.com/WilliamRagstad/windows-creusot/actions/runs/51680997843)
+ran 700,000 calls per host on 20348.6019 and 26100.34034, activated
+all 110 postconditions on both and found no disagreement. The matching
+seed 42 intentionally reuses the same generated input sequence across builds.
+These figures describe the linked revisions only. Consult the
+[conformance](https://github.com/WilliamRagstad/windows-creusot/actions/workflows/windows.yml)
+and [proof](https://github.com/WilliamRagstad/windows-creusot/actions/workflows/proofs.yml)
+histories for the current revision.
 
 ## Adding another domain
 

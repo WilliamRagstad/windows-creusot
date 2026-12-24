@@ -26,9 +26,9 @@ a downstream proof. Checking their attachment requires no live network.
   socket can describe a pending join. An `Ok` result only rules out
   `INVALID_SOCKET`.
 - [WSAPoll][poll] counts entries with reported events. [select][select]
-  ignores its first argument on Windows. The upper bound assumes each
-  supplied set is a valid `FD_SET` with at most 64 slots, the capacity of
-  the pinned Rust type. [WSAWaitForMultipleEvents][wait] needs 1–64 live
+  ignores its first argument on Windows. A call with no timeout can return
+  readiness or failure. The raw pointer carries no verified upper bound on
+  the capacity of a caller-defined descriptor set. [WSAWaitForMultipleEvents][wait] needs 1–64 live
   Winsock events. The contract separates finite timeouts and alertable
   completions from event indices and failure. It provides no progress guarantee.
 - The [receive][recv] and [send][send] contracts admit partial transfers

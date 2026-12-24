@@ -428,7 +428,7 @@
       "id": "windows::Win32::Globalization::GetStringScripts",
       "requires": [
         "flags @ == 0 || flags @ == 1",
-        "count @ == - 1 || count @ > 0",
+        "count @ >= - 1",
         "match dst { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
       ],
       "signature": "unsafe fn GetStringScripts < P1 : Param < PCWSTR > > (flags : u32 , text : P1 , count : i32 , dst : Option < & mut [u16] >) -> i32"
@@ -2035,7 +2035,7 @@
       "contract": "specs/src/external/internet/events.rs",
       "ensures": [
         "result @ >= - 1",
-        "result @ <= (if read == None { 0 } else { 64 }) + (if write == None { 0 } else { 64 }) + (if except == None { 0 } else { 64 })"
+        "timeout == None ==> result @ != 0"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::select",

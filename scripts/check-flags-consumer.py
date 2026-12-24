@@ -80,6 +80,11 @@ def translate(work):
     )
 
 
+def coma_type(name):
+    # Creusot 0.16 lowercase_prefix("t_", name) leaves a leading _ unchanged.
+    return ("t_" if name[0].isupper() else "") + name
+
+
 def inspect_goals(work, types):
     goals = {p.parent.name + "/" + p.stem: p for p in (work / "out").rglob("check_*.coma")}
     for i, record in enumerate(types):
@@ -93,7 +98,7 @@ def inspect_goals(work, types):
             if goal is None:
                 raise ValueError(f"{path}::{name} has no downstream goal")
             body = goal.read_text()
-            if f"type t_{type_name} =" not in body:
+            if f"type {coma_type(type_name)} =" not in body:
                 raise ValueError(f"{goal}: unexpected argument type for {path}")
             # Compare the callee postcondition, omitting source spans and layout
             # while retaining the signedness, word width and operand order.

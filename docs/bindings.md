@@ -2,7 +2,7 @@
 
 [metadata/bindings.json](../metadata/bindings.json) records the exact
 `windows` version, upstream commit, source line, feature pair and callable
-signature for each reviewed Windows API. The ID is the full Rust path.
+signature for each native CLI function. The ID is the full Rust path.
 Store the version with that ID when comparing across binding releases.
 
 ## Reproduce the check
@@ -63,3 +63,17 @@ the runner exits successfully.
 ```sh
 python3 scripts/check-report.py windows.json --expect-build 20348
 ```
+
+## Additional external functions
+
+[external.json](../metadata/external.json) covers the other 390 free functions.
+Run `python3 scripts/check-external.py` for the inventory check and add
+`--consumer` to translate all 463 caller probes. The [audit helper](../runner/examples/external.rs)
+parses the dotted module and Rust signature with Syn and the clauses with
+Pearlite. It checks the module inventory, duplicate IDs and feature set.
+The independent workspace has a strict lint against contractless calls.
+The checker verifies every imported precondition and postcondition index
+and its original source path. These probes are translated without invoking
+a solver or calling a Windows API. The WinMD snapshot covers the 73 CLI
+projections. Additional external signatures are checked by Creusot against
+the pinned Rust declarations.

@@ -1,0 +1,1823 @@
+{
+  "binding": "windows@0.101.0",
+  "contracts": [
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::NetworkManagement::IpHelper::GetFriendlyIfIndex",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        }
+      ],
+      "ensures": [
+        "result @ == ifindex @ % 16777216"
+      ],
+      "requires": [],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (u32) -> u32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Foundation::RtlNtStatusToDosError",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 413,
+          "failed": 0,
+          "inactive": 9587
+        },
+        {
+          "active": 366,
+          "failed": 0,
+          "inactive": 9634
+        },
+        {
+          "active": 385,
+          "failed": 0,
+          "inactive": 9615
+        },
+        {
+          "active": 388,
+          "failed": 0,
+          "inactive": 9612
+        },
+        {
+          "active": 382,
+          "failed": 0,
+          "inactive": 9618
+        },
+        {
+          "active": 376,
+          "failed": 0,
+          "inactive": 9624
+        },
+        {
+          "active": 385,
+          "failed": 0,
+          "inactive": 9615
+        },
+        {
+          "active": 426,
+          "failed": 0,
+          "inactive": 9574
+        },
+        {
+          "active": 409,
+          "failed": 0,
+          "inactive": 9591
+        },
+        {
+          "active": 407,
+          "failed": 0,
+          "inactive": 9593
+        },
+        {
+          "active": 437,
+          "failed": 0,
+          "inactive": 9563
+        },
+        {
+          "active": 438,
+          "failed": 0,
+          "inactive": 9562
+        },
+        {
+          "active": 416,
+          "failed": 0,
+          "inactive": 9584
+        },
+        {
+          "active": 428,
+          "failed": 0,
+          "inactive": 9572
+        },
+        {
+          "active": 394,
+          "failed": 0,
+          "inactive": 9606
+        },
+        {
+          "active": 409,
+          "failed": 0,
+          "inactive": 9591
+        },
+        {
+          "active": 374,
+          "failed": 0,
+          "inactive": 9626
+        },
+        {
+          "active": 376,
+          "failed": 0,
+          "inactive": 9624
+        },
+        {
+          "active": 403,
+          "failed": 0,
+          "inactive": 9597
+        },
+        {
+          "active": 422,
+          "failed": 0,
+          "inactive": 9578
+        },
+        {
+          "active": 380,
+          "failed": 0,
+          "inactive": 9620
+        },
+        {
+          "active": 396,
+          "failed": 0,
+          "inactive": 9604
+        },
+        {
+          "active": 411,
+          "failed": 0,
+          "inactive": 9589
+        },
+        {
+          "active": 392,
+          "failed": 0,
+          "inactive": 9608
+        }
+      ],
+      "ensures": [
+        "status . 0 @ == 0 ==> result @ == 0",
+        "status . 0 @ == 259 ==> result @ == 997",
+        "status . 0 @ == - 2147483643 ==> result @ == 234",
+        "status . 0 @ == - 2147483642 ==> result @ == 18",
+        "status . 0 @ == - 1073741823 ==> result @ == 31",
+        "status . 0 @ == - 1073741822 ==> result @ == 1",
+        "status . 0 @ == - 1073741816 ==> result @ == 6",
+        "status . 0 @ == - 1073741811 ==> result @ == 87",
+        "status . 0 @ == - 1073741809 ==> result @ == 2",
+        "status . 0 @ == - 1073741807 ==> result @ == 38",
+        "status . 0 @ == - 1073741801 ==> result @ == 8",
+        "status . 0 @ == - 1073741790 ==> result @ == 5",
+        "status . 0 @ == - 1073741727 ==> result @ == 1314",
+        "status . 0 @ == - 1073741789 ==> result @ == 122",
+        "status . 0 @ == - 1073741772 ==> result @ == 2",
+        "status . 0 @ == - 1073741771 ==> result @ == 183",
+        "status . 0 @ == - 1073741766 ==> result @ == 3",
+        "status . 0 @ == - 1073741757 ==> result @ == 32",
+        "status . 0 @ == - 1073741697 ==> result @ == 112",
+        "status . 0 @ == - 1073741740 ==> result @ == 33",
+        "status . 0 @ == - 1073741637 ==> result @ == 50",
+        "status . 0 @ == - 1073741493 ==> result @ == 109",
+        "status . 0 @ == - 1073741567 ==> result @ == 145",
+        "status . 0 @ == - 1073741536 ==> result @ == 995"
+      ],
+      "requires": [],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (:: windows :: Win32 :: Foundation :: NTSTATUS) -> u32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Security::GetSidLengthRequired",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        }
+      ],
+      "ensures": [
+        "result @ == 8 + 4 * count @"
+      ],
+      "requires": [
+        "count @ <= 15"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (u8) -> u32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::ubrk_countAvailable",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        }
+      ],
+      "ensures": [
+        "result @ >= 0"
+      ],
+      "requires": [],
+      "shrink_calls": 0,
+      "signature": "unsafe fn () -> i32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::ucal_countAvailable",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        }
+      ],
+      "ensures": [
+        "result @ >= 0"
+      ],
+      "requires": [],
+      "shrink_calls": 0,
+      "signature": "unsafe fn () -> i32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::ucnv_countAvailable",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        }
+      ],
+      "ensures": [
+        "result @ >= 0"
+      ],
+      "requires": [],
+      "shrink_calls": 0,
+      "signature": "unsafe fn () -> i32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::ucol_countAvailable",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        }
+      ],
+      "ensures": [
+        "result @ >= 0"
+      ],
+      "requires": [],
+      "shrink_calls": 0,
+      "signature": "unsafe fn () -> i32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::udat_countAvailable",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        }
+      ],
+      "ensures": [
+        "result @ >= 0"
+      ],
+      "requires": [],
+      "shrink_calls": 0,
+      "signature": "unsafe fn () -> i32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::uloc_countAvailable",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        }
+      ],
+      "ensures": [
+        "result @ >= 0"
+      ],
+      "requires": [],
+      "shrink_calls": 0,
+      "signature": "unsafe fn () -> i32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::unum_countAvailable",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        }
+      ],
+      "ensures": [
+        "result @ >= 0"
+      ],
+      "requires": [],
+      "shrink_calls": 0,
+      "signature": "unsafe fn () -> i32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::GetACP",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        }
+      ],
+      "ensures": [
+        "result @ > 0"
+      ],
+      "requires": [],
+      "shrink_calls": 0,
+      "signature": "unsafe fn () -> u32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::GetOEMCP",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        }
+      ],
+      "ensures": [
+        "result @ > 0"
+      ],
+      "requires": [],
+      "shrink_calls": 0,
+      "signature": "unsafe fn () -> u32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::GetSystemDefaultLocaleName",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        },
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        }
+      ],
+      "ensures": [
+        "result @ >= 0 && result @ <= 85",
+        "result @ <= name @ . len ()"
+      ],
+      "requires": [
+        "name @ . len () > 0 && name @ . len () <= 2147483647"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (& mut [u16]) -> i32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::GetUserDefaultLocaleName",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        },
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        }
+      ],
+      "ensures": [
+        "result @ >= 0 && result @ <= 85",
+        "result @ <= name @ . len ()"
+      ],
+      "requires": [
+        "name @ . len () > 0 && name @ . len () <= 2147483647"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (& mut [u16]) -> i32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::GetLocaleInfoW",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        },
+        {
+          "active": 8580,
+          "failed": 0,
+          "inactive": 1420
+        }
+      ],
+      "ensures": [
+        "result @ >= 0 && result @ <= 85",
+        "(match name { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ <= (match name { None => 0 , Some (b) => (* b) @ . len () })"
+      ],
+      "requires": [
+        "locale @ == 1024 && kind @ == 92",
+        "(match name { None => 0 , Some (b) => (* b) @ . len () }) <= 2147483647"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (u32 , u32 , Option < & mut [u16] >) -> i32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isIDIgnorable",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == ((c @ >= 0 && c @ <= 8) || (c @ >= 14 && c @ <= 27) || c @ == 127)"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isIDPart",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ >= 32 && c @ <= 126 ==> (result @ != 0) == ((c @ >= 48 && c @ <= 57) || (c @ >= 65 && c @ <= 90) || (c @ >= 97 && c @ <= 122) || c @ == 95)"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isIDStart",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == ((c @ >= 65 && c @ <= 90) || (c @ >= 97 && c @ <= 122))"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isISOControl",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == ((c @ >= 0 && c @ <= 31) || c @ == 127)"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isJavaIDPart",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ >= 32 && c @ <= 126 ==> (result @ != 0) == (c @ == 36 || (c @ >= 48 && c @ <= 57) || (c @ >= 65 && c @ <= 90) || (c @ >= 97 && c @ <= 122) || c @ == 95)"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isJavaIDStart",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == (c @ == 36 || (c @ >= 65 && c @ <= 90) || (c @ >= 97 && c @ <= 122) || c @ == 95)"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isJavaSpaceChar",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == (c @ == 32)"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isMirrored",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == ((c @ >= 40 && c @ <= 41) || c @ == 60 || c @ == 62 || c @ == 91 || c @ == 93 || c @ == 123 || c @ == 125)"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isUAlphabetic",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == ((c @ >= 65 && c @ <= 90) || (c @ >= 97 && c @ <= 122))"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isULowercase",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == (c @ >= 97 && c @ <= 122)"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isUUppercase",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == (c @ >= 65 && c @ <= 90)"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isUWhiteSpace",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == ((c @ >= 9 && c @ <= 13) || c @ == 32)"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isWhitespace",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == ((c @ >= 9 && c @ <= 13) || (c @ >= 28 && c @ <= 32))"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isalnum",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == ((c @ >= 48 && c @ <= 57) || (c @ >= 65 && c @ <= 90) || (c @ >= 97 && c @ <= 122))"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isalpha",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == ((c @ >= 65 && c @ <= 90) || (c @ >= 97 && c @ <= 122))"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isbase",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == ((c @ >= 48 && c @ <= 57) || (c @ >= 65 && c @ <= 90) || (c @ >= 97 && c @ <= 122))"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isblank",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == (c @ == 9 || c @ == 32)"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_iscntrl",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == ((c @ >= 0 && c @ <= 31) || c @ == 127)"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isdefined",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> result @ != 0"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isdigit",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == (c @ >= 48 && c @ <= 57)"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isgraph",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == (c @ >= 33 && c @ <= 126)"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_islower",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == (c @ >= 97 && c @ <= 122)"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isprint",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == (c @ >= 32 && c @ <= 126)"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_ispunct",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == ((c @ >= 33 && c @ <= 35) || (c @ >= 37 && c @ <= 42) || (c @ >= 44 && c @ <= 47) || (c @ >= 58 && c @ <= 59) || (c @ >= 63 && c @ <= 64) || (c @ >= 91 && c @ <= 93) || c @ == 95 || c @ == 123 || c @ == 125)"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isspace",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == ((c @ >= 9 && c @ <= 13) || (c @ >= 28 && c @ <= 32))"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_istitle",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> result @ == 0"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isupper",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == (c @ >= 65 && c @ <= 90)"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_isxdigit",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> (result @ != 0) == ((c @ >= 48 && c @ <= 57) || (c @ >= 65 && c @ <= 70) || (c @ >= 97 && c @ <= 102))"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_charDigitValue",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        },
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "result @ >= - 1 && result @ <= 9",
+        "c @ >= 48 && c @ <= 57 ==> result @ == c @ - 48"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_charType",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        },
+        {
+          "active": 2415,
+          "failed": 0,
+          "inactive": 7585
+        },
+        {
+          "active": 2467,
+          "failed": 0,
+          "inactive": 7533
+        },
+        {
+          "active": 2544,
+          "failed": 0,
+          "inactive": 7456
+        }
+      ],
+      "ensures": [
+        "result @ >= 0 && result @ <= 29",
+        "c @ >= 48 && c @ <= 57 ==> result @ == 9",
+        "c @ >= 65 && c @ <= 90 ==> result @ == 1",
+        "c @ >= 97 && c @ <= 122 ==> result @ == 2"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_getCombiningClass",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 4972,
+          "failed": 0,
+          "inactive": 5028
+        }
+      ],
+      "ensures": [
+        "c @ <= 127 ==> result @ == 0"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> u8"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_tolower",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        },
+        {
+          "active": 2415,
+          "failed": 0,
+          "inactive": 7585
+        },
+        {
+          "active": 2467,
+          "failed": 0,
+          "inactive": 7533
+        },
+        {
+          "active": 2544,
+          "failed": 0,
+          "inactive": 7456
+        }
+      ],
+      "ensures": [
+        "result @ >= 0 && result @ <= 1114111",
+        "c @ >= 65 && c @ <= 90 ==> result @ == c @ + 32",
+        "c @ < 65 ==> result @ == c @",
+        "c @ > 90 && c @ <= 127 ==> result @ == c @"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_toupper",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        },
+        {
+          "active": 2415,
+          "failed": 0,
+          "inactive": 7585
+        },
+        {
+          "active": 2467,
+          "failed": 0,
+          "inactive": 7533
+        },
+        {
+          "active": 2544,
+          "failed": 0,
+          "inactive": 7456
+        }
+      ],
+      "ensures": [
+        "result @ >= 0 && result @ <= 1114111",
+        "c @ >= 97 && c @ <= 122 ==> result @ == c @ - 32",
+        "c @ < 97 ==> result @ == c @",
+        "c @ > 122 && c @ <= 127 ==> result @ == c @"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_totitle",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        },
+        {
+          "active": 2415,
+          "failed": 0,
+          "inactive": 7585
+        },
+        {
+          "active": 2467,
+          "failed": 0,
+          "inactive": 7533
+        },
+        {
+          "active": 2544,
+          "failed": 0,
+          "inactive": 7456
+        }
+      ],
+      "ensures": [
+        "result @ >= 0 && result @ <= 1114111",
+        "c @ >= 97 && c @ <= 122 ==> result @ == c @ - 32",
+        "c @ < 97 ==> result @ == c @",
+        "c @ > 122 && c @ <= 127 ==> result @ == c @"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_foldCase",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        },
+        {
+          "active": 2415,
+          "failed": 0,
+          "inactive": 7585
+        },
+        {
+          "active": 2467,
+          "failed": 0,
+          "inactive": 7533
+        },
+        {
+          "active": 2544,
+          "failed": 0,
+          "inactive": 7456
+        }
+      ],
+      "ensures": [
+        "result @ >= 0 && result @ <= 1114111",
+        "c @ >= 65 && c @ <= 90 ==> result @ == c @ + 32",
+        "c @ < 65 ==> result @ == c @",
+        "c @ > 90 && c @ <= 127 ==> result @ == c @"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111",
+        "options @ == 0"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32 , u32) -> i32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_charMirror",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        },
+        {
+          "active": 2452,
+          "failed": 0,
+          "inactive": 7548
+        },
+        {
+          "active": 2521,
+          "failed": 0,
+          "inactive": 7479
+        },
+        {
+          "active": 2525,
+          "failed": 0,
+          "inactive": 7475
+        }
+      ],
+      "ensures": [
+        "result @ >= 0 && result @ <= 1114111",
+        "c @ >= 48 && c @ <= 57 ==> result @ == c @",
+        "c @ == 40 ==> result @ == 41",
+        "c @ == 41 ==> result @ == 40"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_getBidiPairedBracket",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        },
+        {
+          "active": 2452,
+          "failed": 0,
+          "inactive": 7548
+        },
+        {
+          "active": 2521,
+          "failed": 0,
+          "inactive": 7479
+        },
+        {
+          "active": 2525,
+          "failed": 0,
+          "inactive": 7475
+        }
+      ],
+      "ensures": [
+        "result @ >= 0 && result @ <= 1114111",
+        "c @ >= 48 && c @ <= 57 ==> result @ == c @",
+        "c @ == 40 ==> result @ == 41",
+        "c @ == 41 ==> result @ == 40"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32) -> i32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_digit",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        },
+        {
+          "active": 4556,
+          "failed": 0,
+          "inactive": 5444
+        }
+      ],
+      "ensures": [
+        "result @ >= - 1 && result @ < radix @",
+        "c @ >= 48 && c @ <= 57 && c @ - 48 < radix @ ==> result @ == c @ - 48"
+      ],
+      "requires": [
+        "c @ >= 0 && c @ <= 1114111",
+        "radix @ >= 2 && radix @ <= 36"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32 , i8) -> i32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::u_forDigit",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 6788,
+          "failed": 0,
+          "inactive": 3212
+        },
+        {
+          "active": 2215,
+          "failed": 0,
+          "inactive": 7785
+        },
+        {
+          "active": 997,
+          "failed": 0,
+          "inactive": 9003
+        }
+      ],
+      "ensures": [
+        "digit @ < 0 || digit @ >= radix @ ==> result @ == 0",
+        "digit @ >= 0 && digit @ < 10 && digit @ < radix @ ==> result @ == digit @ + 48",
+        "digit @ >= 10 && digit @ <= 35 && digit @ < radix @ ==> result @ == digit @ + 87"
+      ],
+      "requires": [
+        "radix @ >= 2 && radix @ <= 36"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32 , i8) -> i32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::System::Threading::GetActiveProcessorCount",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 6699,
+          "failed": 0,
+          "inactive": 3301
+        },
+        {
+          "active": 3301,
+          "failed": 0,
+          "inactive": 6699
+        }
+      ],
+      "ensures": [
+        "group @ < 65535 ==> result @ <= 64",
+        "group @ == 65535 ==> result @ > 0"
+      ],
+      "requires": [],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (u16) -> u32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::System::Threading::GetMaximumProcessorCount",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 6699,
+          "failed": 0,
+          "inactive": 3301
+        },
+        {
+          "active": 3301,
+          "failed": 0,
+          "inactive": 6699
+        }
+      ],
+      "ensures": [
+        "group @ < 65535 ==> result @ <= 64",
+        "group @ == 65535 ==> result @ > 0"
+      ],
+      "requires": [],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (u16) -> u32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::System::Threading::GetActiveProcessorGroupCount",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        }
+      ],
+      "ensures": [
+        "result @ > 0"
+      ],
+      "requires": [],
+      "shrink_calls": 0,
+      "signature": "unsafe fn () -> u16"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::System::Threading::GetMaximumProcessorGroupCount",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        }
+      ],
+      "ensures": [
+        "result @ > 0"
+      ],
+      "requires": [],
+      "shrink_calls": 0,
+      "signature": "unsafe fn () -> u16"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::System::Threading::GetCurrentProcessorNumber",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        }
+      ],
+      "ensures": [
+        "result @ < 64"
+      ],
+      "requires": [],
+      "shrink_calls": 0,
+      "signature": "unsafe fn () -> u32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::System::Environment::GetCurrentDirectoryW",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 8580,
+          "failed": 0,
+          "inactive": 1420
+        }
+      ],
+      "ensures": [
+        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+      ],
+      "requires": [
+        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) <= 4294967295"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (Option < & mut [u16] >) -> u32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::System::SystemInformation::GetSystemDirectoryW",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 8580,
+          "failed": 0,
+          "inactive": 1420
+        }
+      ],
+      "ensures": [
+        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+      ],
+      "requires": [
+        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) <= 4294967295"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (Option < & mut [u16] >) -> u32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::System::SystemInformation::GetWindowsDirectoryW",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 8580,
+          "failed": 0,
+          "inactive": 1420
+        }
+      ],
+      "ensures": [
+        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+      ],
+      "requires": [
+        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) <= 4294967295"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (Option < & mut [u16] >) -> u32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::System::SystemInformation::GetSystemWindowsDirectoryW",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 8580,
+          "failed": 0,
+          "inactive": 1420
+        }
+      ],
+      "ensures": [
+        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+      ],
+      "requires": [
+        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) <= 4294967295"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (Option < & mut [u16] >) -> u32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::System::SystemInformation::GetSystemWow64DirectoryW",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 8580,
+          "failed": 0,
+          "inactive": 1420
+        }
+      ],
+      "ensures": [
+        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+      ],
+      "requires": [
+        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) <= 4294967295"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (Option < & mut [u16] >) -> u32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Storage::FileSystem::GetTempPathW",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 8580,
+          "failed": 0,
+          "inactive": 1420
+        }
+      ],
+      "ensures": [
+        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+      ],
+      "requires": [
+        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) <= 4294967295"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (Option < & mut [u16] >) -> u32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Storage::FileSystem::GetLogicalDrives",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        }
+      ],
+      "ensures": [
+        "result @ < 67108864"
+      ],
+      "requires": [],
+      "shrink_calls": 0,
+      "signature": "unsafe fn () -> u32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Networking::WinSock::htons",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        }
+      ],
+      "ensures": [
+        "result @ == (n @ % 256) * 256 + n @ / 256"
+      ],
+      "requires": [],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (u16) -> u16"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Networking::WinSock::ntohs",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        }
+      ],
+      "ensures": [
+        "result @ == (n @ % 256) * 256 + n @ / 256"
+      ],
+      "requires": [],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (u16) -> u16"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Networking::WinSock::htonl",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        }
+      ],
+      "ensures": [
+        "result @ == (n @ % 256) * 16777216 + ((n @ / 256) % 256) * 65536 + ((n @ / 65536) % 256) * 256 + n @ / 16777216"
+      ],
+      "requires": [],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (u32) -> u32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Networking::WinSock::ntohl",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        }
+      ],
+      "ensures": [
+        "result @ == (n @ % 256) * 16777216 + ((n @ / 256) % 256) * 65536 + ((n @ / 65536) % 256) * 256 + n @ / 16777216"
+      ],
+      "requires": [],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (u32) -> u32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::MultiByteToWideChar",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        },
+        {
+          "active": 8639,
+          "failed": 0,
+          "inactive": 1361
+        },
+        {
+          "active": 4250,
+          "failed": 0,
+          "inactive": 5750
+        }
+      ],
+      "ensures": [
+        "result @ >= 0",
+        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ <= (match dst { None => 0 , Some (b) => (* b) @ . len () })",
+        "result @ > 0 ==> result @ <= src @ . len ()"
+      ],
+      "requires": [
+        "page @ == 65001",
+        "flags . 0 @ == 8",
+        "src @ . len () > 0",
+        "src @ . len () <= 2147483647",
+        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) <= 2147483647"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (u32 , :: windows :: Win32 :: Globalization :: MULTI_BYTE_TO_WIDE_CHAR_FLAGS , & [u8] , Option < & mut [u16] >) -> i32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::Globalization::LCIDToLocaleName",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        },
+        {
+          "active": 10000,
+          "failed": 0,
+          "inactive": 0
+        },
+        {
+          "active": 8580,
+          "failed": 0,
+          "inactive": 1420
+        }
+      ],
+      "ensures": [
+        "result @ >= 0",
+        "result @ <= 85",
+        "(match name { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ <= (match name { None => 0 , Some (b) => (* b) @ . len () })"
+      ],
+      "requires": [
+        "locale @ == 1024",
+        "options @ == 0",
+        "(match name { None => 0 , Some (b) => (* b) @ . len () }) <= 2147483647"
+      ],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (u32 , Option < & mut [u16] > , u32) -> i32"
+    },
+    {
+      "accepted": 10000,
+      "api": "windows::Win32::System::WindowsProgramming::MulDiv",
+      "calls": 10000,
+      "coverage": [
+        {
+          "active": 1681,
+          "failed": 0,
+          "inactive": 8319
+        },
+        {
+          "active": 1649,
+          "failed": 0,
+          "inactive": 8351
+        },
+        {
+          "active": 1648,
+          "failed": 0,
+          "inactive": 8352
+        },
+        {
+          "active": 5189,
+          "failed": 0,
+          "inactive": 4811
+        },
+        {
+          "active": 1865,
+          "failed": 0,
+          "inactive": 8135
+        },
+        {
+          "active": 608,
+          "failed": 0,
+          "inactive": 9392
+        },
+        {
+          "active": 657,
+          "failed": 0,
+          "inactive": 9343
+        }
+      ],
+      "ensures": [
+        "denominator @ == 0 ==> result @ == - 1",
+        "numerator @ == 0 && denominator @ > 0 ==> result @ == 0",
+        "number @ >= - 1000000 && number @ <= 1000000 && numerator @ >= 1 && numerator @ <= 65535 && denominator @ == numerator @ ==> result @ == number @",
+        "denominator @ > 0 && result @ != - 1 ==> 2 * (number @ * numerator @ - result @ * denominator @) <= denominator @ && 2 * (result @ * denominator @ - number @ * numerator @) <= denominator @",
+        "denominator @ < 0 && result @ != - 1 ==> 2 * (number @ * numerator @ - result @ * denominator @) <= 0 - denominator @ && 2 * (result @ * denominator @ - number @ * numerator @) <= 0 - denominator @",
+        "denominator @ > 0 && (number @ * numerator @ >= 2147483648 * denominator @ || number @ * numerator @ <= - 2147483649 * denominator @) ==> result @ == - 1",
+        "denominator @ < 0 && (number @ * numerator @ <= 2147483648 * denominator @ || number @ * numerator @ >= - 2147483649 * denominator @) ==> result @ == - 1"
+      ],
+      "requires": [],
+      "shrink_calls": 0,
+      "signature": "unsafe fn (i32 , i32 , i32) -> i32"
+    }
+  ],
+  "outcome": "no-disagreement-observed",
+  "platform": {
+    "arch": "x86_64",
+    "build": 20348,
+    "major": 10,
+    "minor": 0,
+    "os": "windows",
+    "revision": 6019,
+    "server": true
+  },
+  "replay": false,
+  "runner": "0.2.0",
+  "schema": "windows-creusot/run/2",
+  "seed": 42,
+  "shard": null
+}

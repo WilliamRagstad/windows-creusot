@@ -1,10 +1,9 @@
 win32_spec! {
     mod windows.Win32.Networking.WinSock {
-        // Windows ignores the first parameter. Each supplied FD_SET has 64 slots.
+        // Windows ignores the first parameter. A null timeout selects a blocking call.
         #[requires(read != None || write != None || except != None)]
         #[ensures(result@ >= -1)]
-        #[ensures(result@ <= (if read == None { 0 } else { 64 })
-            + (if write == None { 0 } else { 64 }) + (if except == None { 0 } else { 64 }))]
+        #[ensures(timeout == None ==> result@ != 0)]
         unsafe fn select(
             ignored: i32, read: Option<*mut FD_SET>, write: Option<*mut FD_SET>,
             except: Option<*mut FD_SET>, timeout: Option<*const TIMEVAL>,
