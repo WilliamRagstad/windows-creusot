@@ -27,6 +27,9 @@ target=x86_64-pc-windows-gnu
 cargo "+$toolchain" creusot --span-mode off --no-cache -p windows-creusot -- \
     --target "$target" --locked --features all-models,all-contracts
 for lemma in contains_implies_nonempty filetime_bounds clock_bounds physical_snapshot_bounds \
-             rebase shutdown_is_monotone no_local_credit_left stale_after_reuse; do
+             rebase shutdown_is_monotone no_local_credit_left stale_after_reuse \
+             size_controls_emptiness subset_preserves_points touching_is_disjoint \
+             clipping_succeeds_iff_overlap clipping_preserves_common_points union_covers_inputs \
+             offset_preserves_extent offset_preserves_membership inflation_extent inflation_covers_input; do
     test -s "$(find verif -name "$lemma.coma" -print -quit)"
 done

@@ -81,6 +81,8 @@ catalog! {
     any(feature = "value-models", feature = "resource-models")
 ))]
 pub mod models {
+    #[cfg(feature = "value-models")]
+    pub mod geometry;
     #[cfg(feature = "resource-models")]
     pub mod resource;
     #[cfg(feature = "value-models")]
@@ -93,3 +95,6 @@ mod flags;
 
 #[cfg(feature = "codegen")]
 pub use flags::flag_declarations;
+
+#[cfg(all(windows, creusot))]
+mod external;

@@ -1,0 +1,1861 @@
+{
+  "package": "windows",
+  "version": "0.101.0",
+  "revision": "ac9f713f12ba61f08ad93636c7b5d602988b8320",
+  "apis": [
+    {
+      "contract": "specs/src/external/time/calendar.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match out { None => true , Some (b) => (* b) @. len () == 0 || result @ <= (* b) @. len () }",
+        "(kind & 536870912u32) != 0u32 ==> result @ == 0 || result @ == 4"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::Globalization::GetCalendarInfoA",
+      "requires": [
+        "if (kind & 536870912u32) == 0u32 { match number { None => true , Some (_) => false } } else { (match number { None => false , Some (p) => ! p . is_null_logic () }) && (match out { None => true , Some (_) => false }) }",
+        "match out { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn GetCalendarInfoA (locale : u32 , calendar : u32 , kind : u32 , out : Option < & mut [u8] > , number : Option < * mut u32 >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/time/calendar.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match out { None => true , Some (b) => (* b) @. len () == 0 || result @ <= (* b) @. len () }",
+        "(kind & 536870912u32) != 0u32 ==> result @ == 0 || result @ == 2"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::Globalization::GetCalendarInfoEx",
+      "requires": [
+        "if (kind & 536870912u32) == 0u32 { match number { None => true , Some (_) => false } } else { (match number { None => false , Some (p) => ! p . is_null_logic () }) && (match out { None => true , Some (_) => false }) }",
+        "match out { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn GetCalendarInfoEx < P0 : Param < PCWSTR > , P2 : Param < PCWSTR > > (locale : P0 , calendar : u32 , reserved : P2 , kind : u32 , out : Option < & mut [u16] > , number : Option < * mut u32 >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/time/calendar.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match out { None => true , Some (b) => (* b) @. len () == 0 || result @ <= (* b) @. len () }",
+        "(kind & 536870912u32) != 0u32 ==> result @ == 0 || result @ == 2"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::Globalization::GetCalendarInfoW",
+      "requires": [
+        "if (kind & 536870912u32) == 0u32 { match number { None => true , Some (_) => false } } else { (match number { None => false , Some (p) => ! p . is_null_logic () }) && (match out { None => true , Some (_) => false }) }",
+        "match out { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn GetCalendarInfoW (locale : u32 , calendar : u32 , kind : u32 , out : Option < & mut [u16] > , number : Option < * mut u32 >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/time/formats.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match out { None => true , Some (b) => (* b) @. len () == 0 || result @ <= (* b) @. len () }"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::Globalization::GetDateFormatA",
+      "requires": [
+        "match out { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn GetDateFormatA < P3 : Param < PCSTR > > (locale : u32 , flags : u32 , time : Option < * const SYSTEMTIME > , format : P3 , out : Option < & mut [u8] >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/time/formats.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match out { None => true , Some (b) => (* b) @. len () == 0 || result @ <= (* b) @. len () }"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::Globalization::GetDateFormatEx",
+      "requires": [
+        "match out { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn GetDateFormatEx < P0 : Param < PCWSTR > , P3 : Param < PCWSTR > , P6 : Param < PCWSTR > > (locale : P0 , flags : ENUM_DATE_FORMATS_FLAGS , time : Option < * const SYSTEMTIME > , format : P3 , out : Option < & mut [u16] > , calendar : P6) -> i32"
+    },
+    {
+      "contract": "specs/src/external/time/formats.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match out { None => true , Some (b) => (* b) @. len () == 0 || result @ <= (* b) @. len () }"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::Globalization::GetDateFormatW",
+      "requires": [
+        "match out { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn GetDateFormatW < P3 : Param < PCWSTR > > (locale : u32 , flags : u32 , time : Option < * const SYSTEMTIME > , format : P3 , out : Option < & mut [u16] >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/time/formats.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match out { None => true , Some (b) => (* b) @. len () == 0 || result @ <= (* b) @. len () }"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::Globalization::GetDurationFormat",
+      "requires": [
+        "match out { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn GetDurationFormat < P4 : Param < PCWSTR > > (locale : u32 , flags : u32 , time : Option < * const SYSTEMTIME > , ticks : u64 , format : P4 , out : Option < & mut [u16] >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/time/formats.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match out { None => true , Some (b) => (* b) @. len () == 0 || result @ <= (* b) @. len () }"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::Globalization::GetDurationFormatEx",
+      "requires": [
+        "match out { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn GetDurationFormatEx < P0 : Param < PCWSTR > , P4 : Param < PCWSTR > > (locale : P0 , flags : u32 , time : Option < * const SYSTEMTIME > , ticks : u64 , format : P4 , out : Option < & mut [u16] >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/time/formats.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match out { None => true , Some (b) => (* b) @. len () == 0 || result @ <= (* b) @. len () }"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::Globalization::GetTimeFormatA",
+      "requires": [
+        "match out { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn GetTimeFormatA < P3 : Param < PCSTR > > (locale : u32 , flags : u32 , time : Option < * const SYSTEMTIME > , format : P3 , out : Option < & mut [u8] >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/time/formats.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match out { None => true , Some (b) => (* b) @. len () == 0 || result @ <= (* b) @. len () }"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::Globalization::GetTimeFormatEx",
+      "requires": [
+        "match out { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn GetTimeFormatEx < P0 : Param < PCWSTR > , P3 : Param < PCWSTR > > (locale : P0 , flags : TIME_FORMAT_FLAGS , time : Option < * const SYSTEMTIME > , format : P3 , out : Option < & mut [u16] >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/time/formats.rs",
+      "ensures": [
+        "result @ >= 0",
+        "match out { None => true , Some (b) => (* b) @. len () == 0 || result @ <= (* b) @. len () }"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::Globalization::GetTimeFormatW",
+      "requires": [
+        "match out { None => true , Some (b) => (* b) @. len () <= 2147483647 }"
+      ],
+      "signature": "unsafe fn GetTimeFormatW < P3 : Param < PCWSTR > > (locale : u32 , flags : u32 , time : Option < * const SYSTEMTIME > , format : P3 , out : Option < & mut [u16] >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/time/icu.rs",
+      "ensures": [
+        "left == right ==> result @ != 0"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::Globalization::ucal_equivalentTo",
+      "requires": [
+        "! left . is_null_logic () && ! right . is_null_logic ()"
+      ],
+      "signature": "unsafe fn ucal_equivalentTo (left : * const * const core :: ffi :: c_void , right : * const * const core :: ffi :: c_void) -> i8"
+    },
+    {
+      "contract": "specs/src/external/time/icu.rs",
+      "ensures": [
+        "field . 0 @ <= 2 ==> result . 0 @ == field . 0 @",
+        "field . 0 @ == 3 ==> result . 0 @ == 5",
+        "field . 0 @ == 4 || field . 0 @ == 5 ==> result . 0 @ == 11",
+        "6 <= field . 0 @ && field . 0 @ <= 8 ==> result . 0 @ == field . 0 @ + 6",
+        "field . 0 @ == 9 ==> result . 0 @ == 7",
+        "field . 0 @ == 10 ==> result . 0 @ == 6",
+        "field . 0 @ == 11 ==> result . 0 @ == 8",
+        "field . 0 @ == 12 || field . 0 @ == 13 ==> result . 0 @ == field . 0 @ - 9",
+        "field . 0 @ == 14 ==> result . 0 @ == 9",
+        "field . 0 @ >= 15 ==> result . 0 @ == 10"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::Globalization::udat_toCalendarDateField",
+      "requires": [
+        "0 <= field . 0 @ && field . 0 @ <= 16"
+      ],
+      "signature": "unsafe fn udat_toCalendarDateField (field : UDateFormatField) -> UCalendarDateFields"
+    },
+    {
+      "contract": "specs/src/external/geometry/regions.rs",
+      "ensures": [
+        "0 <= result . 0 @ && result . 0 @ <= 3"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::CombineRgn",
+      "requires": [
+        "dst != None && first != None",
+        "1 <= mode . 0 @ && mode . 0 @ <= 5 && (mode . 0 @ == 5 || second != None)"
+      ],
+      "signature": "unsafe fn CombineRgn (dst : Option < HRGN > , first : Option < HRGN > , second : Option < HRGN > , mode : RGN_COMBINE_MODE) -> GDI_REGION_TYPE"
+    },
+    {
+      "contract": "specs/src/external/geometry/regions.rs",
+      "ensures": [
+        "0 <= result . 0 @ && result . 0 @ <= 3"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::ExcludeClipRect",
+      "requires": [],
+      "signature": "unsafe fn ExcludeClipRect (dc : HDC , left : i32 , top : i32 , right : i32 , bottom : i32) -> GDI_REGION_TYPE"
+    },
+    {
+      "contract": "specs/src/external/geometry/regions.rs",
+      "ensures": [
+        "0 <= result @ && result @ <= 3"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::ExcludeUpdateRgn",
+      "requires": [],
+      "signature": "unsafe fn ExcludeUpdateRgn (dc : HDC , window : HWND) -> i32"
+    },
+    {
+      "contract": "specs/src/external/geometry/regions.rs",
+      "ensures": [
+        "0 <= result . 0 @ && result . 0 @ <= 3"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::ExtSelectClipRgn",
+      "requires": [
+        "1 <= mode . 0 @ && mode . 0 @ <= 5 && (mode . 0 @ == 5 || region != None)"
+      ],
+      "signature": "unsafe fn ExtSelectClipRgn (dc : HDC , region : Option < HRGN > , mode : RGN_COMBINE_MODE) -> GDI_REGION_TYPE"
+    },
+    {
+      "contract": "specs/src/external/geometry/modes.rs",
+      "ensures": [
+        "0 <= result @ && result @ <= 2"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::GetArcDirection",
+      "requires": [],
+      "signature": "unsafe fn GetArcDirection (dc : HDC) -> i32"
+    },
+    {
+      "contract": "specs/src/external/geometry/modes.rs",
+      "ensures": [
+        "0 <= result @ && result @ <= 2"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::GetBkMode",
+      "requires": [],
+      "signature": "unsafe fn GetBkMode (dc : HDC) -> i32"
+    },
+    {
+      "contract": "specs/src/external/geometry/regions.rs",
+      "ensures": [
+        "0 <= result . 0 @ && result . 0 @ <= 3"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::GetClipBox",
+      "requires": [
+        "! bounds . is_null_logic ()"
+      ],
+      "signature": "unsafe fn GetClipBox (dc : HDC , bounds : * mut RECT) -> GDI_REGION_TYPE"
+    },
+    {
+      "contract": "specs/src/external/geometry/regions.rs",
+      "ensures": [
+        "- 1 <= result @ && result @ <= 1"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::GetClipRgn",
+      "requires": [],
+      "signature": "unsafe fn GetClipRgn (dc : HDC , region : HRGN) -> i32"
+    },
+    {
+      "contract": "specs/src/external/geometry/colors.rs",
+      "ensures": [
+        "result @ <= colors @. len ()"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::GetDIBColorTable",
+      "requires": [
+        "0 < colors @. len () && start @ + colors @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn GetDIBColorTable (dc : HDC , start : u32 , colors : & mut [RGBQUAD]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/geometry/modes.rs",
+      "ensures": [
+        "0 <= result @ && result @ <= 2"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::GetGraphicsMode",
+      "requires": [],
+      "signature": "unsafe fn GetGraphicsMode (dc : HDC) -> i32"
+    },
+    {
+      "contract": "specs/src/external/geometry/modes.rs",
+      "ensures": [
+        "0 <= result . 0 @ && result . 0 @ <= 8"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::GetMapMode",
+      "requires": [],
+      "signature": "unsafe fn GetMapMode (dc : HDC) -> HDC_MAP_MODE"
+    },
+    {
+      "contract": "specs/src/external/geometry/colors.rs",
+      "ensures": [
+        "match entries { Some (e) => result @ <= (* e) @. len () , None => false }"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::GetPaletteEntries",
+      "requires": [
+        "match entries { Some (e) => 0 < (* e) @. len () && start @ + (* e) @. len () <= 4294967295 , None => false , }"
+      ],
+      "signature": "unsafe fn GetPaletteEntries (palette : HPALETTE , start : u32 , entries : Option < & mut [PALETTEENTRY] >) -> u32"
+    },
+    {
+      "contract": "specs/src/external/geometry/modes.rs",
+      "ensures": [
+        "0 <= result @ && result @ <= 2"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::GetPolyFillMode",
+      "requires": [],
+      "signature": "unsafe fn GetPolyFillMode (dc : HDC) -> i32"
+    },
+    {
+      "contract": "specs/src/external/geometry/modes.rs",
+      "ensures": [
+        "0 <= result . 0 @ && result . 0 @ <= 16"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::GetROP2",
+      "requires": [],
+      "signature": "unsafe fn GetROP2 (dc : HDC) -> R2_MODE"
+    },
+    {
+      "contract": "specs/src/external/geometry/regions.rs",
+      "ensures": [
+        "- 1 <= result @ && result @ <= 1"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::GetRandomRgn",
+      "requires": [
+        "selector @ == 4"
+      ],
+      "signature": "unsafe fn GetRandomRgn (dc : HDC , region : HRGN , selector : i32) -> i32"
+    },
+    {
+      "contract": "specs/src/external/geometry/regions.rs",
+      "ensures": [
+        "0 <= result . 0 @ && result . 0 @ <= 3"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::GetRgnBox",
+      "requires": [
+        "! bounds . is_null_logic ()"
+      ],
+      "signature": "unsafe fn GetRgnBox (region : HRGN , bounds : * mut RECT) -> GDI_REGION_TYPE"
+    },
+    {
+      "contract": "specs/src/external/geometry/modes.rs",
+      "ensures": [
+        "0 <= result @ && result @ <= 4"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::GetStretchBltMode",
+      "requires": [],
+      "signature": "unsafe fn GetStretchBltMode (dc : HDC) -> i32"
+    },
+    {
+      "contract": "specs/src/external/geometry/regions.rs",
+      "ensures": [
+        "0 <= result . 0 @ && result . 0 @ <= 3"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::GetUpdateRgn",
+      "requires": [],
+      "signature": "unsafe fn GetUpdateRgn (window : HWND , region : HRGN , erase : bool) -> GDI_REGION_TYPE"
+    },
+    {
+      "contract": "specs/src/external/geometry/regions.rs",
+      "ensures": [
+        "0 <= result . 0 @ && result . 0 @ <= 3"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::GetWindowRgn",
+      "requires": [],
+      "signature": "unsafe fn GetWindowRgn (window : HWND , region : HRGN) -> GDI_REGION_TYPE"
+    },
+    {
+      "contract": "specs/src/external/geometry/regions.rs",
+      "ensures": [
+        "0 <= result . 0 @ && result . 0 @ <= 3"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::GetWindowRgnBox",
+      "requires": [
+        "! bounds . is_null_logic ()"
+      ],
+      "signature": "unsafe fn GetWindowRgnBox (window : HWND , bounds : * mut RECT) -> GDI_REGION_TYPE"
+    },
+    {
+      "contract": "specs/src/external/geometry/regions.rs",
+      "ensures": [
+        "0 <= result . 0 @ && result . 0 @ <= 3"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::IntersectClipRect",
+      "requires": [],
+      "signature": "unsafe fn IntersectClipRect (dc : HDC , left : i32 , top : i32 , right : i32 , bottom : i32) -> GDI_REGION_TYPE"
+    },
+    {
+      "contract": "specs/src/external/geometry/regions.rs",
+      "ensures": [
+        "0 <= result . 0 @ && result . 0 @ <= 3"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::OffsetClipRgn",
+      "requires": [],
+      "signature": "unsafe fn OffsetClipRgn (dc : HDC , x : i32 , y : i32) -> GDI_REGION_TYPE"
+    },
+    {
+      "contract": "specs/src/external/geometry/regions.rs",
+      "ensures": [
+        "0 <= result . 0 @ && result . 0 @ <= 3"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::OffsetRgn",
+      "requires": [],
+      "signature": "unsafe fn OffsetRgn (region : HRGN , x : i32 , y : i32) -> GDI_REGION_TYPE"
+    },
+    {
+      "contract": "specs/src/external/geometry/regions.rs",
+      "ensures": [
+        "0 <= result . 0 @ && result . 0 @ <= 3"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::SelectClipRgn",
+      "requires": [],
+      "signature": "unsafe fn SelectClipRgn (dc : HDC , region : Option < HRGN >) -> GDI_REGION_TYPE"
+    },
+    {
+      "contract": "specs/src/external/geometry/modes.rs",
+      "ensures": [
+        "0 <= result @ && result @ <= 2"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::SetArcDirection",
+      "requires": [
+        "1 <= mode . 0 @ && mode . 0 @ <= 2"
+      ],
+      "signature": "unsafe fn SetArcDirection (dc : HDC , mode : ARC_DIRECTION) -> i32"
+    },
+    {
+      "contract": "specs/src/external/geometry/modes.rs",
+      "ensures": [
+        "0 <= result @ && result @ <= 2"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::SetBkMode",
+      "requires": [
+        "1 <= mode . 0 @ && mode . 0 @ <= 2"
+      ],
+      "signature": "unsafe fn SetBkMode (dc : HDC , mode : BACKGROUND_MODE) -> i32"
+    },
+    {
+      "contract": "specs/src/external/geometry/colors.rs",
+      "ensures": [
+        "result @ <= colors @. len ()"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::SetDIBColorTable",
+      "requires": [
+        "0 < colors @. len () && start @ + colors @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn SetDIBColorTable (dc : HDC , start : u32 , colors : & [RGBQUAD]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/geometry/modes.rs",
+      "ensures": [
+        "0 <= result @ && result @ <= 2"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::SetGraphicsMode",
+      "requires": [
+        "1 <= mode . 0 @ && mode . 0 @ <= 2"
+      ],
+      "signature": "unsafe fn SetGraphicsMode (dc : HDC , mode : GRAPHICS_MODE) -> i32"
+    },
+    {
+      "contract": "specs/src/external/geometry/modes.rs",
+      "ensures": [
+        "0 <= result @ && result @ <= 8"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::SetMapMode",
+      "requires": [
+        "1 <= mode . 0 @ && mode . 0 @ <= 8"
+      ],
+      "signature": "unsafe fn SetMapMode (dc : HDC , mode : HDC_MAP_MODE) -> i32"
+    },
+    {
+      "contract": "specs/src/external/geometry/regions.rs",
+      "ensures": [
+        "0 <= result . 0 @ && result . 0 @ <= 3"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::SetMetaRgn",
+      "requires": [],
+      "signature": "unsafe fn SetMetaRgn (dc : HDC) -> GDI_REGION_TYPE"
+    },
+    {
+      "contract": "specs/src/external/geometry/colors.rs",
+      "ensures": [
+        "result @ <= entries @. len ()"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::SetPaletteEntries",
+      "requires": [
+        "0 < entries @. len () && start @ + entries @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn SetPaletteEntries (palette : HPALETTE , start : u32 , entries : & [PALETTEENTRY]) -> u32"
+    },
+    {
+      "contract": "specs/src/external/geometry/modes.rs",
+      "ensures": [
+        "0 <= result @ && result @ <= 2"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::SetPolyFillMode",
+      "requires": [
+        "1 <= mode . 0 @ && mode . 0 @ <= 2"
+      ],
+      "signature": "unsafe fn SetPolyFillMode (dc : HDC , mode : CREATE_POLYGON_RGN_MODE) -> i32"
+    },
+    {
+      "contract": "specs/src/external/geometry/modes.rs",
+      "ensures": [
+        "0 <= result @ && result @ <= 16"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::SetROP2",
+      "requires": [
+        "1 <= mode . 0 @ && mode . 0 @ <= 16"
+      ],
+      "signature": "unsafe fn SetROP2 (dc : HDC , mode : R2_MODE) -> i32"
+    },
+    {
+      "contract": "specs/src/external/geometry/modes.rs",
+      "ensures": [
+        "0 <= result @ && result @ <= 4"
+      ],
+      "feature": "proof-geometry",
+      "id": "windows::Win32::Graphics::Gdi::SetStretchBltMode",
+      "requires": [
+        "1 <= mode . 0 @ && mode . 0 @ <= 4"
+      ],
+      "signature": "unsafe fn SetStretchBltMode (dc : HDC , mode : STRETCH_BLT_MODE) -> i32"
+    },
+    {
+      "contract": "specs/src/external/time/multimedia.rs",
+      "ensures": [
+        "result @ == 0 || result @ == 97"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::Media::timeBeginPeriod",
+      "requires": [],
+      "signature": "unsafe fn timeBeginPeriod (period : u32) -> u32"
+    },
+    {
+      "contract": "specs/src/external/time/multimedia.rs",
+      "ensures": [
+        "result @ == 0 || result @ == 97"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::Media::timeEndPeriod",
+      "requires": [],
+      "signature": "unsafe fn timeEndPeriod (period : u32) -> u32"
+    },
+    {
+      "contract": "specs/src/external/network/winsock.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1",
+        "(^ name) @. len () == (* name) @. len ()",
+        "result @ == 0 ==> exists < i : Int > 0 <= i && i < (^ name) @. len () && (^ name) @ [i] @ == 0"
+      ],
+      "feature": "proof-network",
+      "id": "windows::Win32::Networking::WinSock::GetHostNameW",
+      "requires": [
+        "0 < (* name) @. len () && (* name) @. len () <= 2147483647"
+      ],
+      "signature": "unsafe fn GetHostNameW (name : & mut [u16]) -> i32"
+    },
+    {
+      "contract": "specs/src/external/network/winsock.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-network",
+      "id": "windows::Win32::Networking::WinSock::WSACleanup",
+      "requires": [],
+      "signature": "unsafe fn WSACleanup () -> i32"
+    },
+    {
+      "contract": "specs/src/external/network/winsock.rs",
+      "ensures": [
+        "match result { Ok (event) => event . 0 @ != 0 , Err (_) => true }"
+      ],
+      "feature": "proof-network",
+      "id": "windows::Win32::Networking::WinSock::WSACreateEvent",
+      "requires": [],
+      "signature": "unsafe fn WSACreateEvent () -> WinResult < WSAEVENT >"
+    },
+    {
+      "contract": "specs/src/external/network/winsock.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-network",
+      "id": "windows::Win32::Networking::WinSock::WSAEventSelect",
+      "requires": [],
+      "signature": "unsafe fn WSAEventSelect (s : SOCKET , event : Option < WSAEVENT > , mask : i32) -> i32"
+    },
+    {
+      "contract": "specs/src/external/network/winsock.rs",
+      "ensures": [
+        "match result { Ok (s) => s . 0 != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-network",
+      "id": "windows::Win32::Networking::WinSock::WSASocketA",
+      "requires": [
+        "info == None"
+      ],
+      "signature": "unsafe fn WSASocketA (family : i32 , kind : i32 , protocol : i32 , info : Option < * const WSAPROTOCOL_INFOA > , group : u32 , flags : u32 ,) -> WinResult < SOCKET >"
+    },
+    {
+      "contract": "specs/src/external/network/winsock.rs",
+      "ensures": [
+        "match result { Ok (s) => s . 0 != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-network",
+      "id": "windows::Win32::Networking::WinSock::WSASocketW",
+      "requires": [
+        "info == None"
+      ],
+      "signature": "unsafe fn WSASocketW (family : i32 , kind : i32 , protocol : i32 , info : Option < * const WSAPROTOCOL_INFOW > , group : u32 , flags : u32 ,) -> WinResult < SOCKET >"
+    },
+    {
+      "contract": "specs/src/external/network/winsock.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-network",
+      "id": "windows::Win32::Networking::WinSock::closesocket",
+      "requires": [],
+      "signature": "unsafe fn closesocket (s : SOCKET) -> i32"
+    },
+    {
+      "contract": "specs/src/external/network/winsock.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1",
+        "(^ name) @. len () == (* name) @. len ()",
+        "result @ == 0 ==> exists < i : Int > 0 <= i && i < (^ name) @. len () && (^ name) @ [i] @ == 0"
+      ],
+      "feature": "proof-network",
+      "id": "windows::Win32::Networking::WinSock::gethostname",
+      "requires": [
+        "0 < (* name) @. len () && (* name) @. len () <= 2147483647"
+      ],
+      "signature": "unsafe fn gethostname (name : & mut [u8]) -> i32"
+    },
+    {
+      "contract": "specs/src/external/network/winsock.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-network",
+      "id": "windows::Win32::Networking::WinSock::listen",
+      "requires": [],
+      "signature": "unsafe fn listen (s : SOCKET , backlog : i32) -> i32"
+    },
+    {
+      "contract": "specs/src/external/network/winsock.rs",
+      "ensures": [
+        "- 1 <= result @ && result @ <= (* buf) @. len ()",
+        "(^ buf) @. len () == (* buf) @. len ()"
+      ],
+      "feature": "proof-network",
+      "id": "windows::Win32::Networking::WinSock::recv",
+      "requires": [
+        "(* buf) @. len () <= 2147483647"
+      ],
+      "signature": "unsafe fn recv (s : SOCKET , buf : & mut [u8] , flags : SEND_RECV_FLAGS) -> i32"
+    },
+    {
+      "contract": "specs/src/external/network/winsock.rs",
+      "ensures": [
+        "- 1 <= result @ && result @ <= buf @. len ()"
+      ],
+      "feature": "proof-network",
+      "id": "windows::Win32::Networking::WinSock::send",
+      "requires": [
+        "buf @. len () <= 2147483647"
+      ],
+      "signature": "unsafe fn send (s : SOCKET , buf : & [u8] , flags : SEND_RECV_FLAGS) -> i32"
+    },
+    {
+      "contract": "specs/src/external/network/winsock.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-network",
+      "id": "windows::Win32::Networking::WinSock::setsockopt",
+      "requires": [
+        "(match value { None => 0 , Some (bytes) => bytes @. len () }) <= 2147483647"
+      ],
+      "signature": "unsafe fn setsockopt (s : SOCKET , level : i32 , option : i32 , value : Option < & [u8] >) -> i32"
+    },
+    {
+      "contract": "specs/src/external/network/winsock.rs",
+      "ensures": [
+        "result @ == 0 || result @ == - 1"
+      ],
+      "feature": "proof-network",
+      "id": "windows::Win32::Networking::WinSock::shutdown",
+      "requires": [
+        "0 <= how . 0 @ && how . 0 @ <= 2"
+      ],
+      "signature": "unsafe fn shutdown (s : SOCKET , how : WINSOCK_SHUTDOWN_HOW) -> i32"
+    },
+    {
+      "contract": "specs/src/external/network/winsock.rs",
+      "ensures": [
+        "match result { Ok (s) => s . 0 != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-network",
+      "id": "windows::Win32::Networking::WinSock::socket",
+      "requires": [],
+      "signature": "unsafe fn socket (family : i32 , kind : WINSOCK_SOCKET_TYPE , protocol : i32) -> WinResult < SOCKET >"
+    },
+    {
+      "contract": "specs/src/external/storage/metadata.rs",
+      "ensures": [
+        "- 1 <= result @ && result @ <= 1",
+        "left == right ==> result @ == 0"
+      ],
+      "feature": "proof-storage",
+      "id": "windows::Win32::Storage::FileSystem::CompareFileTime",
+      "requires": [
+        "! left . is_null_logic () && ! right . is_null_logic ()"
+      ],
+      "signature": "unsafe fn CompareFileTime (left : * const FILETIME , right : * const FILETIME) -> i32"
+    },
+    {
+      "contract": "specs/src/external/storage/open.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-storage",
+      "id": "windows::Win32::Storage::FileSystem::CreateFileW",
+      "requires": [],
+      "signature": "unsafe fn CreateFileW < P0 : Param < PCWSTR > > (path : P0 , access : u32 , share : FILE_SHARE_MODE , security : Option < * const SECURITY_ATTRIBUTES > , disposition : FILE_CREATION_DISPOSITION , flags : FILE_FLAGS_AND_ATTRIBUTES , template : Option < HANDLE > ,) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/storage/open.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-storage",
+      "id": "windows::Win32::Storage::FileSystem::FindFirstChangeNotificationW",
+      "requires": [],
+      "signature": "unsafe fn FindFirstChangeNotificationW < P0 : Param < PCWSTR > > (path : P0 , subtree : bool , filter : FILE_NOTIFY_CHANGE ,) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/storage/open.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-storage",
+      "id": "windows::Win32::Storage::FileSystem::FindFirstFileW",
+      "requires": [
+        "! data . is_null_logic ()"
+      ],
+      "signature": "unsafe fn FindFirstFileW < P0 : Param < PCWSTR > > (pattern : P0 , data : * mut WIN32_FIND_DATAW) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/storage/open.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }",
+        "(^ name) @. len () == (* name) @. len ()",
+        "match result { Ok (_) => exists < i : Int > 0 <= i && i < (^ name) @. len () && (^ name) @ [i] @ == 0 , Err (_) => true , }"
+      ],
+      "feature": "proof-storage",
+      "id": "windows::Win32::Storage::FileSystem::FindFirstVolumeA",
+      "requires": [
+        "0 < (* name) @. len () && (* name) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn FindFirstVolumeA (name : & mut [u8]) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/storage/open.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }",
+        "(^ name) @. len () == (* name) @. len ()",
+        "match result { Ok (_) => exists < i : Int > 0 <= i && i < (^ name) @. len () && (^ name) @ [i] @ == 0 , Err (_) => true , }"
+      ],
+      "feature": "proof-storage",
+      "id": "windows::Win32::Storage::FileSystem::FindFirstVolumeW",
+      "requires": [
+        "0 < (* name) @. len () && (* name) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn FindFirstVolumeW (name : & mut [u16]) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/storage/metadata.rs",
+      "ensures": [
+        "result @ <= 6"
+      ],
+      "feature": "proof-storage",
+      "id": "windows::Win32::Storage::FileSystem::GetDriveTypeA",
+      "requires": [],
+      "signature": "unsafe fn GetDriveTypeA < P0 : Param < PCSTR > > (root : P0) -> u32"
+    },
+    {
+      "contract": "specs/src/external/storage/metadata.rs",
+      "ensures": [
+        "result @ <= 6"
+      ],
+      "feature": "proof-storage",
+      "id": "windows::Win32::Storage::FileSystem::GetDriveTypeW",
+      "requires": [],
+      "signature": "unsafe fn GetDriveTypeW < P0 : Param < PCWSTR > > (root : P0) -> u32"
+    },
+    {
+      "contract": "specs/src/external/storage/metadata.rs",
+      "ensures": [
+        "result == u32 :: MAX || result @ == 128 || (result & 128u32) == 0u32"
+      ],
+      "feature": "proof-storage",
+      "id": "windows::Win32::Storage::FileSystem::GetFileAttributesA",
+      "requires": [],
+      "signature": "unsafe fn GetFileAttributesA < P0 : Param < PCSTR > > (path : P0) -> u32"
+    },
+    {
+      "contract": "specs/src/external/storage/metadata.rs",
+      "ensures": [
+        "result == u32 :: MAX || result @ == 128 || (result & 128u32) == 0u32"
+      ],
+      "feature": "proof-storage",
+      "id": "windows::Win32::Storage::FileSystem::GetFileAttributesW",
+      "requires": [],
+      "signature": "unsafe fn GetFileAttributesW < P0 : Param < PCWSTR > > (path : P0) -> u32"
+    },
+    {
+      "contract": "specs/src/external/storage/metadata.rs",
+      "ensures": [
+        "result . 0 @ <= 3 || result . 0 @ == 32768"
+      ],
+      "feature": "proof-storage",
+      "id": "windows::Win32::Storage::FileSystem::GetFileType",
+      "requires": [],
+      "signature": "unsafe fn GetFileType (file : HANDLE) -> FILE_TYPE"
+    },
+    {
+      "contract": "specs/src/external/storage/paths.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "0 < result @ && result @ < (^ out) @. len () ==> (^ out) @ [result @] @ == 0"
+      ],
+      "feature": "proof-storage",
+      "id": "windows::Win32::Storage::FileSystem::GetFinalPathNameByHandleA",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn GetFinalPathNameByHandleA (file : HANDLE , out : & mut [u8] , flags : GETFINALPATHNAMEBYHANDLE_FLAGS ,) -> u32"
+    },
+    {
+      "contract": "specs/src/external/storage/paths.rs",
+      "ensures": [
+        "(^ out) @. len () == (* out) @. len ()",
+        "0 < result @ && result @ < (^ out) @. len () ==> (^ out) @ [result @] @ == 0"
+      ],
+      "feature": "proof-storage",
+      "id": "windows::Win32::Storage::FileSystem::GetFinalPathNameByHandleW",
+      "requires": [
+        "0 < (* out) @. len () && (* out) @. len () <= 4294967295"
+      ],
+      "signature": "unsafe fn GetFinalPathNameByHandleW (file : HANDLE , out : & mut [u16] , flags : GETFINALPATHNAMEBYHANDLE_FLAGS ,) -> u32"
+    },
+    {
+      "contract": "specs/src/external/storage/paths.rs",
+      "ensures": [
+        "match out { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && result @ < (^ b) @. len () ==> (^ b) @ [result @ - 1] @ == 0 && (^ b) @ [result @] @ == 0) , }"
+      ],
+      "feature": "proof-storage",
+      "id": "windows::Win32::Storage::FileSystem::GetLogicalDriveStringsA",
+      "requires": [
+        "match out { None => true , Some (b) => (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetLogicalDriveStringsA (out : Option < & mut [u8] >) -> u32"
+    },
+    {
+      "contract": "specs/src/external/storage/paths.rs",
+      "ensures": [
+        "match out { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && result @ < (^ b) @. len () ==> (^ b) @ [result @ - 1] @ == 0 && (^ b) @ [result @] @ == 0) , }"
+      ],
+      "feature": "proof-storage",
+      "id": "windows::Win32::Storage::FileSystem::GetLogicalDriveStringsW",
+      "requires": [
+        "match out { None => true , Some (b) => (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetLogicalDriveStringsW (out : Option < & mut [u16] >) -> u32"
+    },
+    {
+      "contract": "specs/src/external/storage/paths.rs",
+      "ensures": [
+        "match out { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && result @ < (^ b) @. len () ==> (^ b) @ [result @] @ == 0) , }"
+      ],
+      "feature": "proof-storage",
+      "id": "windows::Win32::Storage::FileSystem::GetTempPath2A",
+      "requires": [
+        "match out { None => true , Some (b) => (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetTempPath2A (out : Option < & mut [u8] >) -> u32"
+    },
+    {
+      "contract": "specs/src/external/storage/paths.rs",
+      "ensures": [
+        "match out { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && result @ < (^ b) @. len () ==> (^ b) @ [result @] @ == 0) , }"
+      ],
+      "feature": "proof-storage",
+      "id": "windows::Win32::Storage::FileSystem::GetTempPath2W",
+      "requires": [
+        "match out { None => true , Some (b) => (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetTempPath2W (out : Option < & mut [u16] >) -> u32"
+    },
+    {
+      "contract": "specs/src/external/storage/paths.rs",
+      "ensures": [
+        "match out { None => true , Some (b) => (^ b) @. len () == (* b) @. len () && (0 < result @ && result @ < (^ b) @. len () ==> (^ b) @ [result @] @ == 0) , }"
+      ],
+      "feature": "proof-storage",
+      "id": "windows::Win32::Storage::FileSystem::GetTempPathA",
+      "requires": [
+        "match out { None => true , Some (b) => (* b) @. len () <= 4294967295 }"
+      ],
+      "signature": "unsafe fn GetTempPathA (out : Option < & mut [u8] >) -> u32"
+    },
+    {
+      "contract": "specs/src/external/storage/open.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-storage",
+      "id": "windows::Win32::Storage::FileSystem::OpenFileById",
+      "requires": [
+        "! id . is_null_logic ()"
+      ],
+      "signature": "unsafe fn OpenFileById (volume : HANDLE , id : * const FILE_ID_DESCRIPTOR , access : u32 , share : FILE_SHARE_MODE , security : Option < * const SECURITY_ATTRIBUTES > , flags : FILE_FLAGS_AND_ATTRIBUTES ,) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/storage/open.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-storage",
+      "id": "windows::Win32::Storage::FileSystem::ReOpenFile",
+      "requires": [],
+      "signature": "unsafe fn ReOpenFile (original : HANDLE , access : u32 , share : FILE_SHARE_MODE , flags : FILE_FLAGS_AND_ATTRIBUTES ,) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/com/initialize.rs",
+      "ensures": [
+        "result . 0 @ < 0 || result . 0 @ == 0 || result . 0 @ == 1"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Com::CoInitialize",
+      "requires": [
+        "reserved == None"
+      ],
+      "signature": "unsafe fn CoInitialize (reserved : Option < * const core :: ffi :: c_void >) -> HRESULT"
+    },
+    {
+      "contract": "specs/src/external/com/initialize.rs",
+      "ensures": [
+        "result . 0 @ < 0 || result . 0 @ == 0 || result . 0 @ == 1"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Com::CoInitializeEx",
+      "requires": [
+        "reserved == None",
+        "mode . 0 @ >= 0 && mode . 0 @ <= 14 && mode . 0 @ % 2 == 0"
+      ],
+      "signature": "unsafe fn CoInitializeEx (reserved : Option < * const core :: ffi :: c_void > , mode : COINIT) -> HRESULT"
+    },
+    {
+      "contract": "specs/src/external/memory/pages.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-memory",
+      "id": "windows::Win32::System::Memory::CreateMemoryResourceNotification",
+      "requires": [
+        "kind . 0 @ == 0 || kind . 0 @ == 1"
+      ],
+      "signature": "unsafe fn CreateMemoryResourceNotification (kind : MEMORY_RESOURCE_NOTIFICATION_TYPE) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/memory/heap.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-memory",
+      "id": "windows::Win32::System::Memory::GetProcessHeap",
+      "requires": [],
+      "signature": "unsafe fn GetProcessHeap () -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/memory/heap.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-memory",
+      "id": "windows::Win32::System::Memory::GlobalAlloc",
+      "requires": [],
+      "signature": "unsafe fn GlobalAlloc (flags : GLOBAL_ALLOC_FLAGS , bytes : usize) -> windows :: core :: Result < HGLOBAL >"
+    },
+    {
+      "contract": "specs/src/external/memory/heap.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-memory",
+      "id": "windows::Win32::System::Memory::GlobalHandle",
+      "requires": [
+        "! ptr . is_null_logic ()"
+      ],
+      "signature": "unsafe fn GlobalHandle (ptr : * const core :: ffi :: c_void) -> windows :: core :: Result < HGLOBAL >"
+    },
+    {
+      "contract": "specs/src/external/memory/heap.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-memory",
+      "id": "windows::Win32::System::Memory::GlobalReAlloc",
+      "requires": [
+        "! mem . 0 . is_null_logic () && mem . 0 . addr_logic () != usize :: MAX"
+      ],
+      "signature": "unsafe fn GlobalReAlloc (mem : HGLOBAL , bytes : usize , flags : u32) -> windows :: core :: Result < HGLOBAL >"
+    },
+    {
+      "contract": "specs/src/external/memory/heap.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-memory",
+      "id": "windows::Win32::System::Memory::HeapCreate",
+      "requires": [
+        "maximum @ == 0 || initial @ <= maximum @"
+      ],
+      "signature": "unsafe fn HeapCreate (options : HEAP_FLAGS , initial : usize , maximum : usize) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/memory/heap.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-memory",
+      "id": "windows::Win32::System::Memory::LocalAlloc",
+      "requires": [],
+      "signature": "unsafe fn LocalAlloc (flags : LOCAL_ALLOC_FLAGS , bytes : usize) -> windows :: core :: Result < HLOCAL >"
+    },
+    {
+      "contract": "specs/src/external/memory/heap.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-memory",
+      "id": "windows::Win32::System::Memory::LocalHandle",
+      "requires": [
+        "! ptr . is_null_logic ()"
+      ],
+      "signature": "unsafe fn LocalHandle (ptr : * const core :: ffi :: c_void) -> windows :: core :: Result < HLOCAL >"
+    },
+    {
+      "contract": "specs/src/external/memory/heap.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-memory",
+      "id": "windows::Win32::System::Memory::LocalReAlloc",
+      "requires": [
+        "match mem { Some (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , None => true }"
+      ],
+      "signature": "unsafe fn LocalReAlloc (mem : Option < HLOCAL > , bytes : usize , flags : u32) -> windows :: core :: Result < HLOCAL >"
+    },
+    {
+      "contract": "specs/src/external/memory/pages.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-memory",
+      "id": "windows::Win32::System::Memory::OpenFileMappingA",
+      "requires": [],
+      "signature": "unsafe fn OpenFileMappingA < P2 : Param < PCSTR > > (access : u32 , inherit : bool , name : P2) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/memory/pages.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-memory",
+      "id": "windows::Win32::System::Memory::OpenFileMappingFromApp",
+      "requires": [],
+      "signature": "unsafe fn OpenFileMappingFromApp < P2 : Param < PCWSTR > > (access : u32 , inherit : bool , name : P2) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/memory/pages.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-memory",
+      "id": "windows::Win32::System::Memory::OpenFileMappingW",
+      "requires": [],
+      "signature": "unsafe fn OpenFileMappingW < P2 : Param < PCWSTR > > (access : u32 , inherit : bool , name : P2) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/memory/pages.rs",
+      "ensures": [
+        "result @ <= bytes @",
+        "left == right ==> result @ == bytes @"
+      ],
+      "feature": "proof-memory",
+      "id": "windows::Win32::System::Memory::RtlCompareMemory",
+      "requires": [
+        "! left . is_null_logic () && ! right . is_null_logic ()"
+      ],
+      "signature": "unsafe fn RtlCompareMemory (left : * const core :: ffi :: c_void , right : * const core :: ffi :: c_void , bytes : usize ,) -> usize"
+    },
+    {
+      "contract": "specs/src/external/memory/pages.rs",
+      "ensures": [
+        "result @ <= capacity @"
+      ],
+      "feature": "proof-memory",
+      "id": "windows::Win32::System::Memory::VirtualQuery",
+      "requires": [
+        "! out . is_null_logic ()"
+      ],
+      "signature": "unsafe fn VirtualQuery (address : Option < * const core :: ffi :: c_void > , out : * mut MEMORY_BASIC_INFORMATION , capacity : usize ,) -> usize"
+    },
+    {
+      "contract": "specs/src/external/memory/pages.rs",
+      "ensures": [
+        "result @ <= capacity @"
+      ],
+      "feature": "proof-memory",
+      "id": "windows::Win32::System::Memory::VirtualQueryEx",
+      "requires": [
+        "! out . is_null_logic ()"
+      ],
+      "signature": "unsafe fn VirtualQueryEx (process : HANDLE , address : Option < * const core :: ffi :: c_void > , out : * mut MEMORY_BASIC_INFORMATION , capacity : usize ,) -> usize"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (b) => b . 0 @ == 0 || b . 0 @ == - 1 , Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarBoolFromI1",
+      "requires": [],
+      "signature": "unsafe fn VarBoolFromI1 (x : i8) -> WinResult < VARIANT_BOOL >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (b) => b . 0 @ == 0 || b . 0 @ == - 1 , Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarBoolFromI2",
+      "requires": [],
+      "signature": "unsafe fn VarBoolFromI2 (x : i16) -> WinResult < VARIANT_BOOL >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (b) => b . 0 @ == 0 || b . 0 @ == - 1 , Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarBoolFromI4",
+      "requires": [],
+      "signature": "unsafe fn VarBoolFromI4 (x : i32) -> WinResult < VARIANT_BOOL >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (b) => b . 0 @ == 0 || b . 0 @ == - 1 , Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarBoolFromI8",
+      "requires": [],
+      "signature": "unsafe fn VarBoolFromI8 (x : i64) -> WinResult < VARIANT_BOOL >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (b) => b . 0 @ == 0 || b . 0 @ == - 1 , Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarBoolFromUI1",
+      "requires": [],
+      "signature": "unsafe fn VarBoolFromUI1 (x : u8) -> WinResult < VARIANT_BOOL >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (b) => b . 0 @ == 0 || b . 0 @ == - 1 , Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarBoolFromUI2",
+      "requires": [],
+      "signature": "unsafe fn VarBoolFromUI2 (x : u16) -> WinResult < VARIANT_BOOL >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (b) => b . 0 @ == 0 || b . 0 @ == - 1 , Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarBoolFromUI4",
+      "requires": [],
+      "signature": "unsafe fn VarBoolFromUI4 (x : u32) -> WinResult < VARIANT_BOOL >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (b) => b . 0 @ == 0 || b . 0 @ == - 1 , Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarBoolFromUI8",
+      "requires": [],
+      "signature": "unsafe fn VarBoolFromUI8 (x : u64) -> WinResult < VARIANT_BOOL >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarI2FromI1",
+      "requires": [],
+      "signature": "unsafe fn VarI2FromI1 (x : i8) -> WinResult < i16 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarI2FromI4",
+      "requires": [],
+      "signature": "unsafe fn VarI2FromI4 (x : i32) -> WinResult < i16 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarI2FromI8",
+      "requires": [],
+      "signature": "unsafe fn VarI2FromI8 (x : i64) -> WinResult < i16 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarI2FromUI1",
+      "requires": [],
+      "signature": "unsafe fn VarI2FromUI1 (x : u8) -> WinResult < i16 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarI4FromI1",
+      "requires": [],
+      "signature": "unsafe fn VarI4FromI1 (x : i8) -> WinResult < i32 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarI4FromI2",
+      "requires": [],
+      "signature": "unsafe fn VarI4FromI2 (x : i16) -> WinResult < i32 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarI4FromI8",
+      "requires": [],
+      "signature": "unsafe fn VarI4FromI8 (x : i64) -> WinResult < i32 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarI4FromUI1",
+      "requires": [],
+      "signature": "unsafe fn VarI4FromUI1 (x : u8) -> WinResult < i32 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarI4FromUI2",
+      "requires": [],
+      "signature": "unsafe fn VarI4FromUI2 (x : u16) -> WinResult < i32 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarI8FromI1",
+      "requires": [],
+      "signature": "unsafe fn VarI8FromI1 (x : i8) -> WinResult < i64 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarI8FromI2",
+      "requires": [],
+      "signature": "unsafe fn VarI8FromI2 (x : i16) -> WinResult < i64 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarI8FromUI1",
+      "requires": [],
+      "signature": "unsafe fn VarI8FromUI1 (x : u8) -> WinResult < i64 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarI8FromUI2",
+      "requires": [],
+      "signature": "unsafe fn VarI8FromUI2 (x : u16) -> WinResult < i64 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarI8FromUI4",
+      "requires": [],
+      "signature": "unsafe fn VarI8FromUI4 (x : u32) -> WinResult < i64 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI1FromUI2",
+      "requires": [],
+      "signature": "unsafe fn VarUI1FromUI2 (x : u16) -> WinResult < u8 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI1FromUI4",
+      "requires": [],
+      "signature": "unsafe fn VarUI1FromUI4 (x : u32) -> WinResult < u8 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI1FromUI8",
+      "requires": [],
+      "signature": "unsafe fn VarUI1FromUI8 (x : u64) -> WinResult < u8 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI2FromUI1",
+      "requires": [],
+      "signature": "unsafe fn VarUI2FromUI1 (x : u8) -> WinResult < u16 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI2FromUI4",
+      "requires": [],
+      "signature": "unsafe fn VarUI2FromUI4 (x : u32) -> WinResult < u16 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI2FromUI8",
+      "requires": [],
+      "signature": "unsafe fn VarUI2FromUI8 (x : u64) -> WinResult < u16 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI4FromUI1",
+      "requires": [],
+      "signature": "unsafe fn VarUI4FromUI1 (x : u8) -> WinResult < u32 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI4FromUI2",
+      "requires": [],
+      "signature": "unsafe fn VarUI4FromUI2 (x : u16) -> WinResult < u32 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI4FromUI8",
+      "requires": [],
+      "signature": "unsafe fn VarUI4FromUI8 (x : u64) -> WinResult < u32 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI8FromUI1",
+      "requires": [],
+      "signature": "unsafe fn VarUI8FromUI1 (x : u8) -> WinResult < u64 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI8FromUI2",
+      "requires": [],
+      "signature": "unsafe fn VarUI8FromUI2 (x : u16) -> WinResult < u64 >"
+    },
+    {
+      "contract": "specs/src/external/com/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @, Err (_) => true }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI8FromUI4",
+      "requires": [],
+      "signature": "unsafe fn VarUI8FromUI4 (x : u32) -> WinResult < u64 >"
+    },
+    {
+      "contract": "specs/src/external/time/performance.rs",
+      "ensures": [
+        "match result { Ok (_) => true , Err (_) => false }"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::System::Performance::QueryPerformanceCounter",
+      "requires": [
+        "! counter . is_null_logic ()"
+      ],
+      "signature": "unsafe fn QueryPerformanceCounter (counter : * mut i64) -> WinResult < () >"
+    },
+    {
+      "contract": "specs/src/external/time/performance.rs",
+      "ensures": [
+        "match result { Ok (_) => true , Err (_) => false }"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::System::Performance::QueryPerformanceFrequency",
+      "requires": [
+        "! frequency . is_null_logic ()"
+      ],
+      "signature": "unsafe fn QueryPerformanceFrequency (frequency : * mut i64) -> WinResult < () >"
+    },
+    {
+      "contract": "specs/src/external/time/system.rs",
+      "ensures": [
+        "crate :: models :: value :: calendar_date (result)",
+        "1 <= result . wMonth @ && result . wMonth @ <= 12 && result . wDayOfWeek @ < 7",
+        "result . wHour @ < 24 && result . wMinute @ < 60",
+        "result . wSecond @ <= 60 && result . wMilliseconds @ < 1000"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::System::SystemInformation::GetLocalTime",
+      "requires": [],
+      "signature": "unsafe fn GetLocalTime () -> SYSTEMTIME"
+    },
+    {
+      "contract": "specs/src/external/time/system.rs",
+      "ensures": [
+        "crate :: models :: value :: calendar_date (result)",
+        "1 <= result . wMonth @ && result . wMonth @ <= 12 && result . wDayOfWeek @ < 7",
+        "result . wHour @ < 24 && result . wMinute @ < 60",
+        "result . wSecond @ <= 60 && result . wMilliseconds @ < 1000"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::System::SystemInformation::GetSystemTime",
+      "requires": [],
+      "signature": "unsafe fn GetSystemTime () -> SYSTEMTIME"
+    },
+    {
+      "contract": "specs/src/external/time/system.rs",
+      "ensures": [
+        "crate :: models :: value :: filetime_ticks (result) < 9223372036854775808"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::System::SystemInformation::GetSystemTimeAsFileTime",
+      "requires": [],
+      "signature": "unsafe fn GetSystemTimeAsFileTime () -> FILETIME"
+    },
+    {
+      "contract": "specs/src/external/time/system.rs",
+      "ensures": [
+        "crate :: models :: value :: filetime_ticks (result) < 9223372036854775808"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::System::SystemInformation::GetSystemTimePreciseAsFileTime",
+      "requires": [],
+      "signature": "unsafe fn GetSystemTimePreciseAsFileTime () -> FILETIME"
+    },
+    {
+      "contract": "specs/src/external/threading/sync.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::CreateEventW",
+      "requires": [],
+      "signature": "unsafe fn CreateEventW < P3 : Param < PCWSTR > > (attributes : Option < * const SECURITY_ATTRIBUTES > , manual_reset : bool , initial_state : bool , name : P3 ,) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/threading/sync.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::CreateMutexW",
+      "requires": [],
+      "signature": "unsafe fn CreateMutexW < P2 : Param < PCWSTR > > (attributes : Option < * const SECURITY_ATTRIBUTES > , initial_owner : bool , name : P2 ,) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/threading/sync.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::CreateSemaphoreW",
+      "requires": [
+        "maximum @ > 0 && 0 <= initial @ && initial @ <= maximum @"
+      ],
+      "signature": "unsafe fn CreateSemaphoreW < P3 : Param < PCWSTR > > (attributes : Option < * const SECURITY_ATTRIBUTES > , initial : i32 , maximum : i32 , name : P3 ,) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/threading/sync.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::CreateTimerQueue",
+      "requires": [],
+      "signature": "unsafe fn CreateTimerQueue () -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/threading/sync.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::CreateWaitableTimerW",
+      "requires": [],
+      "signature": "unsafe fn CreateWaitableTimerW < P2 : Param < PCWSTR > > (attributes : Option < * const SECURITY_ATTRIBUTES > , manual_reset : bool , name : P2 ,) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/threading/process.rs",
+      "ensures": [
+        "! result . 0 . is_null_logic ()"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::GetCurrentProcess",
+      "requires": [],
+      "signature": "unsafe fn GetCurrentProcess () -> HANDLE"
+    },
+    {
+      "contract": "specs/src/external/threading/process.rs",
+      "ensures": [
+        "result @ > 0"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::GetCurrentProcessId",
+      "requires": [],
+      "signature": "unsafe fn GetCurrentProcessId () -> u32"
+    },
+    {
+      "contract": "specs/src/external/threading/process.rs",
+      "ensures": [
+        "! result . 0 . is_null_logic ()"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::GetCurrentThread",
+      "requires": [],
+      "signature": "unsafe fn GetCurrentThread () -> HANDLE"
+    },
+    {
+      "contract": "specs/src/external/threading/process.rs",
+      "ensures": [
+        "result @ > 0"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::GetCurrentThreadId",
+      "requires": [],
+      "signature": "unsafe fn GetCurrentThreadId () -> u32"
+    },
+    {
+      "contract": "specs/src/external/threading/process.rs",
+      "ensures": [
+        "result @ == 0 || result @ == 32 || result @ == 64 || result @ == 128 || result @ == 256 || result @ == 16384 || result @ == 32768"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::GetPriorityClass",
+      "requires": [],
+      "signature": "unsafe fn GetPriorityClass (process : HANDLE) -> u32"
+    },
+    {
+      "contract": "specs/src/external/threading/process.rs",
+      "ensures": [
+        "(- 15 <= result @ && result @ <= 15) || result @ == 2147483647"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::GetThreadPriority",
+      "requires": [],
+      "signature": "unsafe fn GetThreadPriority (thread : HANDLE) -> i32"
+    },
+    {
+      "contract": "specs/src/external/threading/sync.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::OpenEventW",
+      "requires": [],
+      "signature": "unsafe fn OpenEventW < P2 : Param < PCWSTR > > (access : SYNCHRONIZATION_ACCESS_RIGHTS , inherit : bool , name : P2 ,) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/threading/sync.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::OpenMutexW",
+      "requires": [],
+      "signature": "unsafe fn OpenMutexW < P2 : Param < PCWSTR > > (access : SYNCHRONIZATION_ACCESS_RIGHTS , inherit : bool , name : P2 ,) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/threading/process.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }",
+        "id @ == 0 ==> match result { Err (_) => true , Ok (_) => false }"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::OpenProcess",
+      "requires": [],
+      "signature": "unsafe fn OpenProcess (access : PROCESS_ACCESS_RIGHTS , inherit : bool , id : u32) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/threading/sync.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::OpenSemaphoreW",
+      "requires": [],
+      "signature": "unsafe fn OpenSemaphoreW < P2 : Param < PCWSTR > > (access : SYNCHRONIZATION_ACCESS_RIGHTS , inherit : bool , name : P2 ,) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/threading/process.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::OpenThread",
+      "requires": [],
+      "signature": "unsafe fn OpenThread (access : THREAD_ACCESS_RIGHTS , inherit : bool , id : u32) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/threading/sync.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::OpenWaitableTimerW",
+      "requires": [],
+      "signature": "unsafe fn OpenWaitableTimerW < P2 : Param < PCWSTR > > (access : SYNCHRONIZATION_ACCESS_RIGHTS , inherit : bool , name : P2 ,) -> windows :: core :: Result < HANDLE >"
+    },
+    {
+      "contract": "specs/src/external/threading/wait.rs",
+      "ensures": [
+        "result . 0 @ == 0 || result . 0 @ == 128 || (alertable && result . 0 @ == 192) || result . 0 @ == 258 || result . 0 @ == 4294967295"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::SignalObjectAndWait",
+      "requires": [],
+      "signature": "unsafe fn SignalObjectAndWait (signal : HANDLE , wait : HANDLE , timeout : u32 , alertable : bool ,) -> WAIT_EVENT"
+    },
+    {
+      "contract": "specs/src/external/threading/wait.rs",
+      "ensures": [
+        "result @ == 0 || (alertable && result @ == 192)"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::SleepEx",
+      "requires": [],
+      "signature": "unsafe fn SleepEx (timeout : u32 , alertable : bool) -> u32"
+    },
+    {
+      "contract": "specs/src/external/threading/wait.rs",
+      "ensures": [
+        "result @ == 0 || result @ == 258 || result @ == 4294967295"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::WaitForInputIdle",
+      "requires": [],
+      "signature": "unsafe fn WaitForInputIdle (process : HANDLE , timeout : u32) -> u32"
+    },
+    {
+      "contract": "specs/src/external/threading/wait.rs",
+      "ensures": [
+        "result . 0 @ < handles @. len () || (128 <= result . 0 @ && result . 0 @ < 128 + handles @. len ()) || result . 0 @ == 258 || result . 0 @ == 4294967295"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::WaitForMultipleObjects",
+      "requires": [
+        "0 < handles @. len () && handles @. len () <= 64"
+      ],
+      "signature": "unsafe fn WaitForMultipleObjects (handles : & [HANDLE] , all : bool , timeout : u32) -> WAIT_EVENT"
+    },
+    {
+      "contract": "specs/src/external/threading/wait.rs",
+      "ensures": [
+        "result . 0 @ < handles @. len () || (128 <= result . 0 @ && result . 0 @ < 128 + handles @. len ()) || (alertable && result . 0 @ == 192) || result . 0 @ == 258 || result . 0 @ == 4294967295"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::WaitForMultipleObjectsEx",
+      "requires": [
+        "0 < handles @. len () && handles @. len () <= 64"
+      ],
+      "signature": "unsafe fn WaitForMultipleObjectsEx (handles : & [HANDLE] , all : bool , timeout : u32 , alertable : bool ,) -> WAIT_EVENT"
+    },
+    {
+      "contract": "specs/src/external/threading/wait.rs",
+      "ensures": [
+        "result . 0 @ == 0 || result . 0 @ == 128 || result . 0 @ == 258 || result . 0 @ == 4294967295"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::WaitForSingleObject",
+      "requires": [],
+      "signature": "unsafe fn WaitForSingleObject (handle : HANDLE , timeout : u32) -> WAIT_EVENT"
+    },
+    {
+      "contract": "specs/src/external/threading/wait.rs",
+      "ensures": [
+        "result . 0 @ == 0 || result . 0 @ == 128 || (alertable && result . 0 @ == 192) || result . 0 @ == 258 || result . 0 @ == 4294967295"
+      ],
+      "feature": "proof-threading",
+      "id": "windows::Win32::System::Threading::WaitForSingleObjectEx",
+      "requires": [],
+      "signature": "unsafe fn WaitForSingleObjectEx (handle : HANDLE , timeout : u32 , alertable : bool) -> WAIT_EVENT"
+    },
+    {
+      "contract": "specs/src/external/time/zones.rs",
+      "ensures": [
+        "result @ <= 2 || result == u32 :: MAX"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::System::Time::GetDynamicTimeZoneInformation",
+      "requires": [
+        "! zone . is_null_logic ()"
+      ],
+      "signature": "unsafe fn GetDynamicTimeZoneInformation (zone : * mut DYNAMIC_TIME_ZONE_INFORMATION) -> u32"
+    },
+    {
+      "contract": "specs/src/external/time/zones.rs",
+      "ensures": [
+        "result @ <= 2 || result == u32 :: MAX"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::System::Time::GetTimeZoneInformation",
+      "requires": [
+        "! zone . is_null_logic ()"
+      ],
+      "signature": "unsafe fn GetTimeZoneInformation (zone : * mut TIME_ZONE_INFORMATION) -> u32"
+    },
+    {
+      "contract": "specs/src/external/time/auxiliary.rs",
+      "ensures": [
+        "match result { Ok (hz) => hz @ > 0 , Err (_) => true }"
+      ],
+      "feature": "proof-time",
+      "id": "windows::Win32::System::WindowsProgramming::QueryAuxiliaryCounterFrequency",
+      "requires": [],
+      "signature": "unsafe fn QueryAuxiliaryCounterFrequency () -> WinResult < u64 >"
+    }
+  ]
+}
