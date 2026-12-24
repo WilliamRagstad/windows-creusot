@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
 NIGHTLY = "+nightly-2026-10-26"
@@ -46,7 +47,7 @@ resolver = "3"
 [dependencies]
 creusot-std = "=0.16.0"
 windows = "=0.101.0"
-windows-creusot = {{ path = {json.dumps(str(ROOT / "specs"))}, default-features = false, features = ["all-flags"] }}
+windows-creusot = {{ path = {json.dumps(str(ROOT / "specs"))}, default-features = false, features = {json.dumps(sorted({t["feature"] for t in types}))} }}
 """)
     source = [
         "#![deny(creusot::contractless_external_function)]",
@@ -111,11 +112,21 @@ def main():
         raise SystemExit("duplicate type in flags inventory")
     if len(types) * len(PROBES) < 1000:
         raise SystemExit("fewer than 1000 external flag contracts")
-    with tempfile.TemporaryDirectory(prefix="flag-consumer-") as directory:
-        work = Path(directory)
-        generate(work, types)
-        translate(work)
-        inspect_goals(work, types)
+    # Build disjoint subsets to keep the size of the upstream windows crate bounded.
+    features = tomllib.loads((ROOT / "runner/Cargo.toml").read_text())["features"]
+    checked = []
+    (ROOT / "target").mkdir(exist_ok=True)
+    for shard in features["flag-tests"]:
+        batch = [t for t in types if "windows-creusot/" + t["feature"] in features[shard]]
+        print(f"Translating {shard} ({len(batch)} types)", flush=True)
+        with tempfile.TemporaryDirectory(prefix="flag-consumer-", dir=ROOT / "target") as directory:
+            work = Path(directory)
+            generate(work, batch)
+            translate(work)
+            inspect_goals(work, batch)
+        checked.extend(t["path"] for t in batch)
+    if sorted(checked) != sorted(t["path"] for t in types):
+        raise SystemExit("flag consumer shards did not cover each type once")
     print(f"Checked {len(types) * len(PROBES)} imported method contracts on {len(types)} Windows types")
 
 

@@ -7,17 +7,132 @@ import json
 from pathlib import Path
 import re
 import runpy
+import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
+# Keep each opt-in domain explicit. Modules outside this selection never
+# become contracts automatically when the upstream crate changes.
 GROUPS = {
+    "devices": [
+        "Devices/Communication", "Devices/DeviceAndDriverInstallation", "Devices/DeviceQuery",
+        "Devices/Display",
+    ],
     "foundation": ["Foundation"],
     "globalization": ["Globalization"],
     "graphics": ["Graphics/Gdi"],
+    "graphics-desktop": ["Graphics/DirectManipulation", "Graphics/Dwm"],
+    "graphics-dxgi": ["Graphics/Dxgi"],
+    "graphics-d3d12": ["Graphics/Direct3D12"],
     "networking": ["Networking/WinSock"],
+    "network-management": [
+        "NetworkManagement/Dns", "NetworkManagement/NetManagement", "NetworkManagement/WNet",
+        "NetworkManagement/WindowsFilteringPlatform",
+    ],
     "security": ["Security"],
+    "security-identity": [
+        "Security/AppLocker", "Security/Authentication/Identity", "Security/Credentials",
+        "Security/EnterpriseData", "Security/WinTrust",
+    ],
     "storage": ["Storage/FileSystem"],
+    "storage-virtual": [
+        "Storage/CloudFilters", "Storage/OperationRecorder", "Storage/ProjectedFileSystem",
+        "Storage/Vhd",
+    ],
     "system": ["System/Diagnostics/Debug", "System/Memory", "System/Threading"],
+    "system-diagnostics": [
+        "System/ApplicationVerifier", "System/Diagnostics/Etw",
+        "System/Diagnostics/ProcessSnapshotting", "System/Diagnostics/ToolHelp",
+        "System/ErrorReporting", "System/Recovery",
+    ],
+    "system-io": ["System/Console", "System/DataExchange", "System/Ioctl", "System/Pipes"],
+    "system-services": [
+        "System/JobObjects", "System/LibraryLoader", "System/Power", "System/Registry",
+        "System/Services", "System/Shutdown", "System/StationsAndDesktops",
+        "System/SystemInformation", "System/SystemServices", "System/WindowsProgramming",
+    ],
+    "system-virtualization": [
+        "System/HostComputeSystem", "System/Hypervisor", "System/SubsystemForLinux",
+    ],
     "ui": ["UI/Controls", "UI/WindowsAndMessaging"],
+    "ui-input": [
+        "UI/HiDpi", "UI/Input", "UI/Input/KeyboardAndMouse", "UI/Input/Pointer", "UI/Input/Touch",
+        "UI/Input/XboxController", "UI/InteractionContext",
+    ],
+    "ui-dialogs": ["UI/Controls/Dialogs"],
+    "ai": [
+        "AI/MachineLearning/DirectML",
+    ],
+    "graphics-rendering": [
+        "Graphics/Direct2D/Common",
+        "Graphics/Direct2D",
+        "Graphics/Direct3D11",
+        "Graphics/DirectWrite",
+        "Graphics/OpenGL",
+        "Graphics/Printing",
+    ],
+    "media": [
+        "Media",
+        "Media/Audio",
+        "Media/DirectShow",
+        "Media/MediaFoundation",
+    ],
+    "network-services": [
+        "NetworkManagement/IpHelper",
+        "NetworkManagement/Rras",
+        "NetworkManagement/WiFi",
+        "NetworkManagement/WindowsFirewall",
+        "Networking/HttpServer",
+        "Networking/WinHttp",
+        "Networking/WinInet",
+    ],
+    "security-access": [
+        "Security/Authentication/Identity/Provider",
+        "Security/Authorization/UI",
+        "Security/Authorization",
+    ],
+    "security-cryptography": [
+        "Security/Cryptography/Catalog",
+        "Security/Cryptography/Certificates",
+        "Security/Cryptography/UI",
+        "Security/Cryptography",
+    ],
+    "storage-packaging": [
+        "Storage/Packaging/Appx",
+        "Storage/Packaging/Opc",
+        "Storage/Xps",
+    ],
+    "com": [
+        "System/Com/StructuredStorage",
+        "System/Com",
+        "System/Ole",
+        "System/Variant",
+    ],
+    "system-management": [
+        "System/ApplicationInstallationAndServicing",
+        "System/Diagnostics/Debug/ActiveScript",
+        "System/GroupPolicy",
+        "System/MessageQueuing",
+        "System/RemoteDesktop",
+        "System/Rpc",
+        "System/Search",
+        "System/Wmi",
+    ],
+    "winrt": [
+        "System/WinRT/Storage",
+        "System/WinRT",
+    ],
+    "ui-shell": [
+        "UI/Shell/PropertiesSystem",
+        "UI/Shell",
+    ],
+    "ui-text": [
+        "UI/Accessibility",
+        "UI/Animation",
+        "UI/Controls/RichEdit",
+        "UI/Input/Ime",
+        "UI/Ribbon",
+        "UI/TextServices",
+    ],
 }
 METHODS = ["contains", "bitor", "bitand", "bitor_assign", "bitand_assign", "not"]
 # SHA-256 over all six adjacent impl blocks, excluding the final newline and
@@ -35,41 +150,71 @@ def check_features(features):
     names = {f"flags-{group}" for group in GROUPS}
     if set(features.get("all-flags", [])) != names:
         raise SystemExit("all-flags must select the reviewed flag groups")
-    if "windows/Win32_Foundation" not in features["foundation"]:
-        raise SystemExit("foundation must include Win32_Foundation")
+    runner = tomllib.loads((ROOT / "runner/Cargo.toml").read_text())["features"]
+    shards = runner["flag-tests"]
+    selected = [d for shard in shards for d in runner[shard]]
+    if sorted(selected) != sorted("windows-creusot/" + name for name in names):
+        raise SystemExit("test shards must partition the entire flag catalog without overlap")
+    if set(features.get("foundation", [])) != {"windows/Win32_Foundation"}:
+        raise SystemExit("foundation must select Win32_Foundation only")
     for group, modules in GROUPS.items():
         feature = f"flags-{group}"
-        selected = set(features.get(feature, []))
-        if "foundation" in selected:
-            selected.update(features["foundation"])
-        for module in modules:
-            binding = "windows/Win32_" + module.replace("/", "_")
-            if binding not in selected:
-                raise SystemExit(f"{feature} must include {binding}")
+        expected = {"foundation"}
+        expected.update("windows/Win32_" + m.replace("/", "_") for m in modules if m != "Foundation")
+        if set(features.get(feature, [])) != expected:
+            raise SystemExit(f"{feature} must select only its reviewed modules and foundation")
+
+
+def matches(module, source):
+    candidates = list(CANDIDATE.finditer(source))
+    # A changed signature or an intervening item must not silently disappear
+    # from a regenerated catalog. The selected modules have one of each.
+    contains = len(re.findall(r"\bfn\s+contains\b", source))
+    bit_or = source.count("impl core::ops::BitOr for ")
+    if not (0 < len(candidates) == contains == bit_or):
+        raise SystemExit(f"missing or unsupported flag implementation in {module}")
+    for match in candidates:
+        attributes, name, inner = match.groups()
+        full = "windows::Win32::" + module.replace("/", "::") + "::" + name
+        if attributes != ATTRS or inner not in {"u8", "u16", "i16", "u32", "i32", "u64"}:
+            raise SystemExit(f"unreviewed flag representation for {full}")
+        start = match.end()
+        last = source.find(f"impl core::ops::Not for {name} {{", start)
+        end = source.find("\n}", last)
+        body = source[start:end + 2].replace(name, "$TYPE")
+        if last < 0 or end < 0 or hashlib.sha256(body.encode()).hexdigest() != SCHEMA:
+            raise SystemExit(f"flag implementation drift for {full}")
+        yield full, inner
 
 
 def scan(root):
     for group, modules in GROUPS.items():
         for module in modules:
-            path = root / module / "mod.rs"
+            source = (root / module / "mod.rs").read_text(encoding="utf-8")
+            for path, inner in matches(module, source):
+                yield {"path": path, "repr": inner, "feature": f"flags-{group}"}
+
+
+def list_remaining(root):
+    """Report exact schema matches without enabling or registering them."""
+    selected = {module for modules in GROUPS.values() for module in modules}
+    remaining = {}
+    for path in sorted(root.rglob("mod.rs")):
+        module = path.parent.relative_to(root).as_posix()
+        if module not in selected:
             source = path.read_text(encoding="utf-8")
-            for match in CANDIDATE.finditer(source):
-                attributes, name, inner = match.groups()
-                full = "windows::Win32::" + module.replace("/", "::") + "::" + name
-                if attributes != ATTRS or inner not in {"u8", "u16", "i16", "u32", "i32"}:
-                    raise SystemExit(f"unreviewed flag representation for {full}")
-                start = match.end()
-                last = source.find(f"impl core::ops::Not for {name} {{", start)
-                end = source.find("\n}", last)
-                body = source[start:end + 2].replace(name, "$TYPE")
-                if last < 0 or end < 0 or hashlib.sha256(body.encode()).hexdigest() != SCHEMA:
-                    raise SystemExit(f"flag implementation drift for {full}")
-                yield {"path": full, "repr": inner, "feature": f"flags-{group}"}
+            if CANDIDATE.search(source):
+                remaining[module] = sum(1 for _ in matches(module, source))
+    for module, count in remaining.items():
+        print(f"{module}: {count}")
+    print(f"Outside the catalog: {sum(remaining.values())} types in {len(remaining)} namespaces")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--write", action="store_true", help="regenerate both reviewed outputs")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--write", action="store_true", help="regenerate both reviewed outputs")
+    action.add_argument("--remaining", action="store_true", help="list excluded schema matches")
     args = parser.parse_args()
     # Use the same cargo metadata selection and exact-version checks as the API audit.
     audit = runpy.run_path(str(ROOT / "scripts/check-bindings.py"))
@@ -77,7 +222,8 @@ def main():
     check_features(features)
     root = Path(package["manifest_path"]).parent
     revision = json.loads((root / ".cargo_vcs_info.json").read_text())["git"]["sha1"]
-    types = sorted(scan(root / "src/Windows/Win32"), key=lambda row: row["path"])
+    bindings = root / "src/Windows/Win32"
+    types = sorted(scan(bindings), key=lambda row: row["path"])
     if len(types) != len({row["path"] for row in types}) or not types:
         raise SystemExit("empty or duplicated flag inventory")
     metadata = {
@@ -98,6 +244,8 @@ def main():
         elif not path.exists() or path.read_text(encoding="utf-8") != content:
             raise SystemExit(f"{path.name} drifted. Review before running check-flags.py --write")
     print(f"Matched {len(types)} flag types and {len(types) * len(METHODS)} method contracts")
+    if args.remaining:
+        list_remaining(bindings)
 
 
 if __name__ == "__main__":

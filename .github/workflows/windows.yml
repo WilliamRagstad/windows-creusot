@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+env:
+  CARGO_PROFILE_DEV_DEBUG: '0'
+  CARGO_PROFILE_TEST_DEBUG: '0'
+  CARGO_INCREMENTAL: '0'
+
 jobs:
   portable:
     runs-on: ubuntu-24.04
@@ -59,7 +64,10 @@ jobs:
       - run: rustup default stable
       - name: Check standalone Windows specs without the test generator
         run: cargo check --locked -p windows-creusot --no-default-features
-      - run: cargo test --locked --workspace --features flag-tests
+      - run: cargo test --locked --workspace
+      - name: Run every generated flag test in bounded Cargo builds
+        shell: bash
+        run: python scripts/test-flags.py
       - run: cargo build --locked --release -p windows-creusot-test
       - run: .\target\release\wincheck.exe --cases 10000 --seed 42 --out windows.json --expect-build ${{ matrix.build }}
       - name: Require complete active clause coverage and matching host
@@ -87,7 +95,7 @@ jobs:
           rustup toolchain install stable --profile minimal --target x86_64-pc-windows-gnu
           rustup default stable
       - name: Verify the isolated crate package on the Windows target
-        run: cargo package -p windows-creusot --locked --target x86_64-pc-windows-gnu --features all-contracts,all-models,all-flags
+        run: cargo package -p windows-creusot --locked --target x86_64-pc-windows-gnu --features all-contracts,all-models,flags-foundation
       - name: Compare release code, relocations and dependencies
         run: bash scripts/check-erasure.sh
       - name: Fetch pinned Creusot 0.16.0

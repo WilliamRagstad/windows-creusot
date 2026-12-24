@@ -7,7 +7,50 @@ publish.workspace = true
 
 [features]
 # CI-only checks over Rust flag methods. No change to the standalone native API CLI.
-flag-tests = ["windows-creusot/all-flags"]
+flag-tests = ["flag-tests-base", "flag-tests-rendering", "flag-tests-services", "flag-tests-objects", "flag-tests-desktop"]
+flag-tests-base = [
+    "windows-creusot/flags-devices",
+    "windows-creusot/flags-foundation",
+    "windows-creusot/flags-globalization",
+    "windows-creusot/flags-graphics",
+    "windows-creusot/flags-graphics-desktop",
+    "windows-creusot/flags-graphics-dxgi",
+    "windows-creusot/flags-graphics-d3d12",
+    "windows-creusot/flags-networking",
+    "windows-creusot/flags-network-management",
+    "windows-creusot/flags-security",
+    "windows-creusot/flags-security-identity",
+    "windows-creusot/flags-storage",
+    "windows-creusot/flags-storage-virtual",
+    "windows-creusot/flags-system",
+    "windows-creusot/flags-system-diagnostics",
+    "windows-creusot/flags-system-io",
+    "windows-creusot/flags-system-services",
+    "windows-creusot/flags-system-virtualization",
+    "windows-creusot/flags-ui",
+    "windows-creusot/flags-ui-input",
+    "windows-creusot/flags-ui-dialogs",
+]
+flag-tests-rendering = [
+    "windows-creusot/flags-ai",
+    "windows-creusot/flags-graphics-rendering",
+    "windows-creusot/flags-media",
+]
+flag-tests-services = [
+    "windows-creusot/flags-network-services",
+    "windows-creusot/flags-security-access",
+    "windows-creusot/flags-security-cryptography",
+    "windows-creusot/flags-storage-packaging",
+]
+flag-tests-objects = [
+    "windows-creusot/flags-com",
+    "windows-creusot/flags-system-management",
+    "windows-creusot/flags-winrt",
+]
+flag-tests-desktop = [
+    "windows-creusot/flags-ui-shell",
+    "windows-creusot/flags-ui-text",
+]
 
 [[bin]]
 name = "wincheck"

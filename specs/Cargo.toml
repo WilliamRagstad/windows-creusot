@@ -33,20 +33,189 @@ resource-models = [
 all-models = ["value-models", "resource-models"]
 
 # Independent of the native runner. Each group selects only its binding modules.
+flags-devices = [
+    "foundation", "windows/Win32_Devices_Communication",
+    "windows/Win32_Devices_DeviceAndDriverInstallation", "windows/Win32_Devices_DeviceQuery",
+    "windows/Win32_Devices_Display",
+]
 flags-foundation = ["foundation"]
 flags-globalization = ["foundation", "windows/Win32_Globalization"]
 flags-graphics = ["foundation", "windows/Win32_Graphics_Gdi"]
+flags-graphics-desktop = [
+    "foundation", "windows/Win32_Graphics_DirectManipulation", "windows/Win32_Graphics_Dwm",
+]
+flags-graphics-dxgi = ["foundation", "windows/Win32_Graphics_Dxgi"]
+flags-graphics-d3d12 = ["foundation", "windows/Win32_Graphics_Direct3D12"]
 flags-networking = ["foundation", "windows/Win32_Networking_WinSock"]
+flags-network-management = [
+    "foundation", "windows/Win32_NetworkManagement_Dns",
+    "windows/Win32_NetworkManagement_NetManagement", "windows/Win32_NetworkManagement_WNet",
+    "windows/Win32_NetworkManagement_WindowsFilteringPlatform",
+]
 flags-security = ["foundation", "windows/Win32_Security"]
+flags-security-identity = [
+    "foundation", "windows/Win32_Security_AppLocker",
+    "windows/Win32_Security_Authentication_Identity", "windows/Win32_Security_Credentials",
+    "windows/Win32_Security_EnterpriseData", "windows/Win32_Security_WinTrust",
+]
 flags-storage = ["foundation", "windows/Win32_Storage_FileSystem"]
+flags-storage-virtual = [
+    "foundation", "windows/Win32_Storage_CloudFilters", "windows/Win32_Storage_OperationRecorder",
+    "windows/Win32_Storage_ProjectedFileSystem", "windows/Win32_Storage_Vhd",
+]
 flags-system = [
-    "foundation", "windows/Win32_System_Threading", "windows/Win32_System_Memory",
-    "windows/Win32_System_Diagnostics_Debug",
+    "foundation", "windows/Win32_System_Diagnostics_Debug", "windows/Win32_System_Memory",
+    "windows/Win32_System_Threading",
+]
+flags-system-diagnostics = [
+    "foundation", "windows/Win32_System_ApplicationVerifier",
+    "windows/Win32_System_Diagnostics_Etw", "windows/Win32_System_Diagnostics_ProcessSnapshotting",
+    "windows/Win32_System_Diagnostics_ToolHelp", "windows/Win32_System_ErrorReporting",
+    "windows/Win32_System_Recovery",
+]
+flags-system-io = [
+    "foundation", "windows/Win32_System_Console", "windows/Win32_System_DataExchange",
+    "windows/Win32_System_Ioctl", "windows/Win32_System_Pipes",
+]
+flags-system-services = [
+    "foundation", "windows/Win32_System_JobObjects", "windows/Win32_System_LibraryLoader",
+    "windows/Win32_System_Power", "windows/Win32_System_Registry", "windows/Win32_System_Services",
+    "windows/Win32_System_Shutdown", "windows/Win32_System_StationsAndDesktops",
+    "windows/Win32_System_SystemInformation", "windows/Win32_System_SystemServices",
+    "windows/Win32_System_WindowsProgramming",
+]
+flags-system-virtualization = [
+    "foundation", "windows/Win32_System_HostComputeSystem", "windows/Win32_System_Hypervisor",
+    "windows/Win32_System_SubsystemForLinux",
 ]
 flags-ui = ["foundation", "windows/Win32_UI_Controls", "windows/Win32_UI_WindowsAndMessaging"]
+flags-ui-input = [
+    "foundation", "windows/Win32_UI_HiDpi", "windows/Win32_UI_Input",
+    "windows/Win32_UI_Input_KeyboardAndMouse", "windows/Win32_UI_Input_Pointer",
+    "windows/Win32_UI_Input_Touch", "windows/Win32_UI_Input_XboxController",
+    "windows/Win32_UI_InteractionContext",
+]
+flags-ui-dialogs = ["foundation", "windows/Win32_UI_Controls_Dialogs"]
+flags-ai = [
+    "foundation",
+    "windows/Win32_AI_MachineLearning_DirectML",
+]
+flags-graphics-rendering = [
+    "foundation",
+    "windows/Win32_Graphics_Direct2D_Common",
+    "windows/Win32_Graphics_Direct2D",
+    "windows/Win32_Graphics_Direct3D11",
+    "windows/Win32_Graphics_DirectWrite",
+    "windows/Win32_Graphics_OpenGL",
+    "windows/Win32_Graphics_Printing",
+]
+flags-media = [
+    "foundation",
+    "windows/Win32_Media",
+    "windows/Win32_Media_Audio",
+    "windows/Win32_Media_DirectShow",
+    "windows/Win32_Media_MediaFoundation",
+]
+flags-network-services = [
+    "foundation",
+    "windows/Win32_NetworkManagement_IpHelper",
+    "windows/Win32_NetworkManagement_Rras",
+    "windows/Win32_NetworkManagement_WiFi",
+    "windows/Win32_NetworkManagement_WindowsFirewall",
+    "windows/Win32_Networking_HttpServer",
+    "windows/Win32_Networking_WinHttp",
+    "windows/Win32_Networking_WinInet",
+]
+flags-security-access = [
+    "foundation",
+    "windows/Win32_Security_Authentication_Identity_Provider",
+    "windows/Win32_Security_Authorization_UI",
+    "windows/Win32_Security_Authorization",
+]
+flags-security-cryptography = [
+    "foundation",
+    "windows/Win32_Security_Cryptography_Catalog",
+    "windows/Win32_Security_Cryptography_Certificates",
+    "windows/Win32_Security_Cryptography_UI",
+    "windows/Win32_Security_Cryptography",
+]
+flags-storage-packaging = [
+    "foundation",
+    "windows/Win32_Storage_Packaging_Appx",
+    "windows/Win32_Storage_Packaging_Opc",
+    "windows/Win32_Storage_Xps",
+]
+flags-com = [
+    "foundation",
+    "windows/Win32_System_Com_StructuredStorage",
+    "windows/Win32_System_Com",
+    "windows/Win32_System_Ole",
+    "windows/Win32_System_Variant",
+]
+flags-system-management = [
+    "foundation",
+    "windows/Win32_System_ApplicationInstallationAndServicing",
+    "windows/Win32_System_Diagnostics_Debug_ActiveScript",
+    "windows/Win32_System_GroupPolicy",
+    "windows/Win32_System_MessageQueuing",
+    "windows/Win32_System_RemoteDesktop",
+    "windows/Win32_System_Rpc",
+    "windows/Win32_System_Search",
+    "windows/Win32_System_Wmi",
+]
+flags-winrt = [
+    "foundation",
+    "windows/Win32_System_WinRT_Storage",
+    "windows/Win32_System_WinRT",
+]
+flags-ui-shell = [
+    "foundation",
+    "windows/Win32_UI_Shell_PropertiesSystem",
+    "windows/Win32_UI_Shell",
+]
+flags-ui-text = [
+    "foundation",
+    "windows/Win32_UI_Accessibility",
+    "windows/Win32_UI_Animation",
+    "windows/Win32_UI_Controls_RichEdit",
+    "windows/Win32_UI_Input_Ime",
+    "windows/Win32_UI_Ribbon",
+    "windows/Win32_UI_TextServices",
+]
 all-flags = [
-    "flags-foundation", "flags-globalization", "flags-graphics", "flags-networking",
-    "flags-security", "flags-storage", "flags-system", "flags-ui",
+    "flags-devices",
+    "flags-foundation",
+    "flags-globalization",
+    "flags-graphics",
+    "flags-graphics-desktop",
+    "flags-graphics-dxgi",
+    "flags-graphics-d3d12",
+    "flags-networking",
+    "flags-network-management",
+    "flags-security",
+    "flags-security-identity",
+    "flags-storage",
+    "flags-storage-virtual",
+    "flags-system",
+    "flags-system-diagnostics",
+    "flags-system-io",
+    "flags-system-services",
+    "flags-system-virtualization",
+    "flags-ui",
+    "flags-ui-input",
+    "flags-ui-dialogs",
+    "flags-ai",
+    "flags-graphics-rendering",
+    "flags-media",
+    "flags-network-services",
+    "flags-security-access",
+    "flags-security-cryptography",
+    "flags-storage-packaging",
+    "flags-com",
+    "flags-system-management",
+    "flags-winrt",
+    "flags-ui-shell",
+    "flags-ui-text",
 ]
 
 codegen = ["dep:proc-macro2", "dep:quote"]

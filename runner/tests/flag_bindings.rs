@@ -1,5 +1,14 @@
 //! Developer-only native tests, compiled separately from wincheck.
-#![cfg(all(windows, feature = "flag-tests"))]
+#![cfg(all(
+    windows,
+    any(
+        feature = "flag-tests-base",
+        feature = "flag-tests-rendering",
+        feature = "flag-tests-services",
+        feature = "flag-tests-objects",
+        feature = "flag-tests-desktop"
+    )
+))]
 
 use proptest::{
     prelude::*,
