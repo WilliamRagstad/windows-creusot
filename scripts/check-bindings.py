@@ -141,6 +141,21 @@ def main():
         ids = cargo("run", "-q", "-p", "windows-creusot-test", "--", "--list").splitlines()
         require(sorted(ids) == [r["id"] for r in data["apis"]],
                 "generated runner and contract inventory differ")
+        # This is a review snapshot of the compiler output. Never use it to
+        # generate tests or infer additional properties about the bindings.
+        report = json.loads(cargo("run", "-q", "-p", "windows-creusot-test", "--",
+                                  "--dry-run", "--cases", "1", "--seed", "42"))
+        clauses = {r["api"]: {k: r[k] for k in ("requires", "ensures")}
+                   for r in report["contracts"]}
+        require(sorted(clauses) == sorted(ids) and len(ids) == len(report["contracts"]),
+                "dry run and declared functions differ")
+        snapshot = ROOT / "metadata/clauses.json"
+        rendered = json.dumps(clauses, indent=2, sort_keys=True) + "\n"
+        if args.write:
+            snapshot.write_text(rendered, encoding="utf-8")
+        else:
+            require(snapshot.read_text(encoding="utf-8") == rendered,
+                    "clause drift: inspect the contracts and generated output before --write --runner")
     if args.inventory:
         inventory(package)
     snapshot = json.dumps(data, indent=2) + "\n"

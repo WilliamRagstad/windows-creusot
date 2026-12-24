@@ -13,6 +13,8 @@ contracts = ["dep:creusot-std"]
 unimported = ["contracts", "dep:windows-creusot"]
 verify = ["unimported"]
 models = ["verify", "windows-creusot/all-models"]
+surface = ["windows/Win32_Networking_WinSock", "windows/Win32_Globalization"]
+complete = ["surface", "models", "windows-creusot/all-contracts", "windows-creusot/all-flags"]
 
 [dependencies]
 windows = { version = "=0.101.0", features = ["Win32_System_WindowsProgramming"] }

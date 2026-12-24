@@ -48,3 +48,6 @@ pub mod models {
     #[ensures(offset + length <= n)]
     pub fn safe_end(n: Int, offset: Int, length: Int) {}
 }
+
+#[cfg(feature = "surface")]
+pub mod surface;

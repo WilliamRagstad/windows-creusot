@@ -1,0 +1,60 @@
+{
+  "windows::Win32::Globalization::LCIDToLocaleName": {
+    "ensures": [
+      "result @ >= 0",
+      "result @ <= 85",
+      "(match name { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ <= (match name { None => 0 , Some (b) => (* b) @ . len () })"
+    ],
+    "requires": [
+      "locale @ == 1024",
+      "options @ == 0",
+      "(match name { None => 0 , Some (b) => (* b) @ . len () }) <= 2147483647"
+    ]
+  },
+  "windows::Win32::Globalization::MultiByteToWideChar": {
+    "ensures": [
+      "result @ >= 0",
+      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ <= (match dst { None => 0 , Some (b) => (* b) @ . len () })",
+      "result @ > 0 ==> result @ <= src @ . len ()"
+    ],
+    "requires": [
+      "page @ == 65001",
+      "flags . 0 @ == 8",
+      "src @ . len () > 0",
+      "src @ . len () <= 2147483647",
+      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) <= 2147483647"
+    ]
+  },
+  "windows::Win32::Networking::WinSock::htonl": {
+    "ensures": [
+      "result @ == (n @ % 256) * 16777216 + ((n @ / 256) % 256) * 65536 + ((n @ / 65536) % 256) * 256 + n @ / 16777216"
+    ],
+    "requires": []
+  },
+  "windows::Win32::Networking::WinSock::htons": {
+    "ensures": [
+      "result @ == (n @ % 256) * 256 + n @ / 256"
+    ],
+    "requires": []
+  },
+  "windows::Win32::Networking::WinSock::ntohl": {
+    "ensures": [
+      "result @ == (n @ % 256) * 16777216 + ((n @ / 256) % 256) * 65536 + ((n @ / 65536) % 256) * 256 + n @ / 16777216"
+    ],
+    "requires": []
+  },
+  "windows::Win32::Networking::WinSock::ntohs": {
+    "ensures": [
+      "result @ == (n @ % 256) * 256 + n @ / 256"
+    ],
+    "requires": []
+  },
+  "windows::Win32::System::WindowsProgramming::MulDiv": {
+    "ensures": [
+      "denominator @ == 0 ==> result @ == - 1",
+      "numerator @ == 0 && denominator @ > 0 ==> result @ == 0",
+      "number @ >= - 1000000 && number @ <= 1000000 && numerator @ >= 1 && numerator @ <= 65535 && denominator @ == numerator @ ==> result @ == number @"
+    ],
+    "requires": []
+  }
+}

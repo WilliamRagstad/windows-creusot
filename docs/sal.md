@@ -57,3 +57,6 @@ The [ReactOS conversion tests](https://github.com/reactos/reactos/blob/2f40c31e5
 are linked as supplementary review material. The extractor does not read
 those tests. Compare candidates with official semantics and the pinned Rust
 signature before proposing any change to a native specification.
+
+See the separate [native WinMD snapshot](winmd.md) and
+[ReactOS evidence index](reactos.md) for complementary checks.

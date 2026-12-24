@@ -5,6 +5,10 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[features]
+# CI-only checks over Rust flag methods. No change to the standalone native API CLI.
+flag-tests = ["windows-creusot/all-flags"]
+
 [[bin]]
 name = "wincheck"
 path = "src/main.rs"

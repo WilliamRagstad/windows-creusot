@@ -42,9 +42,27 @@ for mode in unimported contracts; do
     echo "Strict Creusot lint rejected $mode consumer"
 done
 
-translate models
+translate complete
 for goal in success truth both_ok any_error safe_end; do
-    test -s "$(find "$out/models" -name "$goal.coma" -print -quit)"
+    test -s "$(find "$out/complete" -name "$goal.coma" -print -quit)"
 done
-grep -q 'is_ok ensures' "$(find "$out/models" -name success.coma -print -quit)"
+grep -q 'is_ok ensures' "$(find "$out/complete" -name success.coma -print -quit)"
 echo 'Downstream model projections and all seven status methods translated'
+
+# Exercise every free function through an unwrapped downstream binding. Check
+# postconditions even when Creusot would tolerate a predicate-free declaration.
+for item in 'identity MulDiv 0 3' 'surface/utf8 MultiByteToWideChar 5 3' \
+            'surface/locale LCIDToLocaleName 3 3' 'surface/short htons 0 1' \
+            'surface/short ntohs 0 1' 'surface/long htonl 0 1' 'surface/long ntohl 0 1' \
+            'surface/status is_ok 0 1' 'surface/flags contains 0 1'; do
+    read -r caller api pre post <<< "$item"
+    goal=$(find "$out/complete" -path "*/$caller.coma" -print -quit)
+    test -s "$goal"
+    actual_pre=$(grep -oc "expl:$api requires" "$goal" || true)
+    actual_post=$(grep -oc "expl:$api ensures" "$goal" || true)
+    if [[ "$pre" != "$actual_pre" || "$post" != "$actual_post" ]]; then
+        echo "Unexpected imported clauses for $api: requires=$actual_pre ensures=$actual_post" >&2
+        exit 1
+    fi
+done
+echo 'Imported every precondition and postcondition for the seven native APIs'

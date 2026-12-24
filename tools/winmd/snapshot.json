@@ -1,0 +1,195 @@
+{
+  "apis": [
+    {
+      "dll": "KERNEL32.dll",
+      "entry": "LCIDToLocaleName",
+      "id": "windows::Win32::Globalization::LCIDToLocaleName",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "Locale",
+          "optional": false,
+          "type": "Windows.Win32.LCID"
+        },
+        {
+          "buffer": {
+            "count": "cchName",
+            "units": "elements"
+          },
+          "direction": "Output",
+          "name": "lpName",
+          "optional": true,
+          "type": "Windows.Win32.LPWSTR"
+        },
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "cchName",
+          "optional": false,
+          "type": "System.Int32"
+        },
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "dwFlags",
+          "optional": false,
+          "type": "Windows.Win32.DWORD"
+        }
+      ],
+      "projection": "unsafe fn LCIDToLocaleName(u32, Option<&mut [u16]>, u32) -> i32",
+      "return": "System.Int32"
+    },
+    {
+      "dll": "KERNEL32.dll",
+      "entry": "MultiByteToWideChar",
+      "id": "windows::Win32::Globalization::MultiByteToWideChar",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "CodePage",
+          "optional": false,
+          "type": "Windows.Win32.UINT"
+        },
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "dwFlags",
+          "optional": false,
+          "type": "Windows.Win32.DWORD"
+        },
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "lpMultiByteStr",
+          "optional": false,
+          "type": "Windows.Win32.LPCCH"
+        },
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "cbMultiByte",
+          "optional": false,
+          "type": "System.Int32"
+        },
+        {
+          "buffer": {
+            "count": "cchWideChar",
+            "units": "elements"
+          },
+          "direction": "Output",
+          "name": "lpWideCharStr",
+          "optional": true,
+          "type": "Windows.Win32.LPWSTR"
+        },
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "cchWideChar",
+          "optional": false,
+          "type": "System.Int32"
+        }
+      ],
+      "projection": "unsafe fn MultiByteToWideChar(u32, MULTI_BYTE_TO_WIDE_CHAR_FLAGS, &[u8], Option<&mut [u16]>) -> i32",
+      "return": "System.Int32"
+    },
+    {
+      "dll": "WS2_32.dll",
+      "entry": "htonl",
+      "id": "windows::Win32::Networking::WinSock::htonl",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "hostlong",
+          "optional": false,
+          "type": "Windows.Win32.u_long"
+        }
+      ],
+      "projection": "unsafe fn htonl(u32) -> u32",
+      "return": "Windows.Win32.u_long"
+    },
+    {
+      "dll": "WS2_32.dll",
+      "entry": "htons",
+      "id": "windows::Win32::Networking::WinSock::htons",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "hostshort",
+          "optional": false,
+          "type": "Windows.Win32.u_short"
+        }
+      ],
+      "projection": "unsafe fn htons(u16) -> u16",
+      "return": "Windows.Win32.u_short"
+    },
+    {
+      "dll": "WS2_32.dll",
+      "entry": "ntohl",
+      "id": "windows::Win32::Networking::WinSock::ntohl",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "netlong",
+          "optional": false,
+          "type": "Windows.Win32.u_long"
+        }
+      ],
+      "projection": "unsafe fn ntohl(u32) -> u32",
+      "return": "Windows.Win32.u_long"
+    },
+    {
+      "dll": "WS2_32.dll",
+      "entry": "ntohs",
+      "id": "windows::Win32::Networking::WinSock::ntohs",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "netshort",
+          "optional": false,
+          "type": "Windows.Win32.u_short"
+        }
+      ],
+      "projection": "unsafe fn ntohs(u16) -> u16",
+      "return": "Windows.Win32.u_short"
+    },
+    {
+      "dll": "KERNEL32.dll",
+      "entry": "MulDiv",
+      "id": "windows::Win32::System::WindowsProgramming::MulDiv",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "nNumber",
+          "optional": false,
+          "type": "System.Int32"
+        },
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "nNumerator",
+          "optional": false,
+          "type": "System.Int32"
+        },
+        {
+          "buffer": null,
+          "direction": "Input",
+          "name": "nDenominator",
+          "optional": false,
+          "type": "System.Int32"
+        }
+      ],
+      "projection": "unsafe fn MulDiv(i32, i32, i32) -> i32",
+      "return": "System.Int32"
+    }
+  ],
+  "architecture": "x64",
+  "namespace": "Windows.Win32",
+  "revision": "ac9f713f12ba61f08ad93636c7b5d602988b8320"
+}

@@ -81,5 +81,8 @@ pub mod models {
 }
 
 // Each catalog entry is enabled independently. Ordinary builds omit the entire module.
-#[cfg(all(windows, creusot))]
+#[cfg(any(all(windows, creusot), feature = "codegen"))]
 mod flags;
+
+#[cfg(feature = "codegen")]
+pub use flags::flag_declarations;

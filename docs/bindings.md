@@ -45,3 +45,21 @@ The audit recognizes the current non-generic unsafe free-function forms
 in namespace files. More complex Rust syntax needs an explicit extension
 and tests. Type aliases and behavioral changes can preserve signature text.
 This gate complements the Creusot, Rust compilation and Windows checks.
+
+## Match CI observations to the reviewed clauses
+
+With `--runner`, the audit also performs one input-only case per function
+and compares the compiler's ordered predicates against
+[clauses.json](../metadata/clauses.json). The snapshot is a review aid.
+No generated predicate reads it. Regenerate with `--write --runner` only
+after reviewing source and compiler changes.
+
+The [report check](../scripts/check-report.py) validates a full unsharded,
+seed-42 CI campaign using Python 3.11+. It rejects missing functions, changed
+predicates, missing or inactive clauses, wrong host builds, duplicate JSON
+keys, failures, replays and partial runs. It checks the entire report after
+the runner exits successfully.
+
+```sh
+python3 scripts/check-report.py windows.json --expect-build 20348
+```

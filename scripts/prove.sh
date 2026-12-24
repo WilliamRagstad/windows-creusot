@@ -16,8 +16,10 @@ target=x86_64-pc-windows-gnu
 # specifications as assumptions. It cannot certify the Windows implementation.
 (
     cd tests/consumer
-    cargo "+$toolchain" creusot --no-cache -- --target "$target" --locked --features models
-    test -s "$(find verif -name identity.coma -print -quit)"
+    cargo "+$toolchain" creusot --no-cache -- --target "$target" --locked --features complete
+    for goal in identity success truth both_ok any_error safe_end flags status utf8 locale short long; do
+        test -s "$(find verif -name "$goal.coma" -print -quit)"
+    done
 )
 cargo "+$toolchain" creusot --no-cache -p windows-creusot -- \
     --target "$target" --locked --features all-models,all-contracts

@@ -33,3 +33,20 @@ grep -q '^windows-creusot ' "$out/annotated.tree"
 diff -u "$out/plain.dump" "$out/annotated.dump"
 cat "$out/annotated.dump"
 echo "MulDiv consumer has identical release code and relocations on $target"
+
+# Same application code with all proof domains enabled versus none.
+compile_client surface --features surface
+compile_client complete --features complete
+if grep -E '^(windows-creusot |creusot-std )' "$out/surface.tree"; then
+    echo "Unexpected proof dependency in extended baseline" >&2
+    exit 1
+fi
+grep -q '^windows-creusot ' "$out/complete.tree"
+for f in flags status utf8 locale short long; do
+    grep -q "<consumer_${f}>:" "$out/complete.dump"
+done
+for api in htons ntohs htonl ntohl MultiByteToWideChar LCIDToLocaleName; do
+    grep -Eq "IMAGE_REL_AMD64_.*$api" "$out/complete.dump"
+done
+diff -u "$out/surface.dump" "$out/complete.dump"
+echo "All seven native APIs, a status method and a flag method have identical release code and relocations"
