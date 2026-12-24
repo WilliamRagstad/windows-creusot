@@ -97,6 +97,12 @@ jobs:
           sudo apt-get install -y binutils-mingw-w64-x86-64
           rustup toolchain install stable --profile minimal --target x86_64-pc-windows-gnu
           rustup default stable
+      # The handle audit resolves the entire locked workspace offline, including
+      # the runner's Windows-only deps that cargo package does not fetch.
+      - name: Populate the workspace cache for offline binding checks
+        run: |
+          cargo fetch --locked
+          python3 scripts/check-handles.py
       - name: Verify the isolated crate package on the Windows target
         run: cargo package -p windows-creusot --locked --target x86_64-pc-windows-gnu --features all-contracts,all-models,all-external,flags-foundation
       - name: Compare release code, relocations and dependencies
@@ -114,6 +120,8 @@ jobs:
           rustup toolchain install nightly-2026-10-26 --profile minimal --component rustc-dev,llvm-tools,rustfmt --target x86_64-pc-windows-gnu
           CARGO_PROFILE_DEV_DEBUG=0 cargo +nightly-2026-10-26 build --locked -p cargo-creusot -p creusot-rustc
           echo "$PWD/target/debug" >> "$GITHUB_PATH"
+      - name: Inspect all imported handle sentinels
+        run: python3 scripts/check-handles.py --consumer
       - name: Check external specifications in an independent consumer
         run: bash scripts/check-consumer.sh
       - name: Check 1000 synthetic contracts across 25 namespaces
@@ -122,5 +130,3 @@ jobs:
         run: python3 scripts/check-external.py --consumer
       - name: Inspect all imported Windows flag postconditions
         run: python3 scripts/check-flags-consumer.py
-      - name: Inspect all imported handle sentinels
-        run: python3 scripts/check-handles.py --consumer
