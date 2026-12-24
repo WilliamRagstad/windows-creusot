@@ -1,19 +1,25 @@
 # windows-creusot
 
-Write Win32 contracts once in Creusot and exercise them against Windows.
-The workspace contains two crates.
+Verify code that calls Microsoft's `windows` crate directly. The
+[specification crate](specs) supplies external Creusot contracts. Existing
+binding types, signatures and call sites stay unchanged. No wrappers,
+assertions or resource tracking run in your application.
 
-| Crate | Responsibility |
-| --- | --- |
-| [windows-creusot](specs) | Owns the [external specifications](specs/src/windows/Win32) for Microsoft's Rust `windows` bindings |
-| [windows-creusot-test](runner) | Generates a property test per executable free function and the `wincheck` CLI suite at build time |
+The [coverage ledger](docs/coverage.md) separates **7 native functions**,
+**7 status methods** and **1,074 flag methods**. It also tracks 73 logical
+definitions, eight lemmas and the remaining Windows priorities. This revision
+targets `windows = 0.101.0` and Creusot 0.16.0.
 
-The runner’s only behavioral predicates are the declared `requires` and `ensures`.
-For a generated input x, call Windows only if all preconditions hold. Report
-a counterexample if any postcondition is false for the observed return value.
-This can falsify an overly strong postcondition. It cannot prove the contract,
-detect all missing guarantees or determine whether the preconditions exclude
-legitimate callers.
+| Component | Used by | Purpose |
+| --- | --- | --- |
+| [windows-creusot](specs) | Verification builds | Native `extern_spec!` declarations and T1–T4 models |
+| [windows-creusot-test](runner) | Developers and CI | Generate the `wincheck` CLI and optional Windows flag property tests |
+| [WinMD checker](tools/winmd) | Maintainers | Compare native metadata against reviewed projected signatures in a separate workspace |
+
+Creusot assumes external contracts when proving callers. The runner uses
+the same `requires` and `ensures` to look for counterexamples on Windows.
+A passing campaign cannot prove the OS implements a contract or establish
+whether preconditions exclude legitimate calls.
 
 ## Use from another crate
 
@@ -52,16 +58,28 @@ pub fn identity(x: i32) -> i32 {
 }
 ```
 
-Build normally with `cargo build --release`. For verification pass
-`--features verify` to Cargo through Creusot. The import loads external
-specifications for the exact upstream Rust items. The lint turns an absent
+Build normally with `cargo build --release` on Windows. The `verify` feature
+activates the proof dependencies. For a Linux verification host, install
+Creusot 0.16.0 with Why3find and the provers. If your workspace has no
+`why3find.json`, copy [the example configuration](tests/consumer/why3find.json)
+to its root. Keep the optional dependencies above. The pinned Creusot
+initializer would rewrite the `creusot-std` dependency. Use a Windows target
+and disable source spans to avoid backslashes in identifiers generated from
+Windows standard-library paths.
+
+```sh
+rustup target add --toolchain nightly-2026-10-26 x86_64-pc-windows-gnu
+cargo +nightly-2026-10-26 creusot --span-mode off -- --target x86_64-pc-windows-gnu --features verify
+```
+
+The import loads specifications for the exact upstream Rust items. The lint turns an absent
 contract into a diagnostic. Pin the Git dependency to a tested commit in
 production. The dev dependency lets the Creusot CLI discover its version
 before resolving verification features.
 
 | Spec feature | Scope |
 | --- | --- |
-| `foundation` | Common Windows types |
+| `foundation` | Enable the upstream Foundation types. Select a model or contract group for behavior |
 | `globalization` | Encoding and locale functions |
 | `system-windows-programming` | Integer arithmetic |
 | `networking-winsock` | Host and network byte order conversions |
@@ -69,9 +87,24 @@ before resolving verification features.
 | `value-models` | [T1 and T2 projections, predicates and status methods](docs/value-models.md) |
 | `resource-models` | [T3 and T4 memory permissions and resource histories](docs/resource-models.md) |
 | `all-models` | Both verification-only model families |
+| `flags-foundation`, `flags-globalization`, `flags-graphics`, `flags-networking` | 4, 5, 22 and 2 flag types respectively |
+| `flags-security`, `flags-storage`, `flags-system`, `flags-ui` | 9, 26, 33 and 78 flag types respectively |
+| `all-flags` | All [179 flag types and their six methods](docs/flags-consumer.md) |
 | `codegen` | Token capture for development tools only |
 
-See the [standalone consumer](tests/consumer) and the [roadmap and coverage ledger](docs/coverage.md). In CI the [erasure check](scripts/check-erasure.sh) compares optimized Windows x64 object code and relocations with and without the spec dependency. The [Creusot check](scripts/check-consumer.sh) tests the import, both missing-dependency and missing-import controls, and downstream model use.
+Features are additive. For example, combine `networking-winsock` and
+`flags-networking` for the four byte-order functions and socket flag methods.
+Use `value-models` for expressions such as
+`windows_creusot::models::value::succeeded(hr)`. The models are visible
+under `cfg(creusot)` on Windows targets. `all-contracts` covers the free
+functions. The model and flag groups are separately selectable.
+
+The [standalone consumer](tests/consumer) checks direct calls, including
+[buffer queries and byte-order round trips](tests/consumer/src/surface.rs).
+The [erasure check](scripts/check-erasure.sh) compares optimized Windows x64
+GNU code and relocations with and without the proof dependency. The
+[downstream check](scripts/check-consumer.sh) also removes the import and
+dependency in turn and expects Creusot to reject each case.
 
 ## Write a contract
 
@@ -100,11 +133,12 @@ as the binding. Supported changes take effect on the next Cargo build.
 
 ## Run locally
 
-Use stable Rust. With a populated Cargo cache, all workspace tests run offline.
+Use stable Rust and Python 3.11+. With a populated Cargo cache, the workspace tests run offline.
 
 ```sh
 cargo fetch --locked
-cargo test --locked --offline --workspace
+cargo test --locked --offline --workspace --features flag-tests
+python3 scripts/check-flags.py
 python3 scripts/check-bindings.py --inventory --runner
 python3 -B -m unittest discover -s scripts -p 'test_*.py'
 cargo run --locked --release -p windows-creusot-test -- --list
@@ -116,18 +150,25 @@ compiler tests also inject artificial observations to check the monitor and
 shrinker. A dry run always reports `inputs-only` and zero native calls, even
 on Windows. There is no emulated Windows backend.
 
-### Check the Creusot expansion
+### Check the Creusot expansion and run the proofs
 
 With Creusot 0.16.0 and the Windows GNU target installed for its pinned
 nightly, run the translation step on a Linux host.
 
 ```sh
-cargo +nightly-2026-10-26 creusot --only coma -p windows-creusot -- --target x86_64-pc-windows-gnu --locked --features all-contracts,all-models
+cargo +nightly-2026-10-26 creusot --only coma -p windows-creusot -- --target x86_64-pc-windows-gnu --locked --features all-contracts,all-models,all-flags
 ```
 
 The explicit target activates the Windows declarations. This exercises the
 real Creusot macro and generates verification metadata. It does not run
 Why3 or prove the behavior of the Windows implementation.
+
+With a full Creusot installation including Why3find and the provers,
+run `bash scripts/prove.sh`. The [proof workflow](.github/workflows/proofs.yml)
+checks downstream Rust functions and the eight model lemmas. Separately,
+`python3 scripts/check-flags-consumer.py` inspects every imported flag
+method's postcondition in the generated Coma. See [the verification
+checklist](docs/coverage.md#how-to-verify-a-change) for the other checks.
 
 ## Run on a Windows VM
 
@@ -179,6 +220,14 @@ API on Windows Server 2022 and 2025 x64. The jobs use `--expect-build 20348`
 and `--expect-build 26100` respectively. A host mismatch is an error before
 any API checks. Use the same switch to pin a VM, or omit it to record another
 supported system. Each job uploads its executable and report separately.
+CI [compares each report](scripts/check-report.py) with the full reviewed
+clause list and requires every postcondition to be exercised.
+
+On a Windows development machine,
+`cargo test --locked -p windows-creusot-test --features flag-tests --test flag_bindings`
+also runs [generated flag tests](docs/flags-consumer.md) with shrinking,
+including pre-state and final-state checks for assignment. They run in a
+separate test binary and add no assertions to applications or `wincheck.exe`.
 
 Each report includes the detected Windows version, build, revision, server
 flag, architecture, seed, API path, signature and predicates. `coverage[i]` corresponds to
@@ -217,12 +266,15 @@ compatibility or behavior across all Windows revisions.
    [runtime](runner/src/runtime.rs) evaluates the generated checks in release
    builds as well as tests. Input guards in `ensures` can bias sampling. Only `requires` limits admissible calls.
 
-The [executable subset](runner/codegen/expr.rs) covers boolean operations,
+For free functions the [executable subset](runner/codegen/expr.rs) covers boolean operations,
 implication, comparisons, bounded integer arithmetic, integer views, the flags field, byte slice lengths
 and the exact optional slice capacity match used by the declarations.
-Only lengths of borrowed buffers are observed. Integer projections and
-constants and intermediate computations must fit in `i128`. Division and remainder require a nonnegative dividend and a positive divisor. Quantifiers, ghost state, arbitrary functions,
-prophetic values and general pattern matching are currently unsupported.
+Only lengths of borrowed buffers are observed. Integer projections, constants
+and intermediate computations must fit in `i128`. Division and remainder
+require a nonnegative dividend and a positive literal divisor. The free
+function compiler does not support quantifiers, ghost state, arbitrary
+functions, prophetic values or general pattern matching. The flag compiler
+supports final values specifically for the two assignment methods.
 An unsupported clause stops generation. Testing a new unsafe API requires
 reviewing its path and signature in `reviewed` before allowing native calls.
 Adding a property within the subset requires only a spec edit.
@@ -245,7 +297,9 @@ subset. Running a Creusot proof for a downstream caller is a separate step.
 
 The [binding inventory](docs/bindings.md) tracks paths, features and signatures
 for every native call. The [SAL extractor](docs/sal.md) records review candidates
-from pinned SDK headers. The [synthetic capacity check](docs/scale.md) checks
+from pinned SDK headers. The [WinMD audit](docs/winmd.md) checks native
+parameter metadata. The [ReactOS index](docs/reactos.md) separates direct
+cases from indirect evidence. The [synthetic capacity check](docs/scale.md) checks
 cross-crate transport independently of real Windows coverage.
 
 The first contract draws on the

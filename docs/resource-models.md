@@ -75,6 +75,6 @@ destroy the object.
   Releasing the last local credit retires that entry. This says nothing
   about object destruction or the global [IUnknown reference count](https://learn.microsoft.com/en-us/windows/win32/api/unknwn/nf-unknwn-iunknown-release).
 
-The four lemmas generate Creusot proof obligations. Translation tests check
-that Creusot accepts the models. Proving those obligations and connecting a
-client's history to actual OS events are separate verification tasks.
+The [proof job](../.github/workflows/proofs.yml) checks the four lemmas
+about subranges, stale handles, socket shutdown and local COM credits.
+A client must still connect its history to actual OS events.

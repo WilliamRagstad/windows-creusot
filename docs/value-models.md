@@ -54,9 +54,9 @@ The following distinctions matter when reusing the models.
 
 The module supplies 47 open logic definitions over 35 Windows types and four
 lemma obligations. The lemmas concern rectangle containment, unsigned tick
-bounds, civil clock bounds and physical memory arithmetic. They are emitted
-as proof goals without `trusted` annotations. Checking translation alone leaves
-solver discharge outstanding.
+bounds, civil clock bounds and physical memory arithmetic. The [proof job](../.github/workflows/proofs.yml)
+runs Why3find on these goals without `trusted` annotations. The separate
+translation checks only the contracts loaded by callers.
 
 Seven external method contracts connect the models to Microsoft's
 [windows-result sources](https://github.com/microsoft/windows-rs/tree/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/result/src).
