@@ -45,6 +45,8 @@ jobs:
           persist-credentials: false
       - run: rustup toolchain install stable --profile minimal
       - run: rustup default stable
+      - name: Check standalone Windows specs without the test generator
+        run: cargo check --locked -p windows-creusot --no-default-features
       - run: cargo test --locked --workspace
       - run: cargo build --locked --release -p windows-creusot-test
       - run: .\target\release\wincheck.exe --cases 10000 --seed 42 --out windows.json --expect-build ${{ matrix.build }}

@@ -15,6 +15,36 @@ This can falsify an overly strong postcondition. It cannot prove the contract,
 detect all missing guarantees or determine whether the preconditions exclude
 legitimate callers.
 
+## Write a contract
+
+Edit [specs/src/contracts.rs](specs/src/contracts.rs) directly. It contains a
+single native Creusot `extern_spec!` block. Here is the `MulDiv` declaration
+in isolation.
+
+```rust
+extern_spec! {
+    mod windows {
+        mod Win32 {
+            mod System {
+                mod WindowsProgramming {
+                    #[requires(number@ >= -1000000 && number@ <= 1000000)]
+                    #[requires(numerator@ >= 1 && numerator@ <= 65535)]
+                    #[requires(denominator@ == numerator@)]
+                    #[ensures(result@ == number@)]
+                    unsafe fn MulDiv(number: i32, numerator: i32, denominator: i32) -> i32;
+                }
+            }
+        }
+    }
+}
+```
+
+The equality in `requires` makes the generator draw a single positive value
+for both factors and shrink them together. The `ensures` clause checks the
+Windows result against the original number. Add new declarations inside the
+existing block, under the same module path as the Rust binding. Changes to
+supported clauses take effect on the next Cargo build.
+
 ## Run locally
 
 Use stable Rust. With a populated Cargo cache, all workspace tests run offline.
@@ -30,6 +60,19 @@ On Linux and macOS, the generated tests exercise input selection. Portable
 compiler tests also inject artificial observations to check the monitor and
 shrinker. A dry run always reports `inputs-only` and zero native calls, even
 on Windows. There is no emulated Windows backend.
+
+### Check the Creusot expansion
+
+With Creusot 0.16.0 and the Windows GNU target installed for its pinned
+nightly, run the translation step on a Linux host.
+
+```sh
+cargo +nightly-2026-10-26 creusot --only coma -p windows-creusot -- --target x86_64-pc-windows-gnu --locked
+```
+
+The explicit target activates the Windows declarations. This exercises the
+real Creusot macro and generates verification metadata. It does not run
+Why3 or prove the behavior of the Windows implementation.
 
 ## Run on a Windows VM
 
@@ -85,14 +128,19 @@ compatibility or behavior across all Windows revisions.
 
 ## What gets compiled
 
-1. [The spec crate](specs/src/lib.rs) expands `windows_contracts!(extern_spec)`
-   on Windows. The same macro is available to the test crate as a host build
-   dependency. Cargo tracks edits to it. No build step opens or scans `lib.rs`.
-2. [build.rs](runner/build.rs) captures the declaration tokens. The
-   [compiler](runner/codegen/mod.rs) uses Syn for the module tree and typed
-   signatures, and Creusot's [pearlite-syn](https://docs.rs/pearlite-syn/)
-   for every clause. A normal Cargo build erases `extern_spec!`, so both
-   consumers receive the tokens before that expansion.
+1. For a Windows target, [the spec crate](specs/src/lib.rs) includes
+   `contracts.rs` with Creusot's `extern_spec!` in scope. Creusot attaches
+   the specifications to the external bindings. Ordinary Cargo builds erase
+   the macro. Run `cargo check --locked -p windows-creusot --no-default-features`
+   on Windows to check the standalone crate.
+2. The runner enables the optional `codegen` feature on its build and test
+   dependencies. Inside `windows_creusot::declarations()`, a function-local
+   macro captures the body of the same block as tokens. This works on a
+   non-Windows build host and leaves the Windows expansion intact. Cargo
+   tracks the included file. [build.rs](runner/build.rs) passes the tokens
+   directly to the [compiler](runner/codegen/mod.rs), which uses Syn for
+   modules and signatures and Creusot's [pearlite-syn](https://docs.rs/pearlite-syn/)
+   for each `requires` and `ensures` expression.
 3. [Interval inference](runner/codegen/bounds.rs) intersects scalar and length
    constraints from `requires`. Equality produces a constant strategy, for
    example `page@ == 65001` yields `Just(65001u32)`. The generic

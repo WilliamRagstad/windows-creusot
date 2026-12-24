@@ -5,10 +5,6 @@ use proc_macro2::TokenStream;
 use quote::quote;
 use syn::{Block, Expr, File, ImplItem, Item, Stmt, Token, parse_quote, punctuated::Punctuated};
 
-macro_rules! capture {
-    ($($tokens:tt)*) => { quote! { $($tokens)* } };
-}
-
 fn generated(declarations: TokenStream) -> File {
     let suite = codegen::compile(declarations).unwrap();
     syn::parse_file(&suite.to_string()).expect("generated invalid Rust")
@@ -32,8 +28,8 @@ fn vector_elements(block: &Block) -> Punctuated<Expr, Token![,]> {
 }
 
 #[test]
-fn published_macro_registers_the_contracts() {
-    let file = generated(windows_creusot::windows_contracts!(capture));
+fn native_extern_spec_registers_each_contract_once() {
+    let file = generated(windows_creusot::declarations());
     let suite = file
         .items
         .iter()

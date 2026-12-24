@@ -19,14 +19,14 @@ windows.workspace = true
 windows-version = "=0.101.0"
 
 [build-dependencies]
-windows-creusot.workspace = true
+windows-creusot = { workspace = true, features = ["codegen"] }
 pearlite-syn.workspace = true
 syn.workspace = true
 proc-macro2.workspace = true
 quote.workspace = true
 
 [dev-dependencies]
-windows-creusot.workspace = true
+windows-creusot = { workspace = true, features = ["codegen"] }
 pearlite-syn.workspace = true
 syn.workspace = true
 proc-macro2.workspace = true
