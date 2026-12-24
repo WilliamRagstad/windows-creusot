@@ -1,24 +1,67 @@
-//! External specifications for the Windows bindings.
-//! The optional codegen feature also exposes their tokens to the test compiler.
+//! External specifications for Microsoft's windows crate.
+//! Enable only the domains used by the downstream Creusot build.
 
 #[cfg(windows)]
+#[allow(unused_imports)]
 use creusot_std::prelude::*;
-#[cfg(windows)]
+#[cfg(all(windows, feature = "globalization"))]
 #[allow(unused_imports)]
 use windows::Win32::Globalization::MULTI_BYTE_TO_WIDE_CHAR_FLAGS;
 
-// Resolve extern_spec! to Creusot on the Windows target.
-#[cfg(windows)]
-include!("contracts.rs");
+// Fold a dotted Rust path from the leaf outwards, preserving the original
+// declaration tokens for both Creusot and the independent test compiler.
+#[cfg(any(windows, feature = "codegen"))]
+#[allow(unused_macros)]
+macro_rules! win32_spec {
+    (mod $($path:ident).+ { $($items:tt)* }) => {
+        win32_spec!{ @wrap [$($path).+] { $($items)* } [] }
+    };
+    (@wrap [$leaf:ident] { $($items:tt)* } [$($parents:ident)*]) => {
+        win32_spec!{ @emit [$($parents)*] { mod $leaf { $($items)* } } }
+    };
+    (@wrap [$first:ident $(.$tail:ident)+] { $($items:tt)* } [$($parents:ident)*]) => {
+        win32_spec!{ @wrap [$($tail).+] { $($items)* } [$first $($parents)*] }
+    };
+    (@emit [$head:ident $($tail:ident)*] { $($items:tt)* }) => {
+        win32_spec!{ @emit [$($tail)*] { mod $head { $($items)* } } }
+    };
+    (@emit [] { $($items:tt)* }) => { extern_spec! { $($items)* } };
+}
 
-/// Return the body of the native extern_spec! block for host-side code generation.
-///
-/// The local macro is scoped to this function. Enabling codegen on a Windows
-/// host leaves Creusot's expansion above intact.
 #[cfg(feature = "codegen")]
-pub fn declarations() -> proc_macro2::TokenStream {
-    macro_rules! extern_spec {
+#[allow(unused_macros)]
+mod capture {
+    macro_rules! tokens {
         ($($body:tt)*) => { quote::quote! { $($body)* } };
     }
-    include!("contracts.rs")
+    #[allow(unused_imports)]
+    pub(super) use tokens;
+}
+
+macro_rules! catalog {
+    ($($feature:literal => $source:literal),* $(,)?) => {
+        $(
+            #[cfg(all(windows, feature = $feature))]
+            include!($source);
+        )*
+
+        /// Return the enabled contracts without loading any native library.
+        #[cfg(feature = "codegen")]
+        pub fn declarations() -> proc_macro2::TokenStream {
+            #[allow(unused_imports)]
+            use capture::tokens as extern_spec;
+            #[allow(unused_mut)]
+            let mut out = proc_macro2::TokenStream::new();
+            $(
+                #[cfg(feature = $feature)]
+                out.extend(include!($source));
+            )*
+            out
+        }
+    };
+}
+
+catalog! {
+    "globalization" => "windows/Win32/Globalization/conversion.rs",
+    "system-windows-programming" => "windows/Win32/System/WindowsProgramming/arithmetic.rs",
 }

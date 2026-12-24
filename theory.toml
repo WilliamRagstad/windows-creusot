@@ -2,4 +2,4 @@ version = 1
 
 [index]
 languages = ["creusot"]
-files = ["specs/src/contracts.rs"]
+include = ["specs/src/windows/**/*.rs", "specs/src/models/**/*.rs"]

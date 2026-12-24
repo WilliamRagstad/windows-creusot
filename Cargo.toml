@@ -8,7 +8,7 @@ edition = "2024"
 publish = false
 
 [workspace.dependencies]
-windows = { version = "=0.101.0", features = ["Win32_Globalization", "Win32_Foundation", "Win32_System_WindowsProgramming"] }
+windows = { version = "=0.101.0", default-features = false }
 windows-creusot = { path = "specs" }
 pearlite-syn = "=0.16.0"
 syn = { version = "2", features = ["full", "extra-traits"] }

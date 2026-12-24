@@ -5,7 +5,7 @@ The workspace contains two crates.
 
 | Crate | Responsibility |
 | --- | --- |
-| [windows-creusot](specs) | Owns the [external specifications](specs/src/contracts.rs) for Microsoft's Rust `windows` bindings |
+| [windows-creusot](specs) | Owns the [external specifications](specs/src/windows/Win32) for Microsoft's Rust `windows` bindings |
 | [windows-creusot-test](runner) | Generates a property test per declaration and the `wincheck` CLI suite at build time |
 
 The only behavioral predicates are the declared `requires` and `ensures`.
@@ -15,28 +15,72 @@ This can falsify an overly strong postcondition. It cannot prove the contract,
 detect all missing guarantees or determine whether the preconditions exclude
 legitimate callers.
 
-## Write a contract
+## Use from another crate
 
-Edit [specs/src/contracts.rs](specs/src/contracts.rs) directly. It contains a
-single native Creusot `extern_spec!` block. Here is the `MulDiv` declaration
-in isolation.
+Keep calling Microsoft’s bindings directly. Enable the matching domain in
+your verification build. The spec crate has no default domains. The runner
+is a separate development tool and never belongs in the application.
+
+```toml
+[features]
+verify = ["dep:windows-creusot", "dep:creusot-std"]
+
+[dependencies]
+windows = { version = "=0.101.0", features = ["Win32_System_WindowsProgramming"] }
+windows-creusot = { git = "https://github.com/WilliamRagstad/windows-creusot", optional = true, features = ["system-windows-programming"] }
+creusot-std = { version = "=0.16.0", optional = true }
+
+[dev-dependencies]
+creusot-std = "=0.16.0"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(creusot)"] }
+```
 
 ```rust
-extern_spec! {
-    mod windows {
-        mod Win32 {
-            mod System {
-                mod WindowsProgramming {
-                    #[requires(number@ >= -1000000 && number@ <= 1000000)]
-                    #[requires(numerator@ >= 1 && numerator@ <= 65535)]
-                    #[requires(denominator@ == numerator@)]
-                    #[ensures(result@ == number@)]
-                    unsafe fn MulDiv(number: i32, numerator: i32, denominator: i32) -> i32;
-                }
-            }
-        }
-    }
+#![cfg_attr(creusot, deny(creusot::contractless_external_function))]
+#[cfg(creusot)]
+use creusot_std::prelude::*;
+#[cfg(creusot)]
+use windows_creusot as _;
+use windows::Win32::System::WindowsProgramming::MulDiv;
+
+#[cfg_attr(creusot, requires(x@ >= -1000000 && x@ <= 1000000))]
+#[cfg_attr(creusot, ensures(result@ == x@))]
+pub fn identity(x: i32) -> i32 {
+    unsafe { MulDiv(x, 2, 2) }
 }
+```
+
+Build normally with `cargo build --release`. For verification pass
+`--features verify` to Cargo through Creusot. The import loads external
+specifications for the exact upstream Rust items. The lint turns an absent
+contract into a diagnostic. Pin the Git dependency to a tested commit in
+production. The dev dependency lets the Creusot CLI discover its version
+before resolving verification features.
+
+| Spec feature | Scope |
+| --- | --- |
+| `foundation` | Common Windows types |
+| `globalization` | Encoding and locale functions |
+| `system-windows-programming` | Integer arithmetic |
+| `all-contracts` | All available function domains |
+| `codegen` | Token capture for development tools only |
+
+## Write a contract
+
+Use one namespace per file under [Win32](specs/src/windows/Win32) and list
+it once in [the catalog](specs/src/lib.rs). The local `win32_spec!` helper
+expands the dotted path to native nested modules inside `extern_spec!`.
+
+```rust
+win32_spec! { mod windows.Win32.System.WindowsProgramming {
+    #[requires(number@ >= -1000000 && number@ <= 1000000)]
+    #[requires(numerator@ >= 1 && numerator@ <= 65535)]
+    #[requires(denominator@ == numerator@)]
+    #[ensures(result@ == number@)]
+    unsafe fn MulDiv(number: i32, numerator: i32, denominator: i32) -> i32;
+}}
 ```
 
 The equality in `requires` makes the generator draw a single positive value
@@ -67,7 +111,7 @@ With Creusot 0.16.0 and the Windows GNU target installed for its pinned
 nightly, run the translation step on a Linux host.
 
 ```sh
-cargo +nightly-2026-10-26 creusot --only coma -p windows-creusot -- --target x86_64-pc-windows-gnu --locked
+cargo +nightly-2026-10-26 creusot --only coma -p windows-creusot -- --target x86_64-pc-windows-gnu --locked --features all-contracts
 ```
 
 The explicit target activates the Windows declarations. This exercises the
@@ -129,13 +173,13 @@ compatibility or behavior across all Windows revisions.
 ## What gets compiled
 
 1. For a Windows target, [the spec crate](specs/src/lib.rs) includes
-   `contracts.rs` with Creusot's `extern_spec!` in scope. Creusot attaches
+   the selected namespace files with Creusot's `extern_spec!` in scope. Creusot attaches
    the specifications to the external bindings. Ordinary Cargo builds erase
    the macro. Run `cargo check --locked -p windows-creusot --no-default-features`
    on Windows to check the standalone crate.
 2. The runner enables the optional `codegen` feature on its build and test
-   dependencies. Inside `windows_creusot::declarations()`, a function-local
-   macro captures the body of the same block as tokens. This works on a
+   dependencies. Inside `windows_creusot::declarations()`, a locally scoped
+   macro captures the same enabled blocks as tokens. This works on a
    non-Windows build host and leaves the Windows expansion intact. Cargo
    tracks the included file. [build.rs](runner/build.rs) passes the tokens
    directly to the [compiler](runner/codegen/mod.rs), which uses Syn for
