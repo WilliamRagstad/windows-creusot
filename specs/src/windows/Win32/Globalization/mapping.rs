@@ -1,8 +1,8 @@
 win32_spec! {
     mod windows.Win32.Globalization {
         // Only lower and upper case mapping. The caller supplies writable capacity.
-        #[requires(flags@ == 256 || flags@ == 512)]
-        #[requires(0 < src@.len() && src@.len() <= 2147483647)]
+        #[requires(flags == LCMAP_LOWERCASE || flags == LCMAP_UPPERCASE)]
+        #[requires(0 < src@.len() && src@.len() <= i32::MAX@)]
         #[requires(capacity@ >= 0)]
         #[requires(match dst { None => capacity@ == 0, Some(p) => !p.0.is_null_logic() })]
         #[ensures(result@ >= 0)]
@@ -11,8 +11,8 @@ win32_spec! {
             locale: u32, flags: u32, src: &[u8], dst: Option<PSTR>, capacity: i32
         ) -> i32;
 
-        #[requires(flags@ == 256 || flags@ == 512)]
-        #[requires(0 < src@.len() && src@.len() <= 2147483647)]
+        #[requires(flags == LCMAP_LOWERCASE || flags == LCMAP_UPPERCASE)]
+        #[requires(0 < src@.len() && src@.len() <= i32::MAX@)]
         #[requires(capacity@ >= 0)]
         #[requires(match dst { None => capacity@ == 0, Some(p) => !p.0.is_null_logic() })]
         #[ensures(result@ >= 0)]
@@ -21,9 +21,9 @@ win32_spec! {
             locale: u32, flags: u32, src: &[u16], dst: Option<PWSTR>, capacity: i32
         ) -> i32;
 
-        #[requires(flags@ == 256 || flags@ == 512)]
-        #[requires(0 < src@.len() && src@.len() <= 2147483647)]
-        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= 2147483647 })]
+        #[requires(flags == LCMAP_LOWERCASE || flags == LCMAP_UPPERCASE)]
+        #[requires(0 < src@.len() && src@.len() <= i32::MAX@)]
+        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= i32::MAX@ })]
         #[requires(version == None && reserved == None && sort.0@ == 0)]
         #[ensures(result@ >= 0)]
         #[ensures(match dst {

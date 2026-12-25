@@ -1,7 +1,7 @@
 win32_spec! {
     mod windows.Win32.Globalization {
         #[requires(format == None)]
-        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= 2147483647 })]
+        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= i32::MAX@ })]
         #[ensures(result@ >= 0)]
         #[ensures(match dst {
             None => true,
@@ -15,7 +15,7 @@ win32_spec! {
         ) -> i32;
 
         #[requires(format == None)]
-        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= 2147483647 })]
+        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= i32::MAX@ })]
         #[ensures(result@ >= 0)]
         #[ensures(match dst {
             None => true,
@@ -29,7 +29,7 @@ win32_spec! {
         ) -> i32;
 
         #[requires(format == None)]
-        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= 2147483647 })]
+        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= i32::MAX@ })]
         #[ensures(result@ >= 0)]
         #[ensures(match dst {
             None => true,
@@ -43,7 +43,7 @@ win32_spec! {
         ) -> i32;
 
         #[requires(format == None)]
-        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= 2147483647 })]
+        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= i32::MAX@ })]
         #[ensures(result@ >= 0)]
         #[ensures(match dst {
             None => true,
@@ -57,7 +57,7 @@ win32_spec! {
         ) -> i32;
 
         #[requires(format == None)]
-        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= 2147483647 })]
+        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= i32::MAX@ })]
         #[ensures(result@ >= 0)]
         #[ensures(match dst {
             None => true,
@@ -71,7 +71,7 @@ win32_spec! {
         ) -> i32;
 
         #[requires(format == None)]
-        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= 2147483647 })]
+        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= i32::MAX@ })]
         #[ensures(result@ >= 0)]
         #[ensures(match dst {
             None => true,

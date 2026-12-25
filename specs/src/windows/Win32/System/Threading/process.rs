@@ -15,12 +15,14 @@ win32_spec! {
         unsafe fn GetCurrentThreadId() -> u32;
 
         /// Normal, idle, high, realtime, below normal, above normal or failure.
-        #[ensures(result@ == 0 || result@ == 32 || result@ == 64 || result@ == 128
-            || result@ == 256 || result@ == 16384 || result@ == 32768)]
+        #[ensures(result@ == 0 || result@ == NORMAL_PRIORITY_CLASS.0@ || result@ == IDLE_PRIORITY_CLASS.0@
+            || result@ == HIGH_PRIORITY_CLASS.0@ || result@ == REALTIME_PRIORITY_CLASS.0@
+            || result@ == BELOW_NORMAL_PRIORITY_CLASS.0@ || result@ == ABOVE_NORMAL_PRIORITY_CLASS.0@)]
         unsafe fn GetPriorityClass(process: HANDLE) -> u32;
 
         /// Include intermediate realtime priorities and THREAD_PRIORITY_ERROR_RETURN.
-        #[ensures((-15 <= result@ && result@ <= 15) || result@ == 2147483647)]
+        #[ensures((THREAD_PRIORITY_IDLE.0@ <= result@ && result@ <= THREAD_PRIORITY_TIME_CRITICAL.0@)
+            || result@ == THREAD_PRIORITY_ERROR_RETURN@)]
         unsafe fn GetThreadPriority(thread: HANDLE) -> i32;
 
         /// The System Idle Process cannot be opened through OpenProcess.

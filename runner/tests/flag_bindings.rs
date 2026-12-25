@@ -6,7 +6,8 @@
         feature = "flag-tests-rendering",
         feature = "flag-tests-services",
         feature = "flag-tests-objects",
-        feature = "flag-tests-desktop"
+        feature = "flag-tests-desktop",
+        feature = "flag-tests-runtime"
     )
 ))]
 

@@ -19,7 +19,7 @@ native property campaign.
 
 ## Using the postconditions
 
-- **Conversion.** [WideCharToMultiByte][wide] uses code page 65001 and
+- **Conversion.** [WideCharToMultiByte][wide] uses `CP_UTF8` and
   `WC_ERR_INVALID_CHARS`. For a successful conversion of `n` UTF-16
   code units the byte count lies between `n` and `3n`. A surrogate
   pair consumes two units and produces four bytes. Explicitly counted ASCII
@@ -30,7 +30,8 @@ native property campaign.
   flags zero or `IDN_USE_STD3_ASCII_RULES`. [FoldString][fold] can return a
   maximum length during a query.
 - **Comparison.** [CompareStringEx][cmp] returns zero on failure and
-  1, 2 or 3 for less, equal or greater. Linguistic equality allows
+  `CSTR_LESS_THAN`, `CSTR_EQUAL` or `CSTR_GREATER_THAN` on success.
+  Linguistic equality allows
   different sequences. Successful [case-sensitive ordinal equality][ord]
   implies identical UTF-16 units. [FindStringOrdinal][find] gives a
   same-length match, so its ending offset is bounded. A successful

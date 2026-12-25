@@ -2,10 +2,10 @@ win32_spec! {
     mod windows.Win32.Globalization {
         // Strict CP_UTF8. The caller must pass a null fallback through Param<PCSTR>.
         // Counts include embedded NULs. A valid surrogate pair uses four output bytes.
-        #[requires(page@ == 65001 && flags@ == 128)]
+        #[requires(page == CP_UTF8 && flags == WC_ERR_INVALID_CHARS)]
         #[requires(used == None)]
-        #[requires(0 < src@.len() && src@.len() <= 2147483647)]
-        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= 2147483647 })]
+        #[requires(0 < src@.len() && src@.len() <= i32::MAX@)]
+        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= i32::MAX@ })]
         #[ensures(result@ >= 0)]
         #[ensures(match dst {
             None => true,
@@ -25,9 +25,10 @@ win32_spec! {
 
         // Sizing returns an estimate and failures can be negative.
         // A successful normalization of ASCII leaves every code unit unchanged.
-        #[requires(form.0@ == 1 || form.0@ == 2 || form.0@ == 5 || form.0@ == 6)]
-        #[requires(0 < src@.len() && src@.len() <= 2147483647)]
-        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= 2147483647 })]
+        #[requires(form.0 == NormalizationC.0 || form.0 == NormalizationD.0
+            || form.0 == NormalizationKC.0 || form.0 == NormalizationKD.0)]
+        #[requires(0 < src@.len() && src@.len() <= i32::MAX@)]
+        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= i32::MAX@ })]
         #[ensures(match dst {
             None => true,
             Some(b) => (^b)@.len() == (*b)@.len() && ((*b)@.len() == 0 || result@ <= (*b)@.len()),
@@ -41,8 +42,8 @@ win32_spec! {
         })]
         unsafe fn NormalizeString(form: NORM_FORM, src: &[u16], dst: Option<&mut [u16]>) -> i32;
 
-        #[requires(0 < src@.len() && src@.len() <= 2147483647)]
-        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= 2147483647 })]
+        #[requires(0 < src@.len() && src@.len() <= i32::MAX@)]
+        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= i32::MAX@ })]
         #[ensures(result@ >= 0)]
         #[ensures(match dst {
             None => true,
@@ -50,8 +51,8 @@ win32_spec! {
         })]
         unsafe fn FoldStringA(flags: FOLD_STRING_MAP_FLAGS, src: &[u8], dst: Option<&mut [u8]>) -> i32;
 
-        #[requires(0 < src@.len() && src@.len() <= 2147483647)]
-        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= 2147483647 })]
+        #[requires(0 < src@.len() && src@.len() <= i32::MAX@)]
+        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= i32::MAX@ })]
         #[ensures(result@ >= 0)]
         #[ensures(match dst {
             None => true,
@@ -59,9 +60,9 @@ win32_spec! {
         })]
         unsafe fn FoldStringW(flags: FOLD_STRING_MAP_FLAGS, src: &[u16], dst: Option<&mut [u16]>) -> i32;
 
-        #[requires(flags@ == 0 || flags@ == 2)]
-        #[requires(0 < src@.len() && src@.len() <= 2147483647)]
-        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= 2147483647 })]
+        #[requires(flags@ == 0 || flags == IDN_USE_STD3_ASCII_RULES)]
+        #[requires(0 < src@.len() && src@.len() <= i32::MAX@)]
+        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= i32::MAX@ })]
         #[ensures(result@ >= 0)]
         #[ensures(match dst {
             None => true,
@@ -74,9 +75,9 @@ win32_spec! {
         })]
         unsafe fn IdnToAscii(flags: u32, src: &[u16], dst: Option<&mut [u16]>) -> i32;
 
-        #[requires(flags@ == 0 || flags@ == 2)]
-        #[requires(0 < src@.len() && src@.len() <= 2147483647)]
-        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= 2147483647 })]
+        #[requires(flags@ == 0 || flags == IDN_USE_STD3_ASCII_RULES)]
+        #[requires(0 < src@.len() && src@.len() <= i32::MAX@)]
+        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= i32::MAX@ })]
         #[ensures(result@ >= 0)]
         #[ensures(match dst {
             None => true,
@@ -84,9 +85,9 @@ win32_spec! {
         })]
         unsafe fn IdnToNameprepUnicode(flags: u32, src: &[u16], dst: Option<&mut [u16]>) -> i32;
 
-        #[requires(flags@ == 0 || flags@ == 2)]
-        #[requires(0 < src@.len() && src@.len() <= 2147483647)]
-        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= 2147483647 })]
+        #[requires(flags@ == 0 || flags == IDN_USE_STD3_ASCII_RULES)]
+        #[requires(0 < src@.len() && src@.len() <= i32::MAX@)]
+        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= i32::MAX@ })]
         #[requires(forall<i: Int> 0 <= i && i < src@.len() ==> src@[i]@ < 128)]
         #[ensures(result@ >= 0)]
         #[ensures(match dst {

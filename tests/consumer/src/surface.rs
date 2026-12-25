@@ -3,7 +3,9 @@
 use creusot_std::prelude::*;
 use windows::Win32::{
     Foundation::DUPLICATE_HANDLE_OPTIONS,
-    Globalization::{LCIDToLocaleName, MULTI_BYTE_TO_WIDE_CHAR_FLAGS, MultiByteToWideChar},
+    Globalization::{
+        CP_UTF8, LCIDToLocaleName, LOCALE_USER_DEFAULT, MB_ERR_INVALID_CHARS, MultiByteToWideChar,
+    },
     Networking::WinSock::{htonl, htons, ntohl, ntohs},
 };
 use windows::core::HRESULT;
@@ -21,7 +23,7 @@ pub fn status(hr: HRESULT) -> bool {
 }
 
 #[cfg_attr(not(creusot), unsafe(export_name = "consumer_utf8"))]
-#[cfg_attr(creusot, requires(src@.len() > 0 && src@.len() <= 2147483647))]
+#[cfg_attr(creusot, requires(src@.len() > 0 && src@.len() <= i32::MAX@))]
 #[cfg_attr(creusot, ensures(0 <= result@ && result@ <= src@.len()))]
 pub fn utf8(src: &[u8]) -> i32 {
     // SAFETY: explicit counted slice and a null, zero-capacity query buffer.
@@ -29,14 +31,14 @@ pub fn utf8(src: &[u8]) -> i32 {
     if src.is_empty() || src.len() > i32::MAX as usize {
         return 0;
     }
-    unsafe { MultiByteToWideChar(65001, MULTI_BYTE_TO_WIDE_CHAR_FLAGS(8), src, None) }
+    unsafe { MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, src, None) }
 }
 
 #[cfg_attr(not(creusot), unsafe(export_name = "consumer_locale"))]
-#[cfg_attr(creusot, ensures(0 <= result@ && result@ <= 85))]
+#[cfg_attr(creusot, ensures(0 <= result@ && result@ <= windows::Win32::System::SystemServices::LOCALE_NAME_MAX_LENGTH@))]
 pub fn locale() -> i32 {
     // SAFETY: null, zero-capacity query for the default user locale.
-    unsafe { LCIDToLocaleName(1024, None, 0) }
+    unsafe { LCIDToLocaleName(LOCALE_USER_DEFAULT, None, 0) }
 }
 
 #[cfg_attr(not(creusot), unsafe(export_name = "consumer_short"))]
@@ -82,10 +84,10 @@ pub fn long(n: u32) -> u32 {
 // These are ordinary client calculations. Their postconditions rely on imported
 // facts about the original Windows calls, with no verifier-only runtime branches.
 #[cfg_attr(not(creusot), unsafe(export_name = "consumer_sid_bytes"))]
-#[cfg_attr(creusot, requires(count@ <= 15))]
-#[cfg_attr(creusot, ensures(result@ <= 68 && result@ % 4 == 0))]
+#[cfg_attr(creusot, requires(count@ <= windows::Win32::System::SystemServices::SID_MAX_SUB_AUTHORITIES@))]
+#[cfg_attr(creusot, ensures(result@ <= windows::Win32::Security::SECURITY_MAX_SID_SIZE@ && result@ % 4 == 0))]
 pub fn sid_bytes(count: u8) -> u32 {
-    if count > 15 {
+    if u32::from(count) > windows::Win32::System::SystemServices::SID_MAX_SUB_AUTHORITIES {
         return 0;
     }
     unsafe { windows::Win32::Security::GetSidLengthRequired(count) }
@@ -103,7 +105,7 @@ pub fn ascii_round_trip(c: i32) -> i32 {
 }
 
 #[cfg_attr(not(creusot), unsafe(export_name = "consumer_processor"))]
-#[cfg_attr(creusot, ensures(result@ <= 63))]
+#[cfg_attr(creusot, ensures(result@ < windows::Win32::System::SystemServices::MAXIMUM_PROCESSORS@))]
 pub fn processor() -> u32 {
     unsafe { windows::Win32::System::Threading::GetCurrentProcessorNumber() }
 }
@@ -121,10 +123,12 @@ pub fn hour() -> u16 {
 }
 
 #[cfg_attr(not(creusot), unsafe(export_name = "consumer_status_code"))]
-#[cfg_attr(creusot, ensures(result@ == 5))]
+#[cfg_attr(creusot, ensures(result@ == windows::Win32::Foundation::ERROR_ACCESS_DENIED.0@))]
 pub fn status_code() -> u32 {
     unsafe {
-        windows::Win32::Foundation::RtlNtStatusToDosError(windows::core::NTSTATUS(-1073741790))
+        windows::Win32::Foundation::RtlNtStatusToDosError(
+            windows::Win32::Foundation::STATUS_ACCESS_DENIED,
+        )
     }
 }
 

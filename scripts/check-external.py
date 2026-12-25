@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit every Win32 function contract and optionally check all calls in a fresh Creusot client."""
+"""Audit every Windows function contract and optionally check all calls in a fresh Creusot client."""
 import argparse
 from collections import Counter
 import json
@@ -43,7 +43,8 @@ def validate_catalog(apis, files, features):
     for api in apis:
         name, feature = api["id"], api["feature"]
         namespace = name.split("::")[:-1]
-        require(namespace[:2] == ["windows", "Win32"], f"{name}: expected Win32 binding")
+        require(namespace[0] == "windows" and namespace[1] in {"Win32", "Wdk"},
+                f"{name}: expected Win32 or Wdk free function")
         require(Path(api["contract"]).parent == Path("specs/src", *namespace),
                 f"{name}: namespace mismatch in {api['contract']}")
         require(feature in features and feature in selected,
@@ -60,7 +61,8 @@ def generate():
     audit = runpy.run_path(str(ROOT / "scripts/check-bindings.py"))
     package, features = audit["packages"]()
     files = {path.relative_to(ROOT).as_posix()
-             for path in (ROOT / "specs/src/windows").rglob("*.rs")}
+             for family in ("Win32", "Wdk")
+             for path in (ROOT / "specs/src/windows" / family).rglob("*.rs")}
     validate_catalog(data["apis"], files, features)
     snapshot = {
         "package": package["name"],
@@ -150,9 +152,9 @@ def main():
     snapshot, data = generate()
     rendered = json.dumps(snapshot, indent=2) + "\n"
     if not args.write and SNAPSHOT.read_text() != rendered:
-        raise SystemExit("Win32 contract inventory drift: review and regenerate with --write")
+        raise SystemExit("Windows free-function inventory drift: review and regenerate with --write")
     entries = snapshot["apis"]
-    print(f"Win32 functions: {len(entries)}; clauses: "
+    print(f"Windows free functions: {len(entries)}; clauses: "
           f"{sum(len(a['requires']) for a in entries)} requires, "
           f"{sum(len(a['ensures']) for a in entries)} ensures")
     if args.consumer:

@@ -80,28 +80,36 @@ win32_spec! {
         unsafe fn VarUI8FromUI4(x: u32) -> WinResult<u64>;
 
         // Automation encodes truth as -1, unlike Win32 BOOL.
-        #[ensures(match result { Ok(b) => (x@ == 0 && b.0@ == 0) || (x@ != 0 && b.0@ == -1), Err(_) => true })]
+        #[ensures(match result { Ok(b) => (x@ == 0 && b.0@ == windows::Win32::Foundation::VARIANT_FALSE.0@)
+            || (x@ != 0 && b.0@ == windows::Win32::Foundation::VARIANT_TRUE.0@), Err(_) => true })]
         unsafe fn VarBoolFromI1(x: i8) -> WinResult<VARIANT_BOOL>;
 
-        #[ensures(match result { Ok(b) => (x@ == 0 && b.0@ == 0) || (x@ != 0 && b.0@ == -1), Err(_) => true })]
+        #[ensures(match result { Ok(b) => (x@ == 0 && b.0@ == windows::Win32::Foundation::VARIANT_FALSE.0@)
+            || (x@ != 0 && b.0@ == windows::Win32::Foundation::VARIANT_TRUE.0@), Err(_) => true })]
         unsafe fn VarBoolFromI2(x: i16) -> WinResult<VARIANT_BOOL>;
 
-        #[ensures(match result { Ok(b) => (x@ == 0 && b.0@ == 0) || (x@ != 0 && b.0@ == -1), Err(_) => true })]
+        #[ensures(match result { Ok(b) => (x@ == 0 && b.0@ == windows::Win32::Foundation::VARIANT_FALSE.0@)
+            || (x@ != 0 && b.0@ == windows::Win32::Foundation::VARIANT_TRUE.0@), Err(_) => true })]
         unsafe fn VarBoolFromI4(x: i32) -> WinResult<VARIANT_BOOL>;
 
-        #[ensures(match result { Ok(b) => (x@ == 0 && b.0@ == 0) || (x@ != 0 && b.0@ == -1), Err(_) => true })]
+        #[ensures(match result { Ok(b) => (x@ == 0 && b.0@ == windows::Win32::Foundation::VARIANT_FALSE.0@)
+            || (x@ != 0 && b.0@ == windows::Win32::Foundation::VARIANT_TRUE.0@), Err(_) => true })]
         unsafe fn VarBoolFromI8(x: i64) -> WinResult<VARIANT_BOOL>;
 
-        #[ensures(match result { Ok(b) => (x@ == 0 && b.0@ == 0) || (x@ != 0 && b.0@ == -1), Err(_) => true })]
+        #[ensures(match result { Ok(b) => (x@ == 0 && b.0@ == windows::Win32::Foundation::VARIANT_FALSE.0@)
+            || (x@ != 0 && b.0@ == windows::Win32::Foundation::VARIANT_TRUE.0@), Err(_) => true })]
         unsafe fn VarBoolFromUI1(x: u8) -> WinResult<VARIANT_BOOL>;
 
-        #[ensures(match result { Ok(b) => (x@ == 0 && b.0@ == 0) || (x@ != 0 && b.0@ == -1), Err(_) => true })]
+        #[ensures(match result { Ok(b) => (x@ == 0 && b.0@ == windows::Win32::Foundation::VARIANT_FALSE.0@)
+            || (x@ != 0 && b.0@ == windows::Win32::Foundation::VARIANT_TRUE.0@), Err(_) => true })]
         unsafe fn VarBoolFromUI2(x: u16) -> WinResult<VARIANT_BOOL>;
 
-        #[ensures(match result { Ok(b) => (x@ == 0 && b.0@ == 0) || (x@ != 0 && b.0@ == -1), Err(_) => true })]
+        #[ensures(match result { Ok(b) => (x@ == 0 && b.0@ == windows::Win32::Foundation::VARIANT_FALSE.0@)
+            || (x@ != 0 && b.0@ == windows::Win32::Foundation::VARIANT_TRUE.0@), Err(_) => true })]
         unsafe fn VarBoolFromUI4(x: u32) -> WinResult<VARIANT_BOOL>;
 
-        #[ensures(match result { Ok(b) => (x@ == 0 && b.0@ == 0) || (x@ != 0 && b.0@ == -1), Err(_) => true })]
+        #[ensures(match result { Ok(b) => (x@ == 0 && b.0@ == windows::Win32::Foundation::VARIANT_FALSE.0@)
+            || (x@ != 0 && b.0@ == windows::Win32::Foundation::VARIANT_TRUE.0@), Err(_) => true })]
         unsafe fn VarBoolFromUI8(x: u64) -> WinResult<VARIANT_BOOL>;
     }
 }

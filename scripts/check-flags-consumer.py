@@ -56,7 +56,7 @@ windows-creusot = {{ path = {json.dumps(str(ROOT / "specs"))}, default-features 
     ]
     for i, record in enumerate(types):
         path = record["path"]
-        if not re.fullmatch(r"windows::Win32(?:::[A-Za-z_][A-Za-z0-9_]*)+", path):
+        if not re.fullmatch(r"windows(?:::[A-Za-z_][A-Za-z0-9_]*){2,}", path):
             raise ValueError(f"invalid binding path {path!r}")
         source.append(f"pub mod flag{i} {{ use {path} as F;")
         source.extend(f"pub fn check_{name}{body}" for name, (body, _) in PROBES.items())

@@ -1,6 +1,6 @@
 win32_spec! {
     mod windows.Win32.System.WindowsProgramming {
-        #[requires(match out { None => false, Some(b) => 2 <= (*b)@.len() && (*b)@.len() <= 4294967295 })]
+        #[requires(match out { None => false, Some(b) => 2 <= (*b)@.len() && (*b)@.len() <= u32::MAX@ })]
         #[ensures(match out {
             None => false,
             Some(b) => (^b)@.len() == (*b)@.len() && result@ < (^b)@.len(),
@@ -9,7 +9,7 @@ win32_spec! {
             application: P0, out: Option<&mut [u8]>,
         ) -> u32;
 
-        #[requires(match out { None => false, Some(b) => 2 <= (*b)@.len() && (*b)@.len() <= 4294967295 })]
+        #[requires(match out { None => false, Some(b) => 2 <= (*b)@.len() && (*b)@.len() <= u32::MAX@ })]
         #[ensures(match out {
             None => false,
             Some(b) => (^b)@.len() == (*b)@.len() && result@ < (^b)@.len(),
@@ -18,7 +18,7 @@ win32_spec! {
             application: P0, out: Option<&mut [u16]>,
         ) -> u32;
 
-        #[requires(match out { None => false, Some(b) => 2 <= (*b)@.len() && (*b)@.len() <= 4294967295 })]
+        #[requires(match out { None => false, Some(b) => 2 <= (*b)@.len() && (*b)@.len() <= u32::MAX@ })]
         #[ensures(match out {
             None => false,
             Some(b) => (^b)@.len() == (*b)@.len() && result@ < (^b)@.len(),
@@ -27,7 +27,7 @@ win32_spec! {
             application: P0, out: Option<&mut [u8]>, file: P3,
         ) -> u32;
 
-        #[requires(match out { None => false, Some(b) => 2 <= (*b)@.len() && (*b)@.len() <= 4294967295 })]
+        #[requires(match out { None => false, Some(b) => 2 <= (*b)@.len() && (*b)@.len() <= u32::MAX@ })]
         #[ensures(match out {
             None => false,
             Some(b) => (^b)@.len() == (*b)@.len() && result@ < (^b)@.len(),
@@ -36,7 +36,7 @@ win32_spec! {
             application: P0, out: Option<&mut [u16]>, file: P3,
         ) -> u32;
 
-        #[requires(match out { None => false, Some(b) => 2 <= (*b)@.len() && (*b)@.len() <= 4294967295 })]
+        #[requires(match out { None => false, Some(b) => 2 <= (*b)@.len() && (*b)@.len() <= u32::MAX@ })]
         #[ensures(match out {
             None => false,
             Some(b) => (^b)@.len() == (*b)@.len() && result@ < (^b)@.len(),
@@ -45,7 +45,7 @@ win32_spec! {
             out: Option<&mut [u8]>, file: P2,
         ) -> u32;
 
-        #[requires(match out { None => false, Some(b) => 2 <= (*b)@.len() && (*b)@.len() <= 4294967295 })]
+        #[requires(match out { None => false, Some(b) => 2 <= (*b)@.len() && (*b)@.len() <= u32::MAX@ })]
         #[ensures(match out {
             None => false,
             Some(b) => (^b)@.len() == (*b)@.len() && result@ < (^b)@.len(),
@@ -54,7 +54,7 @@ win32_spec! {
             out: Option<&mut [u16]>, file: P2,
         ) -> u32;
 
-        #[requires(match out { None => false, Some(b) => 2 <= (*b)@.len() && (*b)@.len() <= 4294967295 })]
+        #[requires(match out { None => false, Some(b) => 2 <= (*b)@.len() && (*b)@.len() <= u32::MAX@ })]
         #[ensures(match out {
             None => false,
             Some(b) => (^b)@.len() == (*b)@.len() && result@ < (^b)@.len(),
@@ -63,7 +63,7 @@ win32_spec! {
             application: P0, key: P1, fallback: P2, out: Option<&mut [u8]>,
         ) -> u32;
 
-        #[requires(match out { None => false, Some(b) => 2 <= (*b)@.len() && (*b)@.len() <= 4294967295 })]
+        #[requires(match out { None => false, Some(b) => 2 <= (*b)@.len() && (*b)@.len() <= u32::MAX@ })]
         #[ensures(match out {
             None => false,
             Some(b) => (^b)@.len() == (*b)@.len() && result@ < (^b)@.len(),
@@ -72,7 +72,7 @@ win32_spec! {
             application: P0, key: P1, fallback: P2, out: Option<&mut [u16]>,
         ) -> u32;
 
-        #[requires(match out { None => false, Some(b) => 2 <= (*b)@.len() && (*b)@.len() <= 4294967295 })]
+        #[requires(match out { None => false, Some(b) => 2 <= (*b)@.len() && (*b)@.len() <= u32::MAX@ })]
         #[ensures(match out {
             None => false,
             Some(b) => (^b)@.len() == (*b)@.len() && result@ < (^b)@.len(),
@@ -81,7 +81,7 @@ win32_spec! {
             application: P0, key: P1, fallback: P2, out: Option<&mut [u8]>, file: P5,
         ) -> u32;
 
-        #[requires(match out { None => false, Some(b) => 2 <= (*b)@.len() && (*b)@.len() <= 4294967295 })]
+        #[requires(match out { None => false, Some(b) => 2 <= (*b)@.len() && (*b)@.len() <= u32::MAX@ })]
         #[ensures(match out {
             None => false,
             Some(b) => (^b)@.len() == (*b)@.len() && result@ < (^b)@.len(),

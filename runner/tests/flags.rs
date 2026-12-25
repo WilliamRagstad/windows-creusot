@@ -109,9 +109,11 @@ fn contracts_determine_the_checks_and_distinguish_initial_and_final_state() {
 fn separate_namespaces_do_not_collapse_same_named_types() {
     let attrs = quote!(#[ensures(result == (self.0 == other.0))]);
     let first = one(attrs.clone());
-    let second = fixture(quote!(windows::Win32::Storage::FLAG), attrs);
-    let file = generated(quote!(#first #second));
-    assert_eq!(file.items.len(), 2);
+    let second = fixture(quote!(windows::Win32::Storage::FLAG), attrs.clone());
+    let winrt = fixture(quote!(windows::Storage::FLAG), attrs.clone());
+    let wdk = fixture(quote!(windows::Wdk::Storage::FLAG), attrs);
+    let file = generated(quote!(#first #second #winrt #wdk));
+    assert_eq!(file.items.len(), 4);
     for item in &file.items {
         assert_eq!(checks(item).len(), 6);
     }
@@ -144,7 +146,7 @@ fn incomplete_or_unreviewed_external_declarations_are_rejected() {
         (quote!(), "no external flag contracts"),
         (
             fixture(quote!(other::Win32::Foundation::FLAG), attrs.clone()),
-            "expected a windows::Win32 flag type",
+            "expected a projected windows flag type",
         ),
         (
             quote!(impl windows::Win32::Foundation::FLAG {

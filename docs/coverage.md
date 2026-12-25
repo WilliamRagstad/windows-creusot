@@ -1,5 +1,8 @@
 # Roadmap and Windows coverage
 
+See the [Windows survey](beyond-win32.md) for all 18 WinRT roots, WDK boundaries,
+companion crates, verification priorities and missing runtime adapters.
+
 [The generated namespace inventory](sdk-coverage.md) covers all 335 Win32
 modules in Microsoft's `windows = 0.101.0` projection, with zeroes for
 uncovered areas. We target Creusot 0.16.0. The [feature guide](../README.md#use-from-another-crate)
@@ -7,7 +10,7 @@ explains how to import only the domains a caller uses. Default features are empt
 
 ## Reading the testability ledger
 
-[Each free function](testability.md) links to its original Win32 namespace.
+[Each free function](testability.md) links to its original Win32 or WDK namespace.
 The [test compiler](../runner/codegen/mod.rs) selects a reviewed adapter by
 qualified path and signature, then attempts to generate its checks.
 The [decision record](../metadata/testability.json) explains which input,
@@ -21,26 +24,29 @@ each kind in the [complete catalog](../metadata/contracts.json).
   or an unsupported precondition blocks even otherwise executable guarantees.
 
 The current catalog has 107 fully executable functions, no partial tests and
-356 verification-only functions. The compiler tests exercise partial generation
+358 verification-only functions. The compiler tests exercise partial generation
 with synthetic clauses. The ledger describes eligibility, while the Windows
 campaigns below provide runtime evidence. Method families have separate checks.
 
 ## How to interpret the counts
 
-**5,815 external specifications** cover **463 distinct Win32 free functions**
-and **5,352 Rust methods**. The free functions contain 397 preconditions and
-668 postconditions. The raw projection has 18,121 top-level public function
-declarations before conditional compilation. The selected free functions
-span 26 namespaces. Including methods on flag and handle types brings that to
-143 namespaces. These totals count declarations, regardless of contract strength.
+**6,613 external specifications** cover **463 Win32 free functions**,
+**two WDK free functions** and **6,148 methods** across the Rust projection and its core types.
+The free functions contain 397 preconditions and 674 postconditions.
+The [full inventory](windows-inventory.md) includes all 671 projected modules.
+Method coverage includes 128 WinRT mask types, three WinRT static helpers,
+one WDK mask and seven WDK handle predicates. Each mask contributes one
+inherent method and five trait operations.
 
 | Unit | Count | Evidence |
 | --- | ---: | --- |
 | Functions in `wincheck` | 73 | [Signatures](../metadata/bindings.json), [60 preconditions and 136 postconditions](../metadata/clauses.json), [native metadata](winmd.md) and generated Windows campaigns |
 | OLE conversions | 34 | [Original specs](../specs/src/windows/Win32/System/Ole/automation.rs), [separate Windows tests](../runner/tests/automation.rs) and a required success observation per API |
-| Other free functions | 356 | [Reasons by function](testability.md) explain why each has a strict Creusot caller only |
-| Flag methods | 5,124 | [854 projected types](flags-consumer.md) × six operations, exact source checks, downstream formulas and Windows property tests |
-| Handle methods | 221 | [Sentinel comparisons](handles.md) across 74 namespaces. A non-sentinel handle conveys no authority or lifetime |
+| [WDK bit scans](../specs/src/windows/Wdk/System/SystemServices/bit_scan.rs) | 2 | Six postconditions specify both bit indices, including the zero-input sentinel. Verification only |
+| Other Win32 free functions | 356 | [Reasons by function](testability.md) explain why each has a strict Creusot caller only |
+| WinRT static methods | 3 | [GUID equality and empty value](../specs/src/windows/Foundation/guid_helper.rs), [color channels](../specs/src/windows/UI/color_helper.rs). [Downstream proofs](../tests/consumer/src/winrt.rs) cover successful results. Native invocation requires an activation adapter |
+| Flag methods | 5,910 | [985 projected types](flags-consumer.md) × six operations, exact source checks, downstream formulas and Windows property tests |
+| Handle methods | 228 | [Sentinel comparisons](handles.md) on Win32 and WDK wrappers. A non-sentinel handle conveys no authority or lifetime |
 | Status methods | 7 | [Original methods](../specs/src/models/value.rs) and [independent proofs](../tests/consumer/src/lib.rs) |
 
 Separately, 89 open logic definitions model values, geometry and resources.
@@ -55,9 +61,9 @@ used to test scaling and name collisions contribute nothing to the totals.
 | P0 · Direct calls | [Independent workspace](../tests/consumer) uses the upstream bindings. Negative controls remove the import and dependency in turn. [Release comparison](../scripts/check-erasure.sh) covers 15 Win32 calls plus flag and status operations | Windows x64 GNU objects, including machine code, relocations and section sizes. Compile time and other targets can differ |
 | P1 · Structure | Dotted `win32_spec!` modules expand to native `extern_spec!`. [Exact path and feature checks](bindings.md) guard the [unified catalog](../specs/src/catalog.rs) | New native adapters require a separate safety review |
 | P2 · Binding compatibility | Locked Rust projection, [WinMD](winmd.md) rows for CLI calls, independent caller per free function and source checks for method families | `windows` only. No `windows-sys` ABI equivalence claim |
-| P3 · Types | T1–T4 models, status, mask and handle methods. [Proof job](../.github/workflows/proofs.yml) checks 19 caller goals and 18 model lemmas | Resource predicates require explicit permissions and history. No proof of Windows itself |
+| P3 · Types | T1–T4 models, status, mask and handle methods. [Proof job](../.github/workflows/proofs.yml) checks 22 caller goals and 18 model lemmas | Resource predicates require explicit permissions and history. No proof of Windows itself |
 | P4 · Source evidence | [143 SDK declarations](sal.md) across four pinned headers. [ReactOS cases](reactos.md) plus [24 status mappings](extended-foundation.md) inform review | No automatic promotion of a candidate into a trusted specification |
-| P5 · Executable properties | 73 CLI functions, 34 Automation conversions and 854 flag types have contract-derived runtime tests. The CLI counts active guards and shrinks failures | No runtime interpretation of quantifiers, arbitrary pointer state or permission histories |
+| P5 · Executable properties | 73 CLI functions, 34 Automation conversions and 985 flag types have contract-derived runtime tests. The CLI counts active guards and shrinks failures | No runtime interpretation of quantifiers, arbitrary pointer state or permission histories |
 | P6 · Scale and CI | [Conformance jobs](../.github/workflows/windows.yml) use two Windows Server x64 images. Separate builds bound the memory needed for the flag and handle catalogs | No desktop, ARM64 or older release guarantee. Building every feature at once is memory intensive |
 | P7 · Distribution | [Git dependency](../specs/README.md), standalone client, lockfiles, packaging and examples | Registry publication, `xtask` and TFE submission remain on hold |
 
@@ -98,7 +104,7 @@ Windows samples can refute a claim on a particular build.
    Then run `bash scripts/prove.sh` with Why3find and the provers.
 4. Check release erasure with `bash scripts/check-erasure.sh` and MinGW binutils.
    Verify the distributable package with
-   `cargo package --locked -p windows-creusot --target x86_64-pc-windows-gnu --features all-contracts,all-models,flags-foundation`.
+   `cargo package --locked -p windows-creusot --target x86_64-pc-windows-gnu --features all-contracts,all-models,flags-foundation,all-winrt-helpers,flags-runtime-storage,flags-wdk,handles-wdk`.
 
 ## Recorded campaigns
 
@@ -139,7 +145,7 @@ histories for the current revision.
 2. Add a feature in [the spec manifest](../specs/Cargo.toml) forwarding
    only the required upstream modules. Register a namespace file once in
    [the catalog](../specs/src/catalog.rs). Place the dotted `win32_spec!`
-   block under [windows/Win32](../specs/src/windows/Win32) in the projected
+   block under [windows](../specs/src/windows) in the projected
    namespace. Keep method declarations in their own catalogs and reusable
    logic in the model modules.
 3. For an executable declaration, inspect all permitted inputs and native

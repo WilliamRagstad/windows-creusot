@@ -2,7 +2,7 @@ win32_spec! {
     mod windows.Win32.Storage.FileSystem {
         /// Only a strictly positive count below capacity locates a terminator.
         /// Required-size replies may exceed capacity and include the terminator.
-        #[requires(0 < (*out)@.len() && (*out)@.len() <= 4294967295)]
+        #[requires(0 < (*out)@.len() && (*out)@.len() <= u32::MAX@)]
         #[ensures((^out)@.len() == (*out)@.len())]
         #[ensures(0 < result@ && result@ < (^out)@.len() ==> (^out)@[result@]@ == 0)]
         unsafe fn GetFinalPathNameByHandleW(
@@ -12,7 +12,7 @@ win32_spec! {
         ) -> u32;
 
         /// The ANSI length convention here requires Windows 7 or later.
-        #[requires(0 < (*out)@.len() && (*out)@.len() <= 4294967295)]
+        #[requires(0 < (*out)@.len() && (*out)@.len() <= u32::MAX@)]
         #[ensures((^out)@.len() == (*out)@.len())]
         #[ensures(0 < result@ && result@ < (^out)@.len() ==> (^out)@[result@]@ == 0)]
         unsafe fn GetFinalPathNameByHandleA(
@@ -22,7 +22,7 @@ win32_spec! {
         ) -> u32;
 
         /// The drive list ends with one extra NUL after the last drive string.
-        #[requires(match out { None => true, Some(b) => (*b)@.len() <= 4294967295 })]
+        #[requires(match out { None => true, Some(b) => (*b)@.len() <= u32::MAX@ })]
         #[ensures(match out {
             None => true,
             Some(b) => (^b)@.len() == (*b)@.len() &&
@@ -31,7 +31,7 @@ win32_spec! {
         })]
         unsafe fn GetLogicalDriveStringsW(out: Option<&mut [u16]>) -> u32;
 
-        #[requires(match out { None => true, Some(b) => (*b)@.len() <= 4294967295 })]
+        #[requires(match out { None => true, Some(b) => (*b)@.len() <= u32::MAX@ })]
         #[ensures(match out {
             None => true,
             Some(b) => (^b)@.len() == (*b)@.len() &&
@@ -41,7 +41,7 @@ win32_spec! {
         unsafe fn GetLogicalDriveStringsA(out: Option<&mut [u8]>) -> u32;
 
         /// A successful path query says nothing about existence or access.
-        #[requires(match out { None => true, Some(b) => (*b)@.len() <= 4294967295 })]
+        #[requires(match out { None => true, Some(b) => (*b)@.len() <= u32::MAX@ })]
         #[ensures(match out {
             None => true,
             Some(b) => (^b)@.len() == (*b)@.len() &&
@@ -49,7 +49,7 @@ win32_spec! {
         })]
         unsafe fn GetTempPathA(out: Option<&mut [u8]>) -> u32;
 
-        #[requires(match out { None => true, Some(b) => (*b)@.len() <= 4294967295 })]
+        #[requires(match out { None => true, Some(b) => (*b)@.len() <= u32::MAX@ })]
         #[ensures(match out {
             None => true,
             Some(b) => (^b)@.len() == (*b)@.len() &&
@@ -57,7 +57,7 @@ win32_spec! {
         })]
         unsafe fn GetTempPath2W(out: Option<&mut [u16]>) -> u32;
 
-        #[requires(match out { None => true, Some(b) => (*b)@.len() <= 4294967295 })]
+        #[requires(match out { None => true, Some(b) => (*b)@.len() <= u32::MAX@ })]
         #[ensures(match out {
             None => true,
             Some(b) => (^b)@.len() == (*b)@.len() &&

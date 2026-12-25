@@ -69,9 +69,9 @@ promises that an old allocation address survives reallocation.
   intermediate realtime values and the error sentinel.
 - **Waits.** The [single][one], [multiple][many], [extended][many-ex] and
   [signal-and-wait][signal] contracts distinguish object and abandoned-mutex
-  results from timeout and failure. Multi-object arrays contain 1 through 64
-  entries. The caller must keep distinct suitable handles live for the entire
-  wait. An I/O completion result requires an alertable wait, including
+  results from `WAIT_TIMEOUT` and `WAIT_FAILED`. Multi-object arrays contain
+  at least one entry and at most `MAXIMUM_WAIT_OBJECTS` entries. The caller
+  must keep distinct suitable handles live for the entire wait. An I/O completion result requires an alertable wait, including
   [SleepEx][sleep]. [Input idle][idle] has its own status set. No contract
   guarantees progress, atomic signaling, exclusion, callback safety or
   persistence of observed state.

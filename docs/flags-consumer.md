@@ -1,20 +1,28 @@
 # Checking imported flag contracts
 
-The [flag inventory](../metadata/flags.json) covers 854 transparent integer
-types from 113 Win32 namespaces. Each type has six external method contracts,
-for 5,124 in total. These are Rust methods in `windows` 0.101.0. They add
-no Win32 functions to the native test runner.
+The [flag inventory](../metadata/flags.json) covers **985** transparent
+integer types in `windows` 0.101.0. Each type has six external method
+contracts for a total of **5,910**. The Windows tests exercise the Rust
+operations on the original types without activating WinRT objects or
+calling drivers.
+
+| Binding family | Namespaces | Types | Method contracts |
+| --- | ---: | ---: | ---: |
+| Win32 | 114 | 856 | 5,136 |
+| WinRT | 72 | 128 | 768 |
+| WDK | 1 | 1 | 6 |
+| Total | 187 | 985 | 5,910 |
 
 ## Select a domain
 
 Enable only the groups you use. For example, `flags-storage` covers ordinary
 file-system masks. Add `flags-storage-virtual` for cloud filters or virtual
-disks. `all-flags` enables all 33 groups below. The default enables none.
+disks. `all-flags` enables all 48 groups below. The default enables none.
 The [manifest](../specs/Cargo.toml) lists the exact binding dependencies.
 
 | Feature | Types | Coverage |
 | --- | ---: | --- |
-| `flags-ai` | 3 | DirectML |
+| `flags-ai` | 5 | DirectML and WinML |
 | `flags-com` | 38 | COM, structured storage, OLE and Variant |
 | `flags-devices` | 41 | Device setup, queries, communication and display |
 | `flags-foundation` | 4 | Foundation |
@@ -46,12 +54,35 @@ The [manifest](../specs/Cargo.toml) lists the exact binding dependencies.
 | `flags-ui-shell` | 89 | Shell and property system |
 | `flags-ui-text` | 27 | Accessibility, animation, Rich Edit, IME, Ribbon and text services |
 | `flags-ui` | 78 | Controls, windows and messaging |
-| `flags-winrt` | 4 | WinRT and storage |
+| `flags-winrt` | 4 | Win32 interop under `Win32::System::WinRT` |
+| `flags-runtime-applicationmodel` | 15 | Appointments, calls, contacts, drag and drop, email and user data |
+| `flags-runtime-data` | 1 | Text prediction |
+| `flags-runtime-devices` | 23 | Bluetooth, displays, pairing, geofencing, lights, printers, smart cards and USB |
+| `flags-runtime-foundation` | 2 | Diagnostics and metadata |
+| `flags-runtime-gaming` | 7 | Controller buttons, navigation and force feedback |
+| `flags-runtime-graphics` | 5 | Direct3D, displays and printing |
+| `flags-runtime-management` | 6 | Package deployment and Windows Update |
+| `flags-runtime-media` | 4 | Audio, casting, mirroring and protection |
+| `flags-runtime-networking` | 8 | Connectivity, host names, cellular networks, peer discovery, VPN and Xbox Live |
+| `flags-runtime-security` | 7 | Web authentication, certificates and isolation |
+| `flags-runtime-services` | 4 | Maps and guidance |
+| `flags-runtime-storage` | 11 | File attributes, thumbnails, access cache, storage providers and streams |
+| `flags-runtime-system` | 6 | Diagnostics, app requirements, remote input, threading and virtual keys |
+| `flags-runtime-ui` | 29 | Composition, input, notifications, text, views and application settings |
+| `flags-wdk` | 1 | `Wdk::Storage::FileSystem::NTCREATEFILE_CREATE_OPTIONS` |
 
-The [pinned Win32 sources](https://github.com/microsoft/windows-rs/tree/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32)
-contain 854 types with the reviewed layout and six adjacent method implementations
-across 113 namespaces. All 854 are in the catalog. This count excludes
-other flag-like types that lack the reviewed six-operation implementation.
+For example, `flags-runtime-storage` covers
+`windows::Storage::FileAttributes`. The expression
+`attributes.contains(FileAttributes::ReadOnly)` tests whether every named
+read-only bit is present. The contract says nothing about whether the caller
+can write a file.
+
+The [source checker](../scripts/check-flags.py) validates each transparent
+type definition independently of the adjacent six method implementations.
+This permits named associated constants and runtime metadata between them,
+as found in WinRT and WinML. All 985 matches in the
+[pinned projection](windows-inventory.md) are in the catalog.
+Other flag-like types can have different operations or representations.
 Run `python3 scripts/check-flags.py --remaining` to check for additional matches.
 Select a narrow feature in applications to limit peak compiler memory.
 
@@ -74,8 +105,11 @@ regenerating with `python3 scripts/check-flags.py --write`.
 
 The [consumer check](../scripts/check-flags-consumer.py) creates a fresh
 temporary Cargo workspace using the [consumer lockfile](../tests/consumer/Cargo.lock).
-It partitions the catalog into five disjoint groups using the runner manifest,
-selects the corresponding features on the specification crate and imports it with
+It partitions the catalog into six disjoint groups using the
+[runner manifest](../runner/Cargo.toml). The first five cover Win32.
+The `flag-tests-runtime` group covers 128 WinRT types and one WDK type.
+Each group selects the corresponding features on the specification crate
+and imports it with
 `use windows_creusot as _;`. Each caller uses an ordinary method or operator
 on the binding type. No caller repeats its callee's postcondition.
 
@@ -111,7 +145,7 @@ incomplete method set or unsupported clause is a build error.
 The [driver](../runner/tests/flag_bindings.rs) runs 512 generated pairs per
 type with seed 42. Inputs mix arbitrary bit patterns, boundary values, equal
 words and complements. It shrinks a failing pair. The six assertions on
-each pair come from the contracts. A successful campaign evaluates 2,623,488
+each pair come from the contracts. A successful campaign evaluates 3,025,920
 postconditions per Windows host. The test binary exercises Rust methods
 and stays separate from the `wincheck.exe` report of native Win32 calls.
 On other hosts, the compiler tests validate all generated types and methods.

@@ -5,6 +5,55 @@
   "method": "is_invalid",
   "types": [
     {
+      "path": "windows::Wdk::Foundation::POHANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-wdk"
+    },
+    {
+      "path": "windows::Wdk::NetworkManagement::Ndis::NDIS_PD_COUNTER_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-wdk"
+    },
+    {
+      "path": "windows::Wdk::NetworkManagement::Ndis::NDIS_PD_FILTER_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-wdk"
+    },
+    {
+      "path": "windows::Wdk::NetworkManagement::Ndis::NDIS_PD_PROVIDER_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-wdk"
+    },
+    {
+      "path": "windows::Wdk::NetworkManagement::Ndis::NDIS_POLL_HANDLE",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-wdk"
+    },
+    {
+      "path": "windows::Wdk::Storage::FileSystem::Minifilters::PFLT_CONTEXT",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0.is_null()",
+      "ensures": "self.0.is_null_logic()",
+      "feature": "handles-wdk"
+    },
+    {
+      "path": "windows::Wdk::System::OfflineRegistry::ORHKEY",
+      "repr": "*mut core::ffi::c_void",
+      "source": "self.0 == -1 as _ || self.0 == 0 as _",
+      "ensures": "self.0.is_null_logic() || self.0.addr_logic() == usize::MAX",
+      "feature": "handles-wdk"
+    },
+    {
       "path": "windows::Win32::Devices::Bluetooth::HANDLE_SDP_TYPE",
       "repr": "u64",
       "source": "self.0 == -1 as _ || self.0 == 0",

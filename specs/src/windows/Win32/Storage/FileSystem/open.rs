@@ -47,7 +47,7 @@ win32_spec! {
 
         /// Volume enumeration returns a terminated GUID path on success.
         /// Use FindVolumeClose to retire the search handle.
-        #[requires(0 < (*name)@.len() && (*name)@.len() <= 4294967295)]
+        #[requires(0 < (*name)@.len() && (*name)@.len() <= u32::MAX@)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         #[ensures((^name)@.len() == (*name)@.len())]
         #[ensures(match result {
@@ -56,7 +56,7 @@ win32_spec! {
         })]
         unsafe fn FindFirstVolumeW(name: &mut [u16]) -> windows::core::Result<HANDLE>;
 
-        #[requires(0 < (*name)@.len() && (*name)@.len() <= 4294967295)]
+        #[requires(0 < (*name)@.len() && (*name)@.len() <= u32::MAX@)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         #[ensures((^name)@.len() == (*name)@.len())]
         #[ensures(match result {

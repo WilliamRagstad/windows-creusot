@@ -1,6 +1,7 @@
 //! Translate external declarations into typed inputs, generators, calls and checks.
 mod automation;
 mod bounds;
+mod constants;
 mod declarations;
 mod expr;
 mod testability;

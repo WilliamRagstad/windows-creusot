@@ -51,7 +51,7 @@ win32_spec! {
             name: P4,
         ) -> WinResult<HANDLE>;
 
-        #[requires(match extended { None => true, Some(args) => (*args)@.len() <= 4294967295 })]
+        #[requires(match extended { None => true, Some(args) => (*args)@.len() <= u32::MAX@ })]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn CreateFileMapping2<P6: Param<PCWSTR>>(
             file: HANDLE,
@@ -65,7 +65,7 @@ win32_spec! {
         ) -> WinResult<HANDLE>;
 
         // The total may exceed capacity. Only the returned prefix contains heap handles.
-        #[requires(0 < (*heaps)@.len() && (*heaps)@.len() <= 4294967295)]
+        #[requires(0 < (*heaps)@.len() && (*heaps)@.len() <= u32::MAX@)]
         #[ensures((^heaps)@.len() == (*heaps)@.len())]
         #[ensures(forall<i: Int> 0 <= i && i < result@ && i < (^heaps)@.len() ==>
             !(^heaps)@[i].0.is_null_logic() && (^heaps)@[i].0.addr_logic() != usize::MAX)]

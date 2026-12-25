@@ -4,7 +4,8 @@ mod codegen;
     feature = "flag-tests-rendering",
     feature = "flag-tests-services",
     feature = "flag-tests-objects",
-    feature = "flag-tests-desktop"
+    feature = "flag-tests-desktop",
+    feature = "flag-tests-runtime"
 ))]
 #[path = "codegen/flags.rs"]
 mod flags;
@@ -38,7 +39,8 @@ fn main() {
         feature = "flag-tests-rendering",
         feature = "flag-tests-services",
         feature = "flag-tests-objects",
-        feature = "flag-tests-desktop"
+        feature = "flag-tests-desktop",
+        feature = "flag-tests-runtime"
     ))]
     {
         let flags = flags::compile(windows_creusot::flag_declarations())

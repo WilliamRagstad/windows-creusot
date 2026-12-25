@@ -207,6 +207,9 @@ impl Compiler<'_> {
                 Ok((Integer(value, value), quote!(#value)))
             }
             Term::View(v) => {
+                if let Some(value) = projected_integer(t) {
+                    return Ok((Integer(value, value), quote!(#value)));
+                }
                 let (id, range) = match peel(&v.term) {
                     Term::Field(f) => {
                         let (id, kind) = self.variable(&f.base)?;
@@ -281,9 +284,55 @@ impl Compiler<'_> {
     }
 }
 
-// Integer views fit i128 on every Windows target. Restrict negation to a
-// literal so no operation in the generated predicate can overflow.
+// Only fixed-width primitive limits with an explicit Pearlite view are
+// portable across the build host and Windows target. Never resolve a path
+// by suffix, or forward arbitrary contract expressions into generated Rust.
+fn primitive_limit(t: &Term) -> Option<i128> {
+    let Term::Path(p) = peel(t) else {
+        return None;
+    };
+    let path = &p.inner.path;
+    if !p.inner.attrs.is_empty()
+        || p.inner.qself.is_some()
+        || path.leading_colon.is_some()
+        || path.segments.len() != 2
+        || path.segments.iter().any(|s| !s.arguments.is_none())
+    {
+        return None;
+    }
+    let ty = &path.segments[0].ident;
+    let limit = &path.segments[1].ident;
+    let maximum = limit == "MAX";
+    if !maximum && limit != "MIN" {
+        return None;
+    }
+    macro_rules! limits {
+        ($($primitive:ident),+) => {
+            $(
+                if ty == stringify!($primitive) {
+                    return Some(i128::from(if maximum { $primitive::MAX } else { $primitive::MIN }));
+                }
+            )+
+        };
+    }
+    limits!(i8, i16, i32, i64, i128, u8, u16, u32, u64);
+    None
+}
+
+pub(super) fn projected_integer(t: &Term) -> Option<i128> {
+    let t = peel(t);
+    let Term::View(view) = t else {
+        return None;
+    };
+    primitive_limit(&view.term).or_else(|| super::constants::sdk_integer(t))
+}
+
+// Strategy inference and monitors must resolve a constant to the same value.
+// Restrict unary negation to a literal so it cannot overflow at runtime.
 pub(super) fn integer_literal(t: &Term) -> Result<i128> {
+    if let Some(value) = projected_integer(t) {
+        return Ok(value);
+    }
     let (negative, value) = match peel(t) {
         Term::Unary(u) if matches!(u.op, UnOp::Neg(_)) => (true, peel(&u.expr)),
         other => (false, other),
@@ -411,6 +460,50 @@ mod tests {
         compile(quote!(page@ == 65001 && (flags.0@ == 8 || !true)), false).unwrap();
         compile(quote!((src@.len() != 0) == false), false).unwrap();
         compile(quote!(result@ >= -1 && result@ < 0xFF), true).unwrap();
+    }
+
+    #[test]
+    fn exact_primitive_limits_lower_to_mathematical_integers() {
+        for (view, value) in [
+            (quote!(i8::MIN@), i128::from(i8::MIN)),
+            (quote!(i16::MAX@), i128::from(i16::MAX)),
+            (quote!(i32::MIN@), i128::from(i32::MIN)),
+            (quote!(i64::MAX@), i128::from(i64::MAX)),
+            (quote!(i128::MIN@), i128::MIN),
+            (quote!(u8::MAX@), i128::from(u8::MAX)),
+            (quote!(u16::MAX@), i128::from(u16::MAX)),
+            (quote!((u32::MAX)@), i128::from(u32::MAX)),
+            (quote!(u64::MAX@), i128::from(u64::MAX)),
+        ] {
+            let term: Term = syn::parse2(view.clone()).unwrap();
+            assert_eq!(integer_literal(&term).unwrap(), value);
+            let expected: Expr = parse_quote!((i128::from(page)) <= (#value));
+            assert_eq!(compile(quote!(page@ <= #view), false).unwrap(), expected);
+        }
+        compile(quote!(result@ < (i32::MAX@ + 1)), true).unwrap();
+        compile(quote!(result@ > (i32::MIN@ - 1)), true).unwrap();
+    }
+
+    #[test]
+    fn named_limits_reject_unreviewed_paths_and_overflow() {
+        for value in [
+            quote!(u32::MAX),
+            quote!(other::u32::MAX@),
+            quote!(::u32::MAX@),
+            quote!(u32::<u8>::MAX@),
+            quote!(u32::BITS@),
+            quote!(page::MAX@),
+            quote!(usize::MAX@),
+            quote!(isize::MIN@),
+            quote!(u128::MAX@),
+            quote!(i128::MIN@ - 1),
+            quote!(i128::MAX@ + 1),
+        ] {
+            assert!(
+                compile(quote!(page@ == #value), false).is_err(),
+                "accepted {value}"
+            );
+        }
     }
 
     #[test]

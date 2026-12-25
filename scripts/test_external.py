@@ -29,6 +29,15 @@ class CatalogTests(unittest.TestCase):
     features = {"all-contracts": ["winsock"], "winsock": ["network"],
                 "network": ["windows/Win32_Networking_WinSock"]}
 
+    def test_wdk_and_win32_paths_are_distinct(self):
+        path = "specs/src/windows/Wdk/System/SystemServices/bit_scan.rs"
+        api = dict(API, feature="bits", contract=path,
+                   id="windows::Wdk::System::SystemServices::RtlFindLeastSignificantBit")
+        features = {"all-contracts": ["bits"], "bits": ["windows/Wdk_System_SystemServices"]}
+        check.validate_catalog([api], {path}, features)
+        with self.assertRaises(ValueError):
+            check.validate_catalog([api], {path}, {**features, "bits": ["windows/Win32_System_SystemServices"]})
+
     def test_feature_may_select_the_binding_transitively(self):
         check.validate_catalog([self.api], self.files, self.features)
 

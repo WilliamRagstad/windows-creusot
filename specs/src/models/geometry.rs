@@ -6,7 +6,7 @@ use windows::Win32::Foundation::{POINT, RECT, SIZE};
 
 #[logic(open)]
 pub fn fits_long(n: Int) -> bool {
-    pearlite! { -2147483648 <= n && n <= 2147483647 }
+    pearlite! { i32::MIN@ <= n && n <= i32::MAX@ }
 }
 
 /// A RECT can have valid edges while its signed width overflows a SIZE field.

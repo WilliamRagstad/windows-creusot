@@ -9,17 +9,20 @@ win32_spec! {
 
         // UDAT_ERA_FIELD through UDAT_HOUR0_FIELD. Both zero-based and
         // one-based hour formatting fields point to the same calendar field.
-        #[requires(0 <= field.0@ && field.0@ <= 16)]
-        #[ensures(field.0@ <= 2 ==> result.0@ == field.0@)]
-        #[ensures(field.0@ == 3 ==> result.0@ == 5)]
-        #[ensures(field.0@ == 4 || field.0@ == 5 ==> result.0@ == 11)]
-        #[ensures(6 <= field.0@ && field.0@ <= 8 ==> result.0@ == field.0@ + 6)]
-        #[ensures(field.0@ == 9 ==> result.0@ == 7)]
-        #[ensures(field.0@ == 10 ==> result.0@ == 6)]
-        #[ensures(field.0@ == 11 ==> result.0@ == 8)]
-        #[ensures(field.0@ == 12 || field.0@ == 13 ==> result.0@ == field.0@ - 9)]
-        #[ensures(field.0@ == 14 ==> result.0@ == 9)]
-        #[ensures(field.0@ >= 15 ==> result.0@ == 10)]
+        #[requires(UDAT_ERA_FIELD.0@ <= field.0@ && field.0@ <= UDAT_HOUR0_FIELD.0@)]
+        #[ensures(field.0@ <= UDAT_MONTH_FIELD.0@ ==> result.0@ == field.0@)]
+        #[ensures(field.0 == UDAT_DATE_FIELD.0 ==> result.0 == UCAL_DATE.0)]
+        #[ensures(field.0 == UDAT_HOUR_OF_DAY1_FIELD.0 || field.0 == UDAT_HOUR_OF_DAY0_FIELD.0
+            ==> result.0 == UCAL_HOUR_OF_DAY.0)]
+        #[ensures(UDAT_MINUTE_FIELD.0@ <= field.0@ && field.0@ <= UDAT_FRACTIONAL_SECOND_FIELD.0@
+            ==> result.0@ == UCAL_MINUTE.0@ + (field.0@ - UDAT_MINUTE_FIELD.0@))]
+        #[ensures(field.0 == UDAT_DAY_OF_WEEK_FIELD.0 ==> result.0 == UCAL_DAY_OF_WEEK.0)]
+        #[ensures(field.0 == UDAT_DAY_OF_YEAR_FIELD.0 ==> result.0 == UCAL_DAY_OF_YEAR.0)]
+        #[ensures(field.0 == UDAT_DAY_OF_WEEK_IN_MONTH_FIELD.0 ==> result.0 == UCAL_DAY_OF_WEEK_IN_MONTH.0)]
+        #[ensures(field.0 == UDAT_WEEK_OF_YEAR_FIELD.0 || field.0 == UDAT_WEEK_OF_MONTH_FIELD.0
+            ==> result.0@ == UCAL_WEEK_OF_YEAR.0@ + (field.0@ - UDAT_WEEK_OF_YEAR_FIELD.0@))]
+        #[ensures(field.0 == UDAT_AM_PM_FIELD.0 ==> result.0 == UCAL_AM_PM.0)]
+        #[ensures(field.0@ >= UDAT_HOUR1_FIELD.0@ ==> result.0 == UCAL_HOUR.0)]
         unsafe fn udat_toCalendarDateField(field: UDateFormatField) -> UCalendarDateFields;
     }
 }

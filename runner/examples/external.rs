@@ -1,4 +1,4 @@
-//! Inventory every enabled Win32 declaration and generate strict downstream callers.
+//! Inventory every enabled Windows free function and generate strict downstream callers.
 //! Run through scripts/check-external.py. This program never executes a Windows API.
 #[path = "../codegen/declarations.rs"]
 mod declarations;

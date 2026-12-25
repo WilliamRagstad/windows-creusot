@@ -1,7 +1,7 @@
 win32_spec! {
     mod windows.Win32.Storage.FileSystem {
         // A successful length excludes NUL. The required size of a larger buffer includes it.
-        #[requires((match dst { None => 0, Some(b) => (*b)@.len() }) <= 4294967295)]
+        #[requires((match dst { None => 0, Some(b) => (*b)@.len() }) <= u32::MAX@)]
         #[ensures((match dst { None => 0, Some(b) => (*b)@.len() }) > 0
             ==> result@ != (match dst { None => 0, Some(b) => (*b)@.len() }))]
         unsafe fn GetTempPathW(dst: Option<&mut [u16]>) -> u32;

@@ -5,11 +5,13 @@ use windows::{
     Win32::{
         Foundation::{
             COLORREF, DEVPROPKEY, FILETIME, LPARAM, LRESULT, LUID, POINT, POINTL, POINTS,
-            PROPERTYKEY, RECT, RECTL, SIZE, SYSTEMTIME, VARIANT_BOOL, WPARAM,
+            PROPERTYKEY, RECT, RECTL, SIZE, SYSTEMTIME, VARIANT_BOOL, VARIANT_FALSE, VARIANT_TRUE,
+            WPARAM,
         },
         Globalization::{
             COMPARESTRING_RESULT, CPINFO, CPINFOEXA, CPINFOEXW, GOFFSET,
-            MULTI_BYTE_TO_WIDE_CHAR_FLAGS,
+            MULTI_BYTE_TO_WIDE_CHAR_FLAGS, U_MILLIS_PER_DAY, U_MILLIS_PER_HOUR,
+            U_MILLIS_PER_MINUTE, U_MILLIS_PER_SECOND,
         },
         System::{
             SystemInformation::{
@@ -32,12 +34,12 @@ pub fn bool_true(value: BOOL) -> bool {
 
 #[logic(open)]
 pub fn variant_bool_canonical(value: VARIANT_BOOL) -> bool {
-    pearlite! { value.0@ == 0 || value.0@ == -1 }
+    pearlite! { value == VARIANT_FALSE || value == VARIANT_TRUE }
 }
 
 #[logic(open)]
 pub fn variant_true(value: VARIANT_BOOL) -> bool {
-    pearlite! { value.0@ == -1 }
+    pearlite! { value == VARIANT_TRUE }
 }
 
 /// The signed test includes nonzero success codes such as S_FALSE.
@@ -54,12 +56,12 @@ pub fn failed(hr: HRESULT) -> bool {
 /// Interpret the bits of a signed 32-bit value as an unsigned integer.
 #[logic(open)]
 pub fn unsigned_word(x: i32) -> Int {
-    pearlite! { if x@ < 0 { x@ + 4294967296 } else { x@ } }
+    pearlite! { if x@ < 0 { x@ + (u32::MAX@ + 1) } else { x@ } }
 }
 
 #[logic(open)]
 pub fn hresult_code(hr: HRESULT) -> Int {
-    pearlite! { unsigned_word(hr.0) % 65536 }
+    pearlite! { unsigned_word(hr.0) % (u16::MAX@ + 1) }
 }
 
 #[logic(open)]
@@ -70,7 +72,7 @@ pub fn nt_success(status: NTSTATUS) -> bool {
 /// The two most significant bits encode success, informational, warning or error.
 #[logic(open)]
 pub fn nt_severity(status: NTSTATUS) -> Int {
-    pearlite! { unsigned_word(status.0) / 1073741824 }
+    pearlite! { unsigned_word(status.0) / ((u32::MAX@ + 1) / 4) }
 }
 
 #[logic(open)]
@@ -102,7 +104,7 @@ pub fn same_key_fields(device: DEVPROPKEY, property: PROPERTYKEY) -> bool {
 /// Concatenate the two words without sign extension or an ordering assumption.
 #[logic(open)]
 pub fn luid_bits(id: LUID) -> Int {
-    pearlite! { unsigned_word(id.HighPart) * 4294967296 + id.LowPart@ }
+    pearlite! { unsigned_word(id.HighPart) * (u32::MAX@ + 1) + id.LowPart@ }
 }
 
 #[logic(open)]
@@ -193,11 +195,11 @@ pub fn glyph_displacement(offset: GOFFSET) -> (Int, Int) {
 /// Raw count. Some APIs reserve particular bit patterns as sentinels.
 #[logic(open)]
 pub fn filetime_ticks(t: FILETIME) -> Int {
-    pearlite! { t.dwHighDateTime@ * 4294967296 + t.dwLowDateTime@ }
+    pearlite! { t.dwHighDateTime@ * (u32::MAX@ + 1) + t.dwLowDateTime@ }
 }
 
 #[logic]
-#[ensures(0 <= filetime_ticks(t) && filetime_ticks(t) < 18446744073709551616)]
+#[ensures(0 <= filetime_ticks(t) && filetime_ticks(t) <= u64::MAX@)]
 pub fn filetime_bounds(t: FILETIME) {}
 
 #[logic(open)]
@@ -229,7 +231,7 @@ pub fn calendar_date(t: SYSTEMTIME) -> bool {
 #[logic(open)]
 pub fn ordinary_clock(t: SYSTEMTIME) -> bool {
     pearlite! {
-        t.wHour@ < 24 && t.wMinute@ < 60 && t.wSecond@ < 60 && t.wMilliseconds@ < 1000
+        t.wHour@ < 24 && t.wMinute@ < 60 && t.wSecond@ < 60 && t.wMilliseconds@ < U_MILLIS_PER_SECOND@
     }
 }
 
@@ -240,12 +242,15 @@ pub fn ordinary_systemtime(t: SYSTEMTIME) -> bool {
 
 #[logic(open)]
 pub fn milliseconds_of_day(t: SYSTEMTIME) -> Int {
-    pearlite! { ((t.wHour@ * 60 + t.wMinute@) * 60 + t.wSecond@) * 1000 + t.wMilliseconds@ }
+    pearlite! {
+        t.wHour@ * U_MILLIS_PER_HOUR@ + t.wMinute@ * U_MILLIS_PER_MINUTE@
+            + t.wSecond@ * U_MILLIS_PER_SECOND@ + t.wMilliseconds@
+    }
 }
 
 #[logic]
 #[requires(ordinary_clock(t))]
-#[ensures(0 <= milliseconds_of_day(t) && milliseconds_of_day(t) < 86400000)]
+#[ensures(0 <= milliseconds_of_day(t) && milliseconds_of_day(t) < U_MILLIS_PER_DAY@)]
 pub fn clock_bounds(t: SYSTEMTIME) {}
 
 /// Minutes to add to local time to obtain UTC, assuming a well-formed rule pair.

@@ -10,6 +10,9 @@ use creusot_std::{
 use windows::{
     Win32::{
         Foundation::HANDLE,
+        Globalization::{
+            HIGH_SURROGATE_END, HIGH_SURROGATE_START, LOW_SURROGATE_END, LOW_SURROGATE_START,
+        },
         Networking::WinSock::{SOCKET, WINSOCK_SHUTDOWN_HOW, WSABUF},
         Storage::FileSystem::{FILE_END_OF_FILE_INFO, FILE_STANDARD_INFO},
         System::{
@@ -61,12 +64,12 @@ pub fn wide_z_at(units: &[u16], end: Int) -> bool {
 
 #[logic(open)]
 pub fn high_surrogate(u: u16) -> bool {
-    pearlite! { 55296 <= u@ && u@ <= 56319 }
+    pearlite! { HIGH_SURROGATE_START@ <= u@ && u@ <= HIGH_SURROGATE_END@ }
 }
 
 #[logic(open)]
 pub fn low_surrogate(u: u16) -> bool {
-    pearlite! { 56320 <= u@ && u@ <= 57343 }
+    pearlite! { LOW_SURROGATE_START@ <= u@ && u@ <= LOW_SURROGATE_END@ }
 }
 
 /// Every surrogate has a complementary neighbour inside the prefix.
@@ -258,7 +261,7 @@ pub fn ready_to_submit(s: Submission, permission: &mut Perm<*const OVERLAPPED>) 
         && s.owner.authority == s.operation.authority
         && !s.operation.raw.is_null_logic()
         && s.operation.raw as *const OVERLAPPED == *permission.ward()
-        && 0 <= s.requested && s.requested <= 4294967295
+        && 0 <= s.requested && s.requested <= u32::MAX@
     }
 }
 
@@ -278,7 +281,7 @@ pub fn transfer_completed(
         && packet.lpOverlapped == s.operation.raw
         && !packet.lpOverlapped.is_null_logic()
         && within(s.requested, 0, packet.dwNumberOfBytesTransferred@)
-        && s.requested <= 4294967295
+        && s.requested <= u32::MAX@
     }
 }
 

@@ -1,11 +1,11 @@
 # Handle sentinel methods
 
-The [checked catalog](../metadata/handles.json) covers all 221 public
+The [checked catalog](../metadata/handles.json) covers all 228 public
 `is_invalid(&self)` methods found in the pinned
-[Win32 Rust projection](https://github.com/microsoft/windows-rs/tree/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32).
-The 74 namespaces contain 178 transparent raw-pointer wrappers and 43
-transparent integer wrappers. Each method gets its own [external
-specification](../specs/src/handles/catalog.rs).
+[Rust projection](https://github.com/microsoft/windows-rs/tree/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows).
+Win32 supplies 221 types in 74 namespaces and WDK supplies seven in four
+more. The 185 raw-pointer wrappers and 43 integer wrappers each have an
+[external specification](../specs/src/handles/catalog.rs).
 
 ## What the method means
 
@@ -15,8 +15,8 @@ Pointer comparisons inspect the address, without reading the pointee.
 
 | Binding representation | Returned predicate | Types |
 | --- | --- | ---: |
-| Raw pointer | Null or all address bits set | 143 |
-| Raw pointer | Null only | 35 |
+| Raw pointer | Null or all address bits set | 144 |
+| Raw pointer | Null only | 41 |
 | Signed or unsigned word | Zero only | 26 |
 | Signed word | Zero or −1 | 14 |
 | Unsigned word | Zero or the maximum value of that width | 2 |
@@ -30,6 +30,12 @@ Neither outcome establishes ownership, rights, liveness, object identity or
 the correct release API. Keep those conditions in the
 [resource model](resource-models.md) and the caller's safety argument.
 
+The WDK types `POHANDLE`, `PFLT_CONTEXT` and four NDIS handles test only
+for null. The offline registry's `ORHKEY` also rejects the all-ones
+address. Contracts express that address as `usize::MAX`. Constructing
+`INVALID_HANDLE_VALUE` from the upstream constant would require an
+integer-to-pointer cast that Creusot 0.16 cannot translate.
+
 ## Choose a feature
 
 | Feature | Types | Feature | Types |
@@ -40,7 +46,9 @@ the correct release API. Keep those conditions in the
 | `handles-com` | 4 | `handles-security` | 35 |
 | `handles-graphics` | 13 | `handles-media` | 26 |
 | `handles-ui` | 27 | `handles-shell` | 7 |
-| `handles-devices` | 27 | `all-handles` | 221 |
+| `handles-devices` | 27 | `handles-wdk` | 7 |
+
+The `all-handles` feature selects all 14 groups.
 
 Use `handles-network`, for example, to verify an ordinary call to
 `socket.is_invalid()` on the original Winsock type. Import the specification
@@ -62,7 +70,7 @@ The [source check](../scripts/check-handles.py) inspects the upstream
 representation, method signature and complete comparison body. It rejects
 unknown combinations, unaccounted methods and missing binding modules.
 Review source changes before regenerating with `--write`.
-The downstream check translates three independent feature sets. For each
+The downstream check translates four independent feature sets. For each
 method it checks that a strict caller imports the expected postcondition
 on the correct binding type. No OS calls are required. These methods are
 outside the native and flag test counts.

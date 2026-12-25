@@ -5,13 +5,18 @@ Verify code that calls Microsoft's `windows` crate directly. The
 binding types, signatures and call sites stay unchanged. No wrappers,
 assertions or resource tracking run in your application.
 
-The [coverage ledger](docs/coverage.md) tracks **463 Windows functions**
-and **5,352 Rust methods** for `windows = 0.101.0` and Creusot 0.16.0.
-The [namespace table](docs/sdk-coverage.md) includes every Win32 module in
-that projection, including the ones with no contracts. The
-[testability ledger](docs/testability.md) shows why the generator selects
-73 functions for `wincheck`, 34 for separate OLE Automation tests and
-356 for verification only.
+The [coverage ledger](docs/coverage.md) tracks **6,613 contracts** for
+`windows = 0.101.0` and Creusot 0.16.0. These cover 463 Win32 free functions,
+two WDK free functions and 6,148 methods and associated functions. The
+[testability ledger](docs/testability.md) explains the split among free
+functions. The generator selects 73 for `wincheck`, 34 for separate OLE
+Automation tests and 358 for verification only.
+
+[Explore beyond Win32](docs/beyond-win32.md) for Windows Runtime (WinRT)
+and Windows Driver Kit (WDK) coverage and the next opportunities. The
+[projection inventory](docs/windows-inventory.md) surveys all 671 upstream
+modules. The [Win32 namespace table](docs/sdk-coverage.md) shows where
+contracts already exist.
 
 | Component | Used by | Purpose |
 | --- | --- | --- |
@@ -82,22 +87,24 @@ before resolving verification features.
 
 | Spec feature | Scope |
 | --- | --- |
-| `foundation` | Enable the upstream Foundation types. Select a model or contract group for behavior |
+| `foundation` | Enable the upstream Win32 Foundation types. Select a model or contract group for behavior |
 | `globalization` | Encoding and locale functions |
 | `system-windows-programming` | Integer arithmetic |
 | `networking-winsock` | Host and network byte order conversions |
 | `foundation-status`, `security` | NTSTATUS translation and SID sizing |
 | `network-management-iphelper` | Legacy interface index |
 | `system-threading`, `system-environment`, `system-information`, `storage-filesystem` | Processor groups, system and directory queries |
-| `all-contracts` | All 463 [Win32 free functions](metadata/contracts.json) |
+| `wdk-bit-scan` | [Least and most significant set bit](specs/src/windows/Wdk/System/SystemServices/bit_scan.rs), verification only |
+| `all-contracts` | All 465 [Win32 and WDK free functions](metadata/contracts.json) |
 | `proof-foundation`, `proof-text` | [Status, resources and modules](docs/extended-foundation.md), [text conversions and locale queries](docs/extended-text.md) |
 | `proof-time`, `proof-geometry` | [Clocks and date formats](docs/extended-time.md), [GDI and regions](docs/extended-geometry.md) |
 | `proof-memory`, `proof-storage`, `proof-threading`, `proof-io` | [Heaps, files and synchronization](docs/extended-resources.md), [I/O, pipes and console](docs/extended-io.md) |
 | `proof-network`, `proof-internet`, `proof-com` | [Winsock and COM](docs/extended-com-network.md), [IP Helper and Internet APIs](docs/extended-internet.md) |
 | `all-external` | Compatibility group enabling the `proof-*` features and their dependencies |
 | `value-models`, `resource-models`, `all-models` | [T1 and T2 values](docs/value-models.md), [geometry](docs/extended-geometry.md) and [T3 and T4 resources](docs/resource-models.md) |
-| `flags-*`, `all-flags` | [33 groups and 854 flag types](docs/flags-consumer.md), six methods per type |
-| `handles-*`, `all-handles` | [13 groups and 221 handle types](docs/handles.md), one sentinel test per type |
+| `winrt-foundation`, `winrt-ui`, `all-winrt-helpers` | [GUID equality and empty GUID](specs/src/windows/Foundation/guid_helper.rs), [ARGB color construction](specs/src/windows/UI/color_helper.rs) |
+| `flags-*`, `all-flags` | [48 groups and 985 flag types](docs/flags-consumer.md), six methods per type across Win32, WinRT and WDK |
+| `handles-*`, `all-handles` | [14 groups and 228 handle types](docs/handles.md), one sentinel test per type across Win32 and WDK |
 | `codegen` | Development tools can capture tokens for selected domains |
 | `codegen-all` | Capture the full free-function catalog for tooling without enabling all upstream binding features |
 
@@ -111,6 +118,14 @@ includes `all-external`. If you previously used `all-contracts` for the
 smaller dependency set. Enabling every flag and handle group in the same
 build loads much of the SDK and can exhaust compiler memory.
 
+For WinRT, pair the binding's `Foundation` or `UI` feature with
+`winrt-foundation` or `winrt-ui` on the spec crate. The
+[WinRT consumer](tests/consumer/src/winrt.rs) proves properties of
+`GuidHelper::Equals`, `GuidHelper::Empty` and `ColorHelper::FromArgb` on
+`Ok`. The contracts leave activation errors unconstrained. These calls
+are verification-only. Choose `flags-runtime-storage` for WinRT file
+attributes, or `flags-wdk` and `handles-wdk` for the WDK value methods.
+
 The [standalone consumer](tests/consumer) checks direct calls, including
 [buffer queries and byte-order round trips](tests/consumer/src/surface.rs).
 The [erasure check](scripts/check-erasure.sh) compares optimized Windows x64
@@ -120,10 +135,12 @@ dependency in turn and expects Creusot to reject each case.
 
 ## Write a contract
 
-Follow the original binding namespace under [Win32](specs/src/windows/Win32).
+Follow the original binding namespace under [windows](specs/src/windows).
+A WinRT static method uses a native `extern_spec!` block with an `impl`
+for its declaring type. For Win32 and WDK free functions, use the dotted helper.
 For example, [arithmetic.rs](specs/src/windows/Win32/System/WindowsProgramming/arithmetic.rs)
 contains the following declaration for `windows::Win32::System::WindowsProgramming`.
-Use one `win32_spec!` block per file. The helper expands the dotted path to
+Use one `win32_spec!` block per free-function file. The helper expands the dotted path to
 native nested modules inside `extern_spec!`.
 
 ```rust
@@ -133,7 +150,7 @@ win32_spec! {
         #[ensures(denominator@ == 0 ==> result@ == -1)]
         #[ensures(numerator@ == 0 && denominator@ > 0 ==> result@ == 0)]
         #[ensures(number@ >= -1000000 && number@ <= 1000000
-            && numerator@ >= 1 && numerator@ <= 65535
+            && numerator@ >= 1 && numerator@ <= u16::MAX@
             && denominator@ == numerator@ ==> result@ == number@)]
         // Bound the residual by half a unit without signed integer division.
         #[ensures(denominator@ > 0 && result@ != -1 ==>
@@ -143,10 +160,10 @@ win32_spec! {
             2 * (number@ * numerator@ - result@ * denominator@) <= 0 - denominator@
             && 2 * (result@ * denominator@ - number@ * numerator@) <= 0 - denominator@)]
         // Whole-unit overflow on either side. Leave the half-unit boundaries open.
-        #[ensures(denominator@ > 0 && (number@ * numerator@ >= 2147483648 * denominator@
-            || number@ * numerator@ <= -2147483649 * denominator@) ==> result@ == -1)]
-        #[ensures(denominator@ < 0 && (number@ * numerator@ <= 2147483648 * denominator@
-            || number@ * numerator@ >= -2147483649 * denominator@) ==> result@ == -1)]
+        #[ensures(denominator@ > 0 && (number@ * numerator@ >= (i32::MAX@ + 1) * denominator@
+            || number@ * numerator@ <= (i32::MIN@ - 1) * denominator@) ==> result@ == -1)]
+        #[ensures(denominator@ < 0 && (number@ * numerator@ <= (i32::MAX@ + 1) * denominator@
+            || number@ * numerator@ >= (i32::MIN@ - 1) * denominator@) ==> result@ == -1)]
         unsafe fn MulDiv(number: i32, numerator: i32, denominator: i32) -> i32;
     }
 }
@@ -158,7 +175,13 @@ identity case it draws one positive factor for both multiplier and divisor
 and shrinks them together. A guard guides sampling without adding a caller
 obligation.
 
-Register each new file once in [the catalog](specs/src/catalog.rs), in a
+Prefer the SDK name for a semantic value, such as `WAIT_FAILED.0@` in
+[wait results](specs/src/windows/Win32/System/Threading/wait.rs). For a
+type limit, use a projection such as `u32::MAX@`. In the overflow guards
+above, `i32::MAX@ + 1` adds one *after* entering the mathematical integers.
+For portable tests, use [fully qualified SDK projections](docs/bindings.md#named-constants).
+
+Register each new free-function file once in [the catalog](specs/src/catalog.rs), in a
 scope with the required Cargo feature and Rust imports. Keep generic and
 stateful functions in their original namespaces too. A single file can
 contain functions with different testability. Cargo tracks changes to
@@ -195,6 +218,7 @@ check for drift.
 
 ```sh
 python3 scripts/check-external.py --write
+python3 scripts/check-constants.py --write
 python3 scripts/check-coverage.py --write
 python3 scripts/check-bindings.py --write --runner
 ```
@@ -206,9 +230,12 @@ Use stable Rust and Python 3.11+. With a populated Cargo cache, the workspace te
 ```sh
 cargo fetch --locked
 cargo test --locked --offline --workspace --features automation-tests
+python3 scripts/survey-windows.py
 python3 scripts/check-flags.py
 python3 scripts/check-handles.py
 python3 scripts/check-external.py
+python3 scripts/check-constants.py
+python3 scripts/survey-windows.py
 python3 scripts/check-coverage.py
 python3 scripts/check-bindings.py --inventory --runner
 python3 -B -m unittest discover -s scripts -p 'test_*.py'
@@ -227,7 +254,7 @@ With Creusot 0.16.0 and the Windows GNU target installed for its pinned
 nightly, run the translation step on a Linux host.
 
 ```sh
-cargo +nightly-2026-10-26 creusot --only coma -p windows-creusot -- --target x86_64-pc-windows-gnu --locked --features all-contracts,all-models
+cargo +nightly-2026-10-26 creusot --only coma -p windows-creusot -- --target x86_64-pc-windows-gnu --locked --features all-contracts,all-models,all-winrt-helpers
 ```
 
 The explicit target activates the Windows declarations. This exercises the
@@ -238,7 +265,7 @@ all clauses from a fresh consumer for every free function.
 
 With a full Creusot installation including Why3find and the provers,
 run `bash scripts/prove.sh`. The [proof workflow](.github/workflows/proofs.yml)
-checks downstream Rust functions and 18 model lemmas. Separately,
+checks 22 downstream Rust functions and 18 model lemmas. Separately,
 `python3 scripts/check-flags-consumer.py` inspects every imported flag
 method's postcondition in the generated Coma. The corresponding handle
 check is `python3 scripts/check-handles.py --consumer`. See [the verification
@@ -280,9 +307,11 @@ A [single input](examples/query.json) names the API and its arguments.
 {"api":"MultiByteToWideChar","input":{"page":65001,"flags":8,"src":[97],"dst":null}}
 ```
 
-An output argument is a capacity in UTF-16 code units. JSON `null` means
-an absent destination and `0` means a present empty slice. The runner allocates
-distinct initialized storage for each output. No pointer comes from JSON.
+Replay JSON uses numeric values. Here the page is `CP_UTF8` and the flag
+word is `MB_ERR_INVALID_CHARS.0`. An output argument is a capacity in
+UTF-16 code units. JSON `null` means an absent destination and `0` means
+a present empty slice. The runner allocates distinct initialized storage
+for each output. No pointer comes from JSON.
 The input format and report schema changed in 0.2. Use the matching executable
 for older reports. Examples are optional replay inputs and never run as
 additional test cases in the property campaign.
@@ -330,8 +359,9 @@ compatibility or behavior across all Windows revisions.
    enables the separate Windows test binary. The following steps describe
    `wincheck`.
 3. [Interval inference](runner/codegen/bounds.rs) intersects scalar and length
-   constraints from `requires`. Equality produces a constant strategy, for
-   example `page@ == 65001` yields `Just(65001u32)`. The generic
+   constraints from `requires`. The constraint
+   `page@ == windows::Win32::Globalization::CP_UTF8@` generates a constant
+   strategy using the pinned SDK value of `CP_UTF8`. The generic
    [strategies](runner/src/strategies.rs) draw slices within a 256-element
    budget. Equal scalar parameters share a single draw and shrink together.
    Byte generators include ASCII, multibyte UTF-8 and unrestricted byte sequences.
@@ -350,7 +380,7 @@ implication, comparisons, bounded integer arithmetic, integer views, flag and NT
 and the exact optional slice capacity match used by the declarations.
 Only lengths of borrowed buffers are observed. Integer projections, constants
 and intermediate computations must fit in `i128`. Division and remainder
-require a nonnegative dividend and a positive literal divisor. The free
+require a nonnegative dividend and a positive constant divisor. The free
 function compiler does not support quantifiers, ghost state, arbitrary
 functions, prophetic values or general pattern matching. The flag compiler
 supports final values specifically for the two assignment methods.

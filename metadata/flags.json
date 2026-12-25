@@ -13,6 +13,651 @@
   ],
   "types": [
     {
+      "path": "windows::ApplicationModel::AddResourcePackageOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-applicationmodel"
+    },
+    {
+      "path": "windows::ApplicationModel::Appointments::AppointmentDaysOfWeek",
+      "repr": "u32",
+      "feature": "flags-runtime-applicationmodel"
+    },
+    {
+      "path": "windows::ApplicationModel::Appointments::FindAppointmentCalendarsOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-applicationmodel"
+    },
+    {
+      "path": "windows::ApplicationModel::Calls::Background::PhoneLineProperties",
+      "repr": "u32",
+      "feature": "flags-runtime-applicationmodel"
+    },
+    {
+      "path": "windows::ApplicationModel::Calls::PhoneCallHistoryEntryQueryDesiredMedia",
+      "repr": "u32",
+      "feature": "flags-runtime-applicationmodel"
+    },
+    {
+      "path": "windows::ApplicationModel::Calls::VoipPhoneCallMedia",
+      "repr": "u32",
+      "feature": "flags-runtime-applicationmodel"
+    },
+    {
+      "path": "windows::ApplicationModel::Contacts::ContactAnnotationOperations",
+      "repr": "u32",
+      "feature": "flags-runtime-applicationmodel"
+    },
+    {
+      "path": "windows::ApplicationModel::Contacts::ContactQueryDesiredFields",
+      "repr": "u32",
+      "feature": "flags-runtime-applicationmodel"
+    },
+    {
+      "path": "windows::ApplicationModel::Contacts::ContactQuerySearchFields",
+      "repr": "u32",
+      "feature": "flags-runtime-applicationmodel"
+    },
+    {
+      "path": "windows::ApplicationModel::DataTransfer::DataPackageOperation",
+      "repr": "u32",
+      "feature": "flags-runtime-applicationmodel"
+    },
+    {
+      "path": "windows::ApplicationModel::DataTransfer::DragDrop::Core::CoreDragUIContentMode",
+      "repr": "u32",
+      "feature": "flags-runtime-applicationmodel"
+    },
+    {
+      "path": "windows::ApplicationModel::DataTransfer::DragDrop::DragDropModifiers",
+      "repr": "u32",
+      "feature": "flags-runtime-applicationmodel"
+    },
+    {
+      "path": "windows::ApplicationModel::Email::EmailQuerySearchFields",
+      "repr": "u32",
+      "feature": "flags-runtime-applicationmodel"
+    },
+    {
+      "path": "windows::ApplicationModel::UserDataAccounts::UserDataAccountContentKinds",
+      "repr": "u32",
+      "feature": "flags-runtime-applicationmodel"
+    },
+    {
+      "path": "windows::ApplicationModel::UserDataTasks::UserDataTaskDaysOfWeek",
+      "repr": "u32",
+      "feature": "flags-runtime-applicationmodel"
+    },
+    {
+      "path": "windows::Data::Text::TextPredictionOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-data"
+    },
+    {
+      "path": "windows::Devices::Bluetooth::Advertisement::BluetoothLEAdvertisementFlags",
+      "repr": "u32",
+      "feature": "flags-runtime-devices"
+    },
+    {
+      "path": "windows::Devices::Bluetooth::BluetoothServiceCapabilities",
+      "repr": "u32",
+      "feature": "flags-runtime-devices"
+    },
+    {
+      "path": "windows::Devices::Bluetooth::GenericAttributeProfile::GattCharacteristicProperties",
+      "repr": "u32",
+      "feature": "flags-runtime-devices"
+    },
+    {
+      "path": "windows::Devices::Display::Core::DisplayBitsPerChannel",
+      "repr": "u32",
+      "feature": "flags-runtime-devices"
+    },
+    {
+      "path": "windows::Devices::Display::Core::DisplayManagerOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-devices"
+    },
+    {
+      "path": "windows::Devices::Display::Core::DisplayModeQueryOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-devices"
+    },
+    {
+      "path": "windows::Devices::Display::Core::DisplayScanoutOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-devices"
+    },
+    {
+      "path": "windows::Devices::Display::Core::DisplayStateApplyOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-devices"
+    },
+    {
+      "path": "windows::Devices::Display::Core::DisplayStateFunctionalizeOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-devices"
+    },
+    {
+      "path": "windows::Devices::Enumeration::DevicePairingKinds",
+      "repr": "u32",
+      "feature": "flags-runtime-devices"
+    },
+    {
+      "path": "windows::Devices::Enumeration::DevicePickerDisplayStatusOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-devices"
+    },
+    {
+      "path": "windows::Devices::Geolocation::Geofencing::GeofenceState",
+      "repr": "u32",
+      "feature": "flags-runtime-devices"
+    },
+    {
+      "path": "windows::Devices::Geolocation::Geofencing::MonitoredGeofenceStates",
+      "repr": "u32",
+      "feature": "flags-runtime-devices"
+    },
+    {
+      "path": "windows::Devices::Lights::LampPurposes",
+      "repr": "u32",
+      "feature": "flags-runtime-devices"
+    },
+    {
+      "path": "windows::Devices::PointOfService::PosConnectionTypes",
+      "repr": "u32",
+      "feature": "flags-runtime-devices"
+    },
+    {
+      "path": "windows::Devices::PointOfService::PosPrinterCartridgeSensors",
+      "repr": "u32",
+      "feature": "flags-runtime-devices"
+    },
+    {
+      "path": "windows::Devices::PointOfService::PosPrinterColorCapabilities",
+      "repr": "u32",
+      "feature": "flags-runtime-devices"
+    },
+    {
+      "path": "windows::Devices::PointOfService::PosPrinterMarkFeedCapabilities",
+      "repr": "u32",
+      "feature": "flags-runtime-devices"
+    },
+    {
+      "path": "windows::Devices::PointOfService::PosPrinterRuledLineCapabilities",
+      "repr": "u32",
+      "feature": "flags-runtime-devices"
+    },
+    {
+      "path": "windows::Devices::SmartCards::SmartCardCryptogramPlacementOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-devices"
+    },
+    {
+      "path": "windows::Devices::SmartCards::SmartCardCryptogramStorageKeyCapabilities",
+      "repr": "u32",
+      "feature": "flags-runtime-devices"
+    },
+    {
+      "path": "windows::Devices::Usb::UsbReadOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-devices"
+    },
+    {
+      "path": "windows::Devices::Usb::UsbWriteOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-devices"
+    },
+    {
+      "path": "windows::Foundation::Diagnostics::ErrorOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-foundation"
+    },
+    {
+      "path": "windows::Foundation::Metadata::AttributeTargets",
+      "repr": "u32",
+      "feature": "flags-runtime-foundation"
+    },
+    {
+      "path": "windows::Gaming::Input::ArcadeStickButtons",
+      "repr": "u32",
+      "feature": "flags-runtime-gaming"
+    },
+    {
+      "path": "windows::Gaming::Input::FlightStickButtons",
+      "repr": "u32",
+      "feature": "flags-runtime-gaming"
+    },
+    {
+      "path": "windows::Gaming::Input::ForceFeedback::ForceFeedbackEffectAxes",
+      "repr": "u32",
+      "feature": "flags-runtime-gaming"
+    },
+    {
+      "path": "windows::Gaming::Input::GamepadButtons",
+      "repr": "u32",
+      "feature": "flags-runtime-gaming"
+    },
+    {
+      "path": "windows::Gaming::Input::OptionalUINavigationButtons",
+      "repr": "u32",
+      "feature": "flags-runtime-gaming"
+    },
+    {
+      "path": "windows::Gaming::Input::RacingWheelButtons",
+      "repr": "u32",
+      "feature": "flags-runtime-gaming"
+    },
+    {
+      "path": "windows::Gaming::Input::RequiredUINavigationButtons",
+      "repr": "u32",
+      "feature": "flags-runtime-gaming"
+    },
+    {
+      "path": "windows::Graphics::DirectX::Direct3D11::Direct3DBindings",
+      "repr": "u32",
+      "feature": "flags-runtime-graphics"
+    },
+    {
+      "path": "windows::Graphics::Display::DisplayBrightnessOverrideOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-graphics"
+    },
+    {
+      "path": "windows::Graphics::Display::DisplayOrientations",
+      "repr": "u32",
+      "feature": "flags-runtime-graphics"
+    },
+    {
+      "path": "windows::Graphics::Printing::OptionDetails::PrintOptionStates",
+      "repr": "u32",
+      "feature": "flags-runtime-graphics"
+    },
+    {
+      "path": "windows::Graphics::Printing::Workflow::PdlConversionHostBasedProcessingOperations",
+      "repr": "u32",
+      "feature": "flags-runtime-graphics"
+    },
+    {
+      "path": "windows::Management::Deployment::AddPackageByAppInstallerOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-management"
+    },
+    {
+      "path": "windows::Management::Deployment::DeploymentOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-management"
+    },
+    {
+      "path": "windows::Management::Deployment::PackageStatus",
+      "repr": "u32",
+      "feature": "flags-runtime-management"
+    },
+    {
+      "path": "windows::Management::Deployment::PackageTypes",
+      "repr": "u32",
+      "feature": "flags-runtime-management"
+    },
+    {
+      "path": "windows::Management::Deployment::RemovalOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-management"
+    },
+    {
+      "path": "windows::Management::Update::WindowsUpdateAdministratorOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-management"
+    },
+    {
+      "path": "windows::Media::Audio::AudioNodeEmitterSettings",
+      "repr": "u32",
+      "feature": "flags-runtime-media"
+    },
+    {
+      "path": "windows::Media::Casting::CastingPlaybackTypes",
+      "repr": "u32",
+      "feature": "flags-runtime-media"
+    },
+    {
+      "path": "windows::Media::MediaProperties::MediaMirroringOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-media"
+    },
+    {
+      "path": "windows::Media::Protection::RevocationAndRenewalReasons",
+      "repr": "u32",
+      "feature": "flags-runtime-media"
+    },
+    {
+      "path": "windows::Networking::Connectivity::NetworkTypes",
+      "repr": "u32",
+      "feature": "flags-runtime-networking"
+    },
+    {
+      "path": "windows::Networking::Connectivity::RoamingStates",
+      "repr": "u32",
+      "feature": "flags-runtime-networking"
+    },
+    {
+      "path": "windows::Networking::Connectivity::WwanDataClass",
+      "repr": "u32",
+      "feature": "flags-runtime-networking"
+    },
+    {
+      "path": "windows::Networking::HostNameSortOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-networking"
+    },
+    {
+      "path": "windows::Networking::NetworkOperators::DataClasses",
+      "repr": "u32",
+      "feature": "flags-runtime-networking"
+    },
+    {
+      "path": "windows::Networking::Proximity::PeerDiscoveryTypes",
+      "repr": "u32",
+      "feature": "flags-runtime-networking"
+    },
+    {
+      "path": "windows::Networking::Vpn::VpnChannelRequestCredentialsOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-networking"
+    },
+    {
+      "path": "windows::Networking::XboxLive::XboxLiveEndpointPairCreationBehaviors",
+      "repr": "u32",
+      "feature": "flags-runtime-networking"
+    },
+    {
+      "path": "windows::Security::Authentication::Web::Provider::WebAccountSelectionOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-security"
+    },
+    {
+      "path": "windows::Security::Authentication::Web::WebAuthenticationOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-security"
+    },
+    {
+      "path": "windows::Security::Cryptography::Certificates::EnrollKeyUsages",
+      "repr": "u32",
+      "feature": "flags-runtime-security"
+    },
+    {
+      "path": "windows::Security::Cryptography::Certificates::InstallOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-security"
+    },
+    {
+      "path": "windows::Security::Isolation::IsolatedWindowsEnvironmentAllowedClipboardFormats",
+      "repr": "u32",
+      "feature": "flags-runtime-security"
+    },
+    {
+      "path": "windows::Security::Isolation::IsolatedWindowsEnvironmentAvailablePrinters",
+      "repr": "u32",
+      "feature": "flags-runtime-security"
+    },
+    {
+      "path": "windows::Security::Isolation::IsolatedWindowsEnvironmentClipboardCopyPasteDirections",
+      "repr": "u32",
+      "feature": "flags-runtime-security"
+    },
+    {
+      "path": "windows::Services::Maps::Guidance::GuidanceAudioNotifications",
+      "repr": "u32",
+      "feature": "flags-runtime-services"
+    },
+    {
+      "path": "windows::Services::Maps::Guidance::GuidanceLaneMarkers",
+      "repr": "u32",
+      "feature": "flags-runtime-services"
+    },
+    {
+      "path": "windows::Services::Maps::MapManeuverNotices",
+      "repr": "u32",
+      "feature": "flags-runtime-services"
+    },
+    {
+      "path": "windows::Services::Maps::MapRouteRestrictions",
+      "repr": "u32",
+      "feature": "flags-runtime-services"
+    },
+    {
+      "path": "windows::Storage::AccessCache::AccessCacheOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-storage"
+    },
+    {
+      "path": "windows::Storage::FileAttributes",
+      "repr": "u32",
+      "feature": "flags-runtime-storage"
+    },
+    {
+      "path": "windows::Storage::FileProperties::PropertyPrefetchOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-storage"
+    },
+    {
+      "path": "windows::Storage::FileProperties::ThumbnailOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-storage"
+    },
+    {
+      "path": "windows::Storage::Provider::CachedFileOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-storage"
+    },
+    {
+      "path": "windows::Storage::Provider::StorageProviderHardlinkPolicy",
+      "repr": "u32",
+      "feature": "flags-runtime-storage"
+    },
+    {
+      "path": "windows::Storage::Provider::StorageProviderHydrationPolicyModifier",
+      "repr": "u32",
+      "feature": "flags-runtime-storage"
+    },
+    {
+      "path": "windows::Storage::Provider::StorageProviderInSyncPolicy",
+      "repr": "u32",
+      "feature": "flags-runtime-storage"
+    },
+    {
+      "path": "windows::Storage::StorageItemTypes",
+      "repr": "u32",
+      "feature": "flags-runtime-storage"
+    },
+    {
+      "path": "windows::Storage::StorageOpenOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-storage"
+    },
+    {
+      "path": "windows::Storage::Streams::InputStreamOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-storage"
+    },
+    {
+      "path": "windows::System::Diagnostics::TraceReporting::PlatformDiagnosticEventBufferLatencies",
+      "repr": "u32",
+      "feature": "flags-runtime-system"
+    },
+    {
+      "path": "windows::System::Profile::UnsupportedAppRequirementReasons",
+      "repr": "u32",
+      "feature": "flags-runtime-system"
+    },
+    {
+      "path": "windows::System::RemoteDesktop::Input::RemoteKeyEventAttributes",
+      "repr": "u32",
+      "feature": "flags-runtime-system"
+    },
+    {
+      "path": "windows::System::RemoteDesktop::Input::RemoteTextConnectionOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-system"
+    },
+    {
+      "path": "windows::System::Threading::WorkItemOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-system"
+    },
+    {
+      "path": "windows::System::VirtualKeyModifiers",
+      "repr": "u32",
+      "feature": "flags-runtime-system"
+    },
+    {
+      "path": "windows::UI::ApplicationSettings::SupportedWebAccountActions",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Composition::CompositionBatchTypes",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Composition::Diagnostics::CompositionDebugOverdrawContentKinds",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Composition::Interactions::InteractionBindingAxisModes",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Core::CoreIndependentInputFilters",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Core::CoreInputDeviceTypes",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Core::CoreVirtualKeyStates",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Input::GestureSettings",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Input::Preview::Injection::InjectedInputKeyOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Input::Preview::Injection::InjectedInputMouseOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Input::Preview::Injection::InjectedInputPenButtons",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Input::Preview::Injection::InjectedInputPenParameters",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Input::Preview::Injection::InjectedInputPointerOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Input::Preview::Injection::InjectedInputTouchParameters",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Input::Preview::Text::TextBoxFeatures",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Input::Preview::Text::TextBoxSettings",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Input::Preview::Text::TextStyleAttributes",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Input::Spatial::SpatialGestureSettings",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Input::TouchpadGlobalGestureKinds",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Notifications::NotificationKinds",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Popups::MessageDialogOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::StartScreen::TileOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Text::FindOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Text::PointOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Text::SelectionOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Text::TextDecorations",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Text::TextGetOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::Text::TextSetOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::UI::ViewManagement::ApplicationViewSwitchingOptions",
+      "repr": "u32",
+      "feature": "flags-runtime-ui"
+    },
+    {
+      "path": "windows::Wdk::Storage::FileSystem::NTCREATEFILE_CREATE_OPTIONS",
+      "repr": "u32",
+      "feature": "flags-wdk"
+    },
+    {
       "path": "windows::Win32::AI::MachineLearning::DirectML::DML_CREATE_DEVICE_FLAGS",
       "repr": "i32",
       "feature": "flags-ai"
@@ -25,6 +670,16 @@
     {
       "path": "windows::Win32::AI::MachineLearning::DirectML::DML_TENSOR_FLAGS",
       "repr": "i32",
+      "feature": "flags-ai"
+    },
+    {
+      "path": "windows::Win32::AI::MachineLearning::WinML::MLOperatorKernelOptions",
+      "repr": "u32",
+      "feature": "flags-ai"
+    },
+    {
+      "path": "windows::Win32::AI::MachineLearning::WinML::MLOperatorParameterOptions",
+      "repr": "u32",
       "feature": "flags-ai"
     },
     {

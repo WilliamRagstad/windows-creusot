@@ -13,22 +13,22 @@ win32_spec! {
             reserved: Option<*const core::ffi::c_void>,
         ) -> WinResult<HANDLE>;
 
-        #[requires(0 < (*title)@.len() && (*title)@.len() <= 4294967295)]
+        #[requires(0 < (*title)@.len() && (*title)@.len() <= u32::MAX@)]
         #[ensures((^title)@.len() == (*title)@.len())]
         #[ensures(result@ > 0 ==> exists<i: Int> 0 <= i && i < (^title)@.len() && (^title)@[i]@ == 0)]
         unsafe fn GetConsoleTitleA(title: &mut [u8]) -> u32;
 
-        #[requires(0 < (*title)@.len() && (*title)@.len() <= 4294967295)]
+        #[requires(0 < (*title)@.len() && (*title)@.len() <= u32::MAX@)]
         #[ensures((^title)@.len() == (*title)@.len())]
         #[ensures(result@ > 0 ==> exists<i: Int> 0 <= i && i < (^title)@.len() && (^title)@[i]@ == 0)]
         unsafe fn GetConsoleTitleW(title: &mut [u16]) -> u32;
 
-        #[requires(0 < (*title)@.len() && (*title)@.len() <= 4294967295)]
+        #[requires(0 < (*title)@.len() && (*title)@.len() <= u32::MAX@)]
         #[ensures((^title)@.len() == (*title)@.len())]
         #[ensures(result@ > 0 ==> exists<i: Int> 0 <= i && i < (^title)@.len() && (^title)@[i]@ == 0)]
         unsafe fn GetConsoleOriginalTitleA(title: &mut [u8]) -> u32;
 
-        #[requires(0 < (*title)@.len() && (*title)@.len() <= 4294967295)]
+        #[requires(0 < (*title)@.len() && (*title)@.len() <= u32::MAX@)]
         #[ensures((^title)@.len() == (*title)@.len())]
         #[ensures(result@ > 0 ==> exists<i: Int> 0 <= i && i < (^title)@.len() && (^title)@[i]@ == 0)]
         unsafe fn GetConsoleOriginalTitleW(title: &mut [u16]) -> u32;

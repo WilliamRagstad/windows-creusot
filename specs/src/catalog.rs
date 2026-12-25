@@ -74,8 +74,10 @@ catalog! {
 
     com("proof-com") {
         use creusot_std::prelude::*;
-        use windows::Win32::Foundation::VARIANT_BOOL;
-        use windows::Win32::System::Com::COINIT;
+        use windows::Win32::Foundation::{S_FALSE, S_OK, VARIANT_BOOL};
+        use windows::Win32::System::Com::{
+            COINIT, COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE, COINIT_SPEED_OVER_MEMORY,
+        };
         use windows::core::{HRESULT, Result as WinResult};
     } => [
         "windows/Win32/System/Com/initialize.rs",
@@ -85,7 +87,8 @@ catalog! {
     network("proof-network") {
         use creusot_std::prelude::*;
         use windows::Win32::Networking::WinSock::{
-            SEND_RECV_FLAGS, SOCKET, WINSOCK_SHUTDOWN_HOW, WINSOCK_SOCKET_TYPE, WSAEVENT,
+            INVALID_SOCKET, SD_BOTH, SD_RECEIVE, SEND_RECV_FLAGS, SOCKET, SOCKET_ERROR,
+            WINSOCK_SHUTDOWN_HOW, WINSOCK_SOCKET_TYPE, WSA_INVALID_EVENT, WSAEVENT,
             WSAPROTOCOL_INFOA, WSAPROTOCOL_INFOW,
         };
         use windows::core::Result as WinResult;
@@ -97,9 +100,15 @@ catalog! {
         use creusot_std::{prelude::*, std::ptr::PointerExt};
         use windows::{
             Win32::{
-                Foundation::{HANDLE, WAIT_EVENT},
+                Foundation::{
+                    HANDLE, WAIT_ABANDONED, WAIT_ABANDONED_0, WAIT_EVENT, WAIT_FAILED,
+                    WAIT_IO_COMPLETION, WAIT_OBJECT_0, WAIT_TIMEOUT,
+                },
                 Security::SECURITY_ATTRIBUTES,
-                System::Threading::*,
+                System::{
+                    SystemServices::MAXIMUM_WAIT_OBJECTS, Threading::*,
+                    WindowsProgramming::THREAD_PRIORITY_ERROR_RETURN,
+                },
             },
             core::{PCWSTR, Param},
         };
@@ -130,6 +139,7 @@ catalog! {
                 Foundation::{FILETIME, HANDLE},
                 Security::SECURITY_ATTRIBUTES,
                 Storage::FileSystem::*,
+                System::WindowsProgramming::DRIVE_RAMDISK,
             },
             core::{PCSTR, PCWSTR, Param},
         };
@@ -145,9 +155,20 @@ catalog! {
             Win32::{
                 Foundation::{FILETIME, SYSTEMTIME},
                 Globalization::{
-                    ENUM_DATE_FORMATS_FLAGS, TIME_FORMAT_FLAGS, UCalendarDateFields, UDateFormatField,
+                    CAL_RETURN_NUMBER, ENUM_DATE_FORMATS_FLAGS, TIME_FORMAT_FLAGS, U_MILLIS_PER_SECOND,
+                    UCalendarDateFields,
+                    UDateFormatField, UCAL_AM_PM, UCAL_DATE, UCAL_DAY_OF_WEEK, UCAL_DAY_OF_WEEK_IN_MONTH,
+                    UCAL_DAY_OF_YEAR, UCAL_HOUR, UCAL_HOUR_OF_DAY, UCAL_MINUTE, UCAL_WEEK_OF_YEAR,
+                    UDAT_AM_PM_FIELD, UDAT_DATE_FIELD, UDAT_DAY_OF_WEEK_FIELD, UDAT_DAY_OF_WEEK_IN_MONTH_FIELD,
+                    UDAT_DAY_OF_YEAR_FIELD, UDAT_ERA_FIELD, UDAT_FRACTIONAL_SECOND_FIELD, UDAT_HOUR0_FIELD,
+                    UDAT_HOUR1_FIELD, UDAT_HOUR_OF_DAY0_FIELD, UDAT_HOUR_OF_DAY1_FIELD, UDAT_MINUTE_FIELD,
+                    UDAT_MONTH_FIELD, UDAT_WEEK_OF_MONTH_FIELD, UDAT_WEEK_OF_YEAR_FIELD,
                 },
-                System::Time::{DYNAMIC_TIME_ZONE_INFORMATION, TIME_ZONE_INFORMATION},
+                Media::{TIMERR_NOCANDO, TIMERR_NOERROR},
+                System::{
+                    SystemServices::TIME_ZONE_ID_DAYLIGHT,
+                    Time::{DYNAMIC_TIME_ZONE_INFORMATION, TIME_ZONE_ID_INVALID, TIME_ZONE_INFORMATION},
+                },
             },
             core::{PCSTR, PCWSTR, Param, Result as WinResult},
         };
@@ -182,7 +203,10 @@ catalog! {
                 Globalization::{
                     COMPARE_STRING_FLAGS, COMPARESTRING_RESULT, CURRENCYFMTA, CURRENCYFMTW,
                     FOLD_STRING_MAP_FLAGS, NLSVERSIONINFO, NORM_FORM, NUMBERFMTA, NUMBERFMTW,
-                    SYSGEOTYPE,
+                    SYSGEOTYPE, CP_UTF8, CSTR_EQUAL, CSTR_GREATER_THAN, FIND_ENDSWITH, FIND_FROMEND,
+                    FIND_FROMSTART, FIND_STARTSWITH, GSS_ALLOW_INHERITED_COMMON, IDN_USE_STD3_ASCII_RULES,
+                    LCMAP_LOWERCASE, LCMAP_UPPERCASE, LOCALE_RETURN_NUMBER, NormalizationC, NormalizationD,
+                    NormalizationKC, NormalizationKD, WC_ERR_INVALID_CHARS,
                 },
             },
             core::{BOOL, PCSTR, PCWSTR, PSTR, PWSTR, Param},
@@ -201,9 +225,11 @@ catalog! {
         use windows::{
             Win32::{
                 Foundation::{HANDLE, HGLOBAL, HLOCAL, HMODULE, HRSRC},
-                Security::PSID,
+                Security::{PSID, SECURITY_MAX_SID_SIZE},
                 System::{
-                    LibraryLoader::LOAD_LIBRARY_FLAGS, SystemInformation::DEP_SYSTEM_POLICY_TYPE,
+                    LibraryLoader::LOAD_LIBRARY_FLAGS,
+                    SystemInformation::{DEP_SYSTEM_POLICY_TYPE, DEPPolicyAlwaysOff, DEPTotalPolicyCount},
+                    WindowsProgramming::MAXINTATOM,
                 },
             },
             core::{BOOL, PCSTR, PCWSTR, Param, Result as WinResult},
@@ -234,8 +260,11 @@ catalog! {
                 System::{
                     Console::STD_HANDLE,
                     Memory::{MEM_EXTENDED_PARAMETER, PAGE_PROTECTION_FLAGS},
-                    Pipes::NAMED_PIPE_MODE,
-                    Threading::{CREATE_EVENT, SYNCHRONIZATION_ACCESS_RIGHTS},
+                    Pipes::{NAMED_PIPE_MODE, PIPE_UNLIMITED_INSTANCES},
+                    Threading::{
+                        CREATE_EVENT, CREATE_EVENT_INITIAL_SET, CREATE_EVENT_MANUAL_RESET,
+                        CREATE_MUTEX_INITIAL_OWNER, SYNCHRONIZATION_ACCESS_RIGHTS,
+                    },
                 },
             },
             core::{PCSTR, PCWSTR, PSTR, PWSTR, Param, Result as WinResult},
@@ -257,9 +286,16 @@ catalog! {
         use creusot_std::{prelude::*, std::ptr::PointerExt};
         use windows::{
             Win32::{
-                Foundation::{HANDLE, HWND, SYSTEMTIME, WAIT_EVENT, WIN32_ERROR},
+                Foundation::{
+                    ERROR_INVALID_PARAMETER, HANDLE, HWND, NO_ERROR, STATUS_INVALID_PARAMETER,
+                    STATUS_SUCCESS, SYSTEMTIME, WAIT_EVENT, WIN32_ERROR,
+                },
                 NetworkManagement::Ndis::NET_LUID_LH,
-                Networking::WinSock::*,
+                Networking::{
+                    WinHttp::WINHTTP_TIME_FORMAT_BUFSIZE,
+                    WinInet::{INTERNET_RFC1123_BUFSIZE, INTERNET_RFC1123_FORMAT},
+                    WinSock::*,
+                },
             },
             core::{PCSTR, PCWSTR, PSTR, PWSTR, Param, Result as WinResult},
         };
@@ -274,5 +310,11 @@ catalog! {
         "windows/Win32/NetworkManagement/IpHelper/interfaces.rs",
         "windows/Win32/Networking/WinHttp/winhttp.rs",
         "windows/Win32/Networking/WinInet/wininet.rs",
+    ],
+
+    wdk_bits("wdk-bit-scan") {
+        use creusot_std::prelude::*;
+    } => [
+        "windows/Wdk/System/SystemServices/bit_scan.rs",
     ],
 }

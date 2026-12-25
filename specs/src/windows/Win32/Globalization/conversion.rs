@@ -2,11 +2,11 @@ win32_spec! {
     mod windows.Win32.Globalization {
         /// Strict UTF-8 conversion with an explicit input length.
         /// A zero-length destination requests a count.
-        #[requires(page@ == 65001)]
-        #[requires(flags.0@ == 8)]
+        #[requires(page@ == windows::Win32::Globalization::CP_UTF8@)]
+        #[requires(flags.0@ == windows::Win32::Globalization::MB_ERR_INVALID_CHARS.0@)]
         #[requires(src@.len() > 0)]
-        #[requires(src@.len() <= 2147483647)]
-        #[requires((match dst { None => 0, Some(b) => (*b)@.len() }) <= 2147483647)]
+        #[requires(src@.len() <= i32::MAX@)]
+        #[requires((match dst { None => 0, Some(b) => (*b)@.len() }) <= i32::MAX@)]
         #[ensures(result@ >= 0)]
         #[ensures(
             (match dst { None => 0, Some(b) => (*b)@.len() }) > 0
@@ -22,11 +22,11 @@ win32_spec! {
 
         /// Query or write the current user's default locale name.
         /// A successful count includes the terminating NUL.
-        #[requires(locale@ == 1024)]
+        #[requires(locale@ == windows::Win32::Globalization::LOCALE_USER_DEFAULT@)]
         #[requires(options@ == 0)]
-        #[requires((match name { None => 0, Some(b) => (*b)@.len() }) <= 2147483647)]
+        #[requires((match name { None => 0, Some(b) => (*b)@.len() }) <= i32::MAX@)]
         #[ensures(result@ >= 0)]
-        #[ensures(result@ <= 85)]
+        #[ensures(result@ <= windows::Win32::System::SystemServices::LOCALE_NAME_MAX_LENGTH@)]
         #[ensures(
             (match name { None => 0, Some(b) => (*b)@.len() }) > 0
             ==> result@ <= (match name { None => 0, Some(b) => (*b)@.len() })

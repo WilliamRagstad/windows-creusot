@@ -3,7 +3,7 @@ win32_spec! {
         // Required-size replies may exceed capacity and include the terminator.
         // Omit the optional pointer into the borrowed output buffer.
         #[requires(part == None)]
-        #[requires(match buffer { None => true, Some(b) => (*b)@.len() <= 4294967295 })]
+        #[requires(match buffer { None => true, Some(b) => (*b)@.len() <= u32::MAX@ })]
         #[ensures(match buffer {
             None => true,
             Some(b) => (^b)@.len() == (*b)@.len() &&
@@ -16,7 +16,7 @@ win32_spec! {
         ) -> u32;
 
         #[requires(part == None)]
-        #[requires(match buffer { None => true, Some(b) => (*b)@.len() <= 4294967295 })]
+        #[requires(match buffer { None => true, Some(b) => (*b)@.len() <= u32::MAX@ })]
         #[ensures(match buffer {
             None => true,
             Some(b) => (^b)@.len() == (*b)@.len() &&
@@ -29,7 +29,7 @@ win32_spec! {
         ) -> u32;
 
         #[requires(part == None)]
-        #[requires(match buffer { None => true, Some(b) => (*b)@.len() <= 4294967295 })]
+        #[requires(match buffer { None => true, Some(b) => (*b)@.len() <= u32::MAX@ })]
         #[ensures(match buffer {
             None => true,
             Some(b) => (^b)@.len() == (*b)@.len() &&
@@ -43,7 +43,7 @@ win32_spec! {
         ) -> u32;
 
         #[requires(part == None)]
-        #[requires(match buffer { None => true, Some(b) => (*b)@.len() <= 4294967295 })]
+        #[requires(match buffer { None => true, Some(b) => (*b)@.len() <= u32::MAX@ })]
         #[ensures(match buffer {
             None => true,
             Some(b) => (^b)@.len() == (*b)@.len() &&
@@ -56,7 +56,7 @@ win32_spec! {
             transaction: HANDLE,
         ) -> u32;
 
-        #[requires(match short { None => true, Some(b) => (*b)@.len() <= 4294967295 })]
+        #[requires(match short { None => true, Some(b) => (*b)@.len() <= u32::MAX@ })]
         #[ensures(match short {
             None => true,
             Some(b) => (^b)@.len() == (*b)@.len() &&
@@ -64,7 +64,7 @@ win32_spec! {
         })]
         unsafe fn GetShortPathNameA<P0: Param<PCSTR>>(long: P0, short: Option<&mut [u8]>) -> u32;
 
-        #[requires(match short { None => true, Some(b) => (*b)@.len() <= 4294967295 })]
+        #[requires(match short { None => true, Some(b) => (*b)@.len() <= u32::MAX@ })]
         #[ensures(match short {
             None => true,
             Some(b) => (^b)@.len() == (*b)@.len() &&
@@ -72,7 +72,7 @@ win32_spec! {
         })]
         unsafe fn GetShortPathNameW<P0: Param<PCWSTR>>(long: P0, short: Option<&mut [u16]>) -> u32;
 
-        #[requires(match long { None => true, Some(b) => (*b)@.len() <= 4294967295 })]
+        #[requires(match long { None => true, Some(b) => (*b)@.len() <= u32::MAX@ })]
         #[ensures(match long {
             None => true,
             Some(b) => (^b)@.len() == (*b)@.len() &&
@@ -80,7 +80,7 @@ win32_spec! {
         })]
         unsafe fn GetLongPathNameA<P0: Param<PCSTR>>(short: P0, long: Option<&mut [u8]>) -> u32;
 
-        #[requires(match long { None => true, Some(b) => (*b)@.len() <= 4294967295 })]
+        #[requires(match long { None => true, Some(b) => (*b)@.len() <= u32::MAX@ })]
         #[ensures(match long {
             None => true,
             Some(b) => (^b)@.len() == (*b)@.len() &&
@@ -88,7 +88,7 @@ win32_spec! {
         })]
         unsafe fn GetLongPathNameW<P0: Param<PCWSTR>>(short: P0, long: Option<&mut [u16]>) -> u32;
 
-        #[requires(match long { None => true, Some(b) => (*b)@.len() <= 4294967295 })]
+        #[requires(match long { None => true, Some(b) => (*b)@.len() <= u32::MAX@ })]
         #[ensures(match long {
             None => true,
             Some(b) => (^b)@.len() == (*b)@.len() &&
@@ -100,7 +100,7 @@ win32_spec! {
             transaction: HANDLE,
         ) -> u32;
 
-        #[requires(match long { None => true, Some(b) => (*b)@.len() <= 4294967295 })]
+        #[requires(match long { None => true, Some(b) => (*b)@.len() <= u32::MAX@ })]
         #[ensures(match long {
             None => true,
             Some(b) => (^b)@.len() == (*b)@.len() &&
@@ -113,7 +113,7 @@ win32_spec! {
         ) -> u32;
 
         #[requires(part == None)]
-        #[requires(match buffer { None => true, Some(b) => (*b)@.len() <= 4294967295 })]
+        #[requires(match buffer { None => true, Some(b) => (*b)@.len() <= u32::MAX@ })]
         #[ensures(match buffer {
             None => true,
             Some(b) => (^b)@.len() == (*b)@.len() &&
@@ -128,7 +128,7 @@ win32_spec! {
         ) -> u32;
 
         #[requires(part == None)]
-        #[requires(match buffer { None => true, Some(b) => (*b)@.len() <= 4294967295 })]
+        #[requires(match buffer { None => true, Some(b) => (*b)@.len() <= u32::MAX@ })]
         #[ensures(match buffer {
             None => true,
             Some(b) => (^b)@.len() == (*b)@.len() &&

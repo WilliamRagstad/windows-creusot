@@ -1,6 +1,6 @@
 [package]
 name = "windows-creusot"
-description = "External Creusot contracts for Win32 Rust bindings"
+description = "External Creusot contracts for Windows Rust bindings"
 repository = "https://github.com/WilliamRagstad/windows-creusot"
 readme = "README.md"
 version.workspace = true
@@ -12,19 +12,27 @@ unexpected_cfgs = { level = "warn", check-cfg = ["cfg(creusot)"] }
 
 [features]
 default = []
+
+# Windows Runtime static helpers are independent of the Win32 projection.
+winrt-foundation = ["windows/Foundation"]
+winrt-ui = ["windows/UI"]
+all-winrt-helpers = ["winrt-foundation", "winrt-ui"]
+
 foundation = ["windows/Win32_Foundation"]
-globalization = ["foundation", "windows/Win32_Globalization"]
+globalization = ["foundation", "windows/Win32_Globalization", "windows/Win32_System_SystemServices"]
 system-windows-programming = ["foundation", "windows/Win32_System_WindowsProgramming"]
 networking-winsock = ["foundation", "windows/Win32_Networking_WinSock"]
-system-threading = ["foundation", "windows/Win32_System_Threading"]
+system-threading = ["foundation", "windows/Win32_System_Threading", "windows/Win32_System_SystemServices"]
 system-information = ["foundation", "windows/Win32_System_SystemInformation"]
 system-environment = ["foundation", "windows/Win32_System_Environment"]
 storage-filesystem = ["foundation", "windows/Win32_Storage_FileSystem"]
 foundation-status = ["windows/Win32_Foundation"]
-security = ["foundation", "windows/Win32_Security"]
+security = ["foundation", "windows/Win32_Security", "windows/Win32_System_SystemServices"]
 network-management-iphelper = ["foundation", "windows/Win32_NetworkManagement_IpHelper"]
+wdk-bit-scan = ["windows/Wdk_System_SystemServices"]
 # All free-function specifications, regardless of runner support.
 all-contracts = [
+    "wdk-bit-scan",
     "all-external",
     "network-management-iphelper",
     "foundation-status", "security",
@@ -37,7 +45,7 @@ value-models = [
     "windows/Win32_System_SystemInformation",
 ]
 resource-models = [
-    "foundation", "windows/Win32_System_Memory", "windows/Win32_Storage_FileSystem",
+    "foundation", "windows/Win32_Globalization", "windows/Win32_System_Memory", "windows/Win32_Storage_FileSystem",
     "windows/Win32_System_Threading", "windows/Win32_System_IO", "windows/Win32_Networking_WinSock",
 ]
 all-models = ["value-models", "resource-models"]
@@ -46,11 +54,15 @@ all-models = ["value-models", "resource-models"]
 proof-com = ["foundation", "windows/Win32_System_Com", "windows/Win32_System_Ole"]
 proof-network = ["networking-winsock"]
 proof-memory = ["foundation", "windows/Win32_System_Memory"]
-proof-storage = ["storage-filesystem", "windows/Win32_Security"]
-proof-threading = ["system-threading", "windows/Win32_Security"]
+proof-storage = [
+    "storage-filesystem", "windows/Win32_Security", "windows/Win32_System_WindowsProgramming",
+]
+proof-threading = [
+    "system-threading", "windows/Win32_Security", "windows/Win32_System_WindowsProgramming",
+]
 proof-time = [
     "value-models", "windows/Win32_System_Performance", "windows/Win32_System_WindowsProgramming",
-    "windows/Win32_Media",
+    "windows/Win32_Media", "windows/Win32_System_SystemServices",
 ]
 proof-geometry = ["foundation", "windows/Win32_Graphics_Gdi"]
 proof-text = ["foundation", "windows/Win32_Globalization"]
@@ -142,7 +154,7 @@ flags-ui-input = [
 flags-ui-dialogs = ["foundation", "windows/Win32_UI_Controls_Dialogs"]
 flags-ai = [
     "foundation",
-    "windows/Win32_AI_MachineLearning_DirectML",
+    "windows/Win32_AI_MachineLearning_DirectML", "windows/Win32_AI_MachineLearning_WinML",
 ]
 flags-graphics-rendering = [
     "foundation",
@@ -226,7 +238,128 @@ flags-ui-text = [
     "windows/Win32_UI_Ribbon",
     "windows/Win32_UI_TextServices",
 ]
+# WinRT and WDK masks need only their own upstream modules.
+flags-runtime-applicationmodel = [
+    "windows/ApplicationModel_Appointments",
+    "windows/ApplicationModel_Calls_Background",
+    "windows/ApplicationModel_Calls",
+    "windows/ApplicationModel_Contacts",
+    "windows/ApplicationModel_DataTransfer_DragDrop_Core",
+    "windows/ApplicationModel_DataTransfer_DragDrop",
+    "windows/ApplicationModel_DataTransfer",
+    "windows/ApplicationModel_Email",
+    "windows/ApplicationModel_UserDataAccounts",
+    "windows/ApplicationModel_UserDataTasks",
+    "windows/ApplicationModel",
+]
+flags-runtime-data = [
+    "windows/Data_Text",
+]
+flags-runtime-devices = [
+    "windows/Foundation_Numerics", # Devices.Display.Core uses Rational unconditionally
+    "windows/Devices_Bluetooth_Advertisement",
+    "windows/Devices_Bluetooth_GenericAttributeProfile",
+    "windows/Devices_Bluetooth",
+    "windows/Devices_Display_Core",
+    "windows/Devices_Enumeration",
+    "windows/Devices_Geolocation_Geofencing",
+    "windows/Devices_Lights",
+    "windows/Devices_PointOfService",
+    "windows/Devices_SmartCards",
+    "windows/Devices_Usb",
+]
+flags-runtime-foundation = [
+    "windows/Foundation_Diagnostics",
+    "windows/Foundation_Metadata",
+]
+flags-runtime-gaming = [
+    "windows/Gaming_Input_ForceFeedback",
+    "windows/Gaming_Input",
+]
+flags-runtime-graphics = [
+    "windows/Graphics_DirectX_Direct3D11",
+    "windows/Graphics_Display",
+    "windows/Graphics_Printing_OptionDetails",
+    "windows/Graphics_Printing_Workflow",
+]
+flags-runtime-management = [
+    "windows/Management_Deployment",
+    "windows/Management_Update",
+]
+flags-runtime-media = [
+    "windows/Media_Audio",
+    "windows/Media_Casting",
+    "windows/Media_MediaProperties",
+    "windows/Media_Protection",
+]
+flags-runtime-networking = [
+    "windows/Networking_Connectivity",
+    "windows/Networking_NetworkOperators",
+    "windows/Networking_Proximity",
+    "windows/Networking_Vpn",
+    "windows/Networking_XboxLive",
+    "windows/Networking",
+]
+flags-runtime-security = [
+    "windows/Security_Authentication_Web_Provider",
+    "windows/Security_Authentication_Web",
+    "windows/Security_Cryptography_Certificates",
+    "windows/Security_Isolation",
+]
+flags-runtime-services = [
+    "windows/Services_Maps_Guidance",
+    "windows/Services_Maps",
+]
+flags-runtime-storage = [
+    "windows/Storage_AccessCache",
+    "windows/Storage_FileProperties",
+    "windows/Storage_Provider",
+    "windows/Storage_Streams",
+    "windows/Storage",
+]
+flags-runtime-system = [
+    "windows/System_Diagnostics_TraceReporting",
+    "windows/System_Profile",
+    "windows/System_RemoteDesktop_Input",
+    "windows/System_Threading",
+    "windows/System",
+]
+flags-runtime-ui = [
+    "windows/UI_ApplicationSettings",
+    "windows/UI_Composition_Diagnostics",
+    "windows/UI_Composition_Interactions",
+    "windows/UI_Composition",
+    "windows/UI_Core",
+    "windows/UI_Input_Preview_Injection",
+    "windows/UI_Input_Preview_Text",
+    "windows/UI_Input_Spatial",
+    "windows/UI_Input",
+    "windows/UI_Notifications",
+    "windows/UI_Popups",
+    "windows/UI_StartScreen",
+    "windows/UI_Text",
+    "windows/UI_ViewManagement",
+]
+flags-wdk = [
+    "windows/Wdk_Storage_FileSystem",
+]
+
 all-flags = [
+    "flags-runtime-applicationmodel",
+    "flags-runtime-data",
+    "flags-runtime-devices",
+    "flags-runtime-foundation",
+    "flags-runtime-gaming",
+    "flags-runtime-graphics",
+    "flags-runtime-management",
+    "flags-runtime-media",
+    "flags-runtime-networking",
+    "flags-runtime-security",
+    "flags-runtime-services",
+    "flags-runtime-storage",
+    "flags-runtime-system",
+    "flags-runtime-ui",
+    "flags-wdk",
     "flags-devices",
     "flags-foundation",
     "flags-globalization",
@@ -375,7 +508,14 @@ handles-ui = [
     "windows/Win32_UI_InteractionContext",
     "windows/Win32_UI_WindowsAndMessaging",
 ]
+handles-wdk = [
+    "windows/Wdk_Foundation",
+    "windows/Wdk_NetworkManagement_Ndis",
+    "windows/Wdk_Storage_FileSystem_Minifilters",
+    "windows/Wdk_System_OfflineRegistry",
+]
 all-handles = [
+    "handles-wdk",
     "handles-com",
     "handles-devices",
     "handles-foundation",

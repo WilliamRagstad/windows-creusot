@@ -1,31 +1,31 @@
 win32_spec! {
     mod windows.Win32.Globalization {
         // LOCALE_RETURN_NUMBER stores a DWORD in four bytes or two wide units.
-        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= 2147483647 })]
+        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= i32::MAX@ })]
         #[ensures(result@ >= 0)]
         #[ensures(match dst {
             None => true,
             Some(b) => (^b)@.len() == (*b)@.len() && ((*b)@.len() == 0 || result@ <= (*b)@.len()),
         })]
-        #[ensures((kind & 536870912u32) != 0u32 ==> match dst {
+        #[ensures((kind & LOCALE_RETURN_NUMBER) != 0u32 ==> match dst {
             None => true,
             Some(b) => (*b)@.len() > 0 ==> result@ == 0 || result@ == 4,
         })]
         unsafe fn GetLocaleInfoA(locale: u32, kind: u32, dst: Option<&mut [u8]>) -> i32;
 
-        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= 2147483647 })]
+        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= i32::MAX@ })]
         #[ensures(result@ >= 0)]
         #[ensures(match dst {
             None => true,
             Some(b) => (^b)@.len() == (*b)@.len() && ((*b)@.len() == 0 || result@ <= (*b)@.len()),
         })]
-        #[ensures((kind & 536870912u32) != 0u32 ==> match dst {
+        #[ensures((kind & LOCALE_RETURN_NUMBER) != 0u32 ==> match dst {
             None => true,
             Some(b) => (*b)@.len() > 0 ==> result@ == 0 || result@ == 2,
         })]
         unsafe fn GetLocaleInfoEx<P0: Param<PCWSTR>>(locale: P0, kind: u32, dst: Option<&mut [u16]>) -> i32;
 
-        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= 2147483647 })]
+        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= i32::MAX@ })]
         #[ensures(result@ >= 0)]
         #[ensures(match dst {
             None => true,
@@ -35,9 +35,9 @@ win32_spec! {
         })]
         unsafe fn ResolveLocaleName<P0: Param<PCWSTR>>(locale: P0, dst: Option<&mut [u16]>) -> i32;
 
-        #[requires(flags@ == 0 || flags@ == 1)]
+        #[requires(flags@ == 0 || flags == GSS_ALLOW_INHERITED_COMMON)]
         #[requires(count@ >= -1)]
-        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= 2147483647 })]
+        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= i32::MAX@ })]
         #[ensures(result@ >= 0)]
         #[ensures(match dst {
             None => true,
@@ -45,7 +45,7 @@ win32_spec! {
                 (0 < result@ && 0 < (*b)@.len() ==>
                     result@ <= (*b)@.len() && (^b)@[result@ - 1]@ == 0),
         })]
-        // A written list consists of four-letter codes followed by semicolons and a final NUL.
+        // A written list consists of four-letter codes followed by semicolons (U+003B, decimal 59) and a final NUL.
         #[ensures(match dst {
             None => true,
             Some(b) => 0 < result@ && 0 < (*b)@.len() ==>
@@ -57,7 +57,7 @@ win32_spec! {
             flags: u32, text: P1, count: i32, dst: Option<&mut [u16]>
         ) -> i32;
 
-        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= 2147483647 })]
+        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= i32::MAX@ })]
         #[ensures(result@ >= 0)]
         #[ensures(match dst {
             None => true,
@@ -67,7 +67,7 @@ win32_spec! {
             location: i32, kind: SYSGEOTYPE, dst: Option<&mut [u8]>, language: u16
         ) -> i32;
 
-        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= 2147483647 })]
+        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= i32::MAX@ })]
         #[ensures(result@ >= 0)]
         #[ensures(match dst {
             None => true,
@@ -78,7 +78,7 @@ win32_spec! {
         ) -> i32;
 
         // Ex documents bytes, while the binding counts u16 elements. Use the byte bound.
-        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= 2147483647 })]
+        #[requires(match dst { None => true, Some(b) => (*b)@.len() <= i32::MAX@ })]
         #[ensures(result@ >= 0)]
         #[ensures(match dst {
             None => true,
@@ -88,7 +88,7 @@ win32_spec! {
             location: P0, kind: SYSGEOTYPE, dst: Option<&mut [u16]>
         ) -> i32;
 
-        #[requires((*dst)@.len() <= 2147483647)]
+        #[requires((*dst)@.len() <= i32::MAX@)]
         #[ensures(result@ >= 0)]
         #[ensures((^dst)@.len() == (*dst)@.len())]
         #[ensures((*dst)@.len() > 0 ==> result@ <= (*dst)@.len())]

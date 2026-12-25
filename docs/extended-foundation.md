@@ -44,8 +44,8 @@ is a legacy compatibility export returning false on modern Windows.
 
 - The [SID header](https://learn.microsoft.com/windows/win32/api/winnt/ns-winnt-sid)
   has two one-byte fields and a six-byte authority. Each subauthority adds
-  four bytes. The domain ends at fifteen subauthorities, giving a maximum of
-  68 bytes. [GetLengthSid](https://learn.microsoft.com/windows/win32/api/securitybaseapi/nf-securitybaseapi-getlengthsid)
+  four bytes. The domain ends at `SID_MAX_SUB_AUTHORITIES`, giving a maximum
+  of `SECURITY_MAX_SID_SIZE` bytes. [GetLengthSid](https://learn.microsoft.com/windows/win32/api/securitybaseapi/nf-securitybaseapi-getlengthsid)
   requires a valid SID. The native caller must separately establish validity,
   readable storage and stable contents. A raw pointer check alone proves none
   of these.
@@ -82,7 +82,9 @@ is a legacy compatibility export returning false on modern Windows.
 Two additional specifications use separate feature gates. Select
 [`security`](../specs/src/windows/Win32/Security/sid.rs) for SID size or
 [`foundation-status`](../specs/src/windows/Win32/Foundation/status.rs)
-for the status conversion. Both are part of `all-contracts`.
+for the status conversion. Both are part of `all-contracts`. The portable
+compiler resolves [named SDK constants](bindings.md#named-constants) when
+building the strategies and evaluating each guard.
 
 [GetSidLengthRequired](https://learn.microsoft.com/windows/win32/api/securitybaseapi/nf-securitybaseapi-getsidlengthrequired)
 computes the byte count directly from the subauthority count. This is a

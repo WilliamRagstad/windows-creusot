@@ -93,6 +93,15 @@ macro_rules! catalog {
 
 include!("catalog.rs");
 
+// WinRT static methods use native extern_spec! impls, outside the Win32
+// free-function generator. The projection features are independently usable.
+#[cfg(all(windows, creusot, feature = "winrt-ui"))]
+#[path = "windows/UI/color_helper.rs"]
+mod color_helper;
+#[cfg(all(windows, creusot, feature = "winrt-foundation"))]
+#[path = "windows/Foundation/guid_helper.rs"]
+mod guid_helper;
+
 /// Verification-only projections and resource relations over the original bindings.
 #[cfg(all(
     windows,

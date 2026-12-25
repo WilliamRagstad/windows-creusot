@@ -15,7 +15,7 @@ win32_spec! {
             name: P2,
         ) -> WinResult<HANDLE>;
 
-        #[requires(flags.0@ <= 3)]
+        #[requires(flags.0 <= (CREATE_EVENT_MANUAL_RESET.0 | CREATE_EVENT_INITIAL_SET.0))]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn CreateEventExA<P1: Param<PCSTR>>(
             attributes: Option<*const SECURITY_ATTRIBUTES>,
@@ -24,7 +24,7 @@ win32_spec! {
             access: u32,
         ) -> WinResult<HANDLE>;
 
-        #[requires(flags.0@ <= 3)]
+        #[requires(flags.0 <= (CREATE_EVENT_MANUAL_RESET.0 | CREATE_EVENT_INITIAL_SET.0))]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn CreateEventExW<P1: Param<PCWSTR>>(
             attributes: Option<*const SECURITY_ATTRIBUTES>,
@@ -40,7 +40,7 @@ win32_spec! {
             name: P2,
         ) -> WinResult<HANDLE>;
 
-        #[requires(flags@ <= 1)]
+        #[requires(flags <= CREATE_MUTEX_INITIAL_OWNER)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn CreateMutexExA<P1: Param<PCSTR>>(
             attributes: Option<*const SECURITY_ATTRIBUTES>,
@@ -49,7 +49,7 @@ win32_spec! {
             access: u32,
         ) -> WinResult<HANDLE>;
 
-        #[requires(flags@ <= 1)]
+        #[requires(flags <= CREATE_MUTEX_INITIAL_OWNER)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn CreateMutexExW<P1: Param<PCWSTR>>(
             attributes: Option<*const SECURITY_ATTRIBUTES>,

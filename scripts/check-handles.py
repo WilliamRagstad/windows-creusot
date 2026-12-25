@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check Win32 sentinel methods against the locked windows source and Creusot."""
+"""Check Win32 and WDK sentinel methods against the locked windows source and Creusot."""
 import argparse
 import json
 from pathlib import Path
@@ -14,6 +14,7 @@ BATCHES = [
     ["foundation", "com", "devices", "globalization", "graphics", "media", "network"],
     ["security", "services", "storage", "system"],
     ["shell", "ui"],
+    ["wdk"],
 ]
 POINTER = "*mut core::ffi::c_void"
 # Both representation and method body have to match. Do not select sentinel
@@ -70,17 +71,18 @@ def inventory():
     owners = {"Win32_Foundation": "handles-foundation"}
     for group in groups:
         deps = features[group]
-        require("foundation" in deps and len(set(deps)) == len(deps),
-                f"{group} must select foundation and unique modules")
+        wdk = group == "handles-wdk"
+        require(("foundation" in deps) != wdk and len(set(deps)) == len(deps),
+                f"{group} must select its own unique binding modules")
         for dep in deps:
             if dep == "foundation":
                 continue
             module = dep.removeprefix("windows/")
-            require(dep.startswith("windows/Win32_") and module not in owners,
+            require(dep.startswith("windows/Wdk_" if wdk else "windows/Win32_") and module not in owners,
                     f"unexpected or repeated dependency {dep}")
             owners[module] = group
     types, visited = [], set()
-    for path in sorted((root / "src/Windows/Win32").rglob("mod.rs")):
+    for path in sorted((root / "src/Windows").rglob("mod.rs")):
         text = path.read_text(encoding="utf-8")
         if "is_invalid" not in text:
             continue

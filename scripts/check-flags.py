@@ -60,7 +60,7 @@ GROUPS = {
     ],
     "ui-dialogs": ["UI/Controls/Dialogs"],
     "ai": [
-        "AI/MachineLearning/DirectML",
+        "AI/MachineLearning/DirectML", "AI/MachineLearning/WinML",
     ],
     "graphics-rendering": [
         "Graphics/Direct2D/Common",
@@ -134,14 +134,124 @@ GROUPS = {
         "UI/TextServices",
     ],
 }
+# Use absolute paths within src/Windows. WinRT has names such as Storage
+# which must not be confused with Win32/Storage or the WDK namespaces.
+GROUPS = {k: ["Win32/" + m for m in paths] for k, paths in GROUPS.items()}
+GROUPS.update({
+    "runtime-applicationmodel": [
+        "ApplicationModel/Appointments",
+        "ApplicationModel/Calls/Background",
+        "ApplicationModel/Calls",
+        "ApplicationModel/Contacts",
+        "ApplicationModel/DataTransfer/DragDrop/Core",
+        "ApplicationModel/DataTransfer/DragDrop",
+        "ApplicationModel/DataTransfer",
+        "ApplicationModel/Email",
+        "ApplicationModel/UserDataAccounts",
+        "ApplicationModel/UserDataTasks",
+        "ApplicationModel",
+    ],
+    "runtime-data": [
+        "Data/Text",
+    ],
+    "runtime-devices": [
+        "Devices/Bluetooth/Advertisement",
+        "Devices/Bluetooth/GenericAttributeProfile",
+        "Devices/Bluetooth",
+        "Devices/Display/Core",
+        "Devices/Enumeration",
+        "Devices/Geolocation/Geofencing",
+        "Devices/Lights",
+        "Devices/PointOfService",
+        "Devices/SmartCards",
+        "Devices/Usb",
+    ],
+    "runtime-foundation": [
+        "Foundation/Diagnostics",
+        "Foundation/Metadata",
+    ],
+    "runtime-gaming": [
+        "Gaming/Input/ForceFeedback",
+        "Gaming/Input",
+    ],
+    "runtime-graphics": [
+        "Graphics/DirectX/Direct3D11",
+        "Graphics/Display",
+        "Graphics/Printing/OptionDetails",
+        "Graphics/Printing/Workflow",
+    ],
+    "runtime-management": [
+        "Management/Deployment",
+        "Management/Update",
+    ],
+    "runtime-media": [
+        "Media/Audio",
+        "Media/Casting",
+        "Media/MediaProperties",
+        "Media/Protection",
+    ],
+    "runtime-networking": [
+        "Networking/Connectivity",
+        "Networking/NetworkOperators",
+        "Networking/Proximity",
+        "Networking/Vpn",
+        "Networking/XboxLive",
+        "Networking",
+    ],
+    "runtime-security": [
+        "Security/Authentication/Web/Provider",
+        "Security/Authentication/Web",
+        "Security/Cryptography/Certificates",
+        "Security/Isolation",
+    ],
+    "runtime-services": [
+        "Services/Maps/Guidance",
+        "Services/Maps",
+    ],
+    "runtime-storage": [
+        "Storage/AccessCache",
+        "Storage/FileProperties",
+        "Storage/Provider",
+        "Storage/Streams",
+        "Storage",
+    ],
+    "runtime-system": [
+        "System/Diagnostics/TraceReporting",
+        "System/Profile",
+        "System/RemoteDesktop/Input",
+        "System/Threading",
+        "System",
+    ],
+    "runtime-ui": [
+        "UI/ApplicationSettings",
+        "UI/Composition/Diagnostics",
+        "UI/Composition/Interactions",
+        "UI/Composition",
+        "UI/Core",
+        "UI/Input/Preview/Injection",
+        "UI/Input/Preview/Text",
+        "UI/Input/Spatial",
+        "UI/Input",
+        "UI/Notifications",
+        "UI/Popups",
+        "UI/StartScreen",
+        "UI/Text",
+        "UI/ViewManagement",
+    ],
+    "wdk": [
+        "Wdk/Storage/FileSystem",
+    ],
+})
 METHODS = ["contains", "bitor", "bitand", "bitor_assign", "bitand_assign", "not"]
 # SHA-256 over all six adjacent impl blocks, excluding the final newline and
 # replacing the concrete type name with $TYPE. Reviewed against windows 0.101.0
 # Win32/Foundation/mod.rs lines 1035-1067 (DUPLICATE_HANDLE_OPTIONS).
 SCHEMA = "3087a7fefad28664aaac1ab745b1539355aca812c3af2b8c4610f2f6f5f3c71f"
-CANDIDATE = re.compile(
-    r"^((?:#\[[^\n]*\]\n)*)pub struct (\w+)\(pub (\w+)\);\n"
-    r"(?=impl \2 \{\n    pub const fn contains)", re.M
+# A projected enum may have named associated constants and RuntimeType
+# metadata before the six operations. Verify the struct and impl separately.
+CANDIDATE = re.compile(r"^impl (\w+) \{\n    pub const fn contains\(", re.M)
+STRUCT = re.compile(
+    r"^((?:#\[[^\n]*\]\n)*)pub struct (\w+)\(pub (\w+)\);$", re.M
 )
 ATTRS = "#[repr(transparent)]\n#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]\n"
 
@@ -159,8 +269,10 @@ def check_features(features):
         raise SystemExit("foundation must select Win32_Foundation only")
     for group, modules in GROUPS.items():
         feature = f"flags-{group}"
-        expected = {"foundation"}
-        expected.update("windows/Win32_" + m.replace("/", "_") for m in modules if m != "Foundation")
+        expected = {"foundation"} if modules[0].startswith("Win32/") else set()
+        expected.update("windows/" + m.replace("/", "_") for m in modules if m != "Win32/Foundation")
+        if group == "runtime-devices":
+            expected.add("windows/Foundation_Numerics")  # DisplayMode.VSyncRate uses Rational.
         if set(features.get(feature, [])) != expected:
             raise SystemExit(f"{feature} must select only its reviewed modules and foundation")
 
@@ -173,12 +285,18 @@ def matches(module, source):
     bit_or = source.count("impl core::ops::BitOr for ")
     if not (0 < len(candidates) == contains == bit_or):
         raise SystemExit(f"missing or unsupported flag implementation in {module}")
+    structs = {}
+    for attrs, name, inner in STRUCT.findall(source):
+        structs.setdefault(name, []).append((attrs, inner))
     for match in candidates:
-        attributes, name, inner = match.groups()
-        full = "windows::Win32::" + module.replace("/", "::") + "::" + name
+        name = match[1]
+        full = "windows::" + module.replace("/", "::") + "::" + name
+        if len(structs.get(name, [])) != 1:
+            raise SystemExit(f"ambiguous or missing representation for {full}")
+        attributes, inner = structs[name][0]
         if attributes != ATTRS or inner not in {"u8", "u16", "i16", "u32", "i32", "u64"}:
             raise SystemExit(f"unreviewed flag representation for {full}")
-        start = match.end()
+        start = match.start()
         last = source.find(f"impl core::ops::Not for {name} {{", start)
         end = source.find("\n}", last)
         body = source[start:end + 2].replace(name, "$TYPE")
@@ -222,7 +340,7 @@ def main():
     check_features(features)
     root = Path(package["manifest_path"]).parent
     revision = json.loads((root / ".cargo_vcs_info.json").read_text())["git"]["sha1"]
-    bindings = root / "src/Windows/Win32"
+    bindings = root / "src/Windows"
     types = sorted(scan(bindings), key=lambda row: row["path"])
     if len(types) != len({row["path"] for row in types}) or not types:
         raise SystemExit("empty or duplicated flag inventory")

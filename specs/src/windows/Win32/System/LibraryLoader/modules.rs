@@ -28,13 +28,13 @@ win32_spec! {
         #[ensures(match result { Ok(h) => !h.0.is_null_logic(), Err(_) => true })]
         unsafe fn LoadPackagedLibrary<P0: Param<PCWSTR>>(name: P0, reserved: Option<u32>) -> WinResult<HMODULE>;
 
-        #[requires(0 < (*out)@.len() && (*out)@.len() <= 4294967295)]
+        #[requires(0 < (*out)@.len() && (*out)@.len() <= u32::MAX@)]
         #[ensures((^out)@.len() == (*out)@.len())]
         #[ensures(result@ <= (^out)@.len())]
         #[ensures(0 < result@ && result@ < (^out)@.len() ==> (^out)@[result@]@ == 0)]
         unsafe fn GetModuleFileNameA(module: Option<HMODULE>, out: &mut [u8]) -> u32;
 
-        #[requires(match out { None => true, Some(b) => (*b)@.len() <= 4294967295 })]
+        #[requires(match out { None => true, Some(b) => (*b)@.len() <= u32::MAX@ })]
         #[ensures(match out {
             None => true,
             Some(b) => (^b)@.len() == (*b)@.len() &&
@@ -42,13 +42,13 @@ win32_spec! {
         })]
         unsafe fn GetDllDirectoryA(out: Option<&mut [u8]>) -> u32;
 
-        #[requires(0 < (*out)@.len() && (*out)@.len() <= 4294967295)]
+        #[requires(0 < (*out)@.len() && (*out)@.len() <= u32::MAX@)]
         #[ensures((^out)@.len() == (*out)@.len())]
         #[ensures(result@ <= (^out)@.len())]
         #[ensures(0 < result@ && result@ < (^out)@.len() ==> (^out)@[result@]@ == 0)]
         unsafe fn GetModuleFileNameW(module: Option<HMODULE>, out: &mut [u16]) -> u32;
 
-        #[requires(match out { None => true, Some(b) => (*b)@.len() <= 4294967295 })]
+        #[requires(match out { None => true, Some(b) => (*b)@.len() <= u32::MAX@ })]
         #[ensures(match out {
             None => true,
             Some(b) => (^b)@.len() == (*b)@.len() &&

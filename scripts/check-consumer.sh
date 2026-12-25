@@ -66,3 +66,14 @@ for item in 'identity MulDiv 0 7' 'surface/utf8 MultiByteToWideChar 5 3' \
     fi
 done
 echo 'Imported every precondition and postcondition for seven representative native APIs'
+
+# A caller can reference the right type but the wrong static method. Check
+# the callee and its imported guarantee, independent of the caller's own goal.
+for item in 'guid_reflexive Equals' 'empty_guid Empty' 'rgba_channels FromArgb'; do
+    read -r caller api <<< "$item"
+    goal=$(find "$out/complete" -path "*/winrt/$caller.coma" -print -quit)
+    test -s "$goal"
+    grep -q "= f_$api " "$goal"
+    test "$(grep -oc "expl:$api ensures" "$goal")" = 1
+done
+echo 'Imported all three WinRT helper postconditions into independent callers'

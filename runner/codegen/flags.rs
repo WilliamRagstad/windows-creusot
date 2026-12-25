@@ -117,10 +117,10 @@ impl Parse for Declarations {
                 .map(|s| s.ident.to_string())
                 .collect::<Vec<_>>()
                 .join("::");
-            if !name.starts_with("windows::Win32::") || ty.segments.len() < 4 {
+            if !name.starts_with("windows::") || ty.segments.len() < 3 {
                 return Err(Error::new_spanned(
                     ty,
-                    "expected a windows::Win32 flag type",
+                    "expected a projected windows flag type",
                 ));
             }
 

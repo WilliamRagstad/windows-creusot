@@ -3,6 +3,30 @@
     {
       "backend": null,
       "checked_ensures": [],
+      "id": "windows::Wdk::System::SystemServices::RtlFindLeastSignificantBit",
+      "reasons": [
+        {
+          "code": "unsupported-input",
+          "detail": "no input generator for set : u64"
+        }
+      ],
+      "status": "verification-only"
+    },
+    {
+      "backend": null,
+      "checked_ensures": [],
+      "id": "windows::Wdk::System::SystemServices::RtlFindMostSignificantBit",
+      "reasons": [
+        {
+          "code": "unsupported-input",
+          "detail": "no input generator for set : u64"
+        }
+      ],
+      "status": "verification-only"
+    },
+    {
+      "backend": null,
+      "checked_ensures": [],
       "id": "windows::Win32::Foundation::GlobalFree",
       "reasons": [
         {

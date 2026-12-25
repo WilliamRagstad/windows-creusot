@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use pearlite_syn::Term;
 use syn::{BinOp, Error, Member, Result};
 
-use super::expr::{Kind, integer_literal, is_capacity, length_of, name, peel};
+use super::expr::{Kind, integer_literal, is_capacity, length_of, name, peel, projected_integer};
 
 /// Test generation budget in elements per slice, independent of the API limit.
 pub const MAX_ELEMENTS: usize = 256;
@@ -101,6 +101,8 @@ fn merge(
 // type check ensures the projection matches the argument kind.
 fn projection(t: &Term) -> Option<String> {
     let base = match peel(t) {
+        // A named constant on the left is a bound, never a generated parameter.
+        Term::View(_) if projected_integer(t).is_some() => return None,
         Term::View(v) => match peel(&v.term) {
             Term::Field(f) if matches!(&f.member, Member::Unnamed(n) if n.index == 0) => &f.base,
             scalar => scalar,
@@ -181,7 +183,7 @@ mod tests {
         let b = ranges(&[
             "65001 == (page@) && flags.0@ == 8",
             "(-5 < index@ && 12 >= index@) && index@ <= -1",
-            "src@.len() > 0 && src@.len() <= 2147483647",
+            "src@.len() > 0 && src@.len() <= i32::MAX@",
             "4 <= (match dst { None => 0, Some(buf) => (*buf)@.len() })",
             "(match dst { Some(b) => (*b)@.len(), None => 0 }) < 12",
         ])
@@ -191,6 +193,22 @@ mod tests {
         assert_eq!(b["index"], (-4, -1));
         assert_eq!(b["src"], (1, MAX_ELEMENTS as i128));
         assert_eq!(b["dst"], (4, 11));
+    }
+
+    #[test]
+    fn named_limits_intersect_with_the_original_input_domain() {
+        let b = ranges(&[
+            "u16::MAX@ == page@",
+            "i8::MIN@ <= index@ && index@ < i16::MAX@",
+            "src@.len() <= u32::MAX@",
+        ])
+        .unwrap();
+        let fixed = i128::from(u16::MAX);
+        assert_eq!(b["page"], (fixed, fixed));
+        assert_eq!(b["index"], (i128::from(i8::MIN), i128::from(i16::MAX) - 1));
+        assert_eq!(b["src"], (0, MAX_ELEMENTS as i128));
+        assert!(ranges(&["u32::MAX@ < page@"]).is_err());
+        assert!(ranges(&["index@ < i32::MIN@"]).is_err());
     }
 
     #[test]
