@@ -1,6 +1,6 @@
 # ReactOS evidence
 
-The [advisory index](../metadata/reactos.json) contains 36 observations
+The [advisory index](../metadata/reactos.json) contains 37 observations
 from 16 source files at the [pinned ReactOS revision](https://github.com/reactos/reactos/tree/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests).
 The sample includes ReactOS API tests and Wine tests carried by ReactOS.
 The index records expectations in source code. Its generation executes no C.
@@ -31,7 +31,7 @@ can both inform review without establishing a universal postcondition.
 
 ## Where resource history changes the conclusion
 
-These 26 additional entries identify the API, source lines, selected C
+These 27 additional entries identify the API, source lines, selected C
 identifiers and a short interpretation. A `state-observation` concerns a
 specific sequence. A `boundary-case` tests an edge condition or qualifies
 a broader rule. A `test-double` describes the fixture's implementation.
@@ -39,7 +39,7 @@ a broader rule. A `test-double` describes the fixture's implementation.
 | Model or binding | What the samples distinguish | Scope of the inference |
 | --- | --- | --- |
 | [Heap allocation](extended-io.md) | Requested bytes, reported size, zeroed growth and diagnostic padding | A successful in-place reallocation keeps its address. No permission to read padding follows |
-| Local and global blocks | Fixed addresses, discarded movable blocks, nested locks and final unlock | Zero from an unlock can indicate the last release. Consult the corresponding last error |
+| Local and global blocks | Fixed addresses, discarded movable blocks, nested locks, [lock-count saturation](extended-io.md) and final unlock | A successful lock at saturation need not grant another credit. Zero from an unlock can indicate the last release. Consult the corresponding last error |
 | File opens and mappings | Two-sided share checks, rights requested on duplication and an outstanding view after handle close | Attribute-only opens and section constraints need separate reasoning. Some access checks carry Wine annotations |
 | Path and volume buffers | Short or missing storage, a successful terminated path and a volume-name prefix | Legacy short-buffer behavior varies. Prefix checks leave the remaining content open |
 | [Handle lifetime](resource-models.md) | Close-and-duplicate can reuse a numeric value. Protecting the source changes the example | The test skips this path on ReactOS x64. Keep generation and object identity separate |

@@ -131,6 +131,14 @@ alone never establishes a readable allocation.
   A zero native unlock result requires checking the last error. Fixed
   [LocalUnlock][local-unlock] has different return behavior. The client
   must exclude intervening free, reallocation and external lock changes.
+  `global_count` and `local_count` match a successful [GlobalFlags][global-flags]
+  or [LocalFlags][local-flags] observation to the same live handle generation
+  using `GMEM_LOCKCOUNT` or `LMEM_LOCKCOUNT`. Both counts occupy one byte.
+  In a [Wine case hosted by ReactOS][lock-limit], the 256th successful
+  `GlobalLock` leaves the count at 255 and 255 unlocks release the address.
+  The portable `legacy_lock` relation stops at the limit. The lemma
+  `no_extra_lock_at_limit` rules out treating another pointer result as a
+  new lock credit. Re-establish the count before continuing such a history.
 - **Mapped data.** A paging-file mapping uses the all-ones handle and
   requires a nonzero maximum. A file-backed request can pass zero.
   [MapViewOfFile][view] uses an offset aligned to the system allocation
@@ -201,6 +209,9 @@ transfer count and associate the completion with the correct submission.
 [global]: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-globalalloc
 [local]: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-localalloc
 [lock]: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-globallock
+[global-flags]: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-globalflags
+[local-flags]: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-localflags
+[lock-limit]: https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/heap.c#L1610-L1632
 [unlock]: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-globalunlock
 [local-unlock]: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-localunlock
 [view]: https://learn.microsoft.com/windows/win32/api/memoryapi/nf-memoryapi-mapviewoffile

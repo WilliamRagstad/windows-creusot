@@ -11,6 +11,8 @@ use windows::Win32::{
         HEAP_ZERO_MEMORY, LMEM_MOVEABLE, LMEM_ZEROINIT, LOCAL_ALLOC_FLAGS,
         MEMORY_MAPPED_VIEW_ADDRESS,
     },
+    System::SystemServices::{LMEM_INVALID_HANDLE, LMEM_LOCKCOUNT},
+    System::WindowsProgramming::{GMEM_INVALID_HANDLE, GMEM_LOCKCOUNT},
 };
 
 /// One entry per requested byte. None records the absence of a readable
@@ -133,7 +135,7 @@ pub struct LegacyBlock<T> {
 #[logic(open)]
 pub fn legacy_state<T>(b: LegacyBlock<T>) -> bool {
     pearlite! {
-        b.handle.live && b.handle.generation >= 0 && b.locks >= 0
+        b.handle.live && b.handle.generation >= 0 && 0 <= b.locks && b.locks <= u8::MAX@
         && b.bytes.len() <= b.capacity && b.capacity <= usize::MAX@
         && (!b.movable ==> b.locks == 0 && !b.discarded)
         && (b.discarded ==> b.capacity == 0 && b.locks == 0)
@@ -143,6 +145,25 @@ pub fn legacy_state<T>(b: LegacyBlock<T>) -> bool {
             Some(p) => (!b.movable || b.locks > 0) && !p.is_null_logic()
                 && p.addr_logic()@ + b.capacity <= usize::MAX@ + 1,
         })
+    }
+}
+
+/// Match a successful GlobalFlags observation in the current lifetime.
+/// The high bits can also contain allocation flags.
+#[logic(open)]
+pub fn global_count(b: LegacyBlock<HGLOBAL>, h: Slot<HGLOBAL>, flags: u32) -> bool {
+    pearlite! {
+        legacy_state(b) && b.handle == h && flags != GMEM_INVALID_HANDLE
+        && (flags & GMEM_LOCKCOUNT)@ == b.locks
+    }
+}
+
+/// LocalFlags uses the local handle and its own failure sentinel.
+#[logic(open)]
+pub fn local_count(b: LegacyBlock<HLOCAL>, h: Slot<HLOCAL>, flags: u32) -> bool {
+    pearlite! {
+        legacy_state(b) && b.handle == h && flags != LMEM_INVALID_HANDLE
+        && (flags & LMEM_LOCKCOUNT)@ == b.locks
     }
 }
 
@@ -197,7 +218,8 @@ pub fn unchanged_storage<T>(a: LegacyBlock<T>, b: LegacyBlock<T>) -> bool {
     }
 }
 
-/// A successful GlobalLock or LocalLock. A nested lock sees the same base.
+/// A successful GlobalLock or LocalLock below saturation. At the maximum
+/// count a non-null pointer does not justify another unlock obligation.
 /// Fixed memory retains its original address and lock count of zero.
 #[logic(open)]
 pub fn legacy_lock<T>(a: LegacyBlock<T>, ptr: *mut c_void, b: LegacyBlock<T>) -> bool {
@@ -207,6 +229,11 @@ pub fn legacy_lock<T>(a: LegacyBlock<T>, ptr: *mut c_void, b: LegacyBlock<T>) ->
         && b.locks == (if a.movable { a.locks + 1 } else { 0 })
     }
 }
+
+#[logic(open)]
+#[requires(a.movable && (a.locks == GMEM_LOCKCOUNT@ || a.locks == LMEM_LOCKCOUNT@))]
+#[ensures(!legacy_lock(a, ptr, b))]
+pub fn no_extra_lock_at_limit<T>(a: LegacyBlock<T>, ptr: *mut c_void, b: LegacyBlock<T>) {}
 
 /// Successful movable unlock. Zero with NO_ERROR is the last unlock.
 /// Fixed LocalUnlock and GlobalUnlock have different native return rules.
@@ -294,7 +321,6 @@ pub struct FileOpen {
 pub fn share_request(open: FileOpen) -> bool {
     pearlite! {
         (open.share.0 & (FILE_SHARE_READ.0 | FILE_SHARE_WRITE.0 | FILE_SHARE_DELETE.0)) == open.share.0
-
     }
 }
 

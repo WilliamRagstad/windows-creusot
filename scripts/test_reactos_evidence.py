@@ -23,7 +23,7 @@ class ReactOSEvidence(unittest.TestCase):
             "MultiByteToWideChar", "LCIDToLocaleName", "MulDiv",
             "htons", "ntohs", "htonl", "ntohl",
             "HeapAlloc", "HeapReAlloc", "GlobalAlloc", "GlobalReAlloc",
-            "GlobalUnlock", "LocalReAlloc", "LocalUnlock", "CreateFileA",
+            "GlobalLock", "GlobalUnlock", "LocalReAlloc", "LocalUnlock", "CreateFileA",
             "MapViewOfFile", "GetFinalPathNameByHandleW", "GetTempPathA",
             "GetTempPathW", "GetVolumeNameForVolumeMountPointA", "DuplicateHandle",
             "CancelIoEx", "ReleaseSemaphore", "WaitForSingleObject",
@@ -45,6 +45,7 @@ class ReactOSEvidence(unittest.TestCase):
     def test_examples_keep_their_qualifications(self):
         examples = {a: case for case in ros.RESOURCE_CASES for a in case.anchors}
         self.assertEqual(examples["HEAP_TAIL_CHECKING_ENABLED"].api, "HeapAlloc")
+        self.assertEqual(examples["GlobalUnlock"].api, "GlobalLock")
         self.assertEqual(examples["is_reactos"].api, "DuplicateHandle")
         self.assertEqual(examples["ERROR_OPERATION_ABORTED"].api, "CancelIoEx")
         self.assertEqual(examples["Test_IUnknown_QueryInterface"].role, "test-double")

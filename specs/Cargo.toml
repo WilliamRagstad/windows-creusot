@@ -45,6 +45,7 @@ value-models = [
     "windows/Win32_System_SystemInformation",
 ]
 resource-models = [
+    "windows/Win32_System_WindowsProgramming",
     "windows/Win32_System_SystemServices", "windows/Win32_System_Com",
     "foundation", "windows/Win32_Globalization", "windows/Win32_System_Memory", "windows/Win32_Storage_FileSystem",
     "windows/Win32_System_Threading", "windows/Win32_System_IO", "windows/Win32_Networking_WinSock",

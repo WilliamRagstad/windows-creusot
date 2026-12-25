@@ -49,14 +49,14 @@ inherent method and five trait operations.
 | Handle methods | 228 | [Sentinel comparisons](handles.md) on Win32 and WDK wrappers. A non-sentinel handle conveys no authority or lifetime |
 | Status methods | 7 | [Original methods](../specs/src/models/value.rs) and [independent proofs](../tests/consumer/src/lib.rs) |
 
-The model tree contains 202 open logic functions, including 45 lemma goals.
+The model tree contains 205 open logic functions, including 46 lemma goals.
 The proof workflow requires each file and checks the resulting goals.
 
 | Area | Lemmas |
 | --- | ---: |
 | [Values](value-models.md) and [geometry](extended-geometry.md) | 14 |
 | [Bounds, handle generations, socket shutdown, overlapped I/O, COM and apartments](resource-models.md) | 14 |
-| [Allocation and file sharing](extended-io.md) | 6 |
+| [Allocation and file sharing](extended-io.md) | 7 |
 | [Synchronization](synchronization.md) | 6 |
 | [WinRT streams](streams.md) | 5 |
 
@@ -72,7 +72,7 @@ them to native operations. A proof of a transition lemma does not certify the OS
 | P0 · Direct calls | [Independent workspace](../tests/consumer) uses the upstream bindings. Negative controls remove the import and dependency in turn. [Release comparison](../scripts/check-erasure.sh) covers 15 Win32 calls plus flag and status operations | Windows x64 GNU objects, including machine code, relocations and section sizes. Compile time and other targets can differ |
 | P1 · Structure | Dotted `win32_spec!` modules expand to native `extern_spec!`. [Exact path and feature checks](bindings.md) guard the [unified catalog](../specs/src/catalog.rs) | New native adapters require a separate safety review |
 | P2 · Binding compatibility | Locked Rust projection, [WinMD](winmd.md) rows for CLI calls, independent caller per free function and source checks for method families | `windows` only. No `windows-sys` ABI equivalence claim |
-| P3 · Types | T1–T4 models, status, mask and handle methods. [Proof job](../.github/workflows/proofs.yml) checks 22 caller goals and 45 model lemmas | Resource predicates require explicit permissions and history. No proof of Windows itself |
+| P3 · Types | T1–T4 models, status, mask and handle methods. [Proof job](../.github/workflows/proofs.yml) checks 25 caller goals and 46 model lemmas | Resource predicates require explicit permissions and history. No proof of Windows itself |
 | P4 · Source evidence | [486 declaration locations](sal.md) across 40 SDK headers, including 143 detailed parameter records. [ReactOS cases](reactos.md) plus [24 status mappings](extended-foundation.md) inform review | No automatic promotion of a candidate into a trusted specification |
 | P5 · Executable properties | 73 CLI functions, 55 Automation conversions and 985 flag types have contract-derived runtime tests. The CLI counts active guards and shrinks failures | Only reviewed text predicates have specific executable interpretations. Arbitrary quantifiers, pointers and histories remain proof-only |
 | P6 · Scale and CI | [Conformance jobs](../.github/workflows/windows.yml) use two Windows Server x64 images. Separate builds bound the memory needed for the flag and handle catalogs | No desktop, ARM64 or older release guarantee. Building every feature at once is memory intensive |
@@ -118,6 +118,27 @@ Windows samples can refute a claim on a particular build.
    `cargo package --locked -p windows-creusot --target x86_64-pc-windows-gnu --features all-contracts,all-models,flags-foundation,all-winrt-helpers,flags-runtime-storage,flags-wdk,handles-wdk`.
 
 ## Recorded campaigns
+
+### Counted text, rounding and conversion boundaries
+
+The [b48e605](https://github.com/WilliamRagstad/windows-creusot/commit/b48e60515e2d92dcbd645d8f724addfa416d6e7e)
+campaign used seed 42 on both hosts. The reports match apart from the
+platform fields. This repeats the same inputs across two builds.
+
+| Host and job | CLI report | Active clauses | Failures | OLE tests | Flag types |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Server 2022 x64, 20348.6019](https://github.com/WilliamRagstad/windows-creusot/actions/runs/51857658552/job/160325054499) | [730,000 calls](../metadata/campaigns/b48e605/windows-20348.json) | 172/172 | 0 | 55/55 | 985/985 |
+| [Server 2025 x64, 26100.34034](https://github.com/WilliamRagstad/windows-creusot/actions/runs/51857658552/job/160325054823) | [730,000 calls](../metadata/campaigns/b48e605/windows-26100.json) | 172/172 | 0 | 55/55 | 985/985 |
+
+Each host recorded 826,359 active postcondition evaluations. The least
+frequent guard fired 226 times. The exact UTF-8 count relation ran 10,000
+times and the UTF-16 write relation ran 3,351 times. The locale-name
+terminator was checked 7,016 times. Each of the 55 OLE tests used 31
+deterministic inputs and 512 seeded property cases outside the CLI.
+The [proof job](https://github.com/WilliamRagstad/windows-creusot/actions/runs/51857658536)
+proved 22 consumer goals and 45 model lemmas on that revision.
+
+### Earlier campaigns
 
 The [8bae9e9](https://github.com/WilliamRagstad/windows-creusot/commit/8bae9e95901802c3dff28c03f5ca23ffc2f7127c)
 Windows jobs ran these campaigns with seed 42. The archived reports contain

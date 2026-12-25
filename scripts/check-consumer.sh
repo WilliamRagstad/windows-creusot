@@ -43,7 +43,7 @@ for mode in unimported contracts; do
 done
 
 translate complete
-for goal in success truth both_ok any_error safe_end; do
+for goal in success truth both_ok any_error safe_end cancel_then_reuse nested_unlock semaphore_round_trip; do
     test -s "$(find "$out/complete" -name "$goal.coma" -print -quit)"
 done
 grep -q 'is_ok ensures' "$(find "$out/complete" -name success.coma -print -quit)"

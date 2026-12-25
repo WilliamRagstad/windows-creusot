@@ -7,6 +7,15 @@ are logical predicates that a client can use to describe an operation. Their
 definitions add no Win32 calls, runtime tracking, automatic ownership claims
 or new trusted axioms.
 
+The [independent verification client](../tests/consumer/src/histories.rs)
+combines several transitions per proof. These examples use no runtime state.
+
+| Client goal | Observations the client supplies | What follows |
+| --- | --- | --- |
+| `cancel_then_reuse` | Successful cancellation request, terminal result, then new reservations at both original addresses | Both reservations were live after cancellation. Neither the old buffer generation nor the request matches the new submission |
+| `nested_unlock` | Two successful movable locks below saturation, followed by two successful unlocks with no other changes | The two pointers agree. The first unlock retains the address and the second revokes it |
+| `semaphore_round_trip` | Successful acquisition and a valid one-unit release in an isolated history | The release fits, restores the initial count and reports the intermediate count if observed |
+
 ## T3 — memory, text and files
 
 `within(capacity, start, count)` uses mathematical integers. A range may end

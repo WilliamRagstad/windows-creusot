@@ -100,6 +100,10 @@ RESOURCE_CASES = [
          ("HEAP_PAGE_ALLOCS", "HEAP_TAIL_CHECKING_ENABLED", "HeapSize"),
          "With tail checking, bytes beyond the 17 requested bytes contain a diagnostic "
          "pattern. The fixture skips page heaps. Padding conveys no read permission."),
+    Case("GlobalLock", HEAP, 1610, 1632, "boundary-case",
+         ("GlobalUnlock", "entry", "flags"),
+         "A movable block remains at the maximum byte count after an additional "
+         "successful lock. The test releases the address after 255 unlocks."),
     Case("GlobalAlloc", HEAP, 2305, 2313, "state-observation",
          ("GMEM_MOVEABLE", "GlobalLock", "ERROR_DISCARDED", "GlobalFree"),
          "A zero-size movable allocation yields a handle. Locking fails as discarded. "

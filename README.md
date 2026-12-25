@@ -138,7 +138,9 @@ dependency in turn and expects Creusot to reject each case.
 
 Use the original binding directly. For example, with `proof-com` enabled the
 [standalone caller](tests/consumer/src/surface.rs) can tell whether a narrowing
-conversion **must succeed**. The successful value must also be exact.
+conversion **must succeed** under the [ordinary-operation assumptions](docs/extended-com-network.md)
+of the typed scalar model, which exclude resource exhaustion.
+The successful value must also be exact.
 
 ```rust
 #[cfg(creusot)]
@@ -164,6 +166,9 @@ and reader cursors. For example, a successful cancellation request still
 leaves both the control record and the data buffer reserved. An observed
 completion retires those reservations. A client must establish the actual
 events and permissions. These predicates never create ownership or issue calls.
+The [independent client](tests/consumer/src/histories.rs) composes transitions
+to prove when a reused address represents a new operation, which nested unlock
+revokes access, and how an uncontended wait and release restore a semaphore.
 
 ## Write a contract
 
@@ -285,7 +290,7 @@ all clauses from a fresh consumer for every free function.
 
 With a full Creusot installation including Why3find and the provers,
 run `bash scripts/prove.sh`. The [proof workflow](.github/workflows/proofs.yml)
-checks 22 downstream Rust functions and 45 model lemmas. Separately,
+checks 25 downstream Rust functions and 46 model lemmas. Separately,
 `python3 scripts/check-flags-consumer.py` inspects every imported flag
 method's postcondition in the generated Coma. The corresponding handle
 check is `python3 scripts/check-handles.py --consumer`. See [the verification

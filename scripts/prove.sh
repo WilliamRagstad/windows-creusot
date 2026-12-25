@@ -21,7 +21,7 @@ target=x86_64-pc-windows-gnu
     cd tests/consumer
     cargo "+$toolchain" creusot --span-mode off --no-cache -- --target "$target" --locked --features complete
     for goal in identity success truth both_ok any_error safe_end flags status utf8 locale short long sid_bytes ascii_round_trip processor drives hour status_code conversion \
-                guid_reflexive empty_guid rgba_channels; do
+                guid_reflexive empty_guid rgba_channels cancel_then_reuse nested_unlock semaphore_round_trip; do
         test -s "$(find verif -name "$goal.coma" -print -quit)"
     done
 )
@@ -31,7 +31,7 @@ for lemma in contains_implies_nonempty filetime_bounds clock_bounds physical_sna
              rebase shutdown_is_monotone no_local_credit_left stale_after_reuse \
              size_controls_emptiness subset_preserves_points touching_is_disjoint \
              clipping_succeeds_iff_overlap clipping_preserves_common_points union_covers_inputs \
-             heap_growth_zeroes_tail discarded_cannot_lock final_unlock_revokes_address \
+             heap_growth_zeroes_tail discarded_cannot_lock no_extra_lock_at_limit final_unlock_revokes_address \
              mapping_range_in_bounds sharing_conflict attributes_do_not_conflict duplicate_has_distinct_lifetime \
              duplicate_keeps_access protection_blocks_close cancel_holds_both_reservations \
              completed_once packet_within_request queries_agree_on_identity query_of_same_pointer_balances \

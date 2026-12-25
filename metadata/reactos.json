@@ -251,6 +251,24 @@
     },
     {
       "anchors": [
+        "GlobalUnlock",
+        "entry",
+        "flags"
+      ],
+      "api": "GlobalLock",
+      "note": "A movable block remains at the maximum byte count after an additional successful lock. The test releases the address after 255 unlocks.",
+      "role": "boundary-case",
+      "source": {
+        "file": "winetests/kernel32/heap.c",
+        "lines": [
+          1610,
+          1632
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/heap.c#L1610-L1632"
+      }
+    },
+    {
+      "anchors": [
         "GMEM_MOVEABLE",
         "GlobalLock",
         "ERROR_DISCARDED",

@@ -52,5 +52,8 @@ pub mod models {
 #[cfg(feature = "surface")]
 pub mod surface;
 
+#[cfg(all(creusot, feature = "models"))]
+pub mod histories;
+
 #[cfg(all(creusot, feature = "complete"))]
 pub mod winrt;

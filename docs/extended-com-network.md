@@ -47,8 +47,12 @@ and [VarUI4FromUI8](https://learn.microsoft.com/windows/win32/api/oleauto/nf-ole
 The eight [Boolean conversions](https://learn.microsoft.com/windows/win32/api/oleauto/nf-oleauto-varboolfromui4)
 require success with `VARIANT_FALSE` for zero and `VARIANT_TRUE` otherwise.
 These assumptions cover ordinary calls to the typed scalar routines with
-binding-supplied output storage. They exclude variant dispatch and pointer
-outputs such as the projected `VarI1FromI2`.
+binding-supplied output storage. They exclude variant dispatch, pointer
+outputs such as the projected `VarI1FromI2` and resource exhaustion.
+For example, [Microsoft lists `E_OUTOFMEMORY` for `VarI2FromI4`](https://learn.microsoft.com/windows/win32/api/oleauto/nf-oleauto-vari2fromi4#return-value).
+The strict range rule assumes the underlying Automation service is available
+and has sufficient resources. Creusot imports this assumption for every call
+with these specs enabled. Do not rely on it for low-memory recovery proofs.
 
 The [SDK and sample index](sal.md) links the 55 native output parameters
 and 54 matching ReactOS-hosted Wine test blocks. The samples inform the
