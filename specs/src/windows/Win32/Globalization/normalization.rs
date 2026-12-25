@@ -18,6 +18,13 @@ win32_spec! {
                 Some(b) => (*b)@.len() == 0 ||
                     (forall<j: Int> 0 <= j && j < result@ ==> (^b)@[j]@ == src@[j]@),
             })]
+        #[ensures(result@ > 0 ==>
+            (exists<bytes: Seq<u8>> bytes.len() == result@ && crate::models::utf8::transcodes(bytes, src@))
+            && match dst {
+                None => true,
+                Some(b) => (*b)@.len() == 0 ||
+                    crate::models::utf8::transcodes((^b)@.subsequence(0, result@), src@),
+            })]
         unsafe fn WideCharToMultiByte<P6: Param<PCSTR>>(
             page: u32, flags: u32, src: &[u16], dst: Option<&mut [u8]>,
             fallback: P6, used: Option<*mut BOOL>

@@ -51,8 +51,8 @@ echo 'Downstream model projections and all seven status methods translated'
 
 # Exercise representative free functions through an unwrapped downstream binding. Check
 # postconditions even when Creusot would tolerate a predicate-free declaration.
-for item in 'identity MulDiv 0 7' 'surface/utf8 MultiByteToWideChar 5 3' \
-            'surface/locale LCIDToLocaleName 3 3' 'surface/short htons 0 1' \
+for item in 'identity MulDiv 0 7' 'surface/utf8 MultiByteToWideChar 5 5' \
+            'surface/locale LCIDToLocaleName 3 5' 'surface/short htons 0 1' \
             'surface/short ntohs 0 1' 'surface/long htonl 0 1' 'surface/long ntohl 0 1' \
             'surface/status is_ok 0 1' 'surface/flags contains 0 1'; do
     read -r caller api pre post <<< "$item"

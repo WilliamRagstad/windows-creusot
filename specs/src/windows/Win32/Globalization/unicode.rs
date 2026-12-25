@@ -21,6 +21,9 @@ win32_spec! {
 
         #[requires(c@ >= 0 && c@ <= windows::Win32::Globalization::UCHAR_MAX_VALUE@)]
         #[ensures(c@ <= 127 ==> (result@ != 0) == ((c@ >= 0 && c@ <= 31) || c@ == 127))]
+        // C1 controls extend the ASCII DEL range through U+009F.
+        #[ensures(c@ >= 0x80 && c@ <= 0x9f ==> result@ != 0)]
+        #[ensures(c@ >= 0xa0 ==> result@ == 0)]
         unsafe fn u_isISOControl(c: i32) -> i8;
 
         #[requires(c@ >= 0 && c@ <= windows::Win32::Globalization::UCHAR_MAX_VALUE@)]
@@ -149,6 +152,8 @@ win32_spec! {
         #[requires(c@ >= 0 && c@ <= windows::Win32::Globalization::UCHAR_MAX_VALUE@)]
         #[ensures(result@ >= -1 && result@ <= 9)]
         #[ensures(c@ >= 48 && c@ <= 57 ==> result@ == c@ - 48)]
+        #[ensures(c@ <= 127 && (c@ < 48 || c@ > 57) ==> result@ == -1)]
+        #[ensures(c@ >= 0xff10 && c@ <= 0xff19 ==> result@ == c@ - 0xff10)]
         unsafe fn u_charDigitValue(c: i32) -> i32;
 
         #[requires(c@ >= 0 && c@ <= windows::Win32::Globalization::UCHAR_MAX_VALUE@)]
@@ -193,22 +198,49 @@ win32_spec! {
 
         #[requires(c@ >= 0 && c@ <= windows::Win32::Globalization::UCHAR_MAX_VALUE@)]
         #[ensures(result@ >= 0 && result@ <= windows::Win32::Globalization::UCHAR_MAX_VALUE@)]
-        #[ensures(c@ >= 48 && c@ <= 57 ==> result@ == c@)]
         #[ensures(c@ == 40 ==> result@ == 41)]
         #[ensures(c@ == 41 ==> result@ == 40)]
+        // Angle signs are mirrored but have no paired-bracket property.
+        #[ensures(c@ == 60 ==> result@ == 62)]
+        #[ensures(c@ == 62 ==> result@ == 60)]
+        #[ensures(c@ == 91 ==> result@ == 93)]
+        #[ensures(c@ == 93 ==> result@ == 91)]
+        #[ensures(c@ == 123 ==> result@ == 125)]
+        #[ensures(c@ == 125 ==> result@ == 123)]
+        #[ensures(c@ <= 127 && c@ != 40 && c@ != 41 && c@ != 60 && c@ != 62
+            && c@ != 91 && c@ != 93 && c@ != 123 && c@ != 125 ==> result@ == c@)]
         unsafe fn u_charMirror(c: i32) -> i32;
 
         #[requires(c@ >= 0 && c@ <= windows::Win32::Globalization::UCHAR_MAX_VALUE@)]
         #[ensures(result@ >= 0 && result@ <= windows::Win32::Globalization::UCHAR_MAX_VALUE@)]
-        #[ensures(c@ >= 48 && c@ <= 57 ==> result@ == c@)]
         #[ensures(c@ == 40 ==> result@ == 41)]
         #[ensures(c@ == 41 ==> result@ == 40)]
+        #[ensures(c@ == 91 ==> result@ == 93)]
+        #[ensures(c@ == 93 ==> result@ == 91)]
+        #[ensures(c@ == 123 ==> result@ == 125)]
+        #[ensures(c@ == 125 ==> result@ == 123)]
+        #[ensures(c@ <= 127 && c@ != 40 && c@ != 41
+            && c@ != 91 && c@ != 93 && c@ != 123 && c@ != 125 ==> result@ == c@)]
         unsafe fn u_getBidiPairedBracket(c: i32) -> i32;
 
         #[requires(c@ >= 0 && c@ <= windows::Win32::Globalization::UCHAR_MAX_VALUE@)]
         #[requires(radix@ >= 2 && radix@ <= 36)]
         #[ensures(result@ >= -1 && result@ < radix@)]
         #[ensures(c@ >= 48 && c@ <= 57 && c@ - 48 < radix@ ==> result@ == c@ - 48)]
+        #[ensures(c@ >= 48 && c@ <= 57 && c@ - 48 >= radix@ ==> result@ == -1)]
+        #[ensures(c@ <= 127 && !(48 <= c@ && c@ <= 57) && !(65 <= c@ && c@ <= 90)
+            && !(97 <= c@ && c@ <= 122) ==> result@ == -1)]
+        // ASCII and fullwidth Latin letters represent digits 10 through 35.
+        #[ensures(c@ >= 65 && c@ <= 90 ==> (c@ - 65 + 10 < radix@ && result@ == c@ - 65 + 10)
+            || (c@ - 65 + 10 >= radix@ && result@ == -1))]
+        #[ensures(c@ >= 97 && c@ <= 122 ==> (c@ - 97 + 10 < radix@ && result@ == c@ - 97 + 10)
+            || (c@ - 97 + 10 >= radix@ && result@ == -1))]
+        #[ensures(c@ >= 0xff10 && c@ <= 0xff19 ==> (c@ - 0xff10 < radix@ && result@ == c@ - 0xff10)
+            || (c@ - 0xff10 >= radix@ && result@ == -1))]
+        #[ensures(c@ >= 0xff21 && c@ <= 0xff3a ==> (c@ - 0xff21 + 10 < radix@ && result@ == c@ - 0xff21 + 10)
+            || (c@ - 0xff21 + 10 >= radix@ && result@ == -1))]
+        #[ensures(c@ >= 0xff41 && c@ <= 0xff5a ==> (c@ - 0xff41 + 10 < radix@ && result@ == c@ - 0xff41 + 10)
+            || (c@ - 0xff41 + 10 >= radix@ && result@ == -1))]
         unsafe fn u_digit(c: i32, radix: i8) -> i32;
 
         #[requires(radix@ >= 2 && radix@ <= 36)]

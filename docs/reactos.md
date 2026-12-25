@@ -1,10 +1,15 @@
 # ReactOS evidence
 
-The [advisory index](../metadata/reactos.json) records selected case facts
-and source locations from [ReactOS at the pinned revision](https://github.com/reactos/reactos/tree/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests).
-It includes ReactOS API tests and a Wine test carried in the same tree.
-These are expectations in source code. No ReactOS tests were executed to
-produce the index. Neither the verifier nor the property runner reads it.
+The [advisory index](../metadata/reactos.json) contains 36 observations
+from 16 source files at the [pinned ReactOS revision](https://github.com/reactos/reactos/tree/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests).
+The sample includes ReactOS API tests and Wine tests carried by ReactOS.
+The index records expectations in source code. Its generation executes no C.
+
+The [runner tests](../runner/src/runtime.rs) replay four strict UTF-8 examples
+against the generated checks and invoke the binding on Windows. The remaining
+entries guide manual review. Neither the verifier nor the deployed test binary
+loads this index. Some names identify operations in a resource history with no
+separate external specification.
 
 ## Interpret the evidence
 
@@ -24,6 +29,25 @@ independent of Windows build numbers. Inspect the linked harness lines
 before drawing conclusions. A [SAL annotation](sal.md) and a passing test
 can both inform review without establishing a universal postcondition.
 
+## Where resource history changes the conclusion
+
+These 26 additional entries identify the API, source lines, selected C
+identifiers and a short interpretation. A `state-observation` concerns a
+specific sequence. A `boundary-case` tests an edge condition or qualifies
+a broader rule. A `test-double` describes the fixture's implementation.
+
+| Model or binding | What the samples distinguish | Scope of the inference |
+| --- | --- | --- |
+| [Heap allocation](extended-io.md) | Requested bytes, reported size, zeroed growth and diagnostic padding | A successful in-place reallocation keeps its address. No permission to read padding follows |
+| Local and global blocks | Fixed addresses, discarded movable blocks, nested locks and final unlock | Zero from an unlock can indicate the last release. Consult the corresponding last error |
+| File opens and mappings | Two-sided share checks, rights requested on duplication and an outstanding view after handle close | Attribute-only opens and section constraints need separate reasoning. Some access checks carry Wine annotations |
+| Path and volume buffers | Short or missing storage, a successful terminated path and a volume-name prefix | Legacy short-buffer behavior varies. Prefix checks leave the remaining content open |
+| [Handle lifetime](resource-models.md) | Close-and-duplicate can reuse a numeric value. Protecting the source changes the example | The test skips this path on ReactOS x64. Keep generation and object identity separate |
+| Overlapped pipe I/O | Cancellation, a repeated cancellation, an aborted completion and a partially consumed write | Cancellation alone releases no buffer reservation and cannot roll back bytes already read |
+| [Synchronization](synchronization.md) | Lowest ready event, reset mode, full semaphore and recursive mutex ownership | These are controlled sequences. They establish no scheduling or fairness guarantee |
+| COM | Repeated same-mode initialization and a fixture with a constant `AddRef` result | A local credit obligation is independent of the reported global count |
+| Winsock | The [SO_OPENTYPE setup](https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/ws2_32/sock.c#L343-L354) expects a successful round trip using `INVALID_SOCKET`. The [SO_PROTOCOL_INFOA query](https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/ws2_32/sock.c#L1612-L1617) expects failure | Account for the option before constraining the result. A sentinel by itself cannot justify a uniform error rule |
+
 ## Reproduce offline
 
 Check the committed index against the reviewed entries, with no external
@@ -41,10 +65,13 @@ at commit `2f40c31e5e7cbee91ebfa69e0c4394455198c664`.
 python3 scripts/reactos-evidence.py --checkout /path/to/reactos --check
 ```
 
-The [script](../scripts/reactos-evidence.py) validates six LF-normalized
+The [script](../scripts/reactos-evidence.py) validates all 16 LF-normalized
 SHA-256 digests, extracts the four selected conversion rows, and verifies
-that each other reviewed range contains the relevant call. The contextual
-notes are manually curated. To change the pin, review the actual test
+that each other reviewed range contains the relevant call. It also checks
+the selected identifiers for resource cases, ignoring comments and diagnostic
+strings. These checks locate the evidence. A reviewer still needs to interpret
+control flow, platform guards and expected failures.
+To change the pin, review the actual test
 harness, hashes, ranges and interpretations together. Omit `--check`
 with `--checkout` to regenerate the JSON. No third-party test source
 needs to be committed.

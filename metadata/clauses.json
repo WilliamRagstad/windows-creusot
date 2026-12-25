@@ -37,7 +37,8 @@
   "windows::Win32::Globalization::GetLocaleInfoW": {
     "ensures": [
       "result @ >= 0 && result @ <= windows :: Win32 :: System :: SystemServices :: LOCALE_NAME_MAX_LENGTH @",
-      "(match name { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ <= (match name { None => 0 , Some (b) => (* b) @ . len () })"
+      "(match name { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ <= (match name { None => 0 , Some (b) => (* b) @ . len () })",
+      "result @ > 0 && (match name { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> crate :: models :: wide :: terminated_output (name , result @)"
     ],
     "requires": [
       "locale @ == windows :: Win32 :: Globalization :: LOCALE_USER_DEFAULT @ && kind @ == windows :: Win32 :: Globalization :: LOCALE_SNAME @",
@@ -53,7 +54,9 @@
   "windows::Win32::Globalization::GetSystemDefaultLocaleName": {
     "ensures": [
       "result @ >= 0 && result @ <= windows :: Win32 :: System :: SystemServices :: LOCALE_NAME_MAX_LENGTH @",
-      "result @ <= name @ . len ()"
+      "result @ <= name @ . len ()",
+      "name @ . len () >= windows :: Win32 :: System :: SystemServices :: LOCALE_NAME_MAX_LENGTH @ ==> result @ > 0",
+      "result @ > 0 ==> crate :: models :: wide :: terminated (name , result @)"
     ],
     "requires": [
       "name @ . len () > 0 && name @ . len () <= i32 :: MAX @"
@@ -62,7 +65,9 @@
   "windows::Win32::Globalization::GetUserDefaultLocaleName": {
     "ensures": [
       "result @ >= 0 && result @ <= windows :: Win32 :: System :: SystemServices :: LOCALE_NAME_MAX_LENGTH @",
-      "result @ <= name @ . len ()"
+      "result @ <= name @ . len ()",
+      "name @ . len () >= windows :: Win32 :: System :: SystemServices :: LOCALE_NAME_MAX_LENGTH @ ==> result @ > 0",
+      "result @ > 0 ==> crate :: models :: wide :: terminated (name , result @)"
     ],
     "requires": [
       "name @ . len () > 0 && name @ . len () <= i32 :: MAX @"
@@ -72,7 +77,9 @@
     "ensures": [
       "result @ >= 0",
       "result @ <= windows :: Win32 :: System :: SystemServices :: LOCALE_NAME_MAX_LENGTH @",
-      "(match name { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ <= (match name { None => 0 , Some (b) => (* b) @ . len () })"
+      "(match name { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ <= (match name { None => 0 , Some (b) => (* b) @ . len () })",
+      "(match name { None => 0 , Some (b) => (* b) @ . len () }) == 0 || (match name { None => 0 , Some (b) => (* b) @ . len () }) >= windows :: Win32 :: System :: SystemServices :: LOCALE_NAME_MAX_LENGTH @ ==> result @ > 0",
+      "result @ > 0 && (match name { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> crate :: models :: wide :: terminated_output (name , result @)"
     ],
     "requires": [
       "locale @ == windows :: Win32 :: Globalization :: LOCALE_USER_DEFAULT @",
@@ -84,7 +91,9 @@
     "ensures": [
       "result @ >= 0",
       "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ <= (match dst { None => 0 , Some (b) => (* b) @ . len () })",
-      "result @ > 0 ==> result @ <= src @ . len ()"
+      "result @ > 0 ==> result @ <= src @ . len ()",
+      "crate :: models :: utf8 :: strict_count (src , dst , result @)",
+      "result @ > 0 && (match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> crate :: models :: utf8 :: strict_write (src , dst , result @)"
     ],
     "requires": [
       "page @ == windows :: Win32 :: Globalization :: CP_UTF8 @",
@@ -97,7 +106,9 @@
   "windows::Win32::Globalization::u_charDigitValue": {
     "ensures": [
       "result @ >= - 1 && result @ <= 9",
-      "c @ >= 48 && c @ <= 57 ==> result @ == c @ - 48"
+      "c @ >= 48 && c @ <= 57 ==> result @ == c @ - 48",
+      "c @ <= 127 && (c @ < 48 || c @ > 57) ==> result @ == - 1",
+      "c @ >= 0xff10 && c @ <= 0xff19 ==> result @ == c @ - 0xff10"
     ],
     "requires": [
       "c @ >= 0 && c @ <= windows :: Win32 :: Globalization :: UCHAR_MAX_VALUE @"
@@ -106,9 +117,15 @@
   "windows::Win32::Globalization::u_charMirror": {
     "ensures": [
       "result @ >= 0 && result @ <= windows :: Win32 :: Globalization :: UCHAR_MAX_VALUE @",
-      "c @ >= 48 && c @ <= 57 ==> result @ == c @",
       "c @ == 40 ==> result @ == 41",
-      "c @ == 41 ==> result @ == 40"
+      "c @ == 41 ==> result @ == 40",
+      "c @ == 60 ==> result @ == 62",
+      "c @ == 62 ==> result @ == 60",
+      "c @ == 91 ==> result @ == 93",
+      "c @ == 93 ==> result @ == 91",
+      "c @ == 123 ==> result @ == 125",
+      "c @ == 125 ==> result @ == 123",
+      "c @ <= 127 && c @ != 40 && c @ != 41 && c @ != 60 && c @ != 62 && c @ != 91 && c @ != 93 && c @ != 123 && c @ != 125 ==> result @ == c @"
     ],
     "requires": [
       "c @ >= 0 && c @ <= windows :: Win32 :: Globalization :: UCHAR_MAX_VALUE @"
@@ -128,7 +145,14 @@
   "windows::Win32::Globalization::u_digit": {
     "ensures": [
       "result @ >= - 1 && result @ < radix @",
-      "c @ >= 48 && c @ <= 57 && c @ - 48 < radix @ ==> result @ == c @ - 48"
+      "c @ >= 48 && c @ <= 57 && c @ - 48 < radix @ ==> result @ == c @ - 48",
+      "c @ >= 48 && c @ <= 57 && c @ - 48 >= radix @ ==> result @ == - 1",
+      "c @ <= 127 && ! (48 <= c @ && c @ <= 57) && ! (65 <= c @ && c @ <= 90) && ! (97 <= c @ && c @ <= 122) ==> result @ == - 1",
+      "c @ >= 65 && c @ <= 90 ==> (c @ - 65 + 10 < radix @ && result @ == c @ - 65 + 10) || (c @ - 65 + 10 >= radix @ && result @ == - 1)",
+      "c @ >= 97 && c @ <= 122 ==> (c @ - 97 + 10 < radix @ && result @ == c @ - 97 + 10) || (c @ - 97 + 10 >= radix @ && result @ == - 1)",
+      "c @ >= 0xff10 && c @ <= 0xff19 ==> (c @ - 0xff10 < radix @ && result @ == c @ - 0xff10) || (c @ - 0xff10 >= radix @ && result @ == - 1)",
+      "c @ >= 0xff21 && c @ <= 0xff3a ==> (c @ - 0xff21 + 10 < radix @ && result @ == c @ - 0xff21 + 10) || (c @ - 0xff21 + 10 >= radix @ && result @ == - 1)",
+      "c @ >= 0xff41 && c @ <= 0xff5a ==> (c @ - 0xff41 + 10 < radix @ && result @ == c @ - 0xff41 + 10) || (c @ - 0xff41 + 10 >= radix @ && result @ == - 1)"
     ],
     "requires": [
       "c @ >= 0 && c @ <= windows :: Win32 :: Globalization :: UCHAR_MAX_VALUE @",
@@ -160,9 +184,13 @@
   "windows::Win32::Globalization::u_getBidiPairedBracket": {
     "ensures": [
       "result @ >= 0 && result @ <= windows :: Win32 :: Globalization :: UCHAR_MAX_VALUE @",
-      "c @ >= 48 && c @ <= 57 ==> result @ == c @",
       "c @ == 40 ==> result @ == 41",
-      "c @ == 41 ==> result @ == 40"
+      "c @ == 41 ==> result @ == 40",
+      "c @ == 91 ==> result @ == 93",
+      "c @ == 93 ==> result @ == 91",
+      "c @ == 123 ==> result @ == 125",
+      "c @ == 125 ==> result @ == 123",
+      "c @ <= 127 && c @ != 40 && c @ != 41 && c @ != 91 && c @ != 93 && c @ != 123 && c @ != 125 ==> result @ == c @"
     ],
     "requires": [
       "c @ >= 0 && c @ <= windows :: Win32 :: Globalization :: UCHAR_MAX_VALUE @"
@@ -202,7 +230,9 @@
   },
   "windows::Win32::Globalization::u_isISOControl": {
     "ensures": [
-      "c @ <= 127 ==> (result @ != 0) == ((c @ >= 0 && c @ <= 31) || c @ == 127)"
+      "c @ <= 127 ==> (result @ != 0) == ((c @ >= 0 && c @ <= 31) || c @ == 127)",
+      "c @ >= 0x80 && c @ <= 0x9f ==> result @ != 0",
+      "c @ >= 0xa0 ==> result @ == 0"
     ],
     "requires": [
       "c @ >= 0 && c @ <= windows :: Win32 :: Globalization :: UCHAR_MAX_VALUE @"
@@ -521,7 +551,8 @@
   },
   "windows::Win32::Storage::FileSystem::GetTempPathW": {
     "ensures": [
-      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })",
+      "0 < result @ && result @ < (match dst { None => 0 , Some (b) => (* b) @ . len () }) ==> crate :: models :: wide :: temp_path_written (dst , result @)"
     ],
     "requires": [
       "(match dst { None => 0 , Some (b) => (* b) @ . len () }) <= u32 :: MAX @"
@@ -529,7 +560,8 @@
   },
   "windows::Win32::System::Environment::GetCurrentDirectoryW": {
     "ensures": [
-      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })",
+      "0 < result @ && result @ < (match dst { None => 0 , Some (b) => (* b) @ . len () }) ==> crate :: models :: wide :: path_written (dst , result @)"
     ],
     "requires": [
       "(match dst { None => 0 , Some (b) => (* b) @ . len () }) <= u32 :: MAX @"
@@ -537,7 +569,8 @@
   },
   "windows::Win32::System::SystemInformation::GetSystemDirectoryW": {
     "ensures": [
-      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })",
+      "0 < result @ && result @ < (match dst { None => 0 , Some (b) => (* b) @ . len () }) ==> crate :: models :: wide :: path_written (dst , result @)"
     ],
     "requires": [
       "(match dst { None => 0 , Some (b) => (* b) @ . len () }) <= u32 :: MAX @"
@@ -545,7 +578,8 @@
   },
   "windows::Win32::System::SystemInformation::GetSystemWindowsDirectoryW": {
     "ensures": [
-      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })",
+      "0 < result @ && result @ < (match dst { None => 0 , Some (b) => (* b) @ . len () }) ==> crate :: models :: wide :: path_written (dst , result @)"
     ],
     "requires": [
       "(match dst { None => 0 , Some (b) => (* b) @ . len () }) <= u32 :: MAX @"
@@ -553,7 +587,8 @@
   },
   "windows::Win32::System::SystemInformation::GetSystemWow64DirectoryW": {
     "ensures": [
-      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })",
+      "0 < result @ && result @ < (match dst { None => 0 , Some (b) => (* b) @ . len () }) ==> crate :: models :: wide :: path_written (dst , result @)"
     ],
     "requires": [
       "(match dst { None => 0 , Some (b) => (* b) @ . len () }) <= u32 :: MAX @"
@@ -561,7 +596,8 @@
   },
   "windows::Win32::System::SystemInformation::GetWindowsDirectoryW": {
     "ensures": [
-      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+      "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })",
+      "0 < result @ && result @ < (match dst { None => 0 , Some (b) => (* b) @ . len () }) ==> crate :: models :: wide :: path_written (dst , result @)"
     ],
     "requires": [
       "(match dst { None => 0 , Some (b) => (* b) @ . len () }) <= u32 :: MAX @"
@@ -603,11 +639,11 @@
     "ensures": [
       "denominator @ == 0 ==> result @ == - 1",
       "numerator @ == 0 && denominator @ > 0 ==> result @ == 0",
-      "number @ >= - 1000000 && number @ <= 1000000 && numerator @ >= 1 && numerator @ <= u16 :: MAX @ && denominator @ == numerator @ ==> result @ == number @",
-      "denominator @ > 0 && result @ != - 1 ==> 2 * (number @ * numerator @ - result @ * denominator @) <= denominator @ && 2 * (result @ * denominator @ - number @ * numerator @) <= denominator @",
-      "denominator @ < 0 && result @ != - 1 ==> 2 * (number @ * numerator @ - result @ * denominator @) <= 0 - denominator @ && 2 * (result @ * denominator @ - number @ * numerator @) <= 0 - denominator @",
-      "denominator @ > 0 && (number @ * numerator @ >= (i32 :: MAX @ + 1) * denominator @ || number @ * numerator @ <= (i32 :: MIN @ - 1) * denominator @) ==> result @ == - 1",
-      "denominator @ < 0 && (number @ * numerator @ <= (i32 :: MAX @ + 1) * denominator @ || number @ * numerator @ >= (i32 :: MIN @ - 1) * denominator @) ==> result @ == - 1"
+      "number @ > i32 :: MIN @ && numerator @ > 0 && denominator @ == numerator @ ==> result @ == number @",
+      "number @ > i32 :: MIN @ && numerator @ > i32 :: MIN @ && denominator @ > 0 && 2 * number @ * numerator @ < (2 * i32 :: MAX @ + 1) * denominator @ && 2 * number @ * numerator @ > (2 * i32 :: MIN @ + 1) * denominator @ ==> 2 * (result @ * denominator @ - number @ * numerator @) <= denominator @ && 2 * (number @ * numerator @ - result @ * denominator @) <= denominator @ && (number @ * numerator @ >= 0 || 2 * (result @ * denominator @ - number @ * numerator @) < denominator @) && (number @ * numerator @ <= 0 || 2 * (number @ * numerator @ - result @ * denominator @) < denominator @)",
+      "number @ > i32 :: MIN @ && numerator @ > i32 :: MIN @ && denominator @ > i32 :: MIN @ && denominator @ < 0 && 2 * number @ * numerator @ > (2 * i32 :: MAX @ + 1) * denominator @ && 2 * number @ * numerator @ < (2 * i32 :: MIN @ + 1) * denominator @ ==> 2 * (result @ * denominator @ - number @ * numerator @) <= 0 - denominator @ && 2 * (number @ * numerator @ - result @ * denominator @) <= 0 - denominator @ && (number @ * numerator @ >= 0 || 2 * (result @ * denominator @ - number @ * numerator @) < 0 - denominator @) && (number @ * numerator @ <= 0 || 2 * (number @ * numerator @ - result @ * denominator @) < 0 - denominator @)",
+      "number @ > i32 :: MIN @ && numerator @ > i32 :: MIN @ && denominator @ > 0 && (2 * number @ * numerator @ >= (2 * i32 :: MAX @ + 1) * denominator @ || 2 * number @ * numerator @ <= (2 * i32 :: MIN @ - 1) * denominator @) ==> result @ == - 1",
+      "number @ > i32 :: MIN @ && numerator @ > i32 :: MIN @ && denominator @ > i32 :: MIN @ && denominator @ < 0 && (2 * number @ * numerator @ <= (2 * i32 :: MAX @ + 1) * denominator @ || 2 * number @ * numerator @ >= (2 * i32 :: MIN @ - 1) * denominator @) ==> result @ == - 1"
     ],
     "requires": []
   }

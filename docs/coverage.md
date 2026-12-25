@@ -23,16 +23,16 @@ each kind in the [complete catalog](../metadata/contracts.json).
 - **Verification only** means the generator emits no call. A missing input adapter
   or an unsupported precondition blocks even otherwise executable guarantees.
 
-The current catalog has 107 fully executable functions, no partial tests and
-358 verification-only functions. The compiler tests exercise partial generation
+The current catalog has 128 fully executable functions, no partial tests and
+360 verification-only functions. The compiler tests exercise partial generation
 with synthetic clauses. The ledger describes eligibility, while the Windows
 campaigns below provide runtime evidence. Method families have separate checks.
 
 ## How to interpret the counts
 
-**6,613 external specifications** cover **463 Win32 free functions**,
+**6,636 external specifications** cover **486 Win32 free functions**,
 **two WDK free functions** and **6,148 methods** across the Rust projection and its core types.
-The free functions contain 397 preconditions and 674 postconditions.
+The free functions contain 445 preconditions and 776 postconditions.
 The [full inventory](windows-inventory.md) includes all 671 projected modules.
 Method coverage includes 128 WinRT mask types, three WinRT static helpers,
 one WDK mask and seven WDK handle predicates. Each mask contributes one
@@ -40,19 +40,30 @@ inherent method and five trait operations.
 
 | Unit | Count | Evidence |
 | --- | ---: | --- |
-| Functions in `wincheck` | 73 | [Signatures](../metadata/bindings.json), [60 preconditions and 136 postconditions](../metadata/clauses.json), [native metadata](winmd.md) and generated Windows campaigns |
-| OLE conversions | 34 | [Original specs](../specs/src/windows/Win32/System/Ole/automation.rs), [separate Windows tests](../runner/tests/automation.rs) and a required success observation per API |
+| Functions in `wincheck` | 73 | [Signatures](../metadata/bindings.json), [60 preconditions and 172 postconditions](../metadata/clauses.json), [native metadata](winmd.md) and generated Windows campaigns |
+| OLE conversions | 55 | [Original specs](../specs/src/windows/Win32/System/Ole/automation.rs), [separate Windows tests](../runner/tests/automation.rs) and a required success observation per API |
 | [WDK bit scans](../specs/src/windows/Wdk/System/SystemServices/bit_scan.rs) | 2 | Six postconditions specify both bit indices, including the zero-input sentinel. Verification only |
-| Other Win32 free functions | 356 | [Reasons by function](testability.md) explain why each has a strict Creusot caller only |
+| Other Win32 free functions | 358 | [Reasons by function](testability.md) explain why each has a strict Creusot caller only |
 | WinRT static methods | 3 | [GUID equality and empty value](../specs/src/windows/Foundation/guid_helper.rs), [color channels](../specs/src/windows/UI/color_helper.rs). [Downstream proofs](../tests/consumer/src/winrt.rs) cover successful results. Native invocation requires an activation adapter |
 | Flag methods | 5,910 | [985 projected types](flags-consumer.md) × six operations, exact source checks, downstream formulas and Windows property tests |
 | Handle methods | 228 | [Sentinel comparisons](handles.md) on Win32 and WDK wrappers. A non-sentinel handle conveys no authority or lifetime |
 | Status methods | 7 | [Original methods](../specs/src/models/value.rs) and [independent proofs](../tests/consumer/src/lib.rs) |
 
-Separately, 89 open logic definitions model values, geometry and resources.
-The 18 lemma goals comprise four [value](value-models.md), ten [geometry](extended-geometry.md)
-and four [resource](resource-models.md) lemmas. The 1,000 [synthetic functions](scale.md)
-used to test scaling and name collisions contribute nothing to the totals.
+The model tree contains 202 open logic functions, including 45 lemma goals.
+The proof workflow requires each file and checks the resulting goals.
+
+| Area | Lemmas |
+| --- | ---: |
+| [Values](value-models.md) and [geometry](extended-geometry.md) | 14 |
+| [Bounds, handle generations, socket shutdown, overlapped I/O, COM and apartments](resource-models.md) | 14 |
+| [Allocation and file sharing](extended-io.md) | 6 |
+| [Synchronization](synchronization.md) | 6 |
+| [WinRT streams](streams.md) | 5 |
+
+The 1,000 [synthetic functions](scale.md) used for scaling and name collision tests
+contribute nothing to these totals. Proof-only state transitions require actual
+observations, permissions and a consistent history. The caller must connect
+them to native operations. A proof of a transition lemma does not certify the OS.
 
 ## Phase acceptance
 
@@ -61,9 +72,9 @@ used to test scaling and name collisions contribute nothing to the totals.
 | P0 · Direct calls | [Independent workspace](../tests/consumer) uses the upstream bindings. Negative controls remove the import and dependency in turn. [Release comparison](../scripts/check-erasure.sh) covers 15 Win32 calls plus flag and status operations | Windows x64 GNU objects, including machine code, relocations and section sizes. Compile time and other targets can differ |
 | P1 · Structure | Dotted `win32_spec!` modules expand to native `extern_spec!`. [Exact path and feature checks](bindings.md) guard the [unified catalog](../specs/src/catalog.rs) | New native adapters require a separate safety review |
 | P2 · Binding compatibility | Locked Rust projection, [WinMD](winmd.md) rows for CLI calls, independent caller per free function and source checks for method families | `windows` only. No `windows-sys` ABI equivalence claim |
-| P3 · Types | T1–T4 models, status, mask and handle methods. [Proof job](../.github/workflows/proofs.yml) checks 22 caller goals and 18 model lemmas | Resource predicates require explicit permissions and history. No proof of Windows itself |
-| P4 · Source evidence | [143 SDK declarations](sal.md) across four pinned headers. [ReactOS cases](reactos.md) plus [24 status mappings](extended-foundation.md) inform review | No automatic promotion of a candidate into a trusted specification |
-| P5 · Executable properties | 73 CLI functions, 34 Automation conversions and 985 flag types have contract-derived runtime tests. The CLI counts active guards and shrinks failures | No runtime interpretation of quantifiers, arbitrary pointer state or permission histories |
+| P3 · Types | T1–T4 models, status, mask and handle methods. [Proof job](../.github/workflows/proofs.yml) checks 22 caller goals and 45 model lemmas | Resource predicates require explicit permissions and history. No proof of Windows itself |
+| P4 · Source evidence | [486 declaration locations](sal.md) across 40 SDK headers, including 143 detailed parameter records. [ReactOS cases](reactos.md) plus [24 status mappings](extended-foundation.md) inform review | No automatic promotion of a candidate into a trusted specification |
+| P5 · Executable properties | 73 CLI functions, 55 Automation conversions and 985 flag types have contract-derived runtime tests. The CLI counts active guards and shrinks failures | Only reviewed text predicates have specific executable interpretations. Arbitrary quantifiers, pointers and histories remain proof-only |
 | P6 · Scale and CI | [Conformance jobs](../.github/workflows/windows.yml) use two Windows Server x64 images. Separate builds bound the memory needed for the flag and handle catalogs | No desktop, ARM64 or older release guarantee. Building every feature at once is memory intensive |
 | P7 · Distribution | [Git dependency](../specs/README.md), standalone client, lockfiles, packaging and examples | Registry publication, `xtask` and TFE submission remain on hold |
 
@@ -71,14 +82,14 @@ used to test scaling and name collisions contribute nothing to the totals.
 
 | Area | Implemented | Open |
 | --- | --- | --- |
-| Foundation and arithmetic | [Error translation, release conventions, SID sizes, modules and resources](extended-foundation.md). `MulDiv` scaling, signed residual bounds and sufficient overflow conditions | Last-error history, all status codes, rounding tie direction and the ambiguous −1 return |
-| Text and globalization | [Encoding, IDN, normalization, comparison, locale and formatting](extended-text.md). Native UTF-8 count checks, locale names and ICU classifiers, digits, case and mirrors | Full Unicode tables, arbitrary code pages, linguistic equivalence and exact contents on all inputs |
+| Foundation and arithmetic | [Error translation, release conventions, SID sizes, modules and resources](extended-foundation.md). `MulDiv` scaling, unique nearest rounding with ties away from zero in the portable range | Last-error history, all status codes, asymmetric minimum integer cases and platform-specific overflow behavior |
+| Text and globalization | [Encoding, IDN, normalization, comparison, locale and formatting](extended-text.md). Exact counted UTF-8 conversions and output observations, locale names and ICU classifiers, digits, case and mirrors | Full Unicode tables, arbitrary code pages, linguistic equivalence and exact contents on all inputs |
 | Time and geometry | [Clocks, calendar, format and zone APIs](extended-time.md). [Half-open rectangles, intersection, bounding union, offsets, inflation, GDI modes and regions](extended-geometry.md) | DST transition histories, wall clock monotonicity, rasterized results and UI lifetimes |
-| Memory | [Heap, local/global blocks, virtual memory and mappings](extended-resources.md), plus [mapping handles](extended-io.md) | Allocation permissions, aliasing and deallocation state across real sequences |
-| Storage and files | [Metadata, file opens, path buffers, enumeration](extended-resources.md), [volumes, pipes, console and completion ports](extended-io.md). Native directory sizes and logical drive bitmask | File contents, transfer counts through raw output pointers, pending I/O and cancellation |
-| Threading | Processor counts and groups, [IDs, priorities, events, mutexes, semaphores, timers and wait results](extended-resources.md) | Scheduling, fairness and lifetime protocols across threads |
+| Memory | [Heap, local/global blocks, virtual memory and mappings](extended-resources.md), plus [heap growth, locks and mapped-view lifetimes](extended-io.md) | Allocation permissions, aliasing and deallocation state across real sequences |
+| Storage and files | [Metadata, file opens, path buffers, enumeration](extended-resources.md), [volumes, pipes, console and completion ports](extended-io.md). Native directory counts and first NUL, sharing and [cancellation histories](resource-models.md) | File contents, transfer counts through raw output pointers, native asynchronous fixtures |
+| Threading | Processor counts and groups, [IDs, priorities, events, mutexes, semaphores, timers and wait results](extended-resources.md) and [ownership transitions](synchronization.md) | Scheduling, fairness and lifetime protocols across threads |
 | Network | Four exact byte-order functions, interface-index projection, [socket creation and transfers](extended-com-network.md), [readiness, address conversion, lookup and HTTP helpers](extended-internet.md) | Live network and protocol state, asynchronous transfer lifetimes and service-dependent responses |
-| COM | [Apartment initialization results and OLE conversions](extended-com-network.md), reference-credit relations and COM flag groups | Apartment balancing across callbacks, precise interface ownership, structured storage and union payloads |
+| COM | [Apartment initialization results and OLE conversions](extended-com-network.md), [object identity, credits and apartment depth](resource-models.md) and COM flag groups | Apartment balancing across callbacks, precise interface ownership, structured storage and union payloads |
 
 External contracts constrain observations on valid calls. They do not make
 unsafe operations safe. Some allow zero or an error on every input. Some

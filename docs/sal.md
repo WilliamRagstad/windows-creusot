@@ -99,3 +99,47 @@ signature before proposing any change to a native specification.
 
 See the separate [native WinMD snapshot](winmd.md) and
 [ReactOS evidence index](reactos.md) for complementary checks.
+
+## Full native declaration cross-reference
+
+[The CSV](../metadata/native-evidence.csv) maps all 486 specified Win32 free
+functions to declaration ranges in 40 pinned headers. The two WDK routines
+are outside this SDK source tree. There are 424 rows with recognized SAL
+tokens. A missing token records no evidence from this scanner. It does not
+imply that the operation has no preconditions.
+
+Each row contains the exact projected path, header relative to
+[RecompiledIdlHeaders](https://github.com/microsoft/win32metadata/tree/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders),
+inclusive line numbers, the optional PSAPI macro line for K32 aliases and a
+set of annotation names. When headers repeat a prototype the first match
+in path and line order is indexed. The scanner recognizes the pinned layouts.
+It does not preprocess conditional declarations or interpret arbitrary SAL.
+`parameters` identifies the 143 functions with the richer analysis above.
+`location` supplies a place to review the declaration. Neither represents
+validation of a mathematical postcondition.
+
+The final source columns point into the pinned
+[Automation tests](https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/oleaut32/vartype.c).
+54 of the 55 scalar functions have matching blocks. A name match alone is
+insufficient. The block named `test_VarBoolFromUI4` calls `VarBoolFromI4`,
+so its columns are empty. Even matching blocks can mix operations.
+For instance `test_VarUI4FromUI8` exercises the signed variant in two cases.
+Only the [generated Windows tests](extended-com-network.md) execute the
+actual Rust bindings. No upstream C source is compiled or vendored.
+
+The [source pins](../metadata/evidence-sources.json) include both revisions
+and SHA-256 digests with CRLF normalized to LF. CI checks the table against
+the catalog and exercises parser regressions without an external checkout.
+To check the actual declarations at those revisions, run the following.
+
+```sh
+python3 scripts/check-evidence.py
+python3 scripts/check-evidence.py \
+  --sdk /path/to/win32metadata/generation/WinSDK/RecompiledIdlHeaders \
+  --reactos /path/to/reactos
+```
+
+Append `--write` to the second command to regenerate after reviewing source
+and catalog changes. Digests are checked even in write mode. A new header
+requires a reviewed pin. Re-run both the [parameter extraction](#reproduce-the-report)
+and the [case audit](reactos.md) when their inputs change.

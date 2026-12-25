@@ -1,5 +1,10 @@
 win32_spec! {
     mod windows.Win32.Storage.FileSystem {
+        #[requires((share.0 & (FILE_SHARE_READ.0 | FILE_SHARE_WRITE.0 | FILE_SHARE_DELETE.0)) == share.0)]
+        #[requires(disposition.0 == CREATE_NEW.0 || disposition.0 == CREATE_ALWAYS.0
+            || disposition.0 == OPEN_EXISTING.0 || disposition.0 == OPEN_ALWAYS.0
+            || disposition.0 == TRUNCATE_EXISTING.0)]
+        #[requires(disposition.0 == TRUNCATE_EXISTING.0 ==> (access & GENERIC_WRITE.0) != 0u32)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn CreateFileA<P0: Param<PCSTR>>(
             file: P0,
@@ -11,6 +16,11 @@ win32_spec! {
             template: Option<HANDLE>,
         ) -> WinResult<HANDLE>;
 
+        #[requires((share.0 & (FILE_SHARE_READ.0 | FILE_SHARE_WRITE.0 | FILE_SHARE_DELETE.0)) == share.0)]
+        #[requires(disposition.0 == CREATE_NEW.0 || disposition.0 == CREATE_ALWAYS.0
+            || disposition.0 == OPEN_EXISTING.0 || disposition.0 == OPEN_ALWAYS.0
+            || disposition.0 == TRUNCATE_EXISTING.0)]
+        #[requires(disposition.0 == TRUNCATE_EXISTING.0 ==> (access & GENERIC_WRITE.0) != 0u32)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn CreateFile2<P0: Param<PCWSTR>>(
             file: P0,
@@ -21,6 +31,11 @@ win32_spec! {
         ) -> WinResult<HANDLE>;
 
         #[requires(reserved == None)]
+        #[requires((share.0 & (FILE_SHARE_READ.0 | FILE_SHARE_WRITE.0 | FILE_SHARE_DELETE.0)) == share.0)]
+        #[requires(disposition.0 == CREATE_NEW.0 || disposition.0 == CREATE_ALWAYS.0
+            || disposition.0 == OPEN_EXISTING.0 || disposition.0 == OPEN_ALWAYS.0
+            || disposition.0 == TRUNCATE_EXISTING.0)]
+        #[requires(disposition.0 == TRUNCATE_EXISTING.0 ==> (access & GENERIC_WRITE.0) != 0u32)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn CreateFileTransactedA<P0: Param<PCSTR>>(
             file: P0,
@@ -36,6 +51,11 @@ win32_spec! {
         ) -> WinResult<HANDLE>;
 
         #[requires(reserved == None)]
+        #[requires((share.0 & (FILE_SHARE_READ.0 | FILE_SHARE_WRITE.0 | FILE_SHARE_DELETE.0)) == share.0)]
+        #[requires(disposition.0 == CREATE_NEW.0 || disposition.0 == CREATE_ALWAYS.0
+            || disposition.0 == OPEN_EXISTING.0 || disposition.0 == OPEN_ALWAYS.0
+            || disposition.0 == TRUNCATE_EXISTING.0)]
+        #[requires(disposition.0 == TRUNCATE_EXISTING.0 ==> (access & GENERIC_WRITE.0) != 0u32)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn CreateFileTransactedW<P0: Param<PCWSTR>>(
             file: P0,
@@ -66,6 +86,8 @@ win32_spec! {
 
         #[requires(filter == None)]
         #[requires(!data.is_null_logic())]
+        #[requires(level.0 == FindExInfoStandard.0 || level.0 == FindExInfoBasic.0)]
+        #[requires(search.0 == FindExSearchNameMatch.0 || search.0 == FindExSearchLimitToDirectories.0)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn FindFirstFileExA<P0: Param<PCSTR>>(
             file: P0,
@@ -78,6 +100,8 @@ win32_spec! {
 
         #[requires(filter == None)]
         #[requires(!data.is_null_logic())]
+        #[requires(level.0 == FindExInfoStandard.0 || level.0 == FindExInfoBasic.0)]
+        #[requires(search.0 == FindExSearchNameMatch.0 || search.0 == FindExSearchLimitToDirectories.0)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn FindFirstFileExW<P0: Param<PCWSTR>>(
             file: P0,
@@ -90,6 +114,8 @@ win32_spec! {
 
         #[requires(filter == None)]
         #[requires(!data.is_null_logic())]
+        #[requires(level.0 == FindExInfoStandard.0 || level.0 == FindExInfoBasic.0)]
+        #[requires(search.0 == FindExSearchNameMatch.0 || search.0 == FindExSearchLimitToDirectories.0)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn FindFirstFileTransactedA<P0: Param<PCSTR>>(
             file: P0,
@@ -103,6 +129,8 @@ win32_spec! {
 
         #[requires(filter == None)]
         #[requires(!data.is_null_logic())]
+        #[requires(level.0 == FindExInfoStandard.0 || level.0 == FindExInfoBasic.0)]
+        #[requires(search.0 == FindExSearchNameMatch.0 || search.0 == FindExSearchLimitToDirectories.0)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn FindFirstFileTransactedW<P0: Param<PCWSTR>>(
             file: P0,
@@ -135,6 +163,7 @@ win32_spec! {
 
         #[requires(match flags { None => true, Some(bits) => bits@ == 0 })]
         #[requires(!data.is_null_logic())]
+        #[requires(level.0 == FindStreamInfoStandard.0)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn FindFirstStreamW<P0: Param<PCWSTR>>(
             file: P0,
@@ -145,6 +174,7 @@ win32_spec! {
 
         #[requires(match flags { None => true, Some(bits) => bits@ == 0 })]
         #[requires(!data.is_null_logic())]
+        #[requires(level.0 == FindStreamInfoStandard.0)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn FindFirstStreamTransactedW<P0: Param<PCWSTR>>(
             file: P0,

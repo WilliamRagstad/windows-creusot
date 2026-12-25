@@ -1,7 +1,7 @@
 # Winsock, IP Helper and HTTP time contracts
 
-`proof-internet` enables 70 additional free functions with 83 preconditions
-and 81 postconditions. These specifications target the Microsoft
+`proof-internet` enables 70 additional free functions with 84 preconditions
+and 104 postconditions. These specifications target the Microsoft
 [Win32 projection at 0.101.0][projection]. They complement the
 [existing Winsock calls](extended-com-network.md). They are assumptions in
 a downstream proof. Checking their attachment requires no live network.
@@ -23,13 +23,12 @@ a downstream proof. Checking their attachment requires no live network.
 - [WSAStartup][startup] returns its own status. A successful call requires
   matching cleanup. The caller must track initialization, negotiated version
   and resource lifetimes. Success of [WSAJoinLeaf][join] on a nonblocking
-  socket can describe a pending join. An `Ok` result only rules out
-  `INVALID_SOCKET`.
-- [WSAPoll][poll] counts entries with reported events. [select][select]
+  socket can describe a pending join. A successful join excludes `INVALID_SOCKET` for both the input and result.
+- [WSAPoll][poll] counts entries with reported events. A negative timeout excludes a timeout result. [select][select]
   ignores its first argument on Windows. A call with no timeout can return
   readiness or failure. The raw pointer carries no verified upper bound on
   the capacity of a caller-defined descriptor set. [WSAWaitForMultipleEvents][wait] needs 1–64 live
-  Winsock events. The contract separates finite timeouts and alertable
+  Winsock events, distinct when waiting for all. The contract separates finite timeouts and alertable
   completions from event indices and failure. It provides no progress guarantee.
 - The [receive][recv] and [send][send] contracts admit partial transfers
   and failure. Receiving with no source-address output avoids promising

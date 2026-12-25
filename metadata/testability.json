@@ -645,7 +645,8 @@
       "backend": "wincheck",
       "checked_ensures": [
         1,
-        2
+        2,
+        3
       ],
       "id": "windows::Win32::Globalization::GetLocaleInfoW",
       "reasons": [],
@@ -748,7 +749,9 @@
       "backend": "wincheck",
       "checked_ensures": [
         1,
-        2
+        2,
+        3,
+        4
       ],
       "id": "windows::Win32::Globalization::GetSystemDefaultLocaleName",
       "reasons": [],
@@ -842,7 +845,9 @@
       "backend": "wincheck",
       "checked_ensures": [
         1,
-        2
+        2,
+        3,
+        4
       ],
       "id": "windows::Win32::Globalization::GetUserDefaultLocaleName",
       "reasons": [],
@@ -889,7 +894,9 @@
       "checked_ensures": [
         1,
         2,
-        3
+        3,
+        4,
+        5
       ],
       "id": "windows::Win32::Globalization::LCIDToLocaleName",
       "reasons": [],
@@ -960,7 +967,9 @@
       "checked_ensures": [
         1,
         2,
-        3
+        3,
+        4,
+        5
       ],
       "id": "windows::Win32::Globalization::MultiByteToWideChar",
       "reasons": [],
@@ -1074,7 +1083,9 @@
       "backend": "wincheck",
       "checked_ensures": [
         1,
-        2
+        2,
+        3,
+        4
       ],
       "id": "windows::Win32::Globalization::u_charDigitValue",
       "reasons": [],
@@ -1086,7 +1097,13 @@
         1,
         2,
         3,
-        4
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
       ],
       "id": "windows::Win32::Globalization::u_charMirror",
       "reasons": [],
@@ -1108,7 +1125,14 @@
       "backend": "wincheck",
       "checked_ensures": [
         1,
-        2
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
       ],
       "id": "windows::Win32::Globalization::u_digit",
       "reasons": [],
@@ -1143,7 +1167,11 @@
         1,
         2,
         3,
-        4
+        4,
+        5,
+        6,
+        7,
+        8
       ],
       "id": "windows::Win32::Globalization::u_getBidiPairedBracket",
       "reasons": [],
@@ -1188,7 +1216,9 @@
     {
       "backend": "wincheck",
       "checked_ensures": [
-        1
+        1,
+        2,
+        3
       ],
       "id": "windows::Win32::Globalization::u_isISOControl",
       "reasons": [],
@@ -4911,7 +4941,8 @@
     {
       "backend": "wincheck",
       "checked_ensures": [
-        1
+        1,
+        2
       ],
       "id": "windows::Win32::Storage::FileSystem::GetTempPathW",
       "reasons": [],
@@ -5352,7 +5383,8 @@
     {
       "backend": "wincheck",
       "checked_ensures": [
-        1
+        1,
+        2
       ],
       "id": "windows::Win32::System::Environment::GetCurrentDirectoryW",
       "reasons": [],
@@ -6085,6 +6117,30 @@
     {
       "backend": null,
       "checked_ensures": [],
+      "id": "windows::Win32::System::Memory::HeapAlloc",
+      "reasons": [
+        {
+          "code": "unsupported-input",
+          "detail": "no input generator for heap : HANDLE"
+        },
+        {
+          "code": "unsupported-input",
+          "detail": "no input generator for flags : HEAP_FLAGS"
+        },
+        {
+          "code": "unsupported-input",
+          "detail": "no input generator for bytes : usize"
+        },
+        {
+          "code": "unsupported-result",
+          "detail": "no result adapter for * mut core :: ffi :: c_void"
+        }
+      ],
+      "status": "verification-only"
+    },
+    {
+      "backend": null,
+      "checked_ensures": [],
       "id": "windows::Win32::System::Memory::HeapCreate",
       "reasons": [
         {
@@ -6102,6 +6158,34 @@
         {
           "code": "unsupported-result",
           "detail": "no result adapter for windows :: core :: Result < HANDLE >"
+        }
+      ],
+      "status": "verification-only"
+    },
+    {
+      "backend": null,
+      "checked_ensures": [],
+      "id": "windows::Win32::System::Memory::HeapReAlloc",
+      "reasons": [
+        {
+          "code": "unsupported-input",
+          "detail": "no input generator for heap : HANDLE"
+        },
+        {
+          "code": "unsupported-input",
+          "detail": "no input generator for flags : HEAP_FLAGS"
+        },
+        {
+          "code": "raw-pointer",
+          "detail": "no input generator for ptr : Option < * const core :: ffi :: c_void >"
+        },
+        {
+          "code": "unsupported-input",
+          "detail": "no input generator for bytes : usize"
+        },
+        {
+          "code": "unsupported-result",
+          "detail": "no result adapter for * mut core :: ffi :: c_void"
         }
       ],
       "status": "verification-only"
@@ -6423,6 +6507,33 @@
       "checked_ensures": [
         1
       ],
+      "id": "windows::Win32::System::Ole::VarI2FromUI2",
+      "reasons": [],
+      "status": "executable"
+    },
+    {
+      "backend": "automation",
+      "checked_ensures": [
+        1
+      ],
+      "id": "windows::Win32::System::Ole::VarI2FromUI4",
+      "reasons": [],
+      "status": "executable"
+    },
+    {
+      "backend": "automation",
+      "checked_ensures": [
+        1
+      ],
+      "id": "windows::Win32::System::Ole::VarI2FromUI8",
+      "reasons": [],
+      "status": "executable"
+    },
+    {
+      "backend": "automation",
+      "checked_ensures": [
+        1
+      ],
       "id": "windows::Win32::System::Ole::VarI4FromI1",
       "reasons": [],
       "status": "executable"
@@ -6460,6 +6571,24 @@
         1
       ],
       "id": "windows::Win32::System::Ole::VarI4FromUI2",
+      "reasons": [],
+      "status": "executable"
+    },
+    {
+      "backend": "automation",
+      "checked_ensures": [
+        1
+      ],
+      "id": "windows::Win32::System::Ole::VarI4FromUI4",
+      "reasons": [],
+      "status": "executable"
+    },
+    {
+      "backend": "automation",
+      "checked_ensures": [
+        1
+      ],
+      "id": "windows::Win32::System::Ole::VarI4FromUI8",
       "reasons": [],
       "status": "executable"
     },
@@ -6513,6 +6642,51 @@
       "checked_ensures": [
         1
       ],
+      "id": "windows::Win32::System::Ole::VarI8FromUI8",
+      "reasons": [],
+      "status": "executable"
+    },
+    {
+      "backend": "automation",
+      "checked_ensures": [
+        1
+      ],
+      "id": "windows::Win32::System::Ole::VarUI1FromI1",
+      "reasons": [],
+      "status": "executable"
+    },
+    {
+      "backend": "automation",
+      "checked_ensures": [
+        1
+      ],
+      "id": "windows::Win32::System::Ole::VarUI1FromI2",
+      "reasons": [],
+      "status": "executable"
+    },
+    {
+      "backend": "automation",
+      "checked_ensures": [
+        1
+      ],
+      "id": "windows::Win32::System::Ole::VarUI1FromI4",
+      "reasons": [],
+      "status": "executable"
+    },
+    {
+      "backend": "automation",
+      "checked_ensures": [
+        1
+      ],
+      "id": "windows::Win32::System::Ole::VarUI1FromI8",
+      "reasons": [],
+      "status": "executable"
+    },
+    {
+      "backend": "automation",
+      "checked_ensures": [
+        1
+      ],
       "id": "windows::Win32::System::Ole::VarUI1FromUI2",
       "reasons": [],
       "status": "executable"
@@ -6532,6 +6706,42 @@
         1
       ],
       "id": "windows::Win32::System::Ole::VarUI1FromUI8",
+      "reasons": [],
+      "status": "executable"
+    },
+    {
+      "backend": "automation",
+      "checked_ensures": [
+        1
+      ],
+      "id": "windows::Win32::System::Ole::VarUI2FromI1",
+      "reasons": [],
+      "status": "executable"
+    },
+    {
+      "backend": "automation",
+      "checked_ensures": [
+        1
+      ],
+      "id": "windows::Win32::System::Ole::VarUI2FromI2",
+      "reasons": [],
+      "status": "executable"
+    },
+    {
+      "backend": "automation",
+      "checked_ensures": [
+        1
+      ],
+      "id": "windows::Win32::System::Ole::VarUI2FromI4",
+      "reasons": [],
+      "status": "executable"
+    },
+    {
+      "backend": "automation",
+      "checked_ensures": [
+        1
+      ],
+      "id": "windows::Win32::System::Ole::VarUI2FromI8",
       "reasons": [],
       "status": "executable"
     },
@@ -6567,6 +6777,42 @@
       "checked_ensures": [
         1
       ],
+      "id": "windows::Win32::System::Ole::VarUI4FromI1",
+      "reasons": [],
+      "status": "executable"
+    },
+    {
+      "backend": "automation",
+      "checked_ensures": [
+        1
+      ],
+      "id": "windows::Win32::System::Ole::VarUI4FromI2",
+      "reasons": [],
+      "status": "executable"
+    },
+    {
+      "backend": "automation",
+      "checked_ensures": [
+        1
+      ],
+      "id": "windows::Win32::System::Ole::VarUI4FromI4",
+      "reasons": [],
+      "status": "executable"
+    },
+    {
+      "backend": "automation",
+      "checked_ensures": [
+        1
+      ],
+      "id": "windows::Win32::System::Ole::VarUI4FromI8",
+      "reasons": [],
+      "status": "executable"
+    },
+    {
+      "backend": "automation",
+      "checked_ensures": [
+        1
+      ],
       "id": "windows::Win32::System::Ole::VarUI4FromUI1",
       "reasons": [],
       "status": "executable"
@@ -6586,6 +6832,33 @@
         1
       ],
       "id": "windows::Win32::System::Ole::VarUI4FromUI8",
+      "reasons": [],
+      "status": "executable"
+    },
+    {
+      "backend": "automation",
+      "checked_ensures": [
+        1
+      ],
+      "id": "windows::Win32::System::Ole::VarUI8FromI1",
+      "reasons": [],
+      "status": "executable"
+    },
+    {
+      "backend": "automation",
+      "checked_ensures": [
+        1
+      ],
+      "id": "windows::Win32::System::Ole::VarUI8FromI2",
+      "reasons": [],
+      "status": "executable"
+    },
+    {
+      "backend": "automation",
+      "checked_ensures": [
+        1
+      ],
+      "id": "windows::Win32::System::Ole::VarUI8FromI8",
       "reasons": [],
       "status": "executable"
     },
@@ -7011,7 +7284,8 @@
     {
       "backend": "wincheck",
       "checked_ensures": [
-        1
+        1,
+        2
       ],
       "id": "windows::Win32::System::SystemInformation::GetSystemDirectoryW",
       "reasons": [],
@@ -7056,7 +7330,8 @@
     {
       "backend": "wincheck",
       "checked_ensures": [
-        1
+        1,
+        2
       ],
       "id": "windows::Win32::System::SystemInformation::GetSystemWindowsDirectoryW",
       "reasons": [],
@@ -7065,7 +7340,8 @@
     {
       "backend": "wincheck",
       "checked_ensures": [
-        1
+        1,
+        2
       ],
       "id": "windows::Win32::System::SystemInformation::GetSystemWow64DirectoryW",
       "reasons": [],
@@ -7074,7 +7350,8 @@
     {
       "backend": "wincheck",
       "checked_ensures": [
-        1
+        1,
+        2
       ],
       "id": "windows::Win32::System::SystemInformation::GetWindowsDirectoryW",
       "reasons": [],

@@ -1,16 +1,16 @@
 # Memory, files and synchronization contracts
 
-These 59 proof-only specifications target Microsoft's `windows = 0.101.0`.
+These 61 proof-only specifications target Microsoft's `windows = 0.101.0`.
 Select the individual features below or `all-contracts`. A separate Creusot 0.16
 consumer translated one call per function for `x86_64-pc-windows-gnu` with
-`deny(creusot::contractless_external_function)`. The 59 Coma files contained
-all 24 preconditions and 68 postconditions, including calls specialized to
+`deny(creusot::contractless_external_function)`. The 61 Coma files contained
+all 36 preconditions and 77 postconditions, including calls specialized to
 `PCSTR` and `PCWSTR`. This checks attachment. Native behavior remains a trusted
 assumption, outside the property runner.
 
 | Feature | Source | APIs | Scope |
 | --- | --- | ---: | --- |
-| `proof-memory` | [Heaps and blocks](../specs/src/windows/Win32/System/Memory/heap.rs) | 8 | Process heap, private heaps, local and global allocations |
+| `proof-memory` | [Heaps and blocks](../specs/src/windows/Win32/System/Memory/heap.rs) | 10 | Process heap, private heaps, local and global allocations |
 | `proof-memory` | [Pages](../specs/src/windows/Win32/System/Memory/pages.rs) | 7 | Prefix length, information size, notification and mapping handles |
 | `proof-storage` | [Metadata](../specs/src/windows/Win32/Storage/FileSystem/metadata.rs) | 6 | Time comparison, file and drive types, attributes |
 | `proof-storage` | [Open and enumerate](../specs/src/windows/Win32/Storage/FileSystem/open.rs) | 7 | Files, change notifications and volume searches |
@@ -45,7 +45,7 @@ promises that an old allocation address survives reallocation.
   report bytes returned in the information record. The reported region's size
   is unrelated. The caller must independently establish readable inputs,
   correctly aligned and writable outputs, capacity, aliasing discipline and
-  stability. Raw pointer outputs and allocation effects have no modeled contents.
+  stability. See [allocation models](extended-io.md) for conditional initialization and lifetime facts.
 - **Metadata.** [CompareFileTime][times] admits three outcomes and gives zero
   for a single stable record compared with itself. [Drive type][drive] and
   [file type][type] include unknown outcomes. [GetFileAttributes][attributes]
@@ -69,7 +69,7 @@ promises that an old allocation address survives reallocation.
   intermediate realtime values and the error sentinel.
 - **Waits.** The [single][one], [multiple][many], [extended][many-ex] and
   [signal-and-wait][signal] contracts distinguish object and abandoned-mutex
-  results from `WAIT_TIMEOUT` and `WAIT_FAILED`. Multi-object arrays contain
+  results from `WAIT_TIMEOUT` and `WAIT_FAILED`. An infinite wait excludes timeout. Multi-object arrays contain
   at least one entry and at most `MAXIMUM_WAIT_OBJECTS` entries. The caller
   must keep distinct suitable handles live for the entire wait. An I/O completion result requires an alertable wait, including
   [SleepEx][sleep]. [Input idle][idle] has its own status set. No contract

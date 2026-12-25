@@ -331,8 +331,21 @@ fn automation_checks_follow_the_success_branch_and_reject_unreviewed_calls() {
     ))
     .unwrap();
     assert_ne!(eq.to_string(), ne.to_string());
+    let strict = compile(example(
+        quote!(match result { Ok(y) => y@ == x@, Err(_) => x@ < i16::MIN@ || x@ > i16::MAX@ }),
+    ))
+    .unwrap();
+    assert_ne!(strict.to_string(), eq.to_string());
+    assert!(strict.to_string().contains("32767"));
+    assert!(
+        !compile(example(
+            quote!(match result { Ok(y) => y@ == x@, Err(_) => false })
+        ))
+        .unwrap()
+        .is_empty()
+    );
     for bad in [
-        quote!(match result { Ok(y) => y@ == x@, Err(_) => false }),
+        quote!(match result { Ok(y) => y@ == x@, Err(_) => y@ == 0 }),
         quote!(match result { Ok(y) => x@ == x@, Err(_) => true }),
         quote!(match result { Ok(y) => y@ == z@, Err(_) => true }),
     ] {

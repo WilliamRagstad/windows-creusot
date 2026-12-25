@@ -1,9 +1,91 @@
 # Win32 text and locale contracts
 
+## Executable contracts under `globalization`
+
+### Strict conversion
+
+The [counted conversion](../specs/src/windows/Win32/Globalization/conversion.rs)
+uses `CP_UTF8` with `MB_ERR_INVALID_CHARS`. For a nonempty source, the
+[UTF-8 model](../specs/src/models/utf8.rs) relates two sequences by partitioning
+both into the same series of Unicode scalars. Each scalar consumes its
+shortest legal byte sequence and either one non-surrogate UTF-16 unit or
+one high/low pair. The boundary witnesses must cover both entire sequences.
+This follows [Unicode D91 and D92][unicode] and [RFC 3629 §4][rfc].
+An embedded NUL counts as one unit. No normalization or extra terminator
+is permitted. The reverse conversion shares this relation on success.
+
+| Input bytes | Capacity in UTF-16 units | Required return | Required prefix |
+| --- | ---: | ---: | --- |
+| `61 00` | 0 | 2 | Query |
+| `61 00` | 1 | 0 | Unspecified |
+| `61 00` | 4 | 2 | `0061 0000` |
+| `F0 9F A6 80` | 2 | 2 | `D83E DD80` |
+| `C0 00` | 0 | 0 | Invalid UTF-8 |
+
+The [SDK declaration][sal-conversion] guards the writable prefix with
+`_Success_(return != 0)`. Its `cbMultiByte == -1` rule does not apply to
+the Rust slice binding. [Microsoft’s API description][multi] supplies the
+strict invalid-input, size-query and explicit-length semantics. Supply
+distinct source and destination addresses even for a present empty slice.
+Use `None` for the exact query guarantee in the table. An empty slice can
+share the input address, so the contract also permits failure for `Some([])`.
+The generated caller uses independent allocations. The model assumes modern
+Windows Unicode behavior and a functioning NLS subsystem.
+
+The [indexed ReactOS cases](reactos.md) check the three `61 00` cases and
+`C0 00`. The [monitor tests](../runner/src/runtime.rs) replay these four
+observations and reject a changed return. On Windows they also call the
+actual binding. Additional mutations exercise invalid continuations,
+overlong forms, truncated input, surrogates, a scalar above the Unicode
+maximum, changed code units, missing writes, incorrect counts and an
+always-zero implementation. No contract claims that bytes after the
+returned prefix or on failure retain their previous contents.
+
+### Locale names
+
+[LCIDToLocaleName][lcid] accepts the predefined user-default locale and zero
+flags. A query and any capacity of at least `LOCALE_NAME_MAX_LENGTH` require
+a positive count under those conditions. The [SAL declaration][sal-name]
+provides the optional capacity. The size guarantee additionally relies on
+the documented locale limits, supported identifier, flags and error cases
+under normal NLS operation. The [related ReactOS observation](reactos.md)
+uses a resolved identifier and cannot justify that guarantee on its own.
+
+For [user][user] and [system][system] defaults a maximum-sized destination
+also suffices. For all three APIs and [GetLocaleInfoW][locale] requesting
+`LOCALE_SNAME`, the [wide output model](../specs/src/models/wide.rs) requires
+a successful write to have its first NUL exactly at the returned count
+minus one. The concrete name remains environment-dependent. Separate calls
+need not see the same locale.
+
+The [test compiler](../runner/codegen/expr.rs) recognizes the exact typed
+text model applications. It interprets the scalar relation with Rust’s
+checked UTF-8 decoder and UTF-16 encoder and checks the first NUL directly.
+This lowering is a reviewed implementation of the logical relations. It
+requires separate review when they change. Arbitrary logical functions do
+not become executable. The runner retains the actual post-call slice for
+these checks and includes its code units in a failure witness. A nonzero
+initial fill exposes missing terminators. The downstream verification crate
+contains no runtime decoder, buffer copy or assertion.
+
+### ICU values
+
+[ICU character properties][icu] specify the C0 and C1 ISO control ranges,
+the decimal digit sentinel and radix conversion. The monitor distinguishes
+valid and invalid ASCII digits for every base from 2 through 36, including
+Latin letters and the corresponding fullwidth alphanumeric ranges.
+The [mirror table][mirrors] exchanges `<` and `>`, while the
+[paired-bracket table][brackets] leaves each unchanged. The two
+[contracts](../specs/src/windows/Win32/Globalization/unicode.rs) cover
+every ASCII input without assuming any particular revision of non-ASCII
+mirroring data on the host.
+
+## Additional contracts under `proof-text`
+
 Enable `proof-text` for 33 more functions in `windows::Win32::Globalization`.
 The [pinned Rust projection][rust] supplies the parameter types, optional
 outputs and checked slice-length conversions. These declarations add 76
-preconditions and 74 postconditions. A separate Creusot 0.16 consumer
+preconditions and 79 postconditions. A separate Creusot 0.16 consumer
 instantiated the generic string parameters with `PCSTR` and `PCWSTR`.
 All 33 calls imported their clauses in Coma. These functions have no
 native property campaign.
@@ -33,8 +115,11 @@ native property campaign.
   `CSTR_LESS_THAN`, `CSTR_EQUAL` or `CSTR_GREATER_THAN` on success.
   Linguistic equality allows
   different sequences. Successful [case-sensitive ordinal equality][ord]
-  implies identical UTF-16 units. [FindStringOrdinal][find] gives a
-  same-length match, so its ending offset is bounded. A successful
+  implies identical UTF-16 units. A proper prefix sorts before its
+  extension on a successful case-sensitive ordinal comparison.
+  [FindStringOrdinal][find] gives a same-length match. A successful
+  case-sensitive forward or backward search returns the earliest or latest
+  matching offset respectively, including when candidate matches overlap. A successful
   [linguistic search][nls] may match a different number of units. Both
   searches use −1 for failure. Index zero is a possible match.
 - **Sizes.** An output length of zero permits sizing where documented.
@@ -84,3 +169,15 @@ of unspecified output on failure.
 [number]: https://learn.microsoft.com/en-us/windows/win32/api/winnls/nf-winnls-getnumberformatex
 [currency]: https://learn.microsoft.com/en-us/windows/win32/api/winnls/nf-winnls-getcurrencyformatw
 [copy]: https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-lstrcpynw
+[unicode]: https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-3/
+[rfc]: https://www.rfc-editor.org/rfc/rfc3629#section-4
+[multi]: https://learn.microsoft.com/en-us/windows/win32/api/stringapiset/nf-stringapiset-multibytetowidechar
+[sal-conversion]: https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/stringapiset.h#L118-L144
+[sal-name]: https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinNls.h#L1982-L1986
+[lcid]: https://learn.microsoft.com/en-us/windows/win32/api/winnls/nf-winnls-lcidtolocalename
+[user]: https://learn.microsoft.com/en-us/windows/win32/api/winnls/nf-winnls-getuserdefaultlocalename
+[system]: https://learn.microsoft.com/en-us/windows/win32/api/winnls/nf-winnls-getsystemdefaultlocalename
+[locale]: https://learn.microsoft.com/en-us/windows/win32/api/winnls/nf-winnls-getlocaleinfow
+[icu]: https://unicode-org.github.io/icu-docs/apidoc/released/icu4c/uchar_8h.html
+[mirrors]: https://www.unicode.org/Public/17.0.0/ucd/BidiMirroring.txt
+[brackets]: https://www.unicode.org/Public/17.0.0/ucd/BidiBrackets.txt

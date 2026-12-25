@@ -21,8 +21,20 @@ fn integer(code: &str) -> Option<Ident> {
     Some(format_ident!("{name}"))
 }
 
+// Only guides coverage. All value and outcome assertions come from Pearlite.
+fn contains_range(dst: &Ident, src: &Ident) -> bool {
+    let limits = |id: &Ident| {
+        let lo = expr::integer_literal(&parse_quote!(#id::MIN@)).unwrap();
+        let hi = expr::integer_literal(&parse_quote!(#id::MAX@)).unwrap();
+        (lo, hi)
+    };
+    let (a, b) = limits(dst);
+    let (x, y) = limits(src);
+    a <= x && y <= b
+}
+
 struct Monitor<'a> {
-    output: &'a Ident,
+    output: Option<&'a Ident>,
     variant: bool,
     observed: bool,
 }
@@ -39,7 +51,9 @@ impl Monitor<'_> {
         if expr::name(term).is_some_and(|id| id == "x") {
             return Ok(quote!(i128::from(x)));
         }
-        let y = self.output;
+        let y = self
+            .output
+            .ok_or_else(|| Error::new_spanned(t, "no output on error"))?;
         let output = if self.variant
             && matches!(term, Term::Field(f)
             if matches!(&f.member, Member::Unnamed(n) if n.index == 0) && expr::name(&f.base) == Some(y))
@@ -61,7 +75,12 @@ impl Monitor<'_> {
         let op = &b.op;
         let (l, r) = match op {
             BinOp::And(_) | BinOp::Or(_) => (self.predicate(&b.left)?, self.predicate(&b.right)?),
-            BinOp::Eq(_) | BinOp::Ne(_) => (self.value(&b.left)?, self.value(&b.right)?),
+            BinOp::Eq(_)
+            | BinOp::Ne(_)
+            | BinOp::Lt(_)
+            | BinOp::Le(_)
+            | BinOp::Gt(_)
+            | BinOp::Ge(_) => (self.value(&b.left)?, self.value(&b.right)?),
             _ => return Err(Error::new_spanned(t, "unsupported conversion operator")),
         };
         Ok(quote!((#l #op #r)))
@@ -81,18 +100,21 @@ fn monitor(term: &Term, variant: bool) -> Result<TokenStream> {
         && name != "result"
         && ok.pat == parse_quote!(Ok(#name))
         && err.pat == parse_quote!(Err(_))
-        && matches!(expr::peel(&err.body), Term::Lit(l) if matches!(&l.lit, syn::Lit::Bool(b) if b.value))
     {
         let mut compiler = Monitor {
-            output: name,
+            output: Some(name),
             variant,
             observed: false,
         };
         let predicate = compiler.predicate(&ok.body)?;
         if compiler.observed {
-            return Ok(
-                quote!(match result { Ok(#name) => { successes.set(successes.get()+1); #predicate }, Err(_) => true }),
-            );
+            // Err has no payload binding. Reject references to the Ok pattern here.
+            compiler.output = None;
+            let failure = match expr::peel(&err.body) {
+                Term::Lit(l) if matches!(&l.lit, syn::Lit::Bool(_)) => quote!(#l),
+                other => compiler.predicate(other)?,
+            };
+            return Ok(quote!(match result { Ok(#name) => #predicate, Err(_) => #failure }));
         }
     }
     Err(Error::new_spanned(
@@ -159,21 +181,31 @@ impl Adapter {
         } else {
             quote!(word as #src)
         };
+        // Each fallible range conversion must actually exercise both branches.
+        let error_check = if !variant && !contains_range(&dst, &src) {
+            quote!(assert!(errors.get() > 0, "{} never exercised its Err branch", #name);)
+        } else {
+            quote!()
+        };
         quote! {
             #[test]
             #[allow(non_snake_case, unused_parens)]
             fn #test() {
                 let successes = std::cell::Cell::new(0usize);
+                let errors = std::cell::Cell::new(0usize);
                 conversion_cases(#name, |word| {
                     let x = #input;
                     // Only the reviewed, by-value OLE conversion family can reach this call.
                     let result: windows::core::Result<#dst> = unsafe { windows::Win32::System::Ole::#api(x) };
+                    let observed = if result.is_ok() { &successes } else { &errors };
+                    observed.set(observed.get()+1);
                     #(
                         let holds = #checks;
                         proptest::prop_assert!(holds, "{}({:?}) violated ensures[{}]", #name, x, #indices);
                     )*
                     Ok(())
                 });
+                #error_check
                 assert!(successes.get() > 0, "{} never exercised its Ok branch", #name);
             }
         }

@@ -29,7 +29,7 @@ win32_spec! {
         ) -> usize;
 
         /// LowMemoryResourceNotification and HighMemoryResourceNotification.
-        #[requires(kind.0@ == 0 || kind.0@ == 1)]
+        #[requires(kind.0 == LowMemoryResourceNotification.0 || kind.0 == HighMemoryResourceNotification.0)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn CreateMemoryResourceNotification(kind: MEMORY_RESOURCE_NOTIFICATION_TYPE)
             -> windows::core::Result<HANDLE>;

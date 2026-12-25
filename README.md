@@ -5,12 +5,12 @@ Verify code that calls Microsoft's `windows` crate directly. The
 binding types, signatures and call sites stay unchanged. No wrappers,
 assertions or resource tracking run in your application.
 
-The [coverage ledger](docs/coverage.md) tracks **6,613 contracts** for
-`windows = 0.101.0` and Creusot 0.16.0. These cover 463 Win32 free functions,
+The [coverage ledger](docs/coverage.md) tracks **6,636 contracts** for
+`windows = 0.101.0` and Creusot 0.16.0. These cover 486 Win32 free functions,
 two WDK free functions and 6,148 methods and associated functions. The
 [testability ledger](docs/testability.md) explains the split among free
-functions. The generator selects 73 for `wincheck`, 34 for separate OLE
-Automation tests and 358 for verification only.
+functions. The generator selects 73 for `wincheck`, 55 for separate OLE
+Automation tests and 360 for verification only.
 
 [Explore beyond Win32](docs/beyond-win32.md) for Windows Runtime (WinRT)
 and Windows Driver Kit (WDK) coverage and the next opportunities. The
@@ -59,7 +59,7 @@ use creusot_std::prelude::*;
 use windows_creusot as _;
 use windows::Win32::System::WindowsProgramming::MulDiv;
 
-#[cfg_attr(creusot, requires(x@ >= -1000000 && x@ <= 1000000))]
+#[cfg_attr(creusot, requires(x@ > i32::MIN@))]
 #[cfg_attr(creusot, ensures(result@ == x@))]
 pub fn identity(x: i32) -> i32 {
     unsafe { MulDiv(x, 2, 2) }
@@ -95,13 +95,14 @@ before resolving verification features.
 | `network-management-iphelper` | Legacy interface index |
 | `system-threading`, `system-environment`, `system-information`, `storage-filesystem` | Processor groups, system and directory queries |
 | `wdk-bit-scan` | [Least and most significant set bit](specs/src/windows/Wdk/System/SystemServices/bit_scan.rs), verification only |
-| `all-contracts` | All 465 [Win32 and WDK free functions](metadata/contracts.json) |
+| `all-contracts` | All 488 [Win32 and WDK free functions](metadata/contracts.json) |
 | `proof-foundation`, `proof-text` | [Status, resources and modules](docs/extended-foundation.md), [text conversions and locale queries](docs/extended-text.md) |
 | `proof-time`, `proof-geometry` | [Clocks and date formats](docs/extended-time.md), [GDI and regions](docs/extended-geometry.md) |
 | `proof-memory`, `proof-storage`, `proof-threading`, `proof-io` | [Heaps, files and synchronization](docs/extended-resources.md), [I/O, pipes and console](docs/extended-io.md) |
 | `proof-network`, `proof-internet`, `proof-com` | [Winsock and COM](docs/extended-com-network.md), [IP Helper and Internet APIs](docs/extended-internet.md) |
 | `all-external` | Compatibility group enabling the `proof-*` features and their dependencies |
 | `value-models`, `resource-models`, `all-models` | [T1 and T2 values](docs/value-models.md), [geometry](docs/extended-geometry.md) and [T3 and T4 resources](docs/resource-models.md) |
+| `winrt-stream-models` | [Buffer, DataReader and shared storage](docs/streams.md), included in `all-models` |
 | `winrt-foundation`, `winrt-ui`, `all-winrt-helpers` | [GUID equality and empty GUID](specs/src/windows/Foundation/guid_helper.rs), [ARGB color construction](specs/src/windows/UI/color_helper.rs) |
 | `flags-*`, `all-flags` | [48 groups and 985 flag types](docs/flags-consumer.md), six methods per type across Win32, WinRT and WDK |
 | `handles-*`, `all-handles` | [14 groups and 228 handle types](docs/handles.md), one sentinel test per type across Win32 and WDK |
@@ -133,43 +134,61 @@ GNU code and relocations with and without the proof dependency. The
 [downstream check](scripts/check-consumer.sh) also removes the import and
 dependency in turn and expects Creusot to reject each case.
 
+## Prove properties across calls
+
+Use the original binding directly. For example, with `proof-com` enabled the
+[standalone caller](tests/consumer/src/surface.rs) can tell whether a narrowing
+conversion **must succeed**. The successful value must also be exact.
+
+```rust
+#[cfg(creusot)]
+use creusot_std::prelude::*;
+#[cfg(creusot)]
+use windows_creusot as _;
+
+#[cfg_attr(creusot, ensures(match result {
+    Ok(y) => y@ == x@,
+    Err(_) => x@ < i16::MIN@ || x@ > i16::MAX@,
+}))]
+pub fn conversion(x: i32) -> windows::core::Result<i16> {
+    unsafe { windows::Win32::System::Ole::VarI2FromI4(x) }
+}
+```
+
+For stateful calls, supply a consistent history in verification code.
+`resource-models` includes [handle identity and I/O](docs/resource-models.md),
+[allocation and file sharing](docs/extended-io.md) and
+[synchronization](docs/synchronization.md). The separate
+[WinRT stream model](docs/streams.md) tracks aliases, initialized prefixes
+and reader cursors. For example, a successful cancellation request still
+leaves both the control record and the data buffer reserved. An observed
+completion retires those reservations. A client must establish the actual
+events and permissions. These predicates never create ownership or issue calls.
+
 ## Write a contract
 
 Follow the original binding namespace under [windows](specs/src/windows).
 A WinRT static method uses a native `extern_spec!` block with an `impl`
 for its declaring type. For Win32 and WDK free functions, use the dotted helper.
 For example, [arithmetic.rs](specs/src/windows/Win32/System/WindowsProgramming/arithmetic.rs)
-contains the following declaration for `windows::Win32::System::WindowsProgramming`.
+contains the full declaration for `windows::Win32::System::WindowsProgramming`.
 Use one `win32_spec!` block per free-function file. The helper expands the dotted path to
 native nested modules inside `extern_spec!`.
 
 ```rust
 win32_spec! {
     mod windows.Win32.System.WindowsProgramming {
-        /// Signed scaling with nearest-integer rounding. A return of -1 is ambiguous.
         #[ensures(denominator@ == 0 ==> result@ == -1)]
         #[ensures(numerator@ == 0 && denominator@ > 0 ==> result@ == 0)]
-        #[ensures(number@ >= -1000000 && number@ <= 1000000
-            && numerator@ >= 1 && numerator@ <= u16::MAX@
-            && denominator@ == numerator@ ==> result@ == number@)]
-        // Bound the residual by half a unit without signed integer division.
-        #[ensures(denominator@ > 0 && result@ != -1 ==>
-            2 * (number@ * numerator@ - result@ * denominator@) <= denominator@
-            && 2 * (result@ * denominator@ - number@ * numerator@) <= denominator@)]
-        #[ensures(denominator@ < 0 && result@ != -1 ==>
-            2 * (number@ * numerator@ - result@ * denominator@) <= 0 - denominator@
-            && 2 * (result@ * denominator@ - number@ * numerator@) <= 0 - denominator@)]
-        // Whole-unit overflow on either side. Leave the half-unit boundaries open.
-        #[ensures(denominator@ > 0 && (number@ * numerator@ >= (i32::MAX@ + 1) * denominator@
-            || number@ * numerator@ <= (i32::MIN@ - 1) * denominator@) ==> result@ == -1)]
-        #[ensures(denominator@ < 0 && (number@ * numerator@ <= (i32::MAX@ + 1) * denominator@
-            || number@ * numerator@ >= (i32::MIN@ - 1) * denominator@) ==> result@ == -1)]
+        #[ensures(number@ > i32::MIN@ && numerator@ > 0 && denominator@ == numerator@
+            ==> result@ == number@)]
+        // Further rounding and overflow clauses omitted here.
         unsafe fn MulDiv(number: i32, numerator: i32, denominator: i32) -> i32;
     }
 }
 ```
 
-All inputs to this declaration are permitted. The runner samples both
+This excerpt shows three of the seven postconditions. All inputs to this declaration are permitted. The runner samples both
 the full domain and feasible input guards from implications. For the
 identity case it draws one positive factor for both multiplier and divisor
 and shrinks them together. A guard guides sampling without adding a caller
@@ -178,7 +197,7 @@ obligation.
 Prefer the SDK name for a semantic value, such as `WAIT_FAILED.0@` in
 [wait results](specs/src/windows/Win32/System/Threading/wait.rs). For a
 type limit, use a projection such as `u32::MAX@`. In the overflow guards
-above, `i32::MAX@ + 1` adds one *after* entering the mathematical integers.
+in the [full declaration](specs/src/windows/Win32/System/WindowsProgramming/arithmetic.rs), the projection precedes arithmetic on mathematical integers.
 For portable tests, use [fully qualified SDK projections](docs/bindings.md#named-constants).
 
 Register each new free-function file once in [the catalog](specs/src/catalog.rs), in a
@@ -235,6 +254,7 @@ python3 scripts/check-flags.py
 python3 scripts/check-handles.py
 python3 scripts/check-external.py
 python3 scripts/check-constants.py
+python3 scripts/check-evidence.py
 python3 scripts/survey-windows.py
 python3 scripts/check-coverage.py
 python3 scripts/check-bindings.py --inventory --runner
@@ -265,7 +285,7 @@ all clauses from a fresh consumer for every free function.
 
 With a full Creusot installation including Why3find and the provers,
 run `bash scripts/prove.sh`. The [proof workflow](.github/workflows/proofs.yml)
-checks 22 downstream Rust functions and 18 model lemmas. Separately,
+checks 22 downstream Rust functions and 45 model lemmas. Separately,
 `python3 scripts/check-flags-consumer.py` inspects every imported flag
 method's postcondition in the generated Coma. The corresponding handle
 check is `python3 scripts/check-handles.py --consumer`. See [the verification
@@ -378,11 +398,14 @@ compatibility or behavior across all Windows revisions.
 The `wincheck` [executable subset](runner/codegen/expr.rs) covers boolean operations,
 implication, comparisons, bounded integer arithmetic, integer views, flag and NTSTATUS words, byte and UTF-16 slice lengths
 and the exact optional slice capacity match used by the declarations.
-Only lengths of borrowed buffers are observed. Integer projections, constants
+Reviewed [text relations](docs/extended-text.md) also observe returned UTF-16
+prefixes, directory terminators and the final backslash of a temporary path.
+The generated caller initializes the destination with a nonzero sentinel
+and captures its contents immediately after the call. Integer projections, constants
 and intermediate computations must fit in `i128`. Division and remainder
 require a nonnegative dividend and a positive constant divisor. The free
 function compiler does not support quantifiers, ghost state, arbitrary
-functions, prophetic values or general pattern matching. The flag compiler
+functions, arbitrary prophetic expressions or general pattern matching. The flag compiler
 supports final values specifically for the two assignment methods.
 
 A parse error stops generation. For valid contracts the ledger reports
@@ -396,20 +419,26 @@ the OLE namespace and exact scalar conversion signatures.
 
 | Binding | Domain | Checked results |
 | --- | --- | --- |
-| [MultiByteToWideChar](https://learn.microsoft.com/en-us/windows/win32/api/stringapiset/nf-stringapiset-multibytetowidechar) | Explicit nonempty byte slice, CP_UTF8, MB_ERR_INVALID_CHARS | Nonnegative count, positive capacity bounds the result, successful count fits the input byte length |
-| [LCIDToLocaleName](https://learn.microsoft.com/en-us/windows/win32/api/winnls/nf-winnls-lcidtolocalename) | LOCALE_USER_DEFAULT, zero flags | Nonnegative count bounded by LOCALE_NAME_MAX_LENGTH and by positive capacity |
-| [MulDiv](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-muldiv) | All `i32` triples | Zero divisor returns −1, zero multiplier with positive divisor returns zero, exact bounded identity, signed rounding residual and sufficient overflow conditions |
+| [MultiByteToWideChar](https://learn.microsoft.com/en-us/windows/win32/api/stringapiset/nf-stringapiset-multibytetowidechar) | Explicit nonempty byte slice, CP_UTF8, MB_ERR_INVALID_CHARS | Exact null query and write counts, invalid and short-buffer rejection, exact UTF-16 prefix on successful writes |
+| [LCIDToLocaleName](https://learn.microsoft.com/en-us/windows/win32/api/winnls/nf-winnls-lcidtolocalename) | LOCALE_USER_DEFAULT, zero flags | Positive count for queries and sufficient capacity, bounded count and first NUL on successful writes |
+| [MulDiv](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-muldiv) | All `i32` triples | Zero divisor returns −1, signed ties round away from zero in the portable range, overflow guards include half units |
 | [htons](https://learn.microsoft.com/en-us/windows/win32/api/winsock/nf-winsock-htons) and [ntohs](https://learn.microsoft.com/en-us/windows/win32/api/winsock/nf-winsock-ntohs) | All `u16` | Exact two-byte reversal |
 | [htonl](https://learn.microsoft.com/en-us/windows/win32/api/winsock/nf-winsock-htonl) and [ntohl](https://learn.microsoft.com/en-us/windows/win32/api/winsock/nf-winsock-ntohl) | All `u32` | Exact four-byte reversal |
 
 The [CLI clause inventory](metadata/clauses.json) includes the
 Unicode classification and casing guards, locale and directory bounds,
-processor counts, SID sizing and status mappings. The two buffer contracts
-in the table permit zero on failure. They say nothing about last-error
-codes, buffer contents or exactly which inputs must succeed. In particular,
-a binding that always returned zero would satisfy the buffer clauses and fail the identity test on nonzero inputs. Stronger
-claims belong in the specifications and may require extending the executable
-subset. Running a Creusot proof for a downstream caller is a separate step.
+processor counts, SID sizing and status mappings. The runner rejects an always-zero implementation of either text call.
+For strict conversion, use `None` to query. A present empty slice can share
+the input address, so it admits a failure as well. See the [conditions on
+NLS and text outputs](docs/extended-text.md). For scaling, the portable
+rounding law excludes `i32::MIN` operands and the asymmetric minimum-result
+boundary. [Implementations can diverge](https://list.winehq.org/hyperkitty/list/wine-gitlab%40list.winehq.org/message/UUWLIK66KSTYFTAS4CBINB53JFDPSG6X/)
+on the most negative operand. The [mutation tests](runner/src/runtime.rs)
+exercise both signs and reject incorrect tie direction and spurious errors.
+
+The [source cross-reference](metadata/native-evidence.csv) maps all 486 Win32
+free functions to pinned headers. See [reproduction and limits](docs/sal.md)
+when adding another API.
 
 The [binding inventory](docs/bindings.md) tracks paths, features and signatures
 for each CLI call. The [SAL extractor](docs/sal.md) records review candidates

@@ -149,10 +149,88 @@ impl Compiler<'_> {
         Ok(code)
     }
 
+    // These are the only callable text relations. Lower whole typed applications
+    // to independent standard-library observations, never arbitrary Rust paths.
+    fn text_model(&self, call: &pearlite_syn::TermCall) -> Result<TokenStream> {
+        let unsupported = || Error::new_spanned(call, "unsupported text model or argument shape");
+        let Term::Path(func) = peel(&call.func) else {
+            return Err(unsupported());
+        };
+        if !self.post
+            || func.inner.qself.is_some()
+            || !func.inner.attrs.is_empty()
+            || call.args.iter().any(|arg| !arg.trigger.is_empty())
+        {
+            return Err(unsupported());
+        }
+        let path = &func.inner.path;
+        let mut args = call.args.iter().map(|arg| &*arg.term);
+        let Some(Term::View(ret)) = args.next_back().map(peel) else {
+            return Err(unsupported());
+        };
+        if !name(&ret.term).is_some_and(|id| id == "result") {
+            return Err(unsupported());
+        }
+        let (dst, kind) = self.variable(args.next_back().ok_or_else(unsupported)?)?;
+        let capacity = match kind {
+            Kind::Output => quote!(#dst.unwrap_or(0)),
+            Kind::WideOutput => quote!(#dst),
+            _ => return Err(unsupported()),
+        };
+        let temp_path = *path == syn::parse_quote!(crate::models::wide::temp_path_written);
+        if kind == Kind::Output
+            && (temp_path || *path == syn::parse_quote!(crate::models::wide::path_written))
+            && args.len() == 0
+        {
+            return Ok(quote!({
+                #capacity == __wc_units.len()
+                    && usize::try_from(result).is_ok_and(|n| n > 0
+                        && __wc_units.iter().position(|u| *u == 0) == Some(n)
+                        && (!#temp_path || __wc_units[n - 1] == u16::from(b'\\')))
+            }));
+        }
+        if (kind == Kind::Output
+            && *path == syn::parse_quote!(crate::models::wide::terminated_output)
+            || kind == Kind::WideOutput
+                && *path == syn::parse_quote!(crate::models::wide::terminated))
+            && args.next().is_none()
+        {
+            return Ok(quote!({
+                #capacity == __wc_units.len()
+                    && usize::try_from(result).is_ok_and(|n| n > 0
+                        && __wc_units.iter().position(|u| *u == 0) == Some(n - 1))
+            }));
+        }
+        let (src, input) = self.variable(args.next().ok_or_else(unsupported)?)?;
+        if args.next().is_some() || input != Kind::Bytes || kind != Kind::Output {
+            return Err(unsupported());
+        }
+        if *path == syn::parse_quote!(crate::models::utf8::strict_count) {
+            return Ok(quote!({
+                let size = std::str::from_utf8(#src).ok()
+                    .map(|s| s.encode_utf16().count())
+                    .filter(|&n| #capacity == 0 || n <= #capacity)
+                    .unwrap_or(0);
+                usize::try_from(result) == Ok(size) || (#dst == Some(0) && result == 0)
+            }));
+        }
+        if *path == syn::parse_quote!(crate::models::utf8::strict_write) {
+            return Ok(quote!({
+                #capacity == __wc_units.len() && result > 0
+                    && usize::try_from(result).ok()
+                        .and_then(|n| __wc_units.get(..n))
+                        .is_some_and(|prefix| std::str::from_utf8(#src)
+                            .is_ok_and(|s| s.encode_utf16().eq(prefix.iter().copied())))
+            }));
+        }
+        Err(unsupported())
+    }
+
     fn expression(&self, t: &Term) -> Result<(Sort, TokenStream)> {
         use Sort::{Boolean, Integer};
         let t = peel(t);
         match t {
+            Term::Call(call) => Ok((Boolean, self.text_model(call)?)),
             Term::Impl(i) => {
                 let hyp = self.predicate(&i.hyp)?;
                 let cons = self.predicate(&i.cons)?;
@@ -417,6 +495,30 @@ mod tests {
         ]);
         let term = syn::parse2(input).expect("invalid Pearlite fixture");
         syn::parse2(lower(&term, &env, post)?)
+    }
+
+    #[test]
+    fn model_lowering_requires_a_reviewed_path_and_typed_arguments() {
+        for term in [
+            quote!(crate::models::utf8::strict_write(src, dst, result@)),
+            quote!(crate::models::utf8::strict_count(src, dst, result@)),
+            quote!(crate::models::wide::terminated_output(dst, result@)),
+            quote!(crate::models::wide::path_written(dst, result@)),
+        ] {
+            compile(term.clone(), true).unwrap();
+            assert!(compile(term, false).is_err());
+        }
+        for term in [
+            quote!(other::models::utf8::strict_write(src, dst, result@)),
+            quote!(crate::models::utf8::strict_write(dst, src, result@)),
+            quote!(crate::models::utf8::strict_write(src, dst, page@)),
+            quote!(crate::models::utf8::strict_count(src, dst, result@ + 1)),
+            quote!(crate::models::utf8::strict_count(src, dst, result)),
+            quote!(crate::models::wide::terminated(dst, result@)),
+            quote!(crate::models::wide::terminated_output(src, result@)),
+        ] {
+            assert!(compile(term.clone(), true).is_err(), "accepted {term}");
+        }
     }
 
     #[test]

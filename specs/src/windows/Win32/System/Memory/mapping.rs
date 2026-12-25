@@ -1,5 +1,8 @@
 win32_spec! {
     mod windows.Win32.System.Memory {
+        /// A pagefile-backed section needs an explicit nonzero maximum.
+        #[requires(!file.0.is_null_logic())]
+        #[requires(file.0.addr_logic() == usize::MAX ==> size_high@ > 0 || size_low@ > 0)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn CreateFileMappingA<P5: Param<PCSTR>>(
             file: HANDLE,
@@ -10,6 +13,8 @@ win32_spec! {
             name: P5,
         ) -> WinResult<HANDLE>;
 
+        #[requires(!file.0.is_null_logic())]
+        #[requires(file.0.addr_logic() == usize::MAX ==> size_high@ > 0 || size_low@ > 0)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn CreateFileMappingW<P5: Param<PCWSTR>>(
             file: HANDLE,
@@ -20,6 +25,8 @@ win32_spec! {
             name: P5,
         ) -> WinResult<HANDLE>;
 
+        #[requires(!file.0.is_null_logic())]
+        #[requires(file.0.addr_logic() == usize::MAX ==> size_high@ > 0 || size_low@ > 0)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn CreateFileMappingNumaA<P5: Param<PCSTR>>(
             file: HANDLE,
@@ -31,6 +38,8 @@ win32_spec! {
             node: u32,
         ) -> WinResult<HANDLE>;
 
+        #[requires(!file.0.is_null_logic())]
+        #[requires(file.0.addr_logic() == usize::MAX ==> size_high@ > 0 || size_low@ > 0)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn CreateFileMappingNumaW<P5: Param<PCWSTR>>(
             file: HANDLE,
@@ -42,6 +51,8 @@ win32_spec! {
             node: u32,
         ) -> WinResult<HANDLE>;
 
+        #[requires(!file.0.is_null_logic())]
+        #[requires(file.0.addr_logic() == usize::MAX ==> maximum@ > 0)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn CreateFileMappingFromApp<P4: Param<PCWSTR>>(
             file: HANDLE,
@@ -52,6 +63,8 @@ win32_spec! {
         ) -> WinResult<HANDLE>;
 
         #[requires(match extended { None => true, Some(args) => (*args)@.len() <= u32::MAX@ })]
+        #[requires(!file.0.is_null_logic())]
+        #[requires(file.0.addr_logic() == usize::MAX ==> maximum@ > 0)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn CreateFileMapping2<P6: Param<PCWSTR>>(
             file: HANDLE,

@@ -91,6 +91,7 @@ win32_spec! {
             access: u32,
         ) -> WinResult<HANDLE>;
 
+        #[requires((flags & (CREATE_WAITABLE_TIMER_MANUAL_RESET | CREATE_WAITABLE_TIMER_HIGH_RESOLUTION)) == flags)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn CreateWaitableTimerExW<P1: Param<PCWSTR>>(
             attributes: Option<*const SECURITY_ATTRIBUTES>,

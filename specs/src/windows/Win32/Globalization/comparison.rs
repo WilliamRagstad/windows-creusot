@@ -32,6 +32,13 @@ win32_spec! {
         #[ensures(0 <= result.0@ && result.0@ <= CSTR_GREATER_THAN.0@)]
         #[ensures(left@ == right@ ==> result.0@ == 0 || result.0 == CSTR_EQUAL.0)]
         #[ensures(!ignore_case && result.0 == CSTR_EQUAL.0 ==> left@ == right@)]
+        // A proper prefix sorts before its extension under binary comparison.
+        #[ensures(!ignore_case && result.0@ != 0 && left@.len() < right@.len()
+            && left@ == right@.subsequence(0, left@.len())
+            ==> result.0 == windows::Win32::Globalization::CSTR_LESS_THAN.0)]
+        #[ensures(!ignore_case && result.0@ != 0 && right@.len() < left@.len()
+            && right@ == left@.subsequence(0, right@.len())
+            ==> result.0 == CSTR_GREATER_THAN.0)]
         unsafe fn CompareStringOrdinal(
             left: &[u16], right: &[u16], ignore_case: bool
         ) -> COMPARESTRING_RESULT;
@@ -45,6 +52,13 @@ win32_spec! {
         #[ensures(flags == FIND_ENDSWITH && result@ >= 0 ==> result@ + value@.len() == src@.len())]
         #[ensures(!ignore_case && result@ >= 0 ==>
             forall<i: Int> 0 <= i && i < value@.len() ==> src@[result@ + i] == value@[i])]
+        // No other exact match may precede the returned one in search order.
+        #[ensures(!ignore_case && result@ >= 0 && flags == FIND_FROMSTART ==>
+            forall<i: Int> 0 <= i && i < result@ ==>
+                src@.subsequence(i, i + value@.len()) != value@)]
+        #[ensures(!ignore_case && result@ >= 0 && flags == FIND_FROMEND ==>
+            forall<i: Int> result@ < i && i + value@.len() <= src@.len() ==>
+                src@.subsequence(i, i + value@.len()) != value@)]
         unsafe fn FindStringOrdinal(
             flags: u32, src: &[u16], value: &[u16], ignore_case: bool
         ) -> i32;

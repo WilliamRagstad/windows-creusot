@@ -7,6 +7,11 @@ use serde_json::{Value, json};
 use std::cell::RefCell;
 use std::fmt::Debug;
 
+/// Scalar result and the exact post-call wide slice. Reviewed calls have at most
+/// one output buffer. Query and scalar calls return an empty vector.
+pub type Sample = (i64, Vec<u16>);
+type Backend<C> = fn(&C) -> Sample;
+
 pub trait Contract: Serialize + DeserializeOwned + Debug + Clone + 'static {
     const SIGNATURE: &'static str;
     const NAME: &'static str;
@@ -16,9 +21,9 @@ pub trait Contract: Serialize + DeserializeOwned + Debug + Clone + 'static {
     fn in_budget(&self) -> bool;
     fn requires(&self) -> Vec<bool>;
     // None means a top-level implication's guard was false.
-    fn ensures(&self, result: i64) -> Vec<Option<bool>>;
+    fn ensures(&self, result: i64, units: &[u16]) -> Vec<Option<bool>>;
     #[cfg(windows)]
-    fn invoke(&self) -> i64;
+    fn invoke(&self) -> Sample;
 
     fn accepts(&self) -> bool {
         self.in_budget() && self.requires().into_iter().all(|v| v)
@@ -48,6 +53,8 @@ struct Coverage {
 struct Observation {
     input: Value,
     result: i64,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    units: Vec<u16>,
     failed: Vec<&'static str>,
 }
 
@@ -77,7 +84,7 @@ impl Report {
     fn evaluate<C: Contract>(
         &mut self,
         case: &C,
-        observe: Option<fn(&C) -> i64>,
+        observe: Option<Backend<C>>,
         replay: bool,
     ) -> Result<(), TestCaseError> {
         if !case.accepts() {
@@ -92,7 +99,7 @@ impl Report {
         let Some(observe) = observe else {
             return Ok(());
         };
-        let result = observe(case);
+        let (result, units) = observe(case);
         if replay {
             self.replay_result = Some(result);
         }
@@ -102,7 +109,7 @@ impl Report {
             self.calls += 1;
         }
         let mut failed = Vec::new();
-        for (i, outcome) in case.ensures(result).into_iter().enumerate() {
+        for (i, outcome) in case.ensures(result, &units).into_iter().enumerate() {
             if !shrinking {
                 let coverage = &mut self.coverage[i];
                 if outcome.is_some() {
@@ -128,6 +135,7 @@ impl Report {
             let obs = Observation {
                 input: json!(case),
                 result,
+                units,
                 failed,
             };
             if shrinking {
@@ -142,7 +150,7 @@ impl Report {
 }
 
 fn run<C: Contract>(options: &Options, replay: Option<Value>) -> Result<Report, String> {
-    let backend: Option<fn(&C) -> i64> = if options.dry_run {
+    let backend: Option<Backend<C>> = if options.dry_run {
         None
     } else {
         #[cfg(windows)]
@@ -160,7 +168,7 @@ fn run<C: Contract>(options: &Options, replay: Option<Value>) -> Result<Report, 
 fn exercise<C: Contract>(
     options: &Options,
     replay: Option<Value>,
-    backend: Option<fn(&C) -> i64>,
+    backend: Option<Backend<C>>,
 ) -> Result<Report, String> {
     let mut report = Report {
         api: C::NAME,
@@ -263,9 +271,9 @@ mod tests {
     #[test]
     fn injected_violation_shrinks_and_replays_the_same_clause() {
         // Test the monitor using an impossible count, with no Windows call.
-        fn faulty(input: &MultiByteToWideChar) -> i64 {
+        fn faulty(input: &MultiByteToWideChar) -> Sample {
             assert!(input.accepts());
-            input.src.len() as i64 + 1
+            (input.src.len() as i64 + 1, vec![])
         }
         let report = exercise(&options(), None, Some(faulty)).unwrap();
         assert_eq!(report.calls, 1);
@@ -285,7 +293,7 @@ mod tests {
 
     #[test]
     fn replay_cannot_bypass_requires_or_allocation_bounds() {
-        fn unreachable_backend(_: &MultiByteToWideChar) -> i64 {
+        fn unreachable_backend(_: &MultiByteToWideChar) -> Sample {
             panic!("must never observe out-of-domain input")
         }
         let valid = parse_replay(include_bytes!("../../examples/query.json")).unwrap();
@@ -320,9 +328,10 @@ mod tests {
         ] {
             let raw = parse_replay(bytes).unwrap().input;
             let input: MultiByteToWideChar = serde_json::from_value(raw.clone()).unwrap();
-            let predicates = input.ensures(0);
+            let predicates = input.ensures(0, &[]);
             let report =
-                exercise::<MultiByteToWideChar>(&options(), Some(raw), Some(|_| 0)).unwrap();
+                exercise::<MultiByteToWideChar>(&options(), Some(raw), Some(|_| (0, vec![])))
+                    .unwrap();
             assert_eq!(report.calls, 1);
             assert_eq!(report.coverage.len(), predicates.len());
             for (record, outcome) in report.coverage.iter().zip(predicates) {
@@ -357,7 +366,7 @@ mod tests {
         for _ in 0..512 {
             let input = strategy.new_tree(&mut runner).unwrap().current();
             assert!(input.accepts());
-            let effects = input.ensures(0);
+            let effects = input.ensures(0, &[]);
             general += usize::from(effects[..3].iter().all(Option::is_none));
             for (counter, outcome) in activation.iter_mut().zip(effects) {
                 *counter += usize::from(outcome.is_some());
@@ -367,15 +376,239 @@ mod tests {
     }
 
     #[test]
+    fn scaling_is_unique_at_ties_and_rejects_spurious_failure() {
+        use crate::generated::MulDiv;
+        for number in -16_i32..=16 {
+            for numerator in -12_i32..=12 {
+                for denominator in -8_i32..=8 {
+                    let input = MulDiv {
+                        number,
+                        numerator,
+                        denominator,
+                    };
+                    let p = i64::from(number * numerator);
+                    let d = i64::from(denominator);
+                    let rounded = if d == 0 {
+                        -1
+                    } else {
+                        p.signum() * d.signum() * ((2 * p.abs() + d.abs()) / (2 * d.abs()))
+                    };
+                    assert!(accepts(&input, rounded, &[]));
+                    for wrong in [rounded - 1, rounded + 1, -1, 0] {
+                        if wrong != rounded {
+                            assert!(!accepts(&input, wrong, &[]), "{input:?} accepted {wrong}");
+                        }
+                    }
+                }
+            }
+        }
+        // Exactly half a unit above the maximum representable result.
+        let overflow = MulDiv {
+            number: 3,
+            numerator: (u32::MAX / 3) as i32,
+            denominator: 2,
+        };
+        assert!(accepts(&overflow, -1, &[]));
+        assert!(!accepts(&overflow, i64::from(i32::MAX), &[]));
+    }
+
+    #[test]
+    fn path_length_excludes_the_first_nul_and_queries_do_not_write() {
+        use crate::generated::GetCurrentDirectoryW;
+        let temp = crate::generated::GetTempPathW { dst: Some(4) };
+        assert!(accepts(&temp, 2, &[65, 92, 0, 0]));
+        assert!(!accepts(&temp, 2, &[65, 66, 0, 0]));
+        let request = GetCurrentDirectoryW { dst: Some(4) };
+        assert!(accepts(&request, 2, &[65, 66, 0, 0]));
+        assert!(!accepts(&request, 2, &[65, 0, 0, 0]));
+        assert!(!accepts(&request, 2, &[65, 66, 67, 0]));
+        assert!(accepts(&GetCurrentDirectoryW { dst: None }, 3, &[]));
+    }
+
+    fn conversion(src: &[u8], dst: Option<usize>) -> MultiByteToWideChar {
+        let template = parse_replay(include_bytes!("../../examples/query.json")).unwrap();
+        let mut input: MultiByteToWideChar = serde_json::from_value(template.input).unwrap();
+        input.src = src.to_vec();
+        input.dst = dst;
+        assert!(input.accepts());
+        input
+    }
+
+    fn accepts<C: Contract>(input: &C, result: i64, units: &[u16]) -> bool {
+        !input.ensures(result, units).contains(&Some(false))
+    }
+
+    #[test]
+    fn indexed_strict_cases_agree_with_generated_checks() {
+        // Source observations supply test cases only. The runner and the
+        // specifications are built without reading the ReactOS index.
+        let index: Value =
+            serde_json::from_str(include_str!("../../metadata/reactos.json")).unwrap();
+        let mut seen = 0;
+        for row in index["records"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|row| row["api"] == "MultiByteToWideChar" && row["role"] == "direct-case")
+        {
+            let hex = row["input_hex"].as_str().unwrap();
+            let bytes = (0..hex.len())
+                .step_by(2)
+                .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
+                .collect::<Vec<_>>();
+            let cap = row["capacity_u16"].as_u64().unwrap() as usize;
+            let input = conversion(&bytes, (cap > 0).then_some(cap));
+            assert_eq!(row["code_page"], input.page);
+            assert_eq!(row["flags"], input.flags);
+            let result = row["expected_return"].as_i64().unwrap();
+            let mut units = vec![u16::MAX; cap];
+            if result > 0 && cap > 0 {
+                // The indexed successful write is a counted 'a' and NUL.
+                units[..2].copy_from_slice(&[u16::from(b'a'), 0]);
+            }
+            assert!(accepts(&input, result, &units));
+            assert!(!accepts(&input, result ^ 1, &units));
+            #[cfg(windows)]
+            {
+                let (actual, buffer) = input.invoke();
+                assert_eq!(actual, result);
+                assert!(accepts(&input, actual, &buffer));
+            }
+            seen += 1;
+        }
+        assert_eq!(seen, 4);
+    }
+
+    #[test]
+    fn conversion_kills_zero_truncation_count_and_prefix_mutations() {
+        // Explicit counts preserve embedded NUL, decomposed text and supplementary scalars.
+        let bytes = "a\0é日🦀e\u{301}".as_bytes();
+        let expected = [0x61, 0, 0xe9, 0x65e5, 0xd83e, 0xdd80, 0x65, 0x301];
+        let count = expected.len() as i64;
+        for cap in [None, Some(0)] {
+            let input = conversion(bytes, cap);
+            assert!(accepts(&input, count, &[]));
+            assert_eq!(accepts(&input, 0, &[]), cap == Some(0));
+            assert!(!accepts(&input, bytes.len() as i64, &[]));
+        }
+        let input = conversion(bytes, Some(expected.len()));
+        assert!(accepts(&input, count, &expected));
+        assert!(!accepts(&input, 0, &expected));
+        assert!(!accepts(&input, count - 1, &expected));
+        assert!(!accepts(&input, i64::MAX, &expected));
+        for i in 0..expected.len() {
+            let mut corrupt = expected;
+            corrupt[i] ^= 1;
+            assert!(!accepts(&input, count, &corrupt));
+        }
+        let short = conversion(bytes, Some(expected.len() - 1));
+        assert!(accepts(&short, 0, &expected[1..]));
+        assert!(!accepts(&short, count - 1, &expected[1..]));
+        let mut longer = expected.to_vec();
+        longer.push(u16::MAX);
+        assert!(accepts(
+            &conversion(bytes, Some(longer.len())),
+            count,
+            &longer
+        ));
+        #[cfg(windows)]
+        {
+            let (n, units) = input.invoke();
+            assert_eq!(n, count);
+            assert_eq!(units, expected);
+        }
+    }
+
+    #[test]
+    fn strict_mode_rejects_replacement_for_malformed_input() {
+        for bytes in [
+            &b"\x80"[..],
+            b"\xc0\x80",
+            b"\xe2\x82",
+            b"\xed\xa0\x80",
+            b"\xf4\x90\x80\x80",
+            b"\xf0\x80\x80\x80",
+            b"a\0\xff",
+        ] {
+            let input = conversion(bytes, Some(1));
+            assert!(accepts(&input, 0, &[0]));
+            assert!(!accepts(&input, 1, &[0xfffd]));
+            #[cfg(windows)]
+            assert_eq!(input.invoke().0, 0);
+        }
+    }
+
+    #[test]
+    fn locale_query_and_written_name_cannot_be_vacuous() {
+        use proptest::{
+            strategy::{Strategy, ValueTree},
+            test_runner::TestRunner,
+        };
+        let mut input = LCIDToLocaleName::strategy()
+            .new_tree(&mut TestRunner::deterministic())
+            .unwrap()
+            .current();
+        input.name = None;
+        assert!(input.accepts());
+        assert!(!accepts(&input, 0, &[]));
+        assert!(accepts(&input, 3, &[]));
+        input.name = Some(256);
+        assert!(input.accepts());
+        let mut units = vec![u16::MAX; 256];
+        units[..3].copy_from_slice(&[u16::from(b'e'), u16::from(b'n'), 0]);
+        assert!(!accepts(&input, 0, &units));
+        assert!(accepts(&input, 3, &units));
+        assert!(!accepts(&input, 2, &units));
+        units[1] = 0;
+        assert!(!accepts(&input, 3, &units));
+        units[1] = u16::from(b'n');
+        units[2] = u16::MAX;
+        assert!(!accepts(&input, 3, &units));
+    }
+
+    #[test]
+    fn digit_and_bracket_monitors_distinguish_edge_cases() {
+        use crate::generated::{u_charMirror, u_digit, u_getBidiPairedBracket};
+        for radix in 2i8..=36 {
+            for ascii in 0u8..=127 {
+                let value = char::from(ascii)
+                    .to_digit(radix as u32)
+                    .map_or(-1, i64::from);
+                let mut input = u_digit {
+                    c: i32::from(ascii),
+                    radix,
+                };
+                assert!(accepts(&input, value, &[]));
+                assert!(!accepts(&input, value ^ 1, &[]));
+                if ascii.is_ascii_alphanumeric() {
+                    // U+FF10 is the fullwidth digit zero.
+                    input.c += i32::from('０' as u16) - i32::from(b'0');
+                    assert!(accepts(&input, value, &[]));
+                    assert!(!accepts(&input, value ^ 1, &[]));
+                }
+            }
+        }
+        let c = i32::from(b'<');
+        assert!(accepts(&u_charMirror { c }, i64::from(b'>'), &[]));
+        assert!(!accepts(&u_charMirror { c }, i64::from(c), &[]));
+        assert!(accepts(&u_getBidiPairedBracket { c }, i64::from(c), &[]));
+        assert!(!accepts(
+            &u_getBidiPairedBracket { c },
+            i64::from(b'>'),
+            &[]
+        ));
+    }
+
+    #[test]
     fn unsigned_results_use_the_full_domain_and_do_not_truncate() {
         use crate::generated::{htonl, ntohs};
         let hi = htonl { n: 255 };
-        assert_eq!(hi.ensures(0xff00_0000), [Some(true)]);
-        assert_eq!(hi.ensures(-16777216), [Some(false)]);
+        assert_eq!(hi.ensures(0xff00_0000, &[]), [Some(true)]);
+        assert_eq!(hi.ensures(-16777216, &[]), [Some(false)]);
         for n in 0..=u16::MAX {
             let observed = i64::from(n.swap_bytes());
-            assert_eq!(ntohs { n }.ensures(observed), [Some(true)]);
-            assert_eq!(ntohs { n }.ensures(observed ^ 1), [Some(false)]);
+            assert_eq!(ntohs { n }.ensures(observed, &[]), [Some(true)]);
+            assert_eq!(ntohs { n }.ensures(observed ^ 1, &[]), [Some(false)]);
         }
     }
 }

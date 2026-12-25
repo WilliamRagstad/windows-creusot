@@ -318,7 +318,11 @@ impl Param {
             return Err(Error::new_spanned(arg, "expected parameter name"));
         };
         let id = binding.ident.clone();
-        if !p.attrs.is_empty() || *p.pat != parse_quote!(#id) || id == "result" {
+        if !p.attrs.is_empty()
+            || *p.pat != parse_quote!(#id)
+            || id == "result"
+            || id == "__wc_units"
+        {
             return Err(Error::new_spanned(arg, "invalid parameter binding"));
         }
         let types: [(Type, Kind); 10] = [
@@ -527,6 +531,15 @@ fn compile_item(
     let mut budget = Vec::new();
     let mut args = Vec::new();
     let mut setup = Vec::new();
+    let mut output = quote!(Vec::new());
+    if kinds
+        .iter()
+        .filter(|k| matches!(k, Kind::Output | Kind::WideOutput))
+        .count()
+        > 1
+    {
+        return Err(Error::new_spanned(sig, "ambiguous wide output observation"));
+    }
     for p in &params {
         let id = &p.id;
         let (ty, arg) = match p.kind {
@@ -535,7 +548,9 @@ fn compile_item(
             Kind::WideOutput => {
                 let buf = format_ident!("buffer_{}", id);
                 budget.push(quote!(self.#id <= #max));
-                setup.push(quote!(let mut #buf = vec![0u16; self.#id.max(1)];));
+                // A zero-filled destination would hide a missing NUL terminator.
+                setup.push(quote!(let mut #buf = vec![u16::MAX; self.#id.max(1)];));
+                output = quote!({ #buf.truncate(self.#id); #buf });
                 (quote!(usize), quote!(&mut #buf[..self.#id]))
             }
             Kind::U16 => (quote!(u16), quote!(self.#id)),
@@ -553,7 +568,12 @@ fn compile_item(
             Kind::Output => {
                 let buf = format_ident!("buffer_{}", id);
                 budget.push(quote!(self.#id.unwrap_or(0) <= #max));
-                setup.push(quote!(let mut #buf = self.#id.map(|n| vec![0u16; n.max(1)]);));
+                setup.push(quote!(let mut #buf = self.#id.map(|n| vec![u16::MAX; n.max(1)]);));
+                output = quote!({
+                    let mut units = #buf.unwrap_or_default();
+                    units.truncate(self.#id.unwrap_or(0));
+                    units
+                });
                 (
                     quote!(Option<usize>),
                     quote!(#buf.as_mut().map(|b| &mut b[..self.#id.unwrap()])),
@@ -620,20 +640,21 @@ fn compile_item(
             }
 
             #[allow(unused_variables)]
-            fn ensures(&self, result: i64) -> Vec<Option<bool>> {
+            fn ensures(&self, result: i64, __wc_units: &[u16]) -> Vec<Option<bool>> {
                 #(#bindings)*
                 vec![#(#post),*]
             }
 
             #[cfg(windows)]
-            fn invoke(&self) -> i64 {
+            fn invoke(&self) -> crate::runtime::Sample {
                 assert!(self.accepts(), "rejected before native invocation");
                 #(#setup)*
                 // SAFETY: reviewed paths only. Each mutable slice owns its storage,
                 // lengths fit i32 and zero-capacity slices retain a backing allocation.
                 type Binding = unsafe fn(#(#params),*) -> #return_type;
                 let binding: Binding = ::#(#path::)*#api;
-                i64::from(unsafe { binding(#(#args),*) })
+                let value = i64::from(unsafe { binding(#(#args),*) });
+                (value, #output)
             }
         }
         #[cfg(test)]

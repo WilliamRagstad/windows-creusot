@@ -7,9 +7,9 @@ for parameter types and one-based clause indices.
 
 | Executable | Partial | Verification only | Total |
 | ---: | ---: | ---: | ---: |
-| 107 | 0 | 358 | 465 |
+| 128 | 0 | 360 | 488 |
 
-The generator emits checks for **60 preconditions and 170 postconditions**.
+The generator emits checks for **60 preconditions and 227 postconditions**.
 This measures generated checks. [Windows campaigns](coverage.md) measure execution.
 Every call needs a reviewed adapter, all preconditions and at least one complete
 postcondition. A partial test checks only the supported postconditions.
@@ -23,9 +23,9 @@ A blocked stage prevents the call and stops analysis of subsequent stages.
 
 | Reason | Functions | Explanation |
 | --- | ---: | --- |
-| `unsupported-input` | 274 | An argument lacks an input generator. |
-| `raw-pointer` | 161 | A raw pointer needs a storage and lifetime strategy. |
-| `unsupported-result` | 160 | The adapter cannot observe this result projection. |
+| `unsupported-input` | 276 | An argument lacks an input generator. |
+| `raw-pointer` | 162 | A raw pointer needs a storage and lifetime strategy. |
+| `unsupported-result` | 162 | The adapter cannot observe this result projection. |
 | `generic-binding` | 137 | The generator has no concrete instantiation for the type parameters. |
 | `borrowed-input` | 85 | The adapter cannot construct this reference or slice. |
 | `unreviewed-call` | 16 | The types fit, but the qualified binding and signature lack a reviewed call adapter. |
@@ -51,11 +51,11 @@ A blocked stage prevents the call and stops analysis of subsequent stages.
 | --- | --- | --- | ---: | --- |
 | [`CompareStringA`](../specs/src/windows/Win32/Globalization/comparison.rs) | verification-only | — | 0/2 | `borrowed-input`, `unsupported-result` |
 | [`CompareStringEx`](../specs/src/windows/Win32/Globalization/comparison.rs) | verification-only | — | 0/2 | `generic-binding`, `unsupported-input`, `borrowed-input`, `raw-pointer`, `unsupported-result` |
-| [`CompareStringOrdinal`](../specs/src/windows/Win32/Globalization/comparison.rs) | verification-only | — | 0/3 | `borrowed-input`, `unsupported-input`, `unsupported-result` |
+| [`CompareStringOrdinal`](../specs/src/windows/Win32/Globalization/comparison.rs) | verification-only | — | 0/5 | `borrowed-input`, `unsupported-input`, `unsupported-result` |
 | [`CompareStringW`](../specs/src/windows/Win32/Globalization/comparison.rs) | verification-only | — | 0/2 | `borrowed-input`, `unsupported-result` |
 | [`FindNLSString`](../specs/src/windows/Win32/Globalization/comparison.rs) | verification-only | — | 0/1 | `borrowed-input`, `raw-pointer` |
 | [`FindNLSStringEx`](../specs/src/windows/Win32/Globalization/comparison.rs) | verification-only | — | 0/1 | `generic-binding`, `unsupported-input`, `borrowed-input`, `raw-pointer` |
-| [`FindStringOrdinal`](../specs/src/windows/Win32/Globalization/comparison.rs) | verification-only | — | 0/4 | `borrowed-input`, `unsupported-input` |
+| [`FindStringOrdinal`](../specs/src/windows/Win32/Globalization/comparison.rs) | verification-only | — | 0/6 | `borrowed-input`, `unsupported-input` |
 | [`FoldStringA`](../specs/src/windows/Win32/Globalization/normalization.rs) | verification-only | — | 0/2 | `unsupported-input`, `borrowed-input` |
 | [`FoldStringW`](../specs/src/windows/Win32/Globalization/normalization.rs) | verification-only | — | 0/2 | `unsupported-input`, `borrowed-input` |
 | [`GetACP`](../specs/src/windows/Win32/Globalization/locales.rs) | executable | wincheck | 1/1 | — |
@@ -75,43 +75,43 @@ A blocked stage prevents the call and stops analysis of subsequent stages.
 | [`GetGeoInfoW`](../specs/src/windows/Win32/Globalization/locale_info.rs) | verification-only | — | 0/2 | `unsupported-input` |
 | [`GetLocaleInfoA`](../specs/src/windows/Win32/Globalization/locale_info.rs) | verification-only | — | 0/3 | `borrowed-input` |
 | [`GetLocaleInfoEx`](../specs/src/windows/Win32/Globalization/locale_info.rs) | verification-only | — | 0/3 | `generic-binding`, `unsupported-input` |
-| [`GetLocaleInfoW`](../specs/src/windows/Win32/Globalization/locales.rs) | executable | wincheck | 2/2 | — |
+| [`GetLocaleInfoW`](../specs/src/windows/Win32/Globalization/locales.rs) | executable | wincheck | 3/3 | — |
 | [`GetNumberFormatA`](../specs/src/windows/Win32/Globalization/number_formats.rs) | verification-only | — | 0/2 | `generic-binding`, `unsupported-input`, `raw-pointer`, `borrowed-input` |
 | [`GetNumberFormatEx`](../specs/src/windows/Win32/Globalization/number_formats.rs) | verification-only | — | 0/2 | `generic-binding`, `unsupported-input`, `raw-pointer` |
 | [`GetNumberFormatW`](../specs/src/windows/Win32/Globalization/number_formats.rs) | verification-only | — | 0/2 | `generic-binding`, `unsupported-input`, `raw-pointer` |
 | [`GetOEMCP`](../specs/src/windows/Win32/Globalization/locales.rs) | executable | wincheck | 1/1 | — |
 | [`GetStringScripts`](../specs/src/windows/Win32/Globalization/locale_info.rs) | verification-only | — | 0/3 | `generic-binding`, `unsupported-input` |
-| [`GetSystemDefaultLocaleName`](../specs/src/windows/Win32/Globalization/locales.rs) | executable | wincheck | 2/2 | — |
+| [`GetSystemDefaultLocaleName`](../specs/src/windows/Win32/Globalization/locales.rs) | executable | wincheck | 4/4 | — |
 | [`GetTimeFormatA`](../specs/src/windows/Win32/Globalization/date_formats.rs) | verification-only | — | 0/2 | `generic-binding`, `raw-pointer`, `unsupported-input`, `borrowed-input` |
 | [`GetTimeFormatEx`](../specs/src/windows/Win32/Globalization/date_formats.rs) | verification-only | — | 0/2 | `generic-binding`, `unsupported-input`, `raw-pointer` |
 | [`GetTimeFormatW`](../specs/src/windows/Win32/Globalization/date_formats.rs) | verification-only | — | 0/2 | `generic-binding`, `raw-pointer`, `unsupported-input` |
 | [`GetUserDefaultGeoName`](../specs/src/windows/Win32/Globalization/locale_info.rs) | verification-only | — | 0/3 | `unreviewed-call` |
-| [`GetUserDefaultLocaleName`](../specs/src/windows/Win32/Globalization/locales.rs) | executable | wincheck | 2/2 | — |
+| [`GetUserDefaultLocaleName`](../specs/src/windows/Win32/Globalization/locales.rs) | executable | wincheck | 4/4 | — |
 | [`IdnToAscii`](../specs/src/windows/Win32/Globalization/normalization.rs) | verification-only | — | 0/3 | `borrowed-input` |
 | [`IdnToNameprepUnicode`](../specs/src/windows/Win32/Globalization/normalization.rs) | verification-only | — | 0/2 | `borrowed-input` |
 | [`IdnToUnicode`](../specs/src/windows/Win32/Globalization/normalization.rs) | verification-only | — | 0/2 | `borrowed-input` |
-| [`LCIDToLocaleName`](../specs/src/windows/Win32/Globalization/conversion.rs) | executable | wincheck | 3/3 | — |
+| [`LCIDToLocaleName`](../specs/src/windows/Win32/Globalization/conversion.rs) | executable | wincheck | 5/5 | — |
 | [`LCMapStringA`](../specs/src/windows/Win32/Globalization/mapping.rs) | verification-only | — | 0/2 | `unsupported-input` |
 | [`LCMapStringEx`](../specs/src/windows/Win32/Globalization/mapping.rs) | verification-only | — | 0/2 | `generic-binding`, `unsupported-input`, `borrowed-input`, `raw-pointer` |
 | [`LCMapStringW`](../specs/src/windows/Win32/Globalization/mapping.rs) | verification-only | — | 0/2 | `borrowed-input`, `unsupported-input` |
-| [`MultiByteToWideChar`](../specs/src/windows/Win32/Globalization/conversion.rs) | executable | wincheck | 3/3 | — |
+| [`MultiByteToWideChar`](../specs/src/windows/Win32/Globalization/conversion.rs) | executable | wincheck | 5/5 | — |
 | [`NormalizeString`](../specs/src/windows/Win32/Globalization/normalization.rs) | verification-only | — | 0/2 | `unsupported-input`, `borrowed-input` |
 | [`ResolveLocaleName`](../specs/src/windows/Win32/Globalization/locale_info.rs) | verification-only | — | 0/2 | `generic-binding`, `unsupported-input` |
-| [`WideCharToMultiByte`](../specs/src/windows/Win32/Globalization/normalization.rs) | verification-only | — | 0/4 | `generic-binding`, `borrowed-input`, `unsupported-input`, `raw-pointer` |
+| [`WideCharToMultiByte`](../specs/src/windows/Win32/Globalization/normalization.rs) | verification-only | — | 0/5 | `generic-binding`, `borrowed-input`, `unsupported-input`, `raw-pointer` |
 | [`lstrcpynA`](../specs/src/windows/Win32/Globalization/legacy.rs) | verification-only | — | 0/2 | `generic-binding`, `borrowed-input`, `unsupported-input`, `unsupported-result` |
 | [`lstrcpynW`](../specs/src/windows/Win32/Globalization/legacy.rs) | verification-only | — | 0/2 | `generic-binding`, `unsupported-input`, `unsupported-result` |
-| [`u_charDigitValue`](../specs/src/windows/Win32/Globalization/unicode.rs) | executable | wincheck | 2/2 | — |
-| [`u_charMirror`](../specs/src/windows/Win32/Globalization/unicode.rs) | executable | wincheck | 4/4 | — |
+| [`u_charDigitValue`](../specs/src/windows/Win32/Globalization/unicode.rs) | executable | wincheck | 4/4 | — |
+| [`u_charMirror`](../specs/src/windows/Win32/Globalization/unicode.rs) | executable | wincheck | 10/10 | — |
 | [`u_charType`](../specs/src/windows/Win32/Globalization/unicode.rs) | executable | wincheck | 4/4 | — |
-| [`u_digit`](../specs/src/windows/Win32/Globalization/unicode.rs) | executable | wincheck | 2/2 | — |
+| [`u_digit`](../specs/src/windows/Win32/Globalization/unicode.rs) | executable | wincheck | 9/9 | — |
 | [`u_foldCase`](../specs/src/windows/Win32/Globalization/unicode.rs) | executable | wincheck | 4/4 | — |
 | [`u_forDigit`](../specs/src/windows/Win32/Globalization/unicode.rs) | executable | wincheck | 3/3 | — |
-| [`u_getBidiPairedBracket`](../specs/src/windows/Win32/Globalization/unicode.rs) | executable | wincheck | 4/4 | — |
+| [`u_getBidiPairedBracket`](../specs/src/windows/Win32/Globalization/unicode.rs) | executable | wincheck | 8/8 | — |
 | [`u_getCombiningClass`](../specs/src/windows/Win32/Globalization/unicode.rs) | executable | wincheck | 1/1 | — |
 | [`u_isIDIgnorable`](../specs/src/windows/Win32/Globalization/unicode.rs) | executable | wincheck | 1/1 | — |
 | [`u_isIDPart`](../specs/src/windows/Win32/Globalization/unicode.rs) | executable | wincheck | 1/1 | — |
 | [`u_isIDStart`](../specs/src/windows/Win32/Globalization/unicode.rs) | executable | wincheck | 1/1 | — |
-| [`u_isISOControl`](../specs/src/windows/Win32/Globalization/unicode.rs) | executable | wincheck | 1/1 | — |
+| [`u_isISOControl`](../specs/src/windows/Win32/Globalization/unicode.rs) | executable | wincheck | 3/3 | — |
 | [`u_isJavaIDPart`](../specs/src/windows/Win32/Globalization/unicode.rs) | executable | wincheck | 1/1 | — |
 | [`u_isJavaIDStart`](../specs/src/windows/Win32/Globalization/unicode.rs) | executable | wincheck | 1/1 | — |
 | [`u_isJavaSpaceChar`](../specs/src/windows/Win32/Globalization/unicode.rs) | executable | wincheck | 1/1 | — |
@@ -250,58 +250,58 @@ A blocked stage prevents the call and stops analysis of subsequent stages.
 | [`RtlIpv6StringToAddressW`](../specs/src/windows/Win32/Networking/WinSock/parse.rs) | verification-only | — | 0/1 | `generic-binding`, `unsupported-input`, `raw-pointer` |
 | [`WSAAddressToStringA`](../specs/src/windows/Win32/Networking/WinSock/presentation.rs) | verification-only | — | 0/1 | `raw-pointer`, `unsupported-input` |
 | [`WSAAddressToStringW`](../specs/src/windows/Win32/Networking/WinSock/presentation.rs) | verification-only | — | 0/1 | `raw-pointer`, `unsupported-input` |
-| [`WSAAsyncSelect`](../specs/src/windows/Win32/Networking/WinSock/events.rs) | verification-only | — | 0/1 | `unsupported-input` |
+| [`WSAAsyncSelect`](../specs/src/windows/Win32/Networking/WinSock/events.rs) | verification-only | — | 0/2 | `unsupported-input` |
 | [`WSACancelAsyncRequest`](../specs/src/windows/Win32/Networking/WinSock/events.rs) | verification-only | — | 0/1 | `unsupported-input` |
 | [`WSACleanup`](../specs/src/windows/Win32/Networking/WinSock/winsock.rs) | verification-only | — | 0/1 | `unreviewed-call` |
-| [`WSAConnect`](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer` |
+| [`WSAConnect`](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer` |
 | [`WSACreateEvent`](../specs/src/windows/Win32/Networking/WinSock/winsock.rs) | verification-only | — | 0/1 | `unsupported-result` |
-| [`WSADuplicateSocketA`](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer` |
-| [`WSADuplicateSocketW`](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer` |
+| [`WSADuplicateSocketA`](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer` |
+| [`WSADuplicateSocketW`](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer` |
 | [`WSAEnumNameSpaceProvidersA`](../specs/src/windows/Win32/Networking/WinSock/lookup.rs) | verification-only | — | 0/1 | `raw-pointer` |
 | [`WSAEnumNameSpaceProvidersW`](../specs/src/windows/Win32/Networking/WinSock/lookup.rs) | verification-only | — | 0/1 | `raw-pointer` |
-| [`WSAEnumNetworkEvents`](../specs/src/windows/Win32/Networking/WinSock/events.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer` |
+| [`WSAEnumNetworkEvents`](../specs/src/windows/Win32/Networking/WinSock/events.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer` |
 | [`WSAEnumProtocolsA`](../specs/src/windows/Win32/Networking/WinSock/lookup.rs) | verification-only | — | 0/1 | `raw-pointer` |
 | [`WSAEnumProtocolsW`](../specs/src/windows/Win32/Networking/WinSock/lookup.rs) | verification-only | — | 0/1 | `raw-pointer` |
-| [`WSAEventSelect`](../specs/src/windows/Win32/Networking/WinSock/winsock.rs) | verification-only | — | 0/1 | `unsupported-input` |
-| [`WSAHtonl`](../specs/src/windows/Win32/Networking/WinSock/transfer.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer` |
-| [`WSAHtons`](../specs/src/windows/Win32/Networking/WinSock/transfer.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer` |
-| [`WSAJoinLeaf`](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer`, `unsupported-result` |
-| [`WSANtohl`](../specs/src/windows/Win32/Networking/WinSock/transfer.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer` |
-| [`WSANtohs`](../specs/src/windows/Win32/Networking/WinSock/transfer.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer` |
-| [`WSAPoll`](../specs/src/windows/Win32/Networking/WinSock/events.rs) | verification-only | — | 0/1 | `raw-pointer` |
-| [`WSARecvDisconnect`](../specs/src/windows/Win32/Networking/WinSock/transfer.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer` |
-| [`WSARecvEx`](../specs/src/windows/Win32/Networking/WinSock/transfer.rs) | verification-only | — | 0/2 | `unsupported-input`, `borrowed-input`, `raw-pointer` |
-| [`WSASendDisconnect`](../specs/src/windows/Win32/Networking/WinSock/transfer.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer` |
+| [`WSAEventSelect`](../specs/src/windows/Win32/Networking/WinSock/winsock.rs) | verification-only | — | 0/2 | `unsupported-input` |
+| [`WSAHtonl`](../specs/src/windows/Win32/Networking/WinSock/transfer.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer` |
+| [`WSAHtons`](../specs/src/windows/Win32/Networking/WinSock/transfer.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer` |
+| [`WSAJoinLeaf`](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer`, `unsupported-result` |
+| [`WSANtohl`](../specs/src/windows/Win32/Networking/WinSock/transfer.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer` |
+| [`WSANtohs`](../specs/src/windows/Win32/Networking/WinSock/transfer.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer` |
+| [`WSAPoll`](../specs/src/windows/Win32/Networking/WinSock/events.rs) | verification-only | — | 0/2 | `raw-pointer` |
+| [`WSARecvDisconnect`](../specs/src/windows/Win32/Networking/WinSock/transfer.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer` |
+| [`WSARecvEx`](../specs/src/windows/Win32/Networking/WinSock/transfer.rs) | verification-only | — | 0/3 | `unsupported-input`, `borrowed-input`, `raw-pointer` |
+| [`WSASendDisconnect`](../specs/src/windows/Win32/Networking/WinSock/transfer.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer` |
 | [`WSASocketA`](../specs/src/windows/Win32/Networking/WinSock/winsock.rs) | verification-only | — | 0/1 | `raw-pointer`, `unsupported-result` |
 | [`WSASocketW`](../specs/src/windows/Win32/Networking/WinSock/winsock.rs) | verification-only | — | 0/1 | `raw-pointer`, `unsupported-result` |
 | [`WSAStartup`](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | verification-only | — | 0/1 | `raw-pointer` |
 | [`WSAStringToAddressA`](../specs/src/windows/Win32/Networking/WinSock/presentation.rs) | verification-only | — | 0/1 | `generic-binding`, `unsupported-input`, `raw-pointer` |
 | [`WSAStringToAddressW`](../specs/src/windows/Win32/Networking/WinSock/presentation.rs) | verification-only | — | 0/1 | `generic-binding`, `unsupported-input`, `raw-pointer` |
 | [`WSAWaitForMultipleEvents`](../specs/src/windows/Win32/Networking/WinSock/events.rs) | verification-only | — | 0/1 | `borrowed-input`, `unsupported-input`, `unsupported-result` |
-| [`accept`](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer`, `unsupported-result` |
-| [`bind`](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer` |
-| [`closesocket`](../specs/src/windows/Win32/Networking/WinSock/winsock.rs) | verification-only | — | 0/1 | `unsupported-input` |
-| [`connect`](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer` |
+| [`accept`](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer`, `unsupported-result` |
+| [`bind`](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer` |
+| [`closesocket`](../specs/src/windows/Win32/Networking/WinSock/winsock.rs) | verification-only | — | 0/2 | `unsupported-input` |
+| [`connect`](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer` |
 | [`gethostname`](../specs/src/windows/Win32/Networking/WinSock/winsock.rs) | verification-only | — | 0/3 | `borrowed-input` |
 | [`getnameinfo`](../specs/src/windows/Win32/Networking/WinSock/lookup.rs) | verification-only | — | 0/1 | `raw-pointer`, `unsupported-input`, `borrowed-input` |
-| [`getpeername`](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer` |
-| [`getsockname`](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer` |
-| [`getsockopt`](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer` |
+| [`getpeername`](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer` |
+| [`getsockname`](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer` |
+| [`getsockopt`](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer` |
 | [`htonl`](../specs/src/windows/Win32/Networking/WinSock/byte_order.rs) | executable | wincheck | 1/1 | — |
 | [`htons`](../specs/src/windows/Win32/Networking/WinSock/byte_order.rs) | executable | wincheck | 1/1 | — |
 | [`inet_ntop`](../specs/src/windows/Win32/Networking/WinSock/presentation.rs) | verification-only | — | 0/2 | `raw-pointer`, `borrowed-input`, `unsupported-result` |
 | [`inet_pton`](../specs/src/windows/Win32/Networking/WinSock/presentation.rs) | verification-only | — | 0/1 | `generic-binding`, `unsupported-input`, `raw-pointer` |
-| [`ioctlsocket`](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer` |
-| [`listen`](../specs/src/windows/Win32/Networking/WinSock/winsock.rs) | verification-only | — | 0/1 | `unsupported-input` |
+| [`ioctlsocket`](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer` |
+| [`listen`](../specs/src/windows/Win32/Networking/WinSock/winsock.rs) | verification-only | — | 0/2 | `unsupported-input` |
 | [`ntohl`](../specs/src/windows/Win32/Networking/WinSock/byte_order.rs) | executable | wincheck | 1/1 | — |
 | [`ntohs`](../specs/src/windows/Win32/Networking/WinSock/byte_order.rs) | executable | wincheck | 1/1 | — |
-| [`recv`](../specs/src/windows/Win32/Networking/WinSock/winsock.rs) | verification-only | — | 0/2 | `unsupported-input`, `borrowed-input` |
-| [`recvfrom`](../specs/src/windows/Win32/Networking/WinSock/transfer.rs) | verification-only | — | 0/2 | `unsupported-input`, `borrowed-input`, `raw-pointer` |
+| [`recv`](../specs/src/windows/Win32/Networking/WinSock/winsock.rs) | verification-only | — | 0/4 | `unsupported-input`, `borrowed-input` |
+| [`recvfrom`](../specs/src/windows/Win32/Networking/WinSock/transfer.rs) | verification-only | — | 0/3 | `unsupported-input`, `borrowed-input`, `raw-pointer` |
 | [`select`](../specs/src/windows/Win32/Networking/WinSock/events.rs) | verification-only | — | 0/2 | `raw-pointer` |
-| [`send`](../specs/src/windows/Win32/Networking/WinSock/winsock.rs) | verification-only | — | 0/1 | `unsupported-input` |
-| [`sendto`](../specs/src/windows/Win32/Networking/WinSock/transfer.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer` |
-| [`setsockopt`](../specs/src/windows/Win32/Networking/WinSock/winsock.rs) | verification-only | — | 0/1 | `unsupported-input`, `borrowed-input` |
-| [`shutdown`](../specs/src/windows/Win32/Networking/WinSock/winsock.rs) | verification-only | — | 0/1 | `unsupported-input` |
+| [`send`](../specs/src/windows/Win32/Networking/WinSock/winsock.rs) | verification-only | — | 0/2 | `unsupported-input` |
+| [`sendto`](../specs/src/windows/Win32/Networking/WinSock/transfer.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer` |
+| [`setsockopt`](../specs/src/windows/Win32/Networking/WinSock/winsock.rs) | verification-only | — | 0/2 | `unsupported-input`, `borrowed-input` |
+| [`shutdown`](../specs/src/windows/Win32/Networking/WinSock/winsock.rs) | verification-only | — | 0/2 | `unsupported-input` |
 | [`socket`](../specs/src/windows/Win32/Networking/WinSock/winsock.rs) | verification-only | — | 0/1 | `unsupported-input`, `unsupported-result` |
 
 ## `windows::Win32::Security`
@@ -342,14 +342,14 @@ A blocked stage prevents the call and stops analysis of subsequent stages.
 | [`GetFileAttributesA`](../specs/src/windows/Win32/Storage/FileSystem/metadata.rs) | verification-only | — | 0/1 | `generic-binding`, `unsupported-input` |
 | [`GetFileAttributesW`](../specs/src/windows/Win32/Storage/FileSystem/metadata.rs) | verification-only | — | 0/1 | `generic-binding`, `unsupported-input` |
 | [`GetFileType`](../specs/src/windows/Win32/Storage/FileSystem/metadata.rs) | verification-only | — | 0/1 | `unsupported-input`, `unsupported-result` |
-| [`GetFinalPathNameByHandleA`](../specs/src/windows/Win32/Storage/FileSystem/paths.rs) | verification-only | — | 0/2 | `unsupported-input`, `borrowed-input` |
-| [`GetFinalPathNameByHandleW`](../specs/src/windows/Win32/Storage/FileSystem/paths.rs) | verification-only | — | 0/2 | `unsupported-input` |
+| [`GetFinalPathNameByHandleA`](../specs/src/windows/Win32/Storage/FileSystem/paths.rs) | verification-only | — | 0/3 | `unsupported-input`, `borrowed-input` |
+| [`GetFinalPathNameByHandleW`](../specs/src/windows/Win32/Storage/FileSystem/paths.rs) | verification-only | — | 0/3 | `unsupported-input` |
 | [`GetFullPathNameA`](../specs/src/windows/Win32/Storage/FileSystem/path_names.rs) | verification-only | — | 0/1 | `generic-binding`, `unsupported-input`, `borrowed-input`, `raw-pointer` |
 | [`GetFullPathNameTransactedA`](../specs/src/windows/Win32/Storage/FileSystem/path_names.rs) | verification-only | — | 0/1 | `generic-binding`, `unsupported-input`, `borrowed-input`, `raw-pointer` |
 | [`GetFullPathNameTransactedW`](../specs/src/windows/Win32/Storage/FileSystem/path_names.rs) | verification-only | — | 0/1 | `generic-binding`, `unsupported-input`, `raw-pointer` |
 | [`GetFullPathNameW`](../specs/src/windows/Win32/Storage/FileSystem/path_names.rs) | verification-only | — | 0/1 | `generic-binding`, `unsupported-input`, `raw-pointer` |
-| [`GetLogicalDriveStringsA`](../specs/src/windows/Win32/Storage/FileSystem/paths.rs) | verification-only | — | 0/1 | `borrowed-input` |
-| [`GetLogicalDriveStringsW`](../specs/src/windows/Win32/Storage/FileSystem/paths.rs) | verification-only | — | 0/1 | `unreviewed-call` |
+| [`GetLogicalDriveStringsA`](../specs/src/windows/Win32/Storage/FileSystem/paths.rs) | verification-only | — | 0/2 | `borrowed-input` |
+| [`GetLogicalDriveStringsW`](../specs/src/windows/Win32/Storage/FileSystem/paths.rs) | verification-only | — | 0/2 | `unreviewed-call` |
 | [`GetLogicalDrives`](../specs/src/windows/Win32/Storage/FileSystem/directories.rs) | executable | wincheck | 1/1 | — |
 | [`GetLongPathNameA`](../specs/src/windows/Win32/Storage/FileSystem/path_names.rs) | verification-only | — | 0/1 | `generic-binding`, `unsupported-input`, `borrowed-input` |
 | [`GetLongPathNameTransactedA`](../specs/src/windows/Win32/Storage/FileSystem/path_names.rs) | verification-only | — | 0/1 | `generic-binding`, `unsupported-input`, `borrowed-input` |
@@ -360,7 +360,7 @@ A blocked stage prevents the call and stops analysis of subsequent stages.
 | [`GetTempPath2A`](../specs/src/windows/Win32/Storage/FileSystem/paths.rs) | verification-only | — | 0/1 | `borrowed-input` |
 | [`GetTempPath2W`](../specs/src/windows/Win32/Storage/FileSystem/paths.rs) | verification-only | — | 0/1 | `unreviewed-call` |
 | [`GetTempPathA`](../specs/src/windows/Win32/Storage/FileSystem/paths.rs) | verification-only | — | 0/1 | `borrowed-input` |
-| [`GetTempPathW`](../specs/src/windows/Win32/Storage/FileSystem/directories.rs) | executable | wincheck | 1/1 | — |
+| [`GetTempPathW`](../specs/src/windows/Win32/Storage/FileSystem/directories.rs) | executable | wincheck | 2/2 | — |
 | [`GetVolumeNameForVolumeMountPointA`](../specs/src/windows/Win32/Storage/FileSystem/volumes.rs) | verification-only | — | 0/2 | `generic-binding`, `unsupported-input`, `borrowed-input`, `unsupported-result` |
 | [`GetVolumeNameForVolumeMountPointW`](../specs/src/windows/Win32/Storage/FileSystem/volumes.rs) | verification-only | — | 0/2 | `generic-binding`, `unsupported-input`, `unsupported-result` |
 | [`GetVolumePathNameA`](../specs/src/windows/Win32/Storage/FileSystem/volumes.rs) | verification-only | — | 0/2 | `generic-binding`, `unsupported-input`, `borrowed-input`, `unsupported-result` |
@@ -405,7 +405,7 @@ A blocked stage prevents the call and stops analysis of subsequent stages.
 
 | Function | Status | Backend | Checked ensures | Reasons |
 | --- | --- | --- | ---: | --- |
-| [`GetCurrentDirectoryW`](../specs/src/windows/Win32/System/Environment/directories.rs) | executable | wincheck | 1/1 | — |
+| [`GetCurrentDirectoryW`](../specs/src/windows/Win32/System/Environment/directories.rs) | executable | wincheck | 2/2 | — |
 
 ## `windows::Win32::System::IO`
 
@@ -455,11 +455,13 @@ A blocked stage prevents the call and stops analysis of subsequent stages.
 | [`CreateMemoryResourceNotification`](../specs/src/windows/Win32/System/Memory/pages.rs) | verification-only | — | 0/1 | `unsupported-input`, `unsupported-result` |
 | [`GetProcessHeap`](../specs/src/windows/Win32/System/Memory/heap.rs) | verification-only | — | 0/1 | `unsupported-result` |
 | [`GetProcessHeaps`](../specs/src/windows/Win32/System/Memory/mapping.rs) | verification-only | — | 0/2 | `borrowed-input` |
-| [`GlobalAlloc`](../specs/src/windows/Win32/System/Memory/heap.rs) | verification-only | — | 0/1 | `unsupported-input`, `unsupported-result` |
+| [`GlobalAlloc`](../specs/src/windows/Win32/System/Memory/heap.rs) | verification-only | — | 0/2 | `unsupported-input`, `unsupported-result` |
 | [`GlobalHandle`](../specs/src/windows/Win32/System/Memory/heap.rs) | verification-only | — | 0/1 | `raw-pointer`, `unsupported-result` |
 | [`GlobalReAlloc`](../specs/src/windows/Win32/System/Memory/heap.rs) | verification-only | — | 0/1 | `unsupported-input`, `unsupported-result` |
+| [`HeapAlloc`](../specs/src/windows/Win32/System/Memory/heap.rs) | verification-only | — | 0/1 | `unsupported-input`, `unsupported-result` |
 | [`HeapCreate`](../specs/src/windows/Win32/System/Memory/heap.rs) | verification-only | — | 0/1 | `unsupported-input`, `unsupported-result` |
-| [`LocalAlloc`](../specs/src/windows/Win32/System/Memory/heap.rs) | verification-only | — | 0/1 | `unsupported-input`, `unsupported-result` |
+| [`HeapReAlloc`](../specs/src/windows/Win32/System/Memory/heap.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer`, `unsupported-result` |
+| [`LocalAlloc`](../specs/src/windows/Win32/System/Memory/heap.rs) | verification-only | — | 0/2 | `unsupported-input`, `unsupported-result` |
 | [`LocalHandle`](../specs/src/windows/Win32/System/Memory/heap.rs) | verification-only | — | 0/1 | `raw-pointer`, `unsupported-result` |
 | [`LocalReAlloc`](../specs/src/windows/Win32/System/Memory/heap.rs) | verification-only | — | 0/1 | `unsupported-input`, `unsupported-result` |
 | [`OpenFileMappingA`](../specs/src/windows/Win32/System/Memory/pages.rs) | verification-only | — | 0/1 | `generic-binding`, `unsupported-input`, `unsupported-result` |
@@ -485,25 +487,46 @@ A blocked stage prevents the call and stops analysis of subsequent stages.
 | [`VarI2FromI4`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarI2FromI8`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarI2FromUI1`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
+| [`VarI2FromUI2`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
+| [`VarI2FromUI4`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
+| [`VarI2FromUI8`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarI4FromI1`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarI4FromI2`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarI4FromI8`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarI4FromUI1`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarI4FromUI2`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
+| [`VarI4FromUI4`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
+| [`VarI4FromUI8`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarI8FromI1`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarI8FromI2`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarI8FromUI1`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarI8FromUI2`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarI8FromUI4`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
+| [`VarI8FromUI8`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
+| [`VarUI1FromI1`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
+| [`VarUI1FromI2`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
+| [`VarUI1FromI4`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
+| [`VarUI1FromI8`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarUI1FromUI2`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarUI1FromUI4`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarUI1FromUI8`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
+| [`VarUI2FromI1`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
+| [`VarUI2FromI2`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
+| [`VarUI2FromI4`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
+| [`VarUI2FromI8`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarUI2FromUI1`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarUI2FromUI4`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarUI2FromUI8`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
+| [`VarUI4FromI1`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
+| [`VarUI4FromI2`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
+| [`VarUI4FromI4`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
+| [`VarUI4FromI8`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarUI4FromUI1`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarUI4FromUI2`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarUI4FromUI8`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
+| [`VarUI8FromI1`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
+| [`VarUI8FromI2`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
+| [`VarUI8FromI8`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarUI8FromUI1`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarUI8FromUI2`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
 | [`VarUI8FromUI4`](../specs/src/windows/Win32/System/Ole/automation.rs) | executable | automation | 1/1 | — |
@@ -549,13 +572,13 @@ A blocked stage prevents the call and stops analysis of subsequent stages.
 | --- | --- | --- | ---: | --- |
 | [`GetLocalTime`](../specs/src/windows/Win32/System/SystemInformation/system.rs) | verification-only | — | 0/4 | `unsupported-result` |
 | [`GetSystemDEPPolicy`](../specs/src/windows/Win32/System/SystemInformation/policy.rs) | verification-only | — | 0/1 | `unsupported-result` |
-| [`GetSystemDirectoryW`](../specs/src/windows/Win32/System/SystemInformation/directories.rs) | executable | wincheck | 1/1 | — |
+| [`GetSystemDirectoryW`](../specs/src/windows/Win32/System/SystemInformation/directories.rs) | executable | wincheck | 2/2 | — |
 | [`GetSystemTime`](../specs/src/windows/Win32/System/SystemInformation/system.rs) | verification-only | — | 0/4 | `unsupported-result` |
 | [`GetSystemTimeAsFileTime`](../specs/src/windows/Win32/System/SystemInformation/system.rs) | verification-only | — | 0/1 | `unsupported-result` |
 | [`GetSystemTimePreciseAsFileTime`](../specs/src/windows/Win32/System/SystemInformation/system.rs) | verification-only | — | 0/1 | `unsupported-result` |
-| [`GetSystemWindowsDirectoryW`](../specs/src/windows/Win32/System/SystemInformation/directories.rs) | executable | wincheck | 1/1 | — |
-| [`GetSystemWow64DirectoryW`](../specs/src/windows/Win32/System/SystemInformation/directories.rs) | executable | wincheck | 1/1 | — |
-| [`GetWindowsDirectoryW`](../specs/src/windows/Win32/System/SystemInformation/directories.rs) | executable | wincheck | 1/1 | — |
+| [`GetSystemWindowsDirectoryW`](../specs/src/windows/Win32/System/SystemInformation/directories.rs) | executable | wincheck | 2/2 | — |
+| [`GetSystemWow64DirectoryW`](../specs/src/windows/Win32/System/SystemInformation/directories.rs) | executable | wincheck | 2/2 | — |
+| [`GetWindowsDirectoryW`](../specs/src/windows/Win32/System/SystemInformation/directories.rs) | executable | wincheck | 2/2 | — |
 
 ## `windows::Win32::System::Threading`
 

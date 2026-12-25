@@ -1,17 +1,17 @@
 # COM, Automation and Winsock contracts
 
-These 50 external specifications target Microsoft's `windows = 0.101.0`.
-They add 11 preconditions and 55 postconditions. A separate Creusot 0.16
-consumer translated calls to all 50 x64 Windows GNU bindings with the strict
+These 71 external specifications target Microsoft's `windows = 0.101.0`.
+They add 11 preconditions and 84 postconditions. A separate Creusot 0.16
+consumer translated calls to all 71 x64 Windows GNU bindings with the strict
 contractless-call lint. Each caller's Coma contained the binding call and its
 postcondition. Translation checks attachment. The [test generator](testability.md)
-selects 34 Automation conversions for Windows tests. The remaining 16 calls
+selects 55 Automation conversions for Windows tests. The remaining 16 calls
 depend on COM or networking state and have no native campaign.
 
 | Source | Functions | Scope |
 | --- | ---: | --- |
 | [COM initialization](../specs/src/windows/Win32/System/Com/initialize.rs) | 2 | Reserved argument, supported COINIT bits and successful HRESULTs |
-| [OLE Automation](../specs/src/windows/Win32/System/Ole/automation.rs) | 34 | 26 integer conversions and 8 conversions to VARIANT_BOOL |
+| [OLE Automation](../specs/src/windows/Win32/System/Ole/automation.rs) | 55 | 47 integer conversions and 8 conversions to VARIANT_BOOL |
 | [Winsock](../specs/src/windows/Win32/Networking/WinSock/winsock.rs) | 14 | 4 constructors, 2 transfers, 2 host-name queries and 6 status calls |
 
 ## COM and Automation
@@ -31,27 +31,34 @@ using the naming pattern `Var{destination}From{source}`.
 
 | Destination | Sources |
 | --- | --- |
-| I2 | I1, I4, I8, UI1 |
-| I4 | I1, I2, I8, UI1, UI2 |
-| I8 | I1, I2, UI1, UI2, UI4 |
-| UI1, UI2, UI4, UI8 | Each of the other three unsigned widths |
+| I2 | I1, I4, I8, UI1, UI2, UI4, UI8 |
+| I4 | I1, I2, I8, UI1, UI2, UI4, UI8 |
+| I8 | I1, I2, UI1, UI2, UI4, UI8 |
+| UI1, UI2, UI4 | All four signed widths and each of the other three unsigned widths |
+| UI8 | I1, I2, I8, UI1, UI2, UI4 |
 | Bool | I1, I2, I4, I8, UI1, UI2, UI4, UI8 |
 
-For integers, the successful result equals the input in mathematical integers.
-This permits reasoning about narrowing without assuming truncation or success.
-See [VarI2FromI4](https://learn.microsoft.com/windows/win32/api/oleauto/nf-oleauto-vari2fromi4)
+For direct, by-value integers the contract requires success exactly when
+the input is representable. Equality in the mathematical integers rules out
+truncation, saturation and wrapping. The error branch permits only out-of-range
+inputs. Its internal HRESULT is unconstrained. See
+[VarI2FromI4](https://learn.microsoft.com/windows/win32/api/oleauto/nf-oleauto-vari2fromi4)
 and [VarUI4FromUI8](https://learn.microsoft.com/windows/win32/api/oleauto/nf-oleauto-varui4fromui8).
-Boolean outputs are restricted to the two [VARIANT_BOOL encodings](https://learn.microsoft.com/openspecs/windows_protocols/ms-oaut/7b39eb24-9d39-498a-bcd8-75c38e5823d0).
-Zero converts to false. Nonzero converts to true. Error values remain unspecified.
+The eight [Boolean conversions](https://learn.microsoft.com/windows/win32/api/oleauto/nf-oleauto-varboolfromui4)
+require success with `VARIANT_FALSE` for zero and `VARIANT_TRUE` otherwise.
+These assumptions cover ordinary calls to the typed scalar routines with
+binding-supplied output storage. They exclude variant dispatch and pointer
+outputs such as the projected `VarI1FromI2`.
 
-Run `cargo test --locked -p windows-creusot-test --features automation-tests --test automation`
-on Windows. The [generator](../runner/codegen/automation.rs) checks the projected
-signature and lowers the success branch of the original Pearlite postcondition.
-Every test samples 512 integers with seed 42, including small and boundary values.
-At least one conversion must succeed in each test so that an all-error
-implementation cannot pass the campaign. This is a coverage check. It adds
-no new assumption to the contract. The tests execute separately from
-`wincheck` and do not require COM objects or apartment initialization.
+The [SDK and sample index](sal.md) links the 55 native output parameters
+and 54 matching ReactOS-hosted Wine test blocks. The samples inform the
+range rules. They do not prove all values. Run
+`cargo test --locked -p windows-creusot-test --features automation-tests --test automation`
+on Windows. The [generator](../runner/codegen/automation.rs) lowers both
+arms of each Pearlite match. Each test tries signed and unsigned boundaries
+and neighbors before 512 seeded property cases. Both outcomes must be observed
+when the destination range excludes some inputs. The tests execute separately
+from `wincheck` and do not require COM objects or apartment initialization.
 
 Structured storage needs a separate model. The projected
 [StgIsStorageFile and StgIsStorageILockBytes](https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/System/Com/StructuredStorage/mod.rs#L886)
@@ -86,3 +93,10 @@ and [WSACleanup](https://learn.microsoft.com/windows/win32/api/winsock2/nf-winso
 Callers remain responsible for Winsock startup, live handles, valid option
 layouts, synchronization, asynchronous operations and resource lifetimes.
 The four [byte-order functions](../specs/src/windows/Win32/Networking/WinSock/byte_order.rs) in this namespace have separate `wincheck` campaigns.
+
+The explicit `INVALID_SOCKET` sentinel forces failure on operations that
+need a socket. A stale numeric descriptor could already have been reused.
+The [pinned tests](reactos.md) also show why the option contracts exempt
+`SOL_SOCKET/SO_OPENTYPE`. This option can operate on thread state without
+a socket. For `recv`, combining `MSG_WAITALL` with `MSG_OOB` or `MSG_PEEK`
+requires failure. These facts do not recover last-error codes.

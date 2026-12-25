@@ -1,0 +1,487 @@
+api,header,first,last,alias_line,sal_tokens,reactos_first,reactos_last,review
+windows::Win32::Foundation::GlobalFree,um/WinBase.h,1171,1178,,_Frees_ptr_opt_ _Ret_maybenull_ _Success_,,,parameters
+windows::Win32::Foundation::LocalFree,um/WinBase.h,1330,1337,,_Frees_ptr_opt_ _Ret_maybenull_ _Success_,,,parameters
+windows::Win32::Foundation::RtlNtStatusToDosError,um/winternl.h,632,638,,_Out_range_ _When_,,,location
+windows::Win32::Globalization::CompareStringA,um/WinNls.h,1688,1698,,_In_ _In_reads_,,,parameters
+windows::Win32::Globalization::CompareStringEx,um/stringapiset.h,30,43,,_In_ _In_NLS_string_ _In_opt_ _Reserved_,,,parameters
+windows::Win32::Globalization::CompareStringOrdinal,um/stringapiset.h,45,54,,_In_ _In_NLS_string_,,,parameters
+windows::Win32::Globalization::CompareStringW,um/stringapiset.h,58,68,,_In_ _In_NLS_string_,,,parameters
+windows::Win32::Globalization::FindNLSString,um/WinNls.h,1742,1752,,_In_ _In_reads_ _Out_opt_,,,parameters
+windows::Win32::Globalization::FindNLSStringEx,um/WinNls.h,3061,3075,,_In_ _In_opt_ _In_reads_ _Out_opt_,,,parameters
+windows::Win32::Globalization::FindStringOrdinal,um/libloaderapi.h,154,164,,_In_ _In_reads_,,,location
+windows::Win32::Globalization::FoldStringA,um/WinNls.h,2671,2679,,_In_ _In_reads_ _Out_writes_opt_,,,parameters
+windows::Win32::Globalization::FoldStringW,um/stringapiset.h,74,83,,_In_ _In_NLS_string_ _Out_writes_opt_,,,parameters
+windows::Win32::Globalization::GetACP,um/WinNls.h,1620,1623,,,,,location
+windows::Win32::Globalization::GetCalendarInfoA,um/WinNls.h,1856,1865,,_In_ _Out_opt_ _Out_writes_opt_,,,parameters
+windows::Win32::Globalization::GetCalendarInfoEx,um/WinNls.h,2939,2950,,_In_ _In_opt_ _Out_opt_ _Out_writes_opt_,,,parameters
+windows::Win32::Globalization::GetCalendarInfoW,um/WinNls.h,1867,1876,,_In_ _Out_opt_ _Out_writes_opt_,,,parameters
+windows::Win32::Globalization::GetCurrencyFormatA,um/WinNls.h,2046,2055,,_In_ _In_opt_ _Out_writes_opt_,,,parameters
+windows::Win32::Globalization::GetCurrencyFormatEx,um/WinNls.h,2991,3001,,_In_ _In_opt_ _Out_writes_opt_,,,parameters
+windows::Win32::Globalization::GetCurrencyFormatW,um/WinNls.h,2057,2066,,_In_ _In_opt_ _Out_writes_opt_,,,parameters
+windows::Win32::Globalization::GetDateFormatA,um/datetimeapi.h,29,39,,_In_ _In_opt_ _Out_writes_opt_,,,location
+windows::Win32::Globalization::GetDateFormatEx,um/datetimeapi.h,108,119,,_In_ _In_opt_ _Out_writes_opt_,,,location
+windows::Win32::Globalization::GetDateFormatW,um/datetimeapi.h,41,51,,_In_ _In_opt_ _Out_writes_opt_,,,location
+windows::Win32::Globalization::GetDurationFormat,um/WinNls.h,1998,2008,,_In_ _In_opt_ _Out_writes_opt_,,,parameters
+windows::Win32::Globalization::GetDurationFormatEx,um/WinNls.h,2959,2970,,_In_ _In_opt_ _Out_writes_opt_,,,parameters
+windows::Win32::Globalization::GetGeoInfoA,um/WinNls.h,2243,2252,,_In_ _Out_writes_opt_,,,parameters
+windows::Win32::Globalization::GetGeoInfoEx,um/WinNls.h,2271,2278,,_In_ _Out_writes_opt_,,,parameters
+windows::Win32::Globalization::GetGeoInfoW,um/WinNls.h,2254,2263,,_In_ _Out_writes_opt_,,,parameters
+windows::Win32::Globalization::GetLocaleInfoA,um/WinNls.h,1813,1821,,_In_ _Out_writes_opt_,,,parameters
+windows::Win32::Globalization::GetLocaleInfoEx,um/WinNls.h,2923,2931,,_In_ _In_opt_ _Out_writes_to_opt_,,,parameters
+windows::Win32::Globalization::GetLocaleInfoW,um/WinNls.h,1799,1806,,_In_ _Out_writes_opt_,,,parameters
+windows::Win32::Globalization::GetNumberFormatA,um/WinNls.h,2018,2027,,_In_ _In_opt_ _Out_writes_opt_,,,parameters
+windows::Win32::Globalization::GetNumberFormatEx,um/WinNls.h,2979,2989,,_In_ _In_opt_ _Out_writes_opt_,,,parameters
+windows::Win32::Globalization::GetNumberFormatW,um/WinNls.h,2029,2038,,_In_ _In_opt_ _Out_writes_opt_,,,parameters
+windows::Win32::Globalization::GetOEMCP,um/WinNls.h,1631,1634,,,,,location
+windows::Win32::Globalization::GetStringScripts,um/WinNls.h,2896,2903,,_In_ _Out_writes_opt_,,,location
+windows::Win32::Globalization::GetSystemDefaultLocaleName,um/WinNls.h,3017,3023,,_In_ _Out_writes_,,,parameters
+windows::Win32::Globalization::GetTimeFormatA,um/datetimeapi.h,60,70,,_In_ _In_opt_ _Out_writes_opt_,,,location
+windows::Win32::Globalization::GetTimeFormatEx,um/datetimeapi.h,96,106,,_In_ _In_opt_ _Out_writes_opt_,,,location
+windows::Win32::Globalization::GetTimeFormatW,um/datetimeapi.h,72,82,,_In_ _In_opt_ _Out_writes_opt_,,,location
+windows::Win32::Globalization::GetUserDefaultGeoName,um/WinNls.h,2326,2332,,_In_ _Out_writes_z_,,,parameters
+windows::Win32::Globalization::GetUserDefaultLocaleName,um/WinNls.h,3003,3009,,_In_ _Out_writes_,,,parameters
+windows::Win32::Globalization::IdnToAscii,um/WinNls.h,2839,2845,,_In_ _In_reads_ _Out_writes_opt_,,,location
+windows::Win32::Globalization::IdnToNameprepUnicode,um/WinNls.h,2855,2861,,_In_ _In_reads_ _Out_writes_opt_,,,location
+windows::Win32::Globalization::IdnToUnicode,um/WinNls.h,2847,2853,,_In_ _In_reads_ _Out_writes_opt_,,,location
+windows::Win32::Globalization::LCIDToLocaleName,um/WinNls.h,1979,1986,,_In_ _Out_writes_opt_,,,parameters
+windows::Win32::Globalization::LCMapStringA,um/WinNls.h,1778,1787,,_In_ _In_reads_ _Inexpressible_ _Out_writes_opt_,,,parameters
+windows::Win32::Globalization::LCMapStringEx,um/WinNls.h,3082,3097,,_At_ _In_ _In_opt_ _In_reads_ _Out_writes_opt_ _When_,,,parameters
+windows::Win32::Globalization::LCMapStringW,um/WinNls.h,1763,1772,,_In_ _In_reads_ _Inexpressible_ _Out_writes_opt_,,,parameters
+windows::Win32::Globalization::MultiByteToWideChar,um/stringapiset.h,118,130,,_In_ _In_NLS_string_ _Out_writes_to_opt_ _Post_equal_to_ _String_length_ _Success_ _When_,,,parameters
+windows::Win32::Globalization::NormalizeString,um/WinNls.h,2873,2879,,_In_ _In_reads_ _Out_writes_opt_,,,location
+windows::Win32::Globalization::ResolveLocaleName,um/WinNls.h,3178,3185,,_In_ _In_opt_ _Out_writes_opt_,,,parameters
+windows::Win32::Globalization::WideCharToMultiByte,um/stringapiset.h,132,146,,_In_ _In_NLS_string_ _In_opt_ _Out_opt_ _Out_writes_bytes_to_opt_ _Post_equal_to_ _String_length_ _Success_ _When_,,,parameters
+windows::Win32::Globalization::lstrcpynA,um/WinBase.h,2829,2840,,_Check_return_ _In_ _Out_writes_ _Post_satisfies_ _Ret_maybenull_ _Success_,,,parameters
+windows::Win32::Globalization::lstrcpynW,um/WinBase.h,2841,2852,,_Check_return_ _In_ _Out_writes_ _Post_satisfies_ _Ret_maybenull_ _Success_,,,parameters
+windows::Win32::Globalization::u_charDigitValue,um/icu.h,19094,19095,,,,,location
+windows::Win32::Globalization::u_charMirror,um/icu.h,18964,18965,,,,,location
+windows::Win32::Globalization::u_charType,um/icu.h,18997,18998,,,,,location
+windows::Win32::Globalization::u_digit,um/icu.h,19612,19613,,,,,location
+windows::Win32::Globalization::u_foldCase,um/icu.h,19571,19572,,,,,location
+windows::Win32::Globalization::u_forDigit,um/icu.h,19643,19644,,,,,location
+windows::Win32::Globalization::u_getBidiPairedBracket,um/icu.h,18983,18984,,,,,location
+windows::Win32::Globalization::u_getCombiningClass,um/icu.h,19066,19067,,,,,location
+windows::Win32::Globalization::u_isIDIgnorable,um/icu.h,19431,19432,,,,,location
+windows::Win32::Globalization::u_isIDPart,um/icu.h,19408,19409,,,,,location
+windows::Win32::Globalization::u_isIDStart,um/icu.h,19384,19385,,,,,location
+windows::Win32::Globalization::u_isISOControl,um/icu.h,18867,18868,,,,,location
+windows::Win32::Globalization::u_isJavaIDPart,um/icu.h,19471,19472,,,,,location
+windows::Win32::Globalization::u_isJavaIDStart,um/icu.h,19450,19451,,,,,location
+windows::Win32::Globalization::u_isJavaSpaceChar,um/icu.h,18788,18789,,,,,location
+windows::Win32::Globalization::u_isMirrored,um/icu.h,18942,18943,,,,,location
+windows::Win32::Globalization::u_isUAlphabetic,um/icu.h,18306,18307,,,,,location
+windows::Win32::Globalization::u_isULowercase,um/icu.h,18321,18322,,,,,location
+windows::Win32::Globalization::u_isUUppercase,um/icu.h,18336,18337,,,,,location
+windows::Win32::Globalization::u_isUWhiteSpace,um/icu.h,18357,18358,,,,,location
+windows::Win32::Globalization::u_isWhitespace,um/icu.h,18828,18829,,,,,location
+windows::Win32::Globalization::u_isalnum,um/icu.h,18635,18636,,,,,location
+windows::Win32::Globalization::u_isalpha,um/icu.h,18614,18615,,,,,location
+windows::Win32::Globalization::u_isbase,um/icu.h,18905,18906,,,,,location
+windows::Win32::Globalization::u_isblank,um/icu.h,18721,18722,,,,,location
+windows::Win32::Globalization::u_iscntrl,um/icu.h,18852,18853,,,,,location
+windows::Win32::Globalization::u_isdefined,um/icu.h,18746,18747,,,,,location
+windows::Win32::Globalization::u_isdigit,um/icu.h,18593,18594,,,,,location
+windows::Win32::Globalization::u_isgraph,um/icu.h,18693,18694,,,,,location
+windows::Win32::Globalization::u_islower,um/icu.h,18528,18529,,,,,location
+windows::Win32::Globalization::u_isprint,um/icu.h,18885,18886,,,,,location
+windows::Win32::Globalization::u_ispunct,um/icu.h,18674,18675,,,,,location
+windows::Win32::Globalization::u_isspace,um/icu.h,18767,18768,,,,,location
+windows::Win32::Globalization::u_istitle,um/icu.h,18572,18573,,,,,location
+windows::Win32::Globalization::u_isupper,um/icu.h,18555,18556,,,,,location
+windows::Win32::Globalization::u_isxdigit,um/icu.h,18658,18659,,,,,location
+windows::Win32::Globalization::u_tolower,um/icu.h,19496,19497,,,,,location
+windows::Win32::Globalization::u_totitle,um/icu.h,19546,19547,,,,,location
+windows::Win32::Globalization::u_toupper,um/icu.h,19521,19522,,,,,location
+windows::Win32::Globalization::ubrk_countAvailable,um/icu.h,29267,29268,,,,,location
+windows::Win32::Globalization::ucal_countAvailable,um/icu.h,30636,30637,,,,,location
+windows::Win32::Globalization::ucal_equivalentTo,um/icu.h,30727,30729,,,,,location
+windows::Win32::Globalization::ucnv_countAvailable,um/icu.h,14801,14802,,,,,location
+windows::Win32::Globalization::ucol_countAvailable,um/icu.h,32026,32027,,,,,location
+windows::Win32::Globalization::udat_countAvailable,um/icu.h,38250,38251,,,,,location
+windows::Win32::Globalization::udat_toCalendarDateField,um/icu.h,37755,37756,,,,,location
+windows::Win32::Globalization::uloc_countAvailable,um/icu.h,9477,9477,,,,,location
+windows::Win32::Globalization::unum_countAvailable,um/icu.h,36479,36480,,,,,location
+windows::Win32::Graphics::Gdi::CombineRgn,um/wingdi.h,3869,3869,,_In_ _In_opt_,,,location
+windows::Win32::Graphics::Gdi::ExcludeClipRect,um/wingdi.h,4125,4125,,_In_,,,location
+windows::Win32::Graphics::Gdi::ExcludeUpdateRgn,um/WinUser.h,8784,8789,,_In_,,,location
+windows::Win32::Graphics::Gdi::ExtSelectClipRgn,um/wingdi.h,4661,4661,,_In_ _In_opt_,,,location
+windows::Win32::Graphics::Gdi::GetArcDirection,um/wingdi.h,5191,5191,,_In_,,,location
+windows::Win32::Graphics::Gdi::GetBkMode,um/wingdi.h,4140,4145,,_In_,,,location
+windows::Win32::Graphics::Gdi::GetClipBox,um/wingdi.h,4204,4204,,_In_ _Out_,,,location
+windows::Win32::Graphics::Gdi::GetClipRgn,um/wingdi.h,4205,4205,,_In_,,,location
+windows::Win32::Graphics::Gdi::GetDIBColorTable,um/wingdi.h,5055,5059,,_In_ _Out_writes_to_ _Ret_range_,,,location
+windows::Win32::Graphics::Gdi::GetGraphicsMode,um/wingdi.h,4243,4243,,_In_,,,location
+windows::Win32::Graphics::Gdi::GetMapMode,um/wingdi.h,4244,4244,,_In_,,,location
+windows::Win32::Graphics::Gdi::GetPaletteEntries,um/wingdi.h,4274,4278,,_In_ _Out_writes_to_opt_ _Ret_range_,,,location
+windows::Win32::Graphics::Gdi::GetPolyFillMode,um/wingdi.h,4281,4281,,_In_,,,location
+windows::Win32::Graphics::Gdi::GetROP2,um/wingdi.h,4131,4131,,_In_,,,location
+windows::Win32::Graphics::Gdi::GetRandomRgn,um/wingdi.h,4285,4285,,_In_,,,location
+windows::Win32::Graphics::Gdi::GetRgnBox,um/wingdi.h,4289,4289,,_In_ _Out_,,,location
+windows::Win32::Graphics::Gdi::GetStretchBltMode,um/wingdi.h,4291,4291,,_In_,,,location
+windows::Win32::Graphics::Gdi::GetUpdateRgn,um/WinUser.h,8743,8749,,_In_,,,location
+windows::Win32::Graphics::Gdi::GetWindowRgn,um/WinUser.h,8766,8771,,_In_,,,location
+windows::Win32::Graphics::Gdi::GetWindowRgnBox,um/WinUser.h,8775,8780,,_In_ _Out_,,,location
+windows::Win32::Graphics::Gdi::IntersectClipRect,um/wingdi.h,4619,4619,,_In_,,,location
+windows::Win32::Graphics::Gdi::OffsetClipRgn,um/wingdi.h,4628,4628,,_In_,,,location
+windows::Win32::Graphics::Gdi::OffsetRgn,um/wingdi.h,4629,4629,,_In_,,,location
+windows::Win32::Graphics::Gdi::SelectClipRgn,um/wingdi.h,4660,4660,,_In_ _In_opt_,,,location
+windows::Win32::Graphics::Gdi::SetArcDirection,um/wingdi.h,5180,5180,,_In_,,,location
+windows::Win32::Graphics::Gdi::SetBkMode,um/wingdi.h,4672,4672,,_In_,,,location
+windows::Win32::Graphics::Gdi::SetDIBColorTable,um/wingdi.h,5060,5063,,_In_ _In_reads_,,,location
+windows::Win32::Graphics::Gdi::SetGraphicsMode,um/wingdi.h,4686,4686,,_In_,,,location
+windows::Win32::Graphics::Gdi::SetMapMode,um/wingdi.h,4687,4687,,_In_,,,location
+windows::Win32::Graphics::Gdi::SetMetaRgn,um/wingdi.h,4662,4662,,_In_,,,location
+windows::Win32::Graphics::Gdi::SetPaletteEntries,um/wingdi.h,4695,4698,,_In_ _In_reads_,,,location
+windows::Win32::Graphics::Gdi::SetPolyFillMode,um/wingdi.h,4702,4702,,_In_,,,location
+windows::Win32::Graphics::Gdi::SetROP2,um/wingdi.h,4707,4707,,_In_,,,location
+windows::Win32::Graphics::Gdi::SetStretchBltMode,um/wingdi.h,4708,4708,,_In_,,,location
+windows::Win32::Media::timeBeginPeriod,um/timeapi.h,74,79,,_In_,,,location
+windows::Win32::Media::timeEndPeriod,um/timeapi.h,81,86,,_In_,,,location
+windows::Win32::NetworkManagement::IpHelper::ConvertInterfaceLuidToAlias,shared/netioapi.h,2675,2683,,_IRQL_requires_max_ _In_ _NETIOAPI_SUCCESS_ _Out_writes_,,,location
+windows::Win32::NetworkManagement::IpHelper::ConvertInterfaceLuidToNameA,shared/netioapi.h,2557,2565,,_IRQL_requires_max_ _In_ _NETIOAPI_SUCCESS_ _Out_writes_,,,location
+windows::Win32::NetworkManagement::IpHelper::ConvertInterfaceLuidToNameW,shared/netioapi.h,2588,2596,,_IRQL_requires_max_ _In_ _NETIOAPI_SUCCESS_ _Out_writes_,,,location
+windows::Win32::NetworkManagement::IpHelper::ConvertIpv4MaskToLength,shared/netioapi.h,3181,3186,,_In_ _Out_,,,location
+windows::Win32::NetworkManagement::IpHelper::ConvertLengthToIpv4Mask,shared/netioapi.h,3155,3160,,_In_ _Out_,,,location
+windows::Win32::NetworkManagement::IpHelper::GetFriendlyIfIndex,um/iphlpapi.h,1198,1203,,_In_,,,location
+windows::Win32::NetworkManagement::IpHelper::if_indextoname,shared/netioapi.h,2815,2822,,_IRQL_requires_max_ _In_ _Out_writes_,,,location
+windows::Win32::Networking::WinHttp::WinHttpTimeFromSystemTime,um/winhttp.h,1598,1605,,_In_ _Out_writes_bytes_,,,location
+windows::Win32::Networking::WinInet::InternetTimeFromSystemTime,um/WinInet.h,753,758,,_In_ _Out_writes_bytes_,,,location
+windows::Win32::Networking::WinInet::InternetTimeFromSystemTimeA,um/WinInet.h,733,738,,_In_ _Out_writes_bytes_,,,location
+windows::Win32::Networking::WinSock::GetHostNameW,um/WinSock2.h,2261,2267,,_In_ _Out_writes_,,,parameters
+windows::Win32::Networking::WinSock::GetNameInfoW,um/WS2tcpip.h,512,523,,_In_ _In_reads_bytes_ _Out_writes_opt_,,,location
+windows::Win32::Networking::WinSock::InetNtopW,um/WS2tcpip.h,600,607,,_In_ _Out_writes_,,,location
+windows::Win32::Networking::WinSock::InetPtonW,um/WS2tcpip.h,581,589,,_In_ _Out_writes_bytes_ _When_,,,location
+windows::Win32::Networking::WinSock::RtlEthernetAddressToStringA,shared/ip2string.h,69,75,,_In_ _Out_writes_,,,location
+windows::Win32::Networking::WinSock::RtlEthernetAddressToStringW,shared/ip2string.h,114,120,,_In_ _Out_writes_,,,location
+windows::Win32::Networking::WinSock::RtlEthernetStringToAddressA,shared/ip2string.h,164,172,,_In_ _Must_inspect_result_ _Out_,,,location
+windows::Win32::Networking::WinSock::RtlEthernetStringToAddressW,shared/ip2string.h,217,225,,_In_ _Must_inspect_result_ _Out_,,,location
+windows::Win32::Networking::WinSock::RtlIpv4AddressToStringA,shared/ip2string.h,53,59,,_In_ _Out_writes_,,,location
+windows::Win32::Networking::WinSock::RtlIpv4AddressToStringExA,shared/ip2string.h,77,85,,_In_ _Inout_ _Out_writes_to_,,,location
+windows::Win32::Networking::WinSock::RtlIpv4AddressToStringExW,shared/ip2string.h,122,130,,_In_ _Inout_ _Out_writes_to_,,,location
+windows::Win32::Networking::WinSock::RtlIpv4AddressToStringW,shared/ip2string.h,98,104,,_In_ _Out_writes_,,,location
+windows::Win32::Networking::WinSock::RtlIpv4StringToAddressA,shared/ip2string.h,143,152,,_In_ _Must_inspect_result_ _Out_,,,location
+windows::Win32::Networking::WinSock::RtlIpv4StringToAddressExA,shared/ip2string.h,174,183,,_In_ _Must_inspect_result_ _Out_,,,location
+windows::Win32::Networking::WinSock::RtlIpv4StringToAddressExW,shared/ip2string.h,227,236,,_In_ _Must_inspect_result_ _Out_,,,location
+windows::Win32::Networking::WinSock::RtlIpv4StringToAddressW,shared/ip2string.h,196,205,,_In_ _Must_inspect_result_ _Out_,,,location
+windows::Win32::Networking::WinSock::RtlIpv6AddressToStringA,shared/ip2string.h,61,67,,_In_ _Out_writes_,,,location
+windows::Win32::Networking::WinSock::RtlIpv6AddressToStringExA,shared/ip2string.h,87,96,,_In_ _Inout_ _Out_writes_to_,,,location
+windows::Win32::Networking::WinSock::RtlIpv6AddressToStringExW,shared/ip2string.h,132,141,,_In_ _Inout_ _Out_writes_to_,,,location
+windows::Win32::Networking::WinSock::RtlIpv6AddressToStringW,shared/ip2string.h,106,112,,_In_ _Out_writes_,,,location
+windows::Win32::Networking::WinSock::RtlIpv6StringToAddressA,shared/ip2string.h,154,162,,_In_ _Must_inspect_result_ _Out_,,,location
+windows::Win32::Networking::WinSock::RtlIpv6StringToAddressExA,shared/ip2string.h,185,194,,_In_ _Must_inspect_result_ _Out_,,,location
+windows::Win32::Networking::WinSock::RtlIpv6StringToAddressExW,shared/ip2string.h,238,247,,_In_ _Must_inspect_result_ _Out_,,,location
+windows::Win32::Networking::WinSock::RtlIpv6StringToAddressW,shared/ip2string.h,207,215,,_In_ _Must_inspect_result_ _Out_,,,location
+windows::Win32::Networking::WinSock::WSAAddressToStringA,um/WinSock2.h,3511,3521,,_In_ _In_opt_ _In_reads_bytes_ _Inout_ _Out_writes_to_,,,location
+windows::Win32::Networking::WinSock::WSAAddressToStringW,um/WinSock2.h,3523,3532,,_In_ _In_opt_ _In_reads_bytes_ _Inout_ _Out_writes_to_,,,location
+windows::Win32::Networking::WinSock::WSAAsyncSelect,um/WinSock2.h,2684,2693,,_In_,,,parameters
+windows::Win32::Networking::WinSock::WSACancelAsyncRequest,um/WinSock2.h,2666,2672,,_In_,,,parameters
+windows::Win32::Networking::WinSock::WSACleanup,um/WinSock2.h,2376,2381,,,,,location
+windows::Win32::Networking::WinSock::WSAConnect,um/WinSock2.h,2757,2768,,_In_ _In_opt_ _In_reads_bytes_ _Out_opt_,,,parameters
+windows::Win32::Networking::WinSock::WSACreateEvent,um/WinSock2.h,2834,2839,,,,,location
+windows::Win32::Networking::WinSock::WSADuplicateSocketA,um/WinSock2.h,2851,2859,,_In_ _Out_,,,parameters
+windows::Win32::Networking::WinSock::WSADuplicateSocketW,um/WinSock2.h,2861,2868,,_In_ _Out_,,,parameters
+windows::Win32::Networking::WinSock::WSAEnumNameSpaceProvidersA,um/WinSock2.h,3910,3917,,_Inout_ _Out_writes_bytes_to_,,,location
+windows::Win32::Networking::WinSock::WSAEnumNameSpaceProvidersW,um/WinSock2.h,3919,3925,,_Inout_ _Out_writes_bytes_to_,,,location
+windows::Win32::Networking::WinSock::WSAEnumNetworkEvents,um/WinSock2.h,2900,2907,,_In_ _Out_,,,parameters
+windows::Win32::Networking::WinSock::WSAEnumProtocolsA,um/WinSock2.h,2921,2929,,_In_opt_ _Inout_ _Out_writes_bytes_to_opt_,,,parameters
+windows::Win32::Networking::WinSock::WSAEnumProtocolsW,um/WinSock2.h,2931,2938,,_In_opt_ _Inout_ _Out_writes_bytes_to_opt_,,,parameters
+windows::Win32::Networking::WinSock::WSAEventSelect,um/WinSock2.h,2970,2977,,_In_ _In_opt_,,,parameters
+windows::Win32::Networking::WinSock::WSAHtonl,um/WinSock2.h,3044,3051,,_In_ _Out_,,,parameters
+windows::Win32::Networking::WinSock::WSAHtons,um/WinSock2.h,3065,3072,,_In_ _Out_,,,parameters
+windows::Win32::Networking::WinSock::WSAJoinLeaf,um/WinSock2.h,3119,3131,,_In_ _In_opt_ _In_reads_bytes_ _Out_opt_,,,parameters
+windows::Win32::Networking::WinSock::WSANtohl,um/WinSock2.h,3150,3157,,_In_ _Out_,,,parameters
+windows::Win32::Networking::WinSock::WSANtohs,um/WinSock2.h,3171,3178,,_In_ _Out_,,,parameters
+windows::Win32::Networking::WinSock::WSAPoll,um/WinSock2.h,4135,4142,,_In_ _Inout_,,,parameters
+windows::Win32::Networking::WinSock::WSARecvDisconnect,um/WinSock2.h,3224,3231,,_In_ _In_opt_,,,parameters
+windows::Win32::Networking::WinSock::WSARecvEx,um/winsock.h,944,948,,_In_ _Inout_ _Out_writes_bytes_to_,,,location
+windows::Win32::Networking::WinSock::WSASendDisconnect,um/WinSock2.h,3345,3352,,_In_ _In_opt_,,,parameters
+windows::Win32::Networking::WinSock::WSASocketA,um/WinSock2.h,3419,3431,,_In_ _In_opt_ _Must_inspect_result_,,,parameters
+windows::Win32::Networking::WinSock::WSASocketW,um/WinSock2.h,3433,3444,,_In_ _In_opt_ _Must_inspect_result_,,,parameters
+windows::Win32::Networking::WinSock::WSAStartup,um/WinSock2.h,2355,2362,,_In_ _Must_inspect_result_ _Out_,,,parameters
+windows::Win32::Networking::WinSock::WSAStringToAddressA,um/WinSock2.h,3570,3580,,_In_ _In_opt_ _Inout_ _Out_writes_bytes_to_,,,location
+windows::Win32::Networking::WinSock::WSAStringToAddressW,um/WinSock2.h,3582,3591,,_In_ _In_opt_ _Inout_ _Out_writes_bytes_to_,,,location
+windows::Win32::Networking::WinSock::WSAWaitForMultipleEvents,um/WinSock2.h,3485,3494,,_In_ _In_reads_,,,parameters
+windows::Win32::Networking::WinSock::accept,um/WinSock2.h,1629,1637,,_In_ _Inout_opt_ _Must_inspect_result_ _Out_writes_bytes_opt_,,,parameters
+windows::Win32::Networking::WinSock::bind,um/WinSock2.h,1652,1659,,_In_ _In_reads_bytes_,,,parameters
+windows::Win32::Networking::WinSock::closesocket,um/WinSock2.h,1673,1678,,_In_,,,parameters
+windows::Win32::Networking::WinSock::connect,um/WinSock2.h,1690,1697,,_In_ _In_reads_bytes_,,,parameters
+windows::Win32::Networking::WinSock::gethostname,um/WinSock2.h,2241,2247,,_In_ _Out_writes_bytes_,,,parameters
+windows::Win32::Networking::WinSock::getnameinfo,um/WS2tcpip.h,498,509,,_In_ _In_reads_bytes_ _Out_writes_opt_,,,location
+windows::Win32::Networking::WinSock::getpeername,um/WinSock2.h,1734,1741,,_In_ _Inout_ _Out_writes_bytes_to_,,,parameters
+windows::Win32::Networking::WinSock::getsockname,um/WinSock2.h,1755,1762,,_In_ _Inout_ _Out_writes_bytes_to_,,,parameters
+windows::Win32::Networking::WinSock::getsockopt,um/WinSock2.h,1776,1785,,_In_ _Inout_ _Out_writes_bytes_,,,parameters
+windows::Win32::Networking::WinSock::htonl,um/WinSock2.h,1801,1806,,_In_,,,parameters
+windows::Win32::Networking::WinSock::htons,um/WinSock2.h,1818,1823,,_In_,,,parameters
+windows::Win32::Networking::WinSock::inet_ntop,um/WS2tcpip.h,591,598,,_In_ _Out_writes_,,,location
+windows::Win32::Networking::WinSock::inet_pton,um/WS2tcpip.h,570,579,,_In_ _Out_writes_bytes_ _When_,,,location
+windows::Win32::Networking::WinSock::ioctlsocket,um/WinSock2.h,1711,1720,,_In_ _Inout_ _Out_ _When_,,,location
+windows::Win32::Networking::WinSock::listen,um/WinSock2.h,1954,1960,,_In_,,,parameters
+windows::Win32::Networking::WinSock::ntohl,um/WinSock2.h,1973,1978,,_In_,,,parameters
+windows::Win32::Networking::WinSock::ntohs,um/WinSock2.h,1990,1995,,_In_,,,parameters
+windows::Win32::Networking::WinSock::recv,um/WinSock2.h,2007,2015,,_In_ _Out_writes_bytes_to_,,,parameters
+windows::Win32::Networking::WinSock::recvfrom,um/WinSock2.h,2030,2040,,_In_ _Inout_opt_ _Out_writes_bytes_to_ _Out_writes_bytes_to_opt_,,,parameters
+windows::Win32::Networking::WinSock::select,um/WinSock2.h,2057,2066,,_In_ _In_opt_ _Inout_opt_,,,parameters
+windows::Win32::Networking::WinSock::send,um/WinSock2.h,2082,2090,,_In_ _In_reads_bytes_,,,parameters
+windows::Win32::Networking::WinSock::sendto,um/WinSock2.h,2105,2115,,_In_ _In_reads_bytes_,,,parameters
+windows::Win32::Networking::WinSock::setsockopt,um/WinSock2.h,2132,2141,,_In_ _In_reads_bytes_opt_,,,parameters
+windows::Win32::Networking::WinSock::shutdown,um/WinSock2.h,2157,2163,,_In_,,,parameters
+windows::Win32::Networking::WinSock::socket,um/WinSock2.h,2176,2184,,_In_ _Must_inspect_result_,,,parameters
+windows::Win32::Security::GetLengthSid,um/securitybaseapi.h,801,808,,_In_ _Post_readable_byte_size_ _Post_satisfies_ _Success_,,,location
+windows::Win32::Security::GetSidLengthRequired,um/securitybaseapi.h,903,908,,_In_,,,location
+windows::Win32::Storage::FileSystem::CompareFileTime,um/fileapi.h,41,47,,_In_,,,location
+windows::Win32::Storage::FileSystem::CreateFile2,um/fileapi.h,1257,1266,,_In_ _In_opt_,,,location
+windows::Win32::Storage::FileSystem::CreateFileA,um/fileapi.h,77,88,,_In_ _In_opt_,,,location
+windows::Win32::Storage::FileSystem::CreateFileTransactedA,um/WinBase.h,5429,5443,,_In_ _In_opt_ _Reserved_,,,parameters
+windows::Win32::Storage::FileSystem::CreateFileTransactedW,um/WinBase.h,5444,5458,,_In_ _In_opt_ _Reserved_,,,parameters
+windows::Win32::Storage::FileSystem::CreateFileW,um/fileapi.h,90,101,,_In_ _In_opt_,,,location
+windows::Win32::Storage::FileSystem::FindFirstChangeNotificationA,um/fileapi.h,211,218,,_In_,,,location
+windows::Win32::Storage::FileSystem::FindFirstChangeNotificationW,um/fileapi.h,220,227,,_In_,,,location
+windows::Win32::Storage::FileSystem::FindFirstFileA,um/fileapi.h,241,247,,_In_ _Out_,,,location
+windows::Win32::Storage::FileSystem::FindFirstFileExA,um/fileapi.h,265,275,,_In_ _Out_writes_bytes_ _Reserved_,,,location
+windows::Win32::Storage::FileSystem::FindFirstFileExW,um/fileapi.h,277,287,,_In_ _Out_writes_bytes_ _Reserved_,,,location
+windows::Win32::Storage::FileSystem::FindFirstFileNameTransactedW,um/WinBase.h,6389,6398,,_In_ _In_opt_ _Inout_ _Out_writes_,,,parameters
+windows::Win32::Storage::FileSystem::FindFirstFileNameW,um/fileapi.h,1390,1398,,_In_ _Inout_ _Out_writes_,,,location
+windows::Win32::Storage::FileSystem::FindFirstFileTransactedA,um/WinBase.h,5656,5667,,_In_ _Out_writes_bytes_ _Reserved_,,,parameters
+windows::Win32::Storage::FileSystem::FindFirstFileTransactedW,um/WinBase.h,5668,5679,,_In_ _Out_writes_bytes_ _Reserved_,,,parameters
+windows::Win32::Storage::FileSystem::FindFirstFileW,um/fileapi.h,249,255,,_In_ _Out_,,,location
+windows::Win32::Storage::FileSystem::FindFirstStreamTransactedW,um/WinBase.h,6378,6387,,_In_ _Out_writes_bytes_ _Reserved_,,,parameters
+windows::Win32::Storage::FileSystem::FindFirstStreamW,um/fileapi.h,1331,1339,,_In_ _Out_writes_bytes_ _Reserved_,,,location
+windows::Win32::Storage::FileSystem::FindFirstVolumeA,um/WinBase.h,8370,8376,,_In_ _Out_writes_,,,parameters
+windows::Win32::Storage::FileSystem::FindFirstVolumeMountPointA,um/WinBase.h,8399,8406,,_In_ _Out_writes_,,,parameters
+windows::Win32::Storage::FileSystem::FindFirstVolumeMountPointW,um/WinBase.h,8407,8414,,_In_ _Out_writes_,,,parameters
+windows::Win32::Storage::FileSystem::FindFirstVolumeW,um/fileapi.h,303,309,,_In_ _Out_writes_,,,location
+windows::Win32::Storage::FileSystem::GetDriveTypeA,um/fileapi.h,568,573,,_In_opt_,,,location
+windows::Win32::Storage::FileSystem::GetDriveTypeW,um/fileapi.h,575,580,,_In_opt_,,,location
+windows::Win32::Storage::FileSystem::GetFileAttributesA,um/fileapi.h,597,602,,_In_,,,location
+windows::Win32::Storage::FileSystem::GetFileAttributesW,um/fileapi.h,604,609,,_In_,,,location
+windows::Win32::Storage::FileSystem::GetFileType,um/fileapi.h,690,695,,_In_,,,location
+windows::Win32::Storage::FileSystem::GetFinalPathNameByHandleA,um/fileapi.h,699,707,,_In_ _Out_writes_,,,location
+windows::Win32::Storage::FileSystem::GetFinalPathNameByHandleW,um/fileapi.h,709,717,,_In_ _Out_writes_,,,location
+windows::Win32::Storage::FileSystem::GetFullPathNameA,um/fileapi.h,752,761,,_In_ _Out_writes_to_opt_ _Outptr_opt_ _Success_,,,location
+windows::Win32::Storage::FileSystem::GetFullPathNameTransactedA,um/WinBase.h,5353,5363,,_In_ _Out_writes_to_opt_ _Outptr_opt_ _Success_,,,parameters
+windows::Win32::Storage::FileSystem::GetFullPathNameTransactedW,um/WinBase.h,5364,5374,,_In_ _Out_writes_to_opt_ _Outptr_opt_ _Success_,,,parameters
+windows::Win32::Storage::FileSystem::GetFullPathNameW,um/fileapi.h,737,746,,_In_ _Out_writes_to_opt_ _Outptr_opt_ _Success_,,,location
+windows::Win32::Storage::FileSystem::GetLogicalDriveStringsA,um/WinBase.h,3389,3396,,_In_ _Out_writes_to_opt_ _Success_,,,parameters
+windows::Win32::Storage::FileSystem::GetLogicalDriveStringsW,um/fileapi.h,780,786,,_In_ _Out_writes_to_opt_,,,location
+windows::Win32::Storage::FileSystem::GetLogicalDrives,um/fileapi.h,767,772,,,,,location
+windows::Win32::Storage::FileSystem::GetLongPathNameA,um/fileapi.h,798,806,,_In_ _Out_writes_to_opt_ _Success_,,,location
+windows::Win32::Storage::FileSystem::GetLongPathNameTransactedA,um/WinBase.h,1411,1420,,_In_ _Out_writes_to_opt_ _Success_,,,parameters
+windows::Win32::Storage::FileSystem::GetLongPathNameTransactedW,um/WinBase.h,1421,1430,,_In_ _Out_writes_to_opt_ _Success_,,,parameters
+windows::Win32::Storage::FileSystem::GetLongPathNameW,um/fileapi.h,812,820,,_In_ _Out_writes_to_opt_ _Success_,,,location
+windows::Win32::Storage::FileSystem::GetShortPathNameA,um/WinBase.h,1396,1404,,_In_ _Out_writes_to_opt_ _Success_,,,parameters
+windows::Win32::Storage::FileSystem::GetShortPathNameW,um/fileapi.h,844,852,,_In_ _Out_writes_to_opt_ _Success_,,,location
+windows::Win32::Storage::FileSystem::GetTempPath2A,um/fileapi.h,1494,1501,,_In_ _Out_writes_to_opt_ _Success_,,,location
+windows::Win32::Storage::FileSystem::GetTempPath2W,um/fileapi.h,1481,1488,,_In_ _Out_writes_to_opt_ _Success_,,,location
+windows::Win32::Storage::FileSystem::GetTempPathA,um/fileapi.h,1370,1376,,_In_ _Out_writes_to_opt_,,,location
+windows::Win32::Storage::FileSystem::GetTempPathW,um/fileapi.h,1185,1191,,_In_ _Out_writes_to_opt_,,,location
+windows::Win32::Storage::FileSystem::GetVolumeNameForVolumeMountPointA,um/WinBase.h,8496,8503,,_In_ _Out_writes_,,,parameters
+windows::Win32::Storage::FileSystem::GetVolumeNameForVolumeMountPointW,um/fileapi.h,1203,1210,,_In_ _Out_writes_,,,location
+windows::Win32::Storage::FileSystem::GetVolumePathNameA,um/WinBase.h,8511,8518,,_In_ _Out_writes_,,,parameters
+windows::Win32::Storage::FileSystem::GetVolumePathNameW,um/fileapi.h,920,927,,_In_ _Out_writes_,,,location
+windows::Win32::Storage::FileSystem::OpenFileById,um/WinBase.h,9468,9478,,_In_ _In_opt_,,,parameters
+windows::Win32::Storage::FileSystem::QueryDosDeviceA,um/WinBase.h,5407,5414,,_In_ _In_opt_ _Out_writes_to_opt_,,,parameters
+windows::Win32::Storage::FileSystem::QueryDosDeviceW,um/fileapi.h,970,977,,_In_ _In_opt_ _Out_writes_to_opt_,,,location
+windows::Win32::Storage::FileSystem::ReOpenFile,um/WinBase.h,5475,5483,,_In_,,,parameters
+windows::Win32::Storage::FileSystem::SearchPathA,um/processenv.h,283,293,,_In_ _In_opt_ _Out_opt_ _Out_writes_to_opt_,,,location
+windows::Win32::Storage::FileSystem::SearchPathW,um/processenv.h,265,275,,_In_ _In_opt_ _Out_opt_ _Out_writes_to_opt_,,,location
+windows::Win32::System::Com::CoInitialize,um/objbase.h,80,80,,_Check_return_ _In_opt_,,,location
+windows::Win32::System::Com::CoInitializeEx,um/combaseapi.h,436,441,,_Check_return_ _In_ _In_opt_,,,location
+windows::Win32::System::Console::CreateConsoleScreenBuffer,um/consoleapi2.h,100,109,,_In_ _In_opt_ _Reserved_,,,location
+windows::Win32::System::Console::GetConsoleOriginalTitleA,um/consoleapi2.h,456,462,,_In_ _Out_writes_,,,location
+windows::Win32::System::Console::GetConsoleOriginalTitleW,um/consoleapi2.h,464,470,,_In_ _Out_writes_,,,location
+windows::Win32::System::Console::GetConsoleTitleA,um/consoleapi2.h,432,438,,_In_ _Out_writes_,,,location
+windows::Win32::System::Console::GetConsoleTitleW,um/consoleapi2.h,440,446,,_In_ _Out_writes_,,,location
+windows::Win32::System::Console::GetStdHandle,um/processenv.h,45,50,,_In_,,,location
+windows::Win32::System::DataExchange::DeleteAtom,um/WinBase.h,2022,2027,,_In_,,,parameters
+windows::Win32::System::DataExchange::GetAtomNameA,um/WinBase.h,4591,4598,,_In_ _Out_writes_to_,,,parameters
+windows::Win32::System::DataExchange::GetAtomNameW,um/WinBase.h,4599,4606,,_In_ _Out_writes_to_,,,parameters
+windows::Win32::System::DataExchange::GlobalDeleteAtom,um/WinBase.h,2008,2013,,_In_,,,parameters
+windows::Win32::System::DataExchange::GlobalGetAtomNameA,um/WinBase.h,4533,4540,,_In_ _Out_writes_to_,,,parameters
+windows::Win32::System::DataExchange::GlobalGetAtomNameW,um/WinBase.h,4541,4548,,_In_ _Out_writes_to_,,,parameters
+windows::Win32::System::Environment::GetCurrentDirectoryW,um/processenv.h,244,251,,_In_ _Out_writes_to_opt_ _Success_,,,location
+windows::Win32::System::IO::CreateIoCompletionPort,um/ioapiset.h,28,37,,_In_ _In_opt_ _Ret_maybenull_,,,location
+windows::Win32::System::LibraryLoader::BeginUpdateResourceA,um/WinBase.h,4407,4413,,_In_,,,parameters
+windows::Win32::System::LibraryLoader::BeginUpdateResourceW,um/WinBase.h,4414,4420,,_In_,,,parameters
+windows::Win32::System::LibraryLoader::FindResourceA,um/WinBase.h,4332,4340,,_In_ _In_opt_ _Ret_maybenull_,,,parameters
+windows::Win32::System::LibraryLoader::FindResourceExA,um/WinBase.h,4345,4354,,_In_ _In_opt_ _Ret_maybenull_,,,parameters
+windows::Win32::System::LibraryLoader::FreeResource,um/libloaderapi.h,190,195,,_In_,,,location
+windows::Win32::System::LibraryLoader::GetDllDirectoryA,um/WinBase.h,5205,5212,,_In_ _Out_writes_to_opt_ _Success_,,,parameters
+windows::Win32::System::LibraryLoader::GetDllDirectoryW,um/WinBase.h,5213,5220,,_In_ _Out_writes_to_opt_ _Success_,,,parameters
+windows::Win32::System::LibraryLoader::GetModuleFileNameA,um/libloaderapi.h,203,212,,_In_ _In_opt_ _Out_writes_to_ _Ret_range_ _Success_,,,location
+windows::Win32::System::LibraryLoader::GetModuleFileNameW,um/libloaderapi.h,214,223,,_In_ _In_opt_ _Out_writes_to_ _Ret_range_ _Success_,,,location
+windows::Win32::System::LibraryLoader::GetModuleHandleA,um/libloaderapi.h,231,238,,_In_opt_ _Ret_maybenull_ _Ret_notnull_ _When_,,,location
+windows::Win32::System::LibraryLoader::GetModuleHandleW,um/libloaderapi.h,240,247,,_In_opt_ _Ret_maybenull_ _Ret_notnull_ _When_,,,location
+windows::Win32::System::LibraryLoader::LoadLibraryA,um/libloaderapi.h,597,603,,_In_ _Ret_maybenull_,,,location
+windows::Win32::System::LibraryLoader::LoadLibraryExA,um/libloaderapi.h,335,343,,_In_ _Reserved_ _Ret_maybenull_,,,location
+windows::Win32::System::LibraryLoader::LoadLibraryExW,um/libloaderapi.h,345,353,,_In_ _Reserved_ _Ret_maybenull_,,,location
+windows::Win32::System::LibraryLoader::LoadLibraryW,um/libloaderapi.h,605,611,,_In_ _Ret_maybenull_,,,location
+windows::Win32::System::LibraryLoader::LoadPackagedLibrary,um/WinBase.h,3416,3423,,_In_ _Reserved_ _Ret_maybenull_,,,parameters
+windows::Win32::System::LibraryLoader::LoadResource,um/libloaderapi.h,398,405,,_In_ _In_opt_ _Ret_maybenull_,,,location
+windows::Win32::System::Mailslots::CreateMailslotA,um/WinBase.h,2567,2575,,_In_ _In_opt_,,,parameters
+windows::Win32::System::Mailslots::CreateMailslotW,um/WinBase.h,2576,2584,,_In_ _In_opt_,,,parameters
+windows::Win32::System::Memory::CreateFileMapping2,um/memoryapi.h,1069,1083,,_In_ _In_opt_ _Inout_updates_opt_ _Ret_maybenull_,,,location
+windows::Win32::System::Memory::CreateFileMappingA,um/WinBase.h,3321,3332,,_In_ _In_opt_ _Ret_maybenull_,,,parameters
+windows::Win32::System::Memory::CreateFileMappingFromApp,um/memoryapi.h,506,516,,_In_ _In_opt_ _Ret_maybenull_,,,location
+windows::Win32::System::Memory::CreateFileMappingNumaA,um/WinBase.h,3345,3357,,_In_ _In_opt_ _Ret_maybenull_,,,parameters
+windows::Win32::System::Memory::CreateFileMappingNumaW,um/memoryapi.h,459,471,,_In_ _In_opt_ _Ret_maybenull_,,,location
+windows::Win32::System::Memory::CreateFileMappingW,um/memoryapi.h,172,183,,_In_ _In_opt_ _Ret_maybenull_,,,location
+windows::Win32::System::Memory::CreateMemoryResourceNotification,um/memoryapi.h,397,403,,_In_ _Ret_maybenull_,,,location
+windows::Win32::System::Memory::GetProcessHeap,um/heapapi.h,118,123,,,,,location
+windows::Win32::System::Memory::GetProcessHeaps,um/heapapi.h,178,184,,_In_ _Out_writes_to_,,,location
+windows::Win32::System::Memory::GlobalAlloc,um/WinBase.h,1088,1097,,_In_ _Post_writable_byte_size_ _Success_,,,parameters
+windows::Win32::System::Memory::GlobalHandle,um/WinBase.h,1157,1163,,_In_ _Ret_maybenull_,,,parameters
+windows::Win32::System::Memory::GlobalReAlloc,um/WinBase.h,1105,1114,,_Frees_ptr_ _In_ _Ret_reallocated_bytes_,,,parameters
+windows::Win32::System::Memory::HeapAlloc,um/heapapi.h,73,83,,_In_ _Post_writable_byte_size_ _Ret_maybenull_,,,location
+windows::Win32::System::Memory::HeapCreate,um/heapapi.h,56,64,,_In_ _Ret_maybenull_,,,location
+windows::Win32::System::Memory::HeapReAlloc,um/heapapi.h,85,97,,_Frees_ptr_opt_ _In_ _Inout_ _Post_writable_byte_size_ _Ret_maybenull_ _Success_,,,location
+windows::Win32::System::Memory::LocalAlloc,um/WinBase.h,1235,1244,,_In_ _Post_writable_byte_size_ _Success_,,,parameters
+windows::Win32::System::Memory::LocalHandle,um/WinBase.h,1277,1283,,_In_ _Ret_maybenull_,,,parameters
+windows::Win32::System::Memory::LocalReAlloc,um/WinBase.h,1246,1255,,_Frees_ptr_opt_ _In_ _Ret_reallocated_bytes_,,,parameters
+windows::Win32::System::Memory::OpenFileMappingA,um/WinBase.h,3371,3378,,_In_,,,parameters
+windows::Win32::System::Memory::OpenFileMappingFromApp,um/memoryapi.h,745,753,,_In_ _Ret_maybenull_,,,location
+windows::Win32::System::Memory::OpenFileMappingW,um/memoryapi.h,189,197,,_In_ _Ret_maybenull_,,,location
+windows::Win32::System::Memory::RtlCompareMemory,um/winnt.h,23543,23551,,_Check_return_ _In_,,,location
+windows::Win32::System::Memory::VirtualQuery,um/memoryapi.h,98,105,,_In_ _In_opt_ _Out_writes_bytes_to_,,,location
+windows::Win32::System::Memory::VirtualQueryEx,um/memoryapi.h,138,146,,_In_ _In_opt_ _Out_writes_bytes_to_,,,location
+windows::Win32::System::Ole::VarBoolFromI1,um/OleAuto.h,450,450,,_Out_,4226,4232,location
+windows::Win32::System::Ole::VarBoolFromI2,um/OleAuto.h,441,441,,_Check_return_ _In_ _Out_,4242,4248,location
+windows::Win32::System::Ole::VarBoolFromI4,um/OleAuto.h,442,442,,_Out_,4258,4267,location
+windows::Win32::System::Ole::VarBoolFromI8,um/OleAuto.h,443,443,,_Out_,4323,4330,location
+windows::Win32::System::Ole::VarBoolFromUI1,um/OleAuto.h,440,440,,_Out_,4234,4240,location
+windows::Win32::System::Ole::VarBoolFromUI2,um/OleAuto.h,451,451,,_Out_,4250,4256,location
+windows::Win32::System::Ole::VarBoolFromUI4,um/OleAuto.h,452,452,,_Out_,,,location
+windows::Win32::System::Ole::VarBoolFromUI8,um/OleAuto.h,453,453,,_Out_,4332,4338,location
+windows::Win32::System::Ole::VarI2FromI1,um/OleAuto.h,317,317,,_Out_,952,958,location
+windows::Win32::System::Ole::VarI2FromI4,um/OleAuto.h,308,308,,_Out_,960,968,location
+windows::Win32::System::Ole::VarI2FromI8,um/OleAuto.h,309,309,,_Out_,970,978,location
+windows::Win32::System::Ole::VarI2FromUI1,um/OleAuto.h,307,307,,_Out_,980,986,location
+windows::Win32::System::Ole::VarI2FromUI2,um/OleAuto.h,318,318,,_Out_,988,995,location
+windows::Win32::System::Ole::VarI2FromUI4,um/OleAuto.h,319,319,,_Out_,997,1004,location
+windows::Win32::System::Ole::VarI2FromUI8,um/OleAuto.h,320,320,,_Out_,1006,1013,location
+windows::Win32::System::Ole::VarI4FromI1,um/OleAuto.h,333,333,,_Out_,1425,1431,location
+windows::Win32::System::Ole::VarI4FromI2,um/OleAuto.h,324,324,,_Out_,1433,1439,location
+windows::Win32::System::Ole::VarI4FromI8,um/OleAuto.h,325,325,,_Out_,1441,1453,location
+windows::Win32::System::Ole::VarI4FromUI1,um/OleAuto.h,323,323,,_Out_,1455,1461,location
+windows::Win32::System::Ole::VarI4FromUI2,um/OleAuto.h,334,334,,_Out_,1463,1469,location
+windows::Win32::System::Ole::VarI4FromUI4,um/OleAuto.h,335,335,,_Out_,1471,1479,location
+windows::Win32::System::Ole::VarI4FromUI8,um/OleAuto.h,336,336,,_Out_,1481,1489,location
+windows::Win32::System::Ole::VarI8FromI1,um/OleAuto.h,350,350,,_Out_,1884,1890,location
+windows::Win32::System::Ole::VarI8FromI2,um/OleAuto.h,342,342,,_Out_,1900,1906,location
+windows::Win32::System::Ole::VarI8FromUI1,um/OleAuto.h,341,341,,_Out_,1892,1898,location
+windows::Win32::System::Ole::VarI8FromUI2,um/OleAuto.h,351,351,,_Out_,1908,1914,location
+windows::Win32::System::Ole::VarI8FromUI4,um/OleAuto.h,352,352,,_Out_,1916,1923,location
+windows::Win32::System::Ole::VarI8FromUI8,um/OleAuto.h,353,353,,_Out_,1993,2001,location
+windows::Win32::System::Ole::VarUI1FromI1,um/OleAuto.h,301,301,,_Out_,656,663,location
+windows::Win32::System::Ole::VarUI1FromI2,um/OleAuto.h,291,291,,_Out_,665,673,location
+windows::Win32::System::Ole::VarUI1FromI4,um/OleAuto.h,292,292,,_Out_,675,683,location
+windows::Win32::System::Ole::VarUI1FromI8,um/OleAuto.h,293,293,,_Out_,685,693,location
+windows::Win32::System::Ole::VarUI1FromUI2,um/OleAuto.h,302,302,,_Out_,695,702,location
+windows::Win32::System::Ole::VarUI1FromUI4,um/OleAuto.h,303,303,,_Out_,704,711,location
+windows::Win32::System::Ole::VarUI1FromUI8,um/OleAuto.h,304,304,,_Out_,713,720,location
+windows::Win32::System::Ole::VarUI2FromI1,um/OleAuto.h,560,560,,_Out_,1190,1197,location
+windows::Win32::System::Ole::VarUI2FromI2,um/OleAuto.h,550,550,,_Out_,1199,1206,location
+windows::Win32::System::Ole::VarUI2FromI4,um/OleAuto.h,551,551,,_Out_,1208,1217,location
+windows::Win32::System::Ole::VarUI2FromI8,um/OleAuto.h,552,552,,_Out_,1219,1228,location
+windows::Win32::System::Ole::VarUI2FromUI1,um/OleAuto.h,549,549,,_Out_,1230,1236,location
+windows::Win32::System::Ole::VarUI2FromUI4,um/OleAuto.h,561,561,,_Out_,1238,1245,location
+windows::Win32::System::Ole::VarUI2FromUI8,um/OleAuto.h,562,562,,_Out_,1247,1254,location
+windows::Win32::System::Ole::VarUI4FromI1,um/OleAuto.h,576,576,,_Out_,1658,1665,location
+windows::Win32::System::Ole::VarUI4FromI2,um/OleAuto.h,566,566,,_In_ _Out_,1667,1674,location
+windows::Win32::System::Ole::VarUI4FromI4,um/OleAuto.h,567,567,,_Out_,1703,1711,location
+windows::Win32::System::Ole::VarUI4FromI8,um/OleAuto.h,568,568,,_Out_,1684,1693,location
+windows::Win32::System::Ole::VarUI4FromUI1,um/OleAuto.h,565,565,,_Out_,1695,1701,location
+windows::Win32::System::Ole::VarUI4FromUI2,um/OleAuto.h,577,577,,_Out_,1676,1682,location
+windows::Win32::System::Ole::VarUI4FromUI8,um/OleAuto.h,578,578,,_Out_,1713,1721,location
+windows::Win32::System::Ole::VarUI8FromI1,um/OleAuto.h,608,608,,_Out_,2096,2103,location
+windows::Win32::System::Ole::VarUI8FromI2,um/OleAuto.h,584,584,,_Out_,2113,2120,location
+windows::Win32::System::Ole::VarUI8FromI8,um/OleAuto.h,600,600,,_Out_,2203,2210,location
+windows::Win32::System::Ole::VarUI8FromUI1,um/OleAuto.h,583,583,,_Out_,2105,2111,location
+windows::Win32::System::Ole::VarUI8FromUI2,um/OleAuto.h,609,609,,_Out_,2122,2128,location
+windows::Win32::System::Ole::VarUI8FromUI4,um/OleAuto.h,610,610,,_Out_,2130,2136,location
+windows::Win32::System::Performance::QueryPerformanceCounter,um/profileapi.h,31,36,,_Out_,,,location
+windows::Win32::System::Performance::QueryPerformanceFrequency,um/profileapi.h,38,43,,_Out_,,,location
+windows::Win32::System::Pipes::CreateNamedPipeA,um/WinBase.h,6408,6420,,_In_ _In_opt_,,,parameters
+windows::Win32::System::Pipes::CreateNamedPipeW,um/namedpipeapi.h,95,107,,_In_ _In_opt_,,,location
+windows::Win32::System::ProcessStatus::GetMappedFileNameA,um/Psapi.h,301,308,,_In_ _Out_writes_,,,location
+windows::Win32::System::ProcessStatus::GetMappedFileNameW,um/Psapi.h,292,299,,_In_ _Out_writes_,,,location
+windows::Win32::System::ProcessStatus::GetModuleBaseNameA,um/Psapi.h,170,177,,_In_ _In_opt_ _Out_writes_,,,location
+windows::Win32::System::ProcessStatus::GetModuleBaseNameW,um/Psapi.h,179,186,,_In_ _In_opt_ _Out_writes_,,,location
+windows::Win32::System::ProcessStatus::GetModuleFileNameExA,um/Psapi.h,194,205,,_In_ _In_opt_ _Out_writes_all_ _Out_writes_to_ _Ret_range_ _Success_ _When_,,,location
+windows::Win32::System::ProcessStatus::GetModuleFileNameExW,um/Psapi.h,207,218,,_In_ _In_opt_ _Out_writes_all_ _Out_writes_to_ _Ret_range_ _Success_ _When_,,,location
+windows::Win32::System::ProcessStatus::GetProcessImageFileNameA,um/Psapi.h,604,610,,_In_ _Out_writes_,,,location
+windows::Win32::System::ProcessStatus::GetProcessImageFileNameW,um/Psapi.h,612,618,,_In_ _Out_writes_,,,location
+windows::Win32::System::ProcessStatus::K32GetMappedFileNameA,um/Psapi.h,301,308,68,_In_ _Out_writes_,,,location
+windows::Win32::System::ProcessStatus::K32GetMappedFileNameW,um/Psapi.h,292,299,67,_In_ _Out_writes_,,,location
+windows::Win32::System::ProcessStatus::K32GetModuleBaseNameA,um/Psapi.h,170,177,122,_In_ _In_opt_ _Out_writes_,,,location
+windows::Win32::System::ProcessStatus::K32GetModuleBaseNameW,um/Psapi.h,179,186,123,_In_ _In_opt_ _Out_writes_,,,location
+windows::Win32::System::ProcessStatus::K32GetModuleFileNameExA,um/Psapi.h,194,205,124,_In_ _In_opt_ _Out_writes_all_ _Out_writes_to_ _Ret_range_ _Success_ _When_,,,location
+windows::Win32::System::ProcessStatus::K32GetModuleFileNameExW,um/Psapi.h,207,218,125,_In_ _In_opt_ _Out_writes_all_ _Out_writes_to_ _Ret_range_ _Success_ _When_,,,location
+windows::Win32::System::ProcessStatus::K32GetProcessImageFileNameA,um/Psapi.h,604,610,75,_In_ _Out_writes_,,,location
+windows::Win32::System::ProcessStatus::K32GetProcessImageFileNameW,um/Psapi.h,612,618,76,_In_ _Out_writes_,,,location
+windows::Win32::System::SystemInformation::GetLocalTime,um/sysinfoapi.h,111,116,,_Out_,,,location
+windows::Win32::System::SystemInformation::GetSystemDEPPolicy,um/WinBase.h,2434,2439,,,,,location
+windows::Win32::System::SystemInformation::GetSystemDirectoryW,um/sysinfoapi.h,241,248,,_In_ _Out_writes_to_opt_ _Success_,,,location
+windows::Win32::System::SystemInformation::GetSystemTime,um/sysinfoapi.h,97,102,,_Out_,,,location
+windows::Win32::System::SystemInformation::GetSystemTimeAsFileTime,um/sysinfoapi.h,104,109,,_Out_,,,location
+windows::Win32::System::SystemInformation::GetSystemTimePreciseAsFileTime,um/sysinfoapi.h,451,456,,_Out_,,,location
+windows::Win32::System::SystemInformation::GetSystemWindowsDirectoryW,um/sysinfoapi.h,303,310,,_In_ _Out_writes_to_opt_ _Success_,,,location
+windows::Win32::System::SystemInformation::GetSystemWow64DirectoryW,um/wow64apiset.h,94,102,,_In_ _Must_inspect_result_ _Out_writes_to_opt_ _Success_,,,location
+windows::Win32::System::SystemInformation::GetWindowsDirectoryW,um/sysinfoapi.h,272,280,,_In_ _Must_inspect_result_ _Out_writes_to_opt_ _Success_,,,location
+windows::Win32::System::Threading::AvSetMmMaxThreadCharacteristicsA,um/avrt.h,76,84,,_In_ _Inout_ _Success_,,,location
+windows::Win32::System::Threading::AvSetMmMaxThreadCharacteristicsW,um/avrt.h,85,93,,_In_ _Inout_ _Success_,,,location
+windows::Win32::System::Threading::AvSetMmThreadCharacteristicsA,um/avrt.h,54,61,,_In_ _Inout_ _Success_,,,location
+windows::Win32::System::Threading::AvSetMmThreadCharacteristicsW,um/avrt.h,62,69,,_In_ _Inout_ _Success_,,,location
+windows::Win32::System::Threading::CreateEventA,um/synchapi.h,432,441,,_In_ _In_opt_ _Ret_maybenull_,,,location
+windows::Win32::System::Threading::CreateEventExA,um/synchapi.h,594,603,,_In_ _In_opt_ _Ret_maybenull_,,,location
+windows::Win32::System::Threading::CreateEventExW,um/synchapi.h,605,614,,_In_ _In_opt_ _Ret_maybenull_,,,location
+windows::Win32::System::Threading::CreateEventW,um/synchapi.h,443,452,,_In_ _In_opt_ _Ret_maybenull_,,,location
+windows::Win32::System::Threading::CreateMutexA,um/synchapi.h,392,400,,_In_ _In_opt_ _Ret_maybenull_,,,location
+windows::Win32::System::Threading::CreateMutexExA,um/synchapi.h,563,572,,_In_ _In_opt_ _Ret_maybenull_,,,location
+windows::Win32::System::Threading::CreateMutexExW,um/synchapi.h,574,583,,_In_ _In_opt_ _Ret_maybenull_,,,location
+windows::Win32::System::Threading::CreateMutexW,um/synchapi.h,402,410,,_In_ _In_opt_ _Ret_maybenull_,,,location
+windows::Win32::System::Threading::CreateSemaphoreA,um/WinBase.h,3211,3220,,_In_ _In_opt_ _Ret_maybenull_,,,parameters
+windows::Win32::System::Threading::CreateSemaphoreExA,um/WinBase.h,3280,3291,,_In_ _In_opt_ _Reserved_ _Ret_maybenull_,,,parameters
+windows::Win32::System::Threading::CreateSemaphoreExW,um/synchapi.h,622,633,,_In_ _In_opt_ _Reserved_ _Ret_maybenull_,,,location
+windows::Win32::System::Threading::CreateSemaphoreW,um/synchapi.h,756,764,,_In_ _In_opt_,,,location
+windows::Win32::System::Threading::CreateTimerQueue,um/threadpoollegacyapiset.h,56,62,,_Ret_maybenull_,,,location
+windows::Win32::System::Threading::CreateWaitableTimerExW,um/synchapi.h,644,653,,_In_ _In_opt_ _Ret_maybenull_,,,location
+windows::Win32::System::Threading::CreateWaitableTimerW,um/synchapi.h,770,778,,_In_ _In_opt_ _Ret_maybenull_,,,location
+windows::Win32::System::Threading::GetActiveProcessorCount,um/WinBase.h,8883,8888,,_In_,,,parameters
+windows::Win32::System::Threading::GetActiveProcessorGroupCount,um/WinBase.h,8869,8874,,,,,location
+windows::Win32::System::Threading::GetCurrentProcess,um/processthreadsapi.h,145,150,,,,,location
+windows::Win32::System::Threading::GetCurrentProcessId,um/processthreadsapi.h,152,157,,,,,location
+windows::Win32::System::Threading::GetCurrentProcessorNumber,um/processthreadsapi.h,927,932,,,,,location
+windows::Win32::System::Threading::GetCurrentThread,um/processthreadsapi.h,228,233,,,,,location
+windows::Win32::System::Threading::GetCurrentThreadId,um/processthreadsapi.h,235,240,,,,,location
+windows::Win32::System::Threading::GetMaximumProcessorCount,um/WinBase.h,8890,8895,,_In_,,,parameters
+windows::Win32::System::Threading::GetMaximumProcessorGroupCount,um/WinBase.h,8876,8881,,,,,location
+windows::Win32::System::Threading::GetPriorityClass,um/processthreadsapi.h,568,573,,_In_,,,location
+windows::Win32::System::Threading::GetThreadPriority,um/processthreadsapi.h,276,281,,_In_,,,location
+windows::Win32::System::Threading::OpenEventA,um/synchapi.h,460,468,,_In_ _Ret_maybenull_,,,location
+windows::Win32::System::Threading::OpenEventW,um/synchapi.h,470,478,,_In_ _Ret_maybenull_,,,location
+windows::Win32::System::Threading::OpenMutexW,um/synchapi.h,418,426,,_In_ _Ret_maybenull_,,,location
+windows::Win32::System::Threading::OpenProcess,um/processthreadsapi.h,885,892,,_In_,,,location
+windows::Win32::System::Threading::OpenSemaphoreW,um/synchapi.h,486,494,,_In_ _Ret_maybenull_,,,location
+windows::Win32::System::Threading::OpenThread,um/processthreadsapi.h,242,250,,_In_ _Ret_maybenull_,,,location
+windows::Win32::System::Threading::OpenWaitableTimerW,um/synchapi.h,510,518,,_In_ _Ret_maybenull_,,,location
+windows::Win32::System::Threading::SignalObjectAndWait,um/WinBase.h,3026,3034,,_In_,,,parameters
+windows::Win32::System::Threading::SleepEx,um/synchapi.h,357,363,,_In_,,,location
+windows::Win32::System::Threading::WaitForInputIdle,um/WinUser.h,4129,4134,,_In_,,,location
+windows::Win32::System::Threading::WaitForMultipleObjects,um/synchapi.h,746,754,,_In_ _In_reads_,,,location
+windows::Win32::System::Threading::WaitForMultipleObjectsEx,um/synchapi.h,374,383,,_In_ _In_reads_,,,location
+windows::Win32::System::Threading::WaitForSingleObject,um/synchapi.h,349,355,,_In_,,,location
+windows::Win32::System::Threading::WaitForSingleObjectEx,um/synchapi.h,365,372,,_In_,,,location
+windows::Win32::System::Time::GetDynamicTimeZoneInformation,um/timezoneapi.h,123,129,,_Out_ _Success_,,,location
+windows::Win32::System::Time::GetTimeZoneInformation,um/timezoneapi.h,95,101,,_Out_ _Success_,,,location
+windows::Win32::System::WindowsProgramming::GetPrivateProfileSectionA,um/WinBase.h,4883,4891,,_In_ _In_opt_ _Out_writes_to_opt_,,,parameters
+windows::Win32::System::WindowsProgramming::GetPrivateProfileSectionNamesA,um/WinBase.h,4959,4966,,_In_ _In_opt_ _Out_writes_to_opt_,,,parameters
+windows::Win32::System::WindowsProgramming::GetPrivateProfileSectionNamesW,um/WinBase.h,4967,4974,,_In_ _In_opt_ _Out_writes_to_opt_,,,parameters
+windows::Win32::System::WindowsProgramming::GetPrivateProfileSectionW,um/WinBase.h,4892,4900,,_In_ _In_opt_ _Out_writes_to_opt_,,,parameters
+windows::Win32::System::WindowsProgramming::GetPrivateProfileStringA,um/WinBase.h,4803,4813,,_In_ _In_opt_ _Out_writes_to_opt_,,,parameters
+windows::Win32::System::WindowsProgramming::GetPrivateProfileStringW,um/WinBase.h,4814,4824,,_In_ _In_opt_ _Out_writes_to_opt_,,,parameters
+windows::Win32::System::WindowsProgramming::GetProfileSectionA,um/WinBase.h,4701,4708,,_In_ _Out_writes_to_opt_,,,parameters
+windows::Win32::System::WindowsProgramming::GetProfileSectionW,um/WinBase.h,4709,4716,,_In_ _Out_writes_to_opt_,,,parameters
+windows::Win32::System::WindowsProgramming::GetProfileStringA,um/WinBase.h,4641,4650,,_In_ _In_opt_ _Out_writes_to_opt_,,,parameters
+windows::Win32::System::WindowsProgramming::GetProfileStringW,um/WinBase.h,4651,4660,,_In_ _In_opt_ _Out_writes_to_opt_,,,parameters
+windows::Win32::System::WindowsProgramming::MulDiv,um/WinBase.h,2409,2416,,_In_,,,parameters
+windows::Win32::System::WindowsProgramming::QueryAuxiliaryCounterFrequency,um/realtimeapiset.h,106,111,,_Out_,,,location

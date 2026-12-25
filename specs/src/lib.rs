@@ -106,15 +106,42 @@ mod guid_helper;
 #[cfg(all(
     windows,
     creusot,
-    any(feature = "value-models", feature = "resource-models")
+    any(
+        feature = "value-models",
+        feature = "resource-models",
+        any(
+            feature = "globalization",
+            feature = "proof-text",
+            feature = "storage-filesystem",
+            feature = "system-information",
+            feature = "system-environment"
+        ),
+        feature = "winrt-stream-models"
+    )
 ))]
 pub mod models {
+    #[cfg(feature = "resource-models")]
+    pub mod allocation;
     #[cfg(feature = "value-models")]
     pub mod geometry;
     #[cfg(feature = "resource-models")]
     pub mod resource;
+    #[cfg(feature = "winrt-stream-models")]
+    pub mod streams;
+    #[cfg(feature = "resource-models")]
+    pub mod synchronization;
+    #[cfg(any(feature = "globalization", feature = "proof-text"))]
+    pub mod utf8;
     #[cfg(feature = "value-models")]
     pub mod value;
+    #[cfg(any(
+        feature = "globalization",
+        feature = "proof-text",
+        feature = "storage-filesystem",
+        feature = "system-information",
+        feature = "system-environment"
+    ))]
+    pub mod wide;
 }
 
 // Each catalog entry is enabled independently. Ordinary builds omit the entire module.

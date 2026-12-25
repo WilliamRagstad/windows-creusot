@@ -7,26 +7,27 @@ use proptest::{
 use windows::Win32::Foundation::VARIANT_BOOL;
 
 fn conversion_cases(name: &str, check: impl Fn(u64) -> TestCaseResult) {
-    // Include successes even for narrow destinations. Keep arbitrary full-width inputs.
+    // Exercise every representability boundary deterministically before fuzzing.
+    // Negative words become signed inputs by the same narrowing cast as random words.
+    let mut edges = vec![0, 1, u64::MAX];
+    for maximum in [
+        i8::MAX as u64,
+        u8::MAX as u64,
+        i16::MAX as u64,
+        u16::MAX as u64,
+        i32::MAX as u64,
+        u32::MAX as u64,
+        i64::MAX as u64,
+    ] {
+        edges.extend([maximum, maximum + 1, !maximum, (!maximum) - 1]);
+    }
+    for &word in &edges {
+        check(word).unwrap_or_else(|err| panic!("{name} (word {word:#x}): {err}"));
+    }
     let strategy = prop_oneof![
         any::<u64>(),
         any::<u8>().prop_map(u64::from),
-        prop::sample::select(vec![
-            0,
-            1,
-            127,
-            128,
-            255,
-            256,
-            32767,
-            32768,
-            65535,
-            65536,
-            i32::MAX as u64,
-            u32::MAX as u64,
-            i64::MAX as u64,
-            u64::MAX
-        ]),
+        prop::sample::select(edges),
     ];
     TestRunner::new(Config {
         cases: 512,

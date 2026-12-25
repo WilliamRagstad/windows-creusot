@@ -15,7 +15,7 @@ the [CSV](../metadata/windows-inventory.csv) gives each feature and count.
 
 | Projection | Modules | Free functions | Inherent functions | Covered free | Covered inherent | Additional trait operations |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Win32 | 335 | 18,121 | 40,776 | 463 | 1,077 | 4,280 |
+| Win32 | 335 | 18,121 | 40,776 | 486 | 1,077 | 4,280 |
 | WinRT | 315 | 0 | 32,964 | 0 | 131 | 640 |
 | WDK | 21 | 2,641 | 8 | 2 | 8 | 5 |
 
@@ -37,7 +37,7 @@ The 128 WinRT flag types give 768 exact method specifications. Only
 Together with the three static helpers that leaves **32,833 inherent
 WinRT members** outside the current contracts, including the bulk of
 the UI, device, application and media interfaces. **2,639 WDK functions**
-and **17,658 Win32 functions** also remain. None of these differences
+and **17,635 Win32 functions** also remain. None of these differences
 measures the strength of the properties already specified.
 
 ## What is available now
@@ -112,7 +112,12 @@ implementation whenever the property depends on object behavior.
 | AI | `MachineLearning::TensorFloat` | On a supported dense construction, relate shape product to element count | Dimension validation, overflow and device transfer. Exclude claims about inference accuracy |
 | Perception | `Spatial::SpatialCoordinateSystem` | Distinguish missing transforms from a valid transformation between frames | Tracking epoch, coordinate frames, precision and missing sensor data |
 
-## Four foundations to build next
+## Four foundations and remaining work
+
+The [stream predicates](streams.md) now cover concrete buffer revisions,
+initialized bytes and reader cursors. [COM, handle and cancellation models](resource-models.md)
+cover identity and accounting. Attaching state changes to a sequence of
+observed native calls and testing activation still require client fixtures.
 
 1. **Represent objects and errors.** Give `HSTRING` a sequence of UTF-16
    code units, including embedded NULs. Model nullability separately for

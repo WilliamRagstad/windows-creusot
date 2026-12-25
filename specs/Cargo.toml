@@ -45,10 +45,12 @@ value-models = [
     "windows/Win32_System_SystemInformation",
 ]
 resource-models = [
+    "windows/Win32_System_SystemServices", "windows/Win32_System_Com",
     "foundation", "windows/Win32_Globalization", "windows/Win32_System_Memory", "windows/Win32_Storage_FileSystem",
     "windows/Win32_System_Threading", "windows/Win32_System_IO", "windows/Win32_Networking_WinSock",
 ]
-all-models = ["value-models", "resource-models"]
+winrt-stream-models = ["windows/Storage_Streams"]
+all-models = ["value-models", "resource-models", "winrt-stream-models"]
 
 # Additional binding groups. Runtime support is determined per function.
 proof-com = ["foundation", "windows/Win32_System_Com", "windows/Win32_System_Ole"]

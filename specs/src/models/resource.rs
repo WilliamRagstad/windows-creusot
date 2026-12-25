@@ -2,6 +2,10 @@
 //! Values of these types describe observations, never authoritative ownership.
 //! See docs/resource-models.md for the evidence required at each boundary.
 
+pub mod com;
+pub mod handles;
+pub mod overlapped;
+
 use creusot_std::{
     ghost::Perm,
     prelude::*,
@@ -13,7 +17,7 @@ use windows::{
         Globalization::{
             HIGH_SURROGATE_END, HIGH_SURROGATE_START, LOW_SURROGATE_END, LOW_SURROGATE_START,
         },
-        Networking::WinSock::{SOCKET, WINSOCK_SHUTDOWN_HOW, WSABUF},
+        Networking::WinSock::{SD_BOTH, SD_RECEIVE, SD_SEND, SOCKET, WINSOCK_SHUTDOWN_HOW, WSABUF},
         Storage::FileSystem::{FILE_END_OF_FILE_INFO, FILE_STANDARD_INFO},
         System::{
             IO::{OVERLAPPED, OVERLAPPED_ENTRY},
@@ -208,16 +212,16 @@ pub struct Directions {
     pub receive: bool,
 }
 
-/// A successful SD_RECEIVE (0), SD_SEND (1) or SD_BOTH (2) update.
+/// A successful SD_RECEIVE, SD_SEND or SD_BOTH update.
 /// Shutdown never grants a new direction and leaves the socket open.
 #[logic(open)]
 pub fn shutdown_stream(before: Directions, how: WINSOCK_SHUTDOWN_HOW, after: Directions) -> bool {
     pearlite! {
         same_instance(before.socket, after.socket)
         && before.socket.live && after.socket.live
-        && 0 <= how.0@ && how.0@ <= 2
-        && after.send == (before.send && how.0@ == 0)
-        && after.receive == (before.receive && how.0@ == 1)
+        && (how == SD_RECEIVE || how == SD_SEND || how == SD_BOTH)
+        && after.send == (before.send && how == SD_RECEIVE)
+        && after.receive == (before.receive && how == SD_SEND)
     }
 }
 

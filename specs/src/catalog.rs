@@ -87,7 +87,8 @@ catalog! {
     network("proof-network") {
         use creusot_std::prelude::*;
         use windows::Win32::Networking::WinSock::{
-            INVALID_SOCKET, SD_BOTH, SD_RECEIVE, SEND_RECV_FLAGS, SOCKET, SOCKET_ERROR,
+            INVALID_SOCKET, MSG_OOB, MSG_PEEK, MSG_WAITALL, SD_BOTH, SD_RECEIVE, SEND_RECV_FLAGS,
+            SOCKET, SOCKET_ERROR, SOL_SOCKET, SO_OPENTYPE,
             WINSOCK_SHUTDOWN_HOW, WINSOCK_SOCKET_TYPE, WSA_INVALID_EVENT, WSAEVENT,
             WSAPROTOCOL_INFOA, WSAPROTOCOL_INFOW,
         };
@@ -136,7 +137,7 @@ catalog! {
         use creusot_std::{prelude::*, std::ptr::PointerExt};
         use windows::{
             Win32::{
-                Foundation::{FILETIME, HANDLE},
+                Foundation::{FILETIME, GENERIC_WRITE, HANDLE},
                 Security::SECURITY_ATTRIBUTES,
                 Storage::FileSystem::*,
                 System::WindowsProgramming::DRIVE_RAMDISK,
@@ -249,10 +250,13 @@ catalog! {
         use creusot_std::{prelude::*, std::ptr::PointerExt};
         use windows::{
             Win32::{
-                Foundation::HANDLE,
+                Foundation::{GENERIC_WRITE, HANDLE},
                 Security::SECURITY_ATTRIBUTES,
                 Storage::FileSystem::{
                     CREATEFILE2_EXTENDED_PARAMETERS, FILE_CREATION_DISPOSITION,
+                    FILE_SHARE_DELETE, FILE_SHARE_READ, FILE_SHARE_WRITE, CREATE_NEW, CREATE_ALWAYS,
+                    OPEN_EXISTING, OPEN_ALWAYS, TRUNCATE_EXISTING, FindExInfoStandard, FindExInfoBasic,
+                    FindExSearchLimitToDirectories, FindExSearchNameMatch, FindStreamInfoStandard,
                     FILE_FLAGS_AND_ATTRIBUTES, FILE_NOTIFY_CHANGE, FILE_SHARE_MODE,
                     FIND_FIRST_EX_FLAGS, FINDEX_INFO_LEVELS, FINDEX_SEARCH_OPS, STREAM_INFO_LEVELS,
                     TXFS_MINIVERSION, WIN32_FIND_DATAA,
@@ -263,7 +267,8 @@ catalog! {
                     Pipes::{NAMED_PIPE_MODE, PIPE_UNLIMITED_INSTANCES},
                     Threading::{
                         CREATE_EVENT, CREATE_EVENT_INITIAL_SET, CREATE_EVENT_MANUAL_RESET,
-                        CREATE_MUTEX_INITIAL_OWNER, SYNCHRONIZATION_ACCESS_RIGHTS,
+                        CREATE_MUTEX_INITIAL_OWNER, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
+                        CREATE_WAITABLE_TIMER_MANUAL_RESET, SYNCHRONIZATION_ACCESS_RIGHTS,
                     },
                 },
             },

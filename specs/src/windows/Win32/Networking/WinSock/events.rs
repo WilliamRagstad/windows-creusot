@@ -11,10 +11,13 @@ win32_spec! {
 
         #[requires(!fds.is_null_logic() && 0 < count@ && count@ <= i32::MAX@)]
         #[ensures(SOCKET_ERROR@ <= result@ && result@ <= count@)]
+        #[ensures(timeout@ < 0 ==> result@ != 0)]
         unsafe fn WSAPoll(fds: *mut WSAPOLLFD, count: u32, timeout: i32) -> i32;
 
         // The array must contain live Winsock events. It cannot contain mutexes.
         #[requires(0 < events@.len() && events@.len() <= WSA_MAXIMUM_WAIT_EVENTS@)]
+        #[requires(all ==> forall<i: Int, j: Int> 0 <= i && i < j && j < events@.len() ==>
+            events@[i].0.addr_logic() != events@[j].0.addr_logic())]
         #[ensures(result.0@ < WSA_WAIT_EVENT_0.0@ + events@.len()
             || (alertable && result.0@ == WSA_WAIT_IO_COMPLETION.0@)
             || (timeout@ < WSA_INFINITE@ && result.0@ == WSA_WAIT_TIMEOUT@)
@@ -25,9 +28,11 @@ win32_spec! {
 
         #[requires(!events.is_null_logic())]
         #[ensures(result@ == 0 || result@ == SOCKET_ERROR@)]
+        #[ensures(s.0 == INVALID_SOCKET.0 ==> result@ == SOCKET_ERROR@)]
         unsafe fn WSAEnumNetworkEvents(s: SOCKET, event: WSAEVENT, events: *mut WSANETWORKEVENTS) -> i32;
 
         #[ensures(result@ == 0 || result@ == SOCKET_ERROR@)]
+        #[ensures(s.0 == INVALID_SOCKET.0 ==> result@ == SOCKET_ERROR@)]
         unsafe fn WSAAsyncSelect(s: SOCKET, window: HWND, message: u32, mask: i32) -> i32;
 
         #[ensures(result@ == 0 || result@ == SOCKET_ERROR@)]

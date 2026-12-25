@@ -31,6 +31,14 @@ for lemma in contains_implies_nonempty filetime_bounds clock_bounds physical_sna
              rebase shutdown_is_monotone no_local_credit_left stale_after_reuse \
              size_controls_emptiness subset_preserves_points touching_is_disjoint \
              clipping_succeeds_iff_overlap clipping_preserves_common_points union_covers_inputs \
+             heap_growth_zeroes_tail discarded_cannot_lock final_unlock_revokes_address \
+             mapping_range_in_bounds sharing_conflict attributes_do_not_conflict duplicate_has_distinct_lifetime \
+             duplicate_keeps_access protection_blocks_close cancel_holds_both_reservations \
+             completed_once packet_within_request queries_agree_on_identity query_of_same_pointer_balances \
+             repeated_init_balances incompatible_apartment semaphore_overflow_preserves_state \
+             semaphore_wait_consumes_one manual_event_persists auto_event_consumed \
+             recursive_mutex_still_owned abandoned_mutex_transfers_ownership length_visible_to_alias \
+             over_capacity_rejected length_cannot_initialize byte_consumes_one read_past_end_excluded \
              offset_preserves_extent offset_preserves_membership inflation_extent inflation_covers_input; do
     test -s "$(find verif -name "$lemma.coma" -print -quit)"
 done

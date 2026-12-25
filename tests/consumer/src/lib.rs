@@ -10,7 +10,7 @@ use windows_creusot as _;
 // Stable symbol for comparing the two release objects. Both builds call
 // Microsoft's binding directly, with identical arguments.
 #[cfg_attr(not(creusot), unsafe(export_name = "consumer_identity"))]
-#[cfg_attr(feature = "contracts", requires(x@ >= -1000000 && x@ <= 1000000))]
+#[cfg_attr(feature = "contracts", requires(x@ > i32::MIN@))]
 #[cfg_attr(feature = "contracts", ensures(result@ == x@))]
 pub fn identity(x: i32) -> i32 {
     // SAFETY: MulDiv is a scalar operation with a nonzero denominator.

@@ -1,7 +1,7 @@
 # File, IPC and synchronization contracts
 
 Enable `proof-io` for these 67 free functions in `windows = 0.101.0`.
-The declarations contain 67 preconditions and 83 postconditions. These
+The declarations contain 102 preconditions and 83 postconditions. These
 are external assumptions for verification. The runtime property runner
 does not create operating-system resources for this group.
 
@@ -58,14 +58,102 @@ References to a buffer's final state use Creusot's `^` operator.
 - [Full][full], [long][long], [short][short] and [search][search] paths
   report successful lengths without a terminator. A required-size reply
   may exceed capacity. Only a strictly positive result below capacity
-  identifies the terminator index. The optional pointer into the output
+  identifies the first terminator. A positive result equal to capacity
+  satisfies neither case. The optional pointer into the output
   is excluded. No clause assumes a stable current directory or file identity.
 - [QueryDosDevice][dos] returns the number of characters stored and can
-  return several strings. The contract bounds this count without inferring
-  that the first terminator is the last character.
+  return several strings. A positive result locates at least one terminator
+  in the counted prefix. Earlier terminators may separate multiple names.
+- [Volume GUID paths][guid] begin and end in a backslash. A successful
+  [GetVolumePathName][volume-path] can omit the trailing separator in a
+  buffer one character short. This separate case requires only a nonempty
+  terminated prefix.
 - For [current][title] and [original][original] console titles, positive
   results guarantee a terminator in the supplied nonempty slice. The
   contracts avoid deriving a precise index from a possibly truncated title.
+
+## File sharing and enumeration
+
+[CreateFile][create], [CreateFile2][create2] and [transacted opens][tx]
+accept the documented share bits, one of five creation dispositions and
+require `GENERIC_WRITE` for `TRUNCATE_EXISTING`. Zero access still permits
+some metadata queries. File searches admit the standard and basic result
+layouts and the [supported name and directory searches][search-ops].
+A directory filter is advisory. [Stream searches][stream] require
+`FindStreamInfoStandard` and zero reserved flags.
+
+`models::allocation::shares_with_all` checks ordinary opens on the same
+file against a stable client-supplied snapshot. An existing reader that
+shares only reads conflicts with a new writer, even if the writer offers
+every share bit. In the reverse direction, refusing read sharing conflicts
+with that reader when the new open requests data access.
+`sharing_conflict` proves that one denied request suffices. The client
+classifies the effective read, write and delete categories after resolving
+generic rights. Execute counts as read and append counts as write. An
+attribute-only open occupies no category and does not participate in this
+check, even when it offers no sharing. The [source matrix](reactos.md)
+motivates the `attributes_do_not_conflict` lemma. Devices, writable mappings, races,
+access-control checks and file-system-specific policy remain separate.
+
+## Allocation, lock and view lifetimes
+
+Enable `resource-models` for [these logical relations](../specs/src/models/allocation.rs).
+They are available only in verification builds. The external specifications
+on [heap functions](../specs/src/windows/Win32/System/Memory/heap.rs)
+use `proof-memory`. They expose pointer bounds, alignment and the conditional
+in-place result directly to callers. Connecting observations to the logical
+relations also needs a client history and permissions. A numeric address
+alone never establishes a readable allocation.
+
+- **Heap storage.** [HeapAlloc][heap-alloc] and [HeapReAlloc][heap-resize]
+  return memory aligned to twice the native word size on Win32 and Win64.
+  The pinned constant for alignment is always 16, so the contract computes
+  it from the target width. The size of the [requested block][heap-size]
+  excludes padding. A `HeapBlock` records the allocating heap's identity,
+  its own generation and one optional value per requested byte. Unknown
+  bytes carry `None`. A successful resize preserves the common prefix.
+  Under `HEAP_ZERO_MEMORY`, the model credits zeroes only in
+  `[before.extent, new_request)`. Establish the old extent independently,
+  for example from a successful `HeapSize` query on the live block.
+  If that extent exceeds the old request, newly exposed bytes below
+  that extent remain unknown. [The tail-checking tests][heap-padding]
+  distinguish the last requested byte from allocator padding. A failed
+  resize preserves the old block. Even `HEAP_REALLOC_IN_PLACE_ONLY` requires
+  renewing the allocation generation on success. A successful free must
+  name the allocating heap. Keep heap synchronization, exception handling
+  and non-growable heap limits as independent caller obligations.
+- **Movable objects.** [GlobalAlloc][global] and [LocalAlloc][local]
+  can grant more capacity than requested. Their fixed forms return pointers.
+  A movable zero-byte request creates a discarded handle. It cannot satisfy
+  the [successful lock][lock] relation. Nested movable locks retain a stable
+  address under exclusive control. A [final unlock][unlock] removes that
+  address from the client record, even if no physical movement occurs.
+  A zero native unlock result requires checking the last error. Fixed
+  [LocalUnlock][local-unlock] has different return behavior. The client
+  must exclude intervening free, reallocation and external lock changes.
+- **Mapped data.** A paging-file mapping uses the all-ones handle and
+  requires a nonzero maximum. A file-backed request can pass zero.
+  [MapViewOfFile][view] uses an offset aligned to the system allocation
+  granularity. A zero view length requests the remaining suffix. The model
+  uses the actual section maximum because a named mapping can already
+  exist. [Unmapping][unmap] retires the view at its original base,
+  independently of the creating handle. Section protection, page commitment,
+  copy-on-write and I/O faults still require separate evidence.
+
+### Evidence and counterexamples
+
+The pinned [heap SAL declarations][heap-sal] advertise writable byte counts
+on allocation and the [full-path declaration][path-sal] records the
+strict success guard and the initialized count including the terminator.
+[GlobalAlloc SAL][global-sal] also describes a writable count. Its movable
+result still needs a lock before the address can be used.
+
+The ReactOS tree contains Wine cases for [zeroing and in-place growth][heap-tests],
+[discarded and fixed blocks][global-tests] and a [volume GUID prefix][volume-tests].
+The [native final-path tests][final-tests] check a short buffer and the
+successful count separately. These source examples inform the obligations.
+No property assumes the particular drive letter, last error, an unchanged
+short buffer, or success of an allocation.
 
 ## Caller obligations and omissions
 
@@ -76,9 +164,9 @@ Windows versions. The transactional path and file declarations cover
 existing bindings and assume a supported transaction context.
 
 The Rust projections of `ReadFile` and `WriteFile` expose transfer counts
-through raw pointers. The current model lacks permission to inspect those
-outputs or a completion protocol to establish when asynchronous buffers
-can be reused. Neither operation has a transfer-count contract here.
+through raw pointers. The [overlapped resource model](resource-models.md)
+tracks reservations until completion. The client must establish the actual
+transfer count and associate the completion with the correct submission.
 
 [std]: https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/System/Console/mod.rs#L327-L331
 [iocp]: https://learn.microsoft.com/windows/win32/api/ioapiset/nf-ioapiset-createiocompletionport
@@ -99,3 +187,29 @@ can be reused. Neither operation has a transfer-count contract here.
 [dos]: https://learn.microsoft.com/windows/win32/api/fileapi/nf-fileapi-querydosdevicew
 [title]: https://learn.microsoft.com/windows/console/getconsoletitle
 [original]: https://learn.microsoft.com/windows/console/getconsoleoriginaltitle
+
+[guid]: https://learn.microsoft.com/windows/win32/api/fileapi/nf-fileapi-getvolumenameforvolumemountpointw
+[volume-path]: https://learn.microsoft.com/windows/win32/api/fileapi/nf-fileapi-getvolumepathnamew
+[create]: https://learn.microsoft.com/windows/win32/api/fileapi/nf-fileapi-createfilew
+[create2]: https://learn.microsoft.com/windows/win32/api/fileapi/nf-fileapi-createfile2
+[tx]: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-createfiletransactedw
+[search-ops]: https://learn.microsoft.com/windows/win32/api/minwinbase/ne-minwinbase-findex_search_ops
+[stream]: https://learn.microsoft.com/windows/win32/api/fileapi/nf-fileapi-findfirststreamw
+[heap-alloc]: https://learn.microsoft.com/windows/win32/api/heapapi/nf-heapapi-heapalloc
+[heap-resize]: https://learn.microsoft.com/windows/win32/api/heapapi/nf-heapapi-heaprealloc
+[heap-size]: https://learn.microsoft.com/windows/win32/api/heapapi/nf-heapapi-heapsize
+[global]: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-globalalloc
+[local]: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-localalloc
+[lock]: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-globallock
+[unlock]: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-globalunlock
+[local-unlock]: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-localunlock
+[view]: https://learn.microsoft.com/windows/win32/api/memoryapi/nf-memoryapi-mapviewoffile
+[unmap]: https://learn.microsoft.com/windows/win32/api/memoryapi/nf-memoryapi-unmapviewoffile
+[heap-sal]: https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/heapapi.h#L73-L97
+[path-sal]: https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/fileapi.h#L737-L746
+[global-sal]: https://github.com/microsoft/win32metadata/blob/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um/WinBase.h#L1088-L1097
+[heap-tests]: https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/heap.c#L382-L400
+[global-tests]: https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/heap.c#L2305-L2329
+[volume-tests]: https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/volume.c#L281-L291
+[final-tests]: https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/apitests/kernel32/GetFinalPathNameByHandle.c#L79-L118
+[heap-padding]: https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/heap.c#L3478-L3498

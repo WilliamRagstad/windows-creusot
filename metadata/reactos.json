@@ -196,16 +196,508 @@
         ],
         "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/apitests/ws2_32/getnameinfo.c#L33-L37"
       }
+    },
+    {
+      "anchors": [
+        "HEAP_ZERO_MEMORY",
+        "HeapSize"
+      ],
+      "api": "HeapAlloc",
+      "note": "This allocation is checked for zeroes through the reported size.",
+      "role": "state-observation",
+      "source": {
+        "file": "winetests/kernel32/heap.c",
+        "lines": [
+          382,
+          387
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/heap.c#L382-L387"
+      }
+    },
+    {
+      "anchors": [
+        "HEAP_ZERO_MEMORY",
+        "HEAP_REALLOC_IN_PLACE_ONLY"
+      ],
+      "api": "HeapReAlloc",
+      "note": "The test checks zeroed growth of an already zeroed block and address stability on successful in-place changes. Other growth requests may fail.",
+      "role": "state-observation",
+      "source": {
+        "file": "winetests/kernel32/heap.c",
+        "lines": [
+          389,
+          400
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/heap.c#L389-L400"
+      }
+    },
+    {
+      "anchors": [
+        "HEAP_PAGE_ALLOCS",
+        "HEAP_TAIL_CHECKING_ENABLED",
+        "HeapSize"
+      ],
+      "api": "HeapAlloc",
+      "note": "With tail checking, bytes beyond the 17 requested bytes contain a diagnostic pattern. The fixture skips page heaps. Padding conveys no read permission.",
+      "role": "boundary-case",
+      "source": {
+        "file": "winetests/kernel32/heap.c",
+        "lines": [
+          3478,
+          3498
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/heap.c#L3478-L3498"
+      }
+    },
+    {
+      "anchors": [
+        "GMEM_MOVEABLE",
+        "GlobalLock",
+        "ERROR_DISCARDED",
+        "GlobalFree"
+      ],
+      "api": "GlobalAlloc",
+      "note": "A zero-size movable allocation yields a handle. Locking fails as discarded. The native free then returns null.",
+      "role": "state-observation",
+      "source": {
+        "file": "winetests/kernel32/heap.c",
+        "lines": [
+          2305,
+          2313
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/heap.c#L2305-L2313"
+      }
+    },
+    {
+      "anchors": [
+        "GMEM_ZEROINIT",
+        "GlobalSize",
+        "GlobalLock",
+        "memcmp"
+      ],
+      "api": "GlobalAlloc",
+      "note": "The fixed block locks to the handle address and the requested prefix is zero. Its reported capacity may be larger.",
+      "role": "state-observation",
+      "source": {
+        "file": "winetests/kernel32/heap.c",
+        "lines": [
+          2322,
+          2329
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/heap.c#L2322-L2329"
+      }
+    },
+    {
+      "anchors": [
+        "GMEM_MOVEABLE",
+        "GMEM_ZEROINIT",
+        "broken",
+        "GlobalLock"
+      ],
+      "api": "GlobalReAlloc",
+      "note": "The growth test tolerates a changed handle and checks both halves after locking. Its original contents were already zero.",
+      "role": "boundary-case",
+      "source": {
+        "file": "winetests/kernel32/heap.c",
+        "lines": [
+          2345,
+          2358
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/heap.c#L2345-L2358"
+      }
+    },
+    {
+      "anchors": [
+        "GlobalDiscard",
+        "NO_ERROR",
+        "GlobalFree"
+      ],
+      "api": "GlobalUnlock",
+      "note": "A locked block resists discard. The last unlock returns zero with NO_ERROR, then discard succeeds.",
+      "role": "state-observation",
+      "source": {
+        "file": "winetests/kernel32/heap.c",
+        "lines": [
+          2360,
+          2373
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/heap.c#L2360-L2373"
+      }
+    },
+    {
+      "anchors": [
+        "LMEM_MOVEABLE",
+        "LocalSize",
+        "pLocalFree"
+      ],
+      "api": "LocalReAlloc",
+      "note": "Grow, discard and regrow a movable block. Reported capacity can exceed the requested size. The observed rounding is specific to this fixture.",
+      "role": "state-observation",
+      "source": {
+        "file": "winetests/kernel32/heap.c",
+        "lines": [
+          2471,
+          2486
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/heap.c#L2471-L2486"
+      }
+    },
+    {
+      "anchors": [
+        "LocalLock",
+        "LocalHandle",
+        "LocalFlags",
+        "ERROR_SUCCESS",
+        "ERROR_NOT_LOCKED"
+      ],
+      "api": "LocalUnlock",
+      "note": "Two movable locks return the same address. The final and excess unlocks both return zero but expose different last-error values.",
+      "role": "state-observation",
+      "source": {
+        "file": "winetests/kernel32/heap.c",
+        "lines": [
+          2490,
+          2519
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/heap.c#L2490-L2519"
+      }
+    },
+    {
+      "anchors": [
+        "is_sharing_compatible",
+        "FILE_SHARE_DELETE",
+        "FILE_APPEND_DATA",
+        "ERROR_SHARING_VIOLATION"
+      ],
+      "api": "CreateFileA",
+      "note": "The two-open matrix checks sharing in both directions. The helper treats opens without data, execute or delete access separately. Section objects need a different check.",
+      "role": "state-observation",
+      "source": {
+        "file": "winetests/kernel32/file.c",
+        "lines": [
+          2557,
+          2658
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/file.c#L2557-L2658"
+      }
+    },
+    {
+      "anchors": [
+        "CloseHandle",
+        "SetEndOfFile",
+        "ERROR_USER_MAPPED_FILE",
+        "UnmapViewOfFile"
+      ],
+      "api": "MapViewOfFile",
+      "note": "The test closes the mapping handle before unmapping its view. A later attempted shrink fails with the view still present.",
+      "role": "state-observation",
+      "source": {
+        "file": "winetests/kernel32/file.c",
+        "lines": [
+          6390,
+          6411
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/file.c#L6390-L6411"
+      }
+    },
+    {
+      "anchors": [
+        "ExpectedStringLength",
+        "VOLUME_NAME_DOS",
+        "ok_eq_wstr",
+        "ERROR_INVALID_PARAMETER"
+      ],
+      "api": "GetFinalPathNameByHandleW",
+      "note": "For this DOS path, short buffers and count queries include the terminator in the size. A successful write excludes it. The projected contract requires nonempty storage.",
+      "role": "boundary-case",
+      "source": {
+        "file": "apitests/kernel32/GetFinalPathNameByHandle.c",
+        "lines": [
+          79,
+          116
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/apitests/kernel32/GetFinalPathNameByHandle.c#L79-L116"
+      }
+    },
+    {
+      "anchors": [
+        "strlen",
+        "lstrcmpiA"
+      ],
+      "api": "GetTempPathA",
+      "note": "A successful count equals the string length. The test notes inconsistent legacy behavior for short buffers.",
+      "role": "boundary-case",
+      "source": {
+        "file": "winetests/kernel32/path.c",
+        "lines": [
+          930,
+          947
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/path.c#L930-L947"
+      }
+    },
+    {
+      "anchors": [
+        "lstrlenW",
+        "len_with_null",
+        "lstrcmpiW"
+      ],
+      "api": "GetTempPathW",
+      "note": "Successful counts exclude the terminator. The query and one-unit buffer tests only require a lower bound on the needed size.",
+      "role": "boundary-case",
+      "source": {
+        "file": "winetests/kernel32/path.c",
+        "lines": [
+          982,
+          1021
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/path.c#L982-L1021"
+      }
+    },
+    {
+      "anchors": [
+        "strncmp",
+        "ERROR_FILENAME_EXCED_RANGE"
+      ],
+      "api": "GetVolumeNameForVolumeMountPointA",
+      "note": "The test checks a volume GUID prefix on success and a ten-byte buffer failure. The prefix check alone leaves the rest of the name unconstrained.",
+      "role": "boundary-case",
+      "source": {
+        "file": "winetests/kernel32/volume.c",
+        "lines": [
+          281,
+          291
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/volume.c#L281-L291"
+      }
+    },
+    {
+      "anchors": [
+        "DUPLICATE_CLOSE_SOURCE",
+        "DUPLICATE_SAME_ACCESS",
+        "HANDLE_FLAG_PROTECT_FROM_CLOSE",
+        "is_reactos"
+      ],
+      "api": "DuplicateHandle",
+      "note": "The same-process file test expects numeric reuse after close-and-duplicate. With close protection it expects a distinct value and keeps using the source. The harness skips this function on ReactOS x64.",
+      "role": "boundary-case",
+      "source": {
+        "file": "winetests/kernel32/process.c",
+        "lines": [
+          2487,
+          2548
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/process.c#L2487-L2548"
+      }
+    },
+    {
+      "anchors": [
+        "is_access_compatible",
+        "todo_wine_if",
+        "ERROR_ACCESS_DENIED"
+      ],
+      "api": "DuplicateHandle",
+      "note": "The access matrix varies requested rights for file handles. Several comparisons are marked todo_wine_if. The test does not imply a general rights-subset rule.",
+      "role": "related-case",
+      "source": {
+        "file": "winetests/kernel32/file.c",
+        "lines": [
+          5229,
+          5249
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/file.c#L5229-L5249"
+      }
+    },
+    {
+      "anchors": [
+        "ERROR_NOT_FOUND",
+        "ERROR_OPERATION_ABORTED",
+        "cancel_overlapped",
+        "overlapped_read_sync"
+      ],
+      "api": "CancelIoEx",
+      "note": "A second cancellation finds no matching read. Aborted completion is checked separately. A later write has already been partially read when cancelled. The harness skips this portion if CancelIoEx is unavailable.",
+      "role": "state-observation",
+      "source": {
+        "file": "winetests/kernel32/pipe.c",
+        "lines": [
+          3077,
+          3122
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/pipe.c#L3077-L3122"
+      }
+    },
+    {
+      "anchors": [
+        "CreateSemaphoreW",
+        "SignalObjectAndWait",
+        "WAIT_FAILED",
+        "WAIT_OBJECT_0"
+      ],
+      "api": "ReleaseSemaphore",
+      "note": "After a successful signal and wait on two distinct semaphores, the full one rejects a release and the consumed one accepts it. Both omit the optional count.",
+      "role": "state-observation",
+      "source": {
+        "file": "winetests/kernel32/sync.c",
+        "lines": [
+          157,
+          172
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/sync.c#L157-L172"
+      }
+    },
+    {
+      "anchors": [
+        "INFINITE",
+        "ReleaseMutex",
+        "WAIT_FAILED",
+        "ERROR_NOT_OWNER",
+        "todo_wine"
+      ],
+      "api": "WaitForSingleObject",
+      "note": "A mutex owner acquires recursively through multiple handles. One wait fails for insufficient rights. The excess release fails after the depth is exhausted. Some access-mask expectations are marked todo_wine.",
+      "role": "state-observation",
+      "source": {
+        "file": "winetests/kernel32/sync.c",
+        "lines": [
+          257,
+          304
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/sync.c#L257-L304"
+      }
+    },
+    {
+      "anchors": [
+        "MAXIMUM_WAIT_OBJECTS",
+        "ResetEvent",
+        "WAIT_OBJECT_0"
+      ],
+      "api": "WaitForMultipleObjects",
+      "note": "Repeated wait-any calls select the lowest ready index. The manual event stays ready until reset. Each auto-reset event is then consumed in order.",
+      "role": "state-observation",
+      "source": {
+        "file": "winetests/kernel32/sync.c",
+        "lines": [
+          1398,
+          1425
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/kernel32/sync.c#L1398-L1425"
+      }
+    },
+    {
+      "anchors": [
+        "Test_IUnknown_QueryInterface",
+        "E_NOINTERFACE",
+        "S_OK",
+        "IID_IUnknown"
+      ],
+      "api": "IUnknown_AddRef",
+      "note": "A test implementation acquires one credit on a successful query. Its non-heap AddRef stub returns a constant, so the value cannot establish a global count.",
+      "role": "test-double",
+      "source": {
+        "file": "winetests/ole32/compobj.c",
+        "lines": [
+          1083,
+          1106
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/ole32/compobj.c#L1083-L1106"
+      }
+    },
+    {
+      "anchors": [
+        "COINIT_MULTITHREADED",
+        "COINIT_APARTMENTTHREADED",
+        "S_FALSE",
+        "CoUninitialize"
+      ],
+      "api": "CoInitializeEx",
+      "note": "The initial observation depends on thread history. Repeating the same mode returns S_FALSE in this fixture and is followed by uninitialization.",
+      "role": "state-observation",
+      "source": {
+        "file": "winetests/ole32/compobj.c",
+        "lines": [
+          3614,
+          3640
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/ole32/compobj.c#L3614-L3640"
+      }
+    },
+    {
+      "anchors": [
+        "INVALID_SOCKET",
+        "SOL_SOCKET",
+        "SO_OPENTYPE",
+        "getsockopt"
+      ],
+      "api": "setsockopt",
+      "note": "The SO_OPENTYPE setup expects both calls to succeed and round-trip the value with INVALID_SOCKET. Avoid blanket sentinel-failure rules for socket options.",
+      "role": "boundary-case",
+      "source": {
+        "file": "winetests/ws2_32/sock.c",
+        "lines": [
+          343,
+          354
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/ws2_32/sock.c#L343-L354"
+      }
+    },
+    {
+      "anchors": [
+        "INVALID_SOCKET",
+        "SOL_SOCKET",
+        "SO_PROTOCOL_INFOA",
+        "WSAENOTSOCK"
+      ],
+      "api": "getsockopt",
+      "note": "Requesting protocol information with INVALID_SOCKET fails even with supplied storage. The option differs from SO_OPENTYPE.",
+      "role": "boundary-case",
+      "source": {
+        "file": "winetests/ws2_32/sock.c",
+        "lines": [
+          1612,
+          1617
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/ws2_32/sock.c#L1612-L1617"
+      }
+    },
+    {
+      "anchors": [
+        "FD_SET",
+        "INVALID_SOCKET",
+        "SOCKET_ERROR",
+        "WSAENOTSOCK"
+      ],
+      "api": "select",
+      "note": "The read, write and exception sets are each tested with INVALID_SOCKET. The Rust signature alone cannot establish the pointed-to sets' contents.",
+      "role": "boundary-case",
+      "source": {
+        "file": "winetests/ws2_32/sock.c",
+        "lines": [
+          3868,
+          3889
+        ],
+        "url": "https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/ws2_32/sock.c#L3868-L3889"
+      }
     }
   ],
   "repository": "reactos/reactos",
   "revision": "2f40c31e5e7cbee91ebfa69e0c4394455198c664",
   "sha256_lf": {
     "apitests/gdi32/LPtoDP.c": "00ddbc73d0d5976536dd9cc0bcab24acfbbabd9c0cacd7b7b31858d85d29c56b",
+    "apitests/kernel32/GetFinalPathNameByHandle.c": "948f7f7c550d3e4d9ca8deffe8c4b96d499e426e9b2c64b5683293c9d5f3b690",
     "apitests/kernel32/MultiByteToWideChar.c": "17c4069413a81c1922c525b1d22436c600c86496733dce108960bec7bcffa34a",
     "apitests/ws2_32/broadcast.c": "25265e1dfbef53c833081839c1b85c44041ccf63db3bfd5e2c06e7a9bbfe1e41",
     "apitests/ws2_32/getnameinfo.c": "7bbcc49ec6993263725142d901041b73f40b64949fb6ed623ec82e2227c082e2",
     "apitests/ws2_32/getservbyport.c": "5be5c7e419567eee229a95c219110cc911cc50e292f45be4e96f11d8f41f5ae9",
-    "winetests/kernel32/locale.c": "683924932341e9610a16528f8413ccb756d41a29d879d855133418cb85b6dc6b"
+    "winetests/kernel32/file.c": "f3099eb6072d61482a7e634698c96d6fb12100282243786519a35345794c300c",
+    "winetests/kernel32/heap.c": "f24f845a0aad6b9a6521ab80212ce545b6ad8a0081f1a58a8eb383dac08c1068",
+    "winetests/kernel32/locale.c": "683924932341e9610a16528f8413ccb756d41a29d879d855133418cb85b6dc6b",
+    "winetests/kernel32/path.c": "3018c90e9f6540198e586c61a745be0d1963383f3be72ce60fc254fd45b2a363",
+    "winetests/kernel32/pipe.c": "74641c39c10cf4abd2e4bed3b9c6e53d120759902ea09eb41647db40e5a4165f",
+    "winetests/kernel32/process.c": "5096129aa53a6f9d76e177d2984d50826222997ac41be390e7d9b9464ef53971",
+    "winetests/kernel32/sync.c": "029534b2c056282cc6961cb0909cee2dbc2573cfb179e31ee2624eb431bd2ce9",
+    "winetests/kernel32/volume.c": "f4276fc7f2ef43dafc525b105a9d34cc6e88b9a1fbce0b54eb42ea5996c3e3b4",
+    "winetests/ole32/compobj.c": "3de8edbd6dc6a150b98278eaa0d63e9072e2b315335ea44018132a8d4b333d5b",
+    "winetests/ws2_32/sock.c": "3a9e74436febc35c610179f89d4b63b03e950d043276982afee37bc9e78cd48a"
   }
 }

@@ -22,14 +22,51 @@ class ReactOSEvidence(unittest.TestCase):
         self.assertEqual({row["api"] for row in records}, {
             "MultiByteToWideChar", "LCIDToLocaleName", "MulDiv",
             "htons", "ntohs", "htonl", "ntohl",
+            "HeapAlloc", "HeapReAlloc", "GlobalAlloc", "GlobalReAlloc",
+            "GlobalUnlock", "LocalReAlloc", "LocalUnlock", "CreateFileA",
+            "MapViewOfFile", "GetFinalPathNameByHandleW", "GetTempPathA",
+            "GetTempPathW", "GetVolumeNameForVolumeMountPointA", "DuplicateHandle",
+            "CancelIoEx", "ReleaseSemaphore", "WaitForSingleObject",
+            "WaitForMultipleObjects", "IUnknown_AddRef", "CoInitializeEx",
+            "setsockopt", "getsockopt", "select",
         })
+        self.assertEqual({row["source"]["file"] for row in records}, set(index["sha256_lf"]))
+        self.assertEqual(sum(r["role"] == "direct-case" for r in records), 4)
         for row in records:
             source = row["source"]
-            self.assertIn(source["file"], index["sha256_lf"])
-            self.assertIn(index["revision"], source["url"])
+            self.assertEqual(source, ros.location(source["file"], *source["lines"]))
+            self.assertGreater(source["lines"][0], 0)
             self.assertLessEqual(*source["lines"])
             self.assertEqual("expected_return" in row, row["role"] == "direct-case")
             self.assertTrue(row.keys().isdisjoint({"requires", "ensures"}))
+            if row["role"] != "direct-case":
+                self.assertTrue(row["note"])
+
+    def test_examples_keep_their_qualifications(self):
+        examples = {a: case for case in ros.RESOURCE_CASES for a in case.anchors}
+        self.assertEqual(examples["HEAP_TAIL_CHECKING_ENABLED"].api, "HeapAlloc")
+        self.assertEqual(examples["is_reactos"].api, "DuplicateHandle")
+        self.assertEqual(examples["ERROR_OPERATION_ABORTED"].api, "CancelIoEx")
+        self.assertEqual(examples["Test_IUnknown_QueryInterface"].role, "test-double")
+        # INVALID_SOCKET occurs both in successful setup and in an error test.
+        for option in ("SO_OPENTYPE", "SO_PROTOCOL_INFOA"):
+            self.assertIn("INVALID_SOCKET", examples[option].anchors)
+        self.assertNotEqual(examples["SO_OPENTYPE"], examples["SO_PROTOCOL_INFOA"])
+
+    def test_site_checks_calls_and_named_anchors(self):
+        lines = [
+            '/* Foo(x); OK */ trace("Foo(x); OK");',
+            "pFoo(x); // OK",
+            "check(OK);",
+        ]
+        ros.check_site(lines, "Foo", "sample.c", 2, 3, ("OK",))
+        with self.assertRaisesRegex(ValueError, "review Foo"):
+            ros.check_site(lines, "Foo", "sample.c", 1, 1)
+        with self.assertRaisesRegex(ValueError, "missing OK"):
+            ros.check_site(lines, "Foo", "sample.c", 1, 2, ("OK",))
+        for invalid in [(0, 3), (2, 1), (2, 4)]:
+            with self.assertRaisesRegex(ValueError, "invalid source range"):
+                ros.check_site(lines, "Foo", "sample.c", *invalid)
 
     def test_query_write_short_and_encoding_failure_are_separate(self):
         cases = ros.STRICT_ROWS.values()

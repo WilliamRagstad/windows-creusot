@@ -115,7 +115,9 @@
       "ensures": [
         "0 <= result . 0 @ && result . 0 @ <= CSTR_GREATER_THAN . 0 @",
         "left @ == right @ ==> result . 0 @ == 0 || result . 0 == CSTR_EQUAL . 0",
-        "! ignore_case && result . 0 == CSTR_EQUAL . 0 ==> left @ == right @"
+        "! ignore_case && result . 0 == CSTR_EQUAL . 0 ==> left @ == right @",
+        "! ignore_case && result . 0 @ != 0 && left @ . len () < right @ . len () && left @ == right @ . subsequence (0 , left @ . len ()) ==> result . 0 == windows :: Win32 :: Globalization :: CSTR_LESS_THAN . 0",
+        "! ignore_case && result . 0 @ != 0 && right @ . len () < left @ . len () && right @ == left @ . subsequence (0 , right @ . len ()) ==> result . 0 == CSTR_GREATER_THAN . 0"
       ],
       "feature": "proof-text",
       "id": "windows::Win32::Globalization::CompareStringOrdinal",
@@ -174,7 +176,9 @@
         "result @ == - 1 || (0 <= result @ && result @ + value @ . len () <= src @ . len ())",
         "flags == FIND_STARTSWITH && result @ >= 0 ==> result @ == 0",
         "flags == FIND_ENDSWITH && result @ >= 0 ==> result @ + value @ . len () == src @ . len ()",
-        "! ignore_case && result @ >= 0 ==> forall < i : Int > 0 <= i && i < value @ . len () ==> src @ [result @ + i] == value @ [i]"
+        "! ignore_case && result @ >= 0 ==> forall < i : Int > 0 <= i && i < value @ . len () ==> src @ [result @ + i] == value @ [i]",
+        "! ignore_case && result @ >= 0 && flags == FIND_FROMSTART ==> forall < i : Int > 0 <= i && i < result @ ==> src @ . subsequence (i , i + value @ . len ()) != value @",
+        "! ignore_case && result @ >= 0 && flags == FIND_FROMEND ==> forall < i : Int > result @ < i && i + value @ . len () <= src @ . len () ==> src @ . subsequence (i , i + value @ . len ()) != value @"
       ],
       "feature": "proof-text",
       "id": "windows::Win32::Globalization::FindStringOrdinal",
@@ -446,7 +450,8 @@
       "contract": "specs/src/windows/Win32/Globalization/locales.rs",
       "ensures": [
         "result @ >= 0 && result @ <= windows :: Win32 :: System :: SystemServices :: LOCALE_NAME_MAX_LENGTH @",
-        "(match name { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ <= (match name { None => 0 , Some (b) => (* b) @ . len () })"
+        "(match name { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ <= (match name { None => 0 , Some (b) => (* b) @ . len () })",
+        "result @ > 0 && (match name { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> crate :: models :: wide :: terminated_output (name , result @)"
       ],
       "feature": "globalization",
       "id": "windows::Win32::Globalization::GetLocaleInfoW",
@@ -528,7 +533,9 @@
       "contract": "specs/src/windows/Win32/Globalization/locales.rs",
       "ensures": [
         "result @ >= 0 && result @ <= windows :: Win32 :: System :: SystemServices :: LOCALE_NAME_MAX_LENGTH @",
-        "result @ <= name @ . len ()"
+        "result @ <= name @ . len ()",
+        "name @ . len () >= windows :: Win32 :: System :: SystemServices :: LOCALE_NAME_MAX_LENGTH @ ==> result @ > 0",
+        "result @ > 0 ==> crate :: models :: wide :: terminated (name , result @)"
       ],
       "feature": "globalization",
       "id": "windows::Win32::Globalization::GetSystemDefaultLocaleName",
@@ -594,7 +601,9 @@
       "contract": "specs/src/windows/Win32/Globalization/locales.rs",
       "ensures": [
         "result @ >= 0 && result @ <= windows :: Win32 :: System :: SystemServices :: LOCALE_NAME_MAX_LENGTH @",
-        "result @ <= name @ . len ()"
+        "result @ <= name @ . len ()",
+        "name @ . len () >= windows :: Win32 :: System :: SystemServices :: LOCALE_NAME_MAX_LENGTH @ ==> result @ > 0",
+        "result @ > 0 ==> crate :: models :: wide :: terminated (name , result @)"
       ],
       "feature": "globalization",
       "id": "windows::Win32::Globalization::GetUserDefaultLocaleName",
@@ -655,7 +664,9 @@
       "ensures": [
         "result @ >= 0",
         "result @ <= windows :: Win32 :: System :: SystemServices :: LOCALE_NAME_MAX_LENGTH @",
-        "(match name { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ <= (match name { None => 0 , Some (b) => (* b) @ . len () })"
+        "(match name { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ <= (match name { None => 0 , Some (b) => (* b) @ . len () })",
+        "(match name { None => 0 , Some (b) => (* b) @ . len () }) == 0 || (match name { None => 0 , Some (b) => (* b) @ . len () }) >= windows :: Win32 :: System :: SystemServices :: LOCALE_NAME_MAX_LENGTH @ ==> result @ > 0",
+        "result @ > 0 && (match name { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> crate :: models :: wide :: terminated_output (name , result @)"
       ],
       "feature": "globalization",
       "id": "windows::Win32::Globalization::LCIDToLocaleName",
@@ -719,7 +730,9 @@
       "ensures": [
         "result @ >= 0",
         "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ <= (match dst { None => 0 , Some (b) => (* b) @ . len () })",
-        "result @ > 0 ==> result @ <= src @ . len ()"
+        "result @ > 0 ==> result @ <= src @ . len ()",
+        "crate :: models :: utf8 :: strict_count (src , dst , result @)",
+        "result @ > 0 && (match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> crate :: models :: utf8 :: strict_write (src , dst , result @)"
       ],
       "feature": "globalization",
       "id": "windows::Win32::Globalization::MultiByteToWideChar",
@@ -766,7 +779,8 @@
         "result @ >= 0",
         "match dst { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && ((* b) @ . len () == 0 || result @ <= (* b) @ . len ()) , }",
         "result @ > 0 ==> src @ . len () <= result @ && result @ <= 3 * src @ . len ()",
-        "result @ > 0 && (forall < i : Int > 0 <= i && i < src @ . len () ==> src @ [i] @ < 128) ==> result @ == src @ . len () && match dst { None => true , Some (b) => (* b) @ . len () == 0 || (forall < j : Int > 0 <= j && j < result @ ==> (^ b) @ [j] @ == src @ [j] @) , }"
+        "result @ > 0 && (forall < i : Int > 0 <= i && i < src @ . len () ==> src @ [i] @ < 128) ==> result @ == src @ . len () && match dst { None => true , Some (b) => (* b) @ . len () == 0 || (forall < j : Int > 0 <= j && j < result @ ==> (^ b) @ [j] @ == src @ [j] @) , }",
+        "result @ > 0 ==> (exists < bytes : Seq < u8 > > bytes . len () == result @ && crate :: models :: utf8 :: transcodes (bytes , src @)) && match dst { None => true , Some (b) => (* b) @ . len () == 0 || crate :: models :: utf8 :: transcodes ((^ b) @ . subsequence (0 , result @) , src @) , }"
       ],
       "feature": "proof-text",
       "id": "windows::Win32::Globalization::WideCharToMultiByte",
@@ -808,7 +822,9 @@
       "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
       "ensures": [
         "result @ >= - 1 && result @ <= 9",
-        "c @ >= 48 && c @ <= 57 ==> result @ == c @ - 48"
+        "c @ >= 48 && c @ <= 57 ==> result @ == c @ - 48",
+        "c @ <= 127 && (c @ < 48 || c @ > 57) ==> result @ == - 1",
+        "c @ >= 0xff10 && c @ <= 0xff19 ==> result @ == c @ - 0xff10"
       ],
       "feature": "globalization",
       "id": "windows::Win32::Globalization::u_charDigitValue",
@@ -821,9 +837,15 @@
       "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
       "ensures": [
         "result @ >= 0 && result @ <= windows :: Win32 :: Globalization :: UCHAR_MAX_VALUE @",
-        "c @ >= 48 && c @ <= 57 ==> result @ == c @",
         "c @ == 40 ==> result @ == 41",
-        "c @ == 41 ==> result @ == 40"
+        "c @ == 41 ==> result @ == 40",
+        "c @ == 60 ==> result @ == 62",
+        "c @ == 62 ==> result @ == 60",
+        "c @ == 91 ==> result @ == 93",
+        "c @ == 93 ==> result @ == 91",
+        "c @ == 123 ==> result @ == 125",
+        "c @ == 125 ==> result @ == 123",
+        "c @ <= 127 && c @ != 40 && c @ != 41 && c @ != 60 && c @ != 62 && c @ != 91 && c @ != 93 && c @ != 123 && c @ != 125 ==> result @ == c @"
       ],
       "feature": "globalization",
       "id": "windows::Win32::Globalization::u_charMirror",
@@ -851,7 +873,14 @@
       "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
       "ensures": [
         "result @ >= - 1 && result @ < radix @",
-        "c @ >= 48 && c @ <= 57 && c @ - 48 < radix @ ==> result @ == c @ - 48"
+        "c @ >= 48 && c @ <= 57 && c @ - 48 < radix @ ==> result @ == c @ - 48",
+        "c @ >= 48 && c @ <= 57 && c @ - 48 >= radix @ ==> result @ == - 1",
+        "c @ <= 127 && ! (48 <= c @ && c @ <= 57) && ! (65 <= c @ && c @ <= 90) && ! (97 <= c @ && c @ <= 122) ==> result @ == - 1",
+        "c @ >= 65 && c @ <= 90 ==> (c @ - 65 + 10 < radix @ && result @ == c @ - 65 + 10) || (c @ - 65 + 10 >= radix @ && result @ == - 1)",
+        "c @ >= 97 && c @ <= 122 ==> (c @ - 97 + 10 < radix @ && result @ == c @ - 97 + 10) || (c @ - 97 + 10 >= radix @ && result @ == - 1)",
+        "c @ >= 0xff10 && c @ <= 0xff19 ==> (c @ - 0xff10 < radix @ && result @ == c @ - 0xff10) || (c @ - 0xff10 >= radix @ && result @ == - 1)",
+        "c @ >= 0xff21 && c @ <= 0xff3a ==> (c @ - 0xff21 + 10 < radix @ && result @ == c @ - 0xff21 + 10) || (c @ - 0xff21 + 10 >= radix @ && result @ == - 1)",
+        "c @ >= 0xff41 && c @ <= 0xff5a ==> (c @ - 0xff41 + 10 < radix @ && result @ == c @ - 0xff41 + 10) || (c @ - 0xff41 + 10 >= radix @ && result @ == - 1)"
       ],
       "feature": "globalization",
       "id": "windows::Win32::Globalization::u_digit",
@@ -895,9 +924,13 @@
       "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
       "ensures": [
         "result @ >= 0 && result @ <= windows :: Win32 :: Globalization :: UCHAR_MAX_VALUE @",
-        "c @ >= 48 && c @ <= 57 ==> result @ == c @",
         "c @ == 40 ==> result @ == 41",
-        "c @ == 41 ==> result @ == 40"
+        "c @ == 41 ==> result @ == 40",
+        "c @ == 91 ==> result @ == 93",
+        "c @ == 93 ==> result @ == 91",
+        "c @ == 123 ==> result @ == 125",
+        "c @ == 125 ==> result @ == 123",
+        "c @ <= 127 && c @ != 40 && c @ != 41 && c @ != 91 && c @ != 93 && c @ != 123 && c @ != 125 ==> result @ == c @"
       ],
       "feature": "globalization",
       "id": "windows::Win32::Globalization::u_getBidiPairedBracket",
@@ -957,7 +990,9 @@
     {
       "contract": "specs/src/windows/Win32/Globalization/unicode.rs",
       "ensures": [
-        "c @ <= 127 ==> (result @ != 0) == ((c @ >= 0 && c @ <= 31) || c @ == 127)"
+        "c @ <= 127 ==> (result @ != 0) == ((c @ >= 0 && c @ <= 31) || c @ == 127)",
+        "c @ >= 0x80 && c @ <= 0x9f ==> result @ != 0",
+        "c @ >= 0xa0 ==> result @ == 0"
       ],
       "feature": "globalization",
       "id": "windows::Win32::Globalization::u_isISOControl",
@@ -2244,7 +2279,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/events.rs",
       "ensures": [
-        "result @ == 0 || result @ == SOCKET_ERROR @"
+        "result @ == 0 || result @ == SOCKET_ERROR @",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::WSAAsyncSelect",
@@ -2274,7 +2310,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/socket.rs",
       "ensures": [
-        "result @ == 0 || result @ == SOCKET_ERROR @"
+        "result @ == 0 || result @ == SOCKET_ERROR @",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::WSAConnect",
@@ -2297,7 +2334,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/socket.rs",
       "ensures": [
-        "result @ == 0 || result @ == SOCKET_ERROR @"
+        "result @ == 0 || result @ == SOCKET_ERROR @",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::WSADuplicateSocketA",
@@ -2309,7 +2347,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/socket.rs",
       "ensures": [
-        "result @ == 0 || result @ == SOCKET_ERROR @"
+        "result @ == 0 || result @ == SOCKET_ERROR @",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::WSADuplicateSocketW",
@@ -2345,7 +2384,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/events.rs",
       "ensures": [
-        "result @ == 0 || result @ == SOCKET_ERROR @"
+        "result @ == 0 || result @ == SOCKET_ERROR @",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::WSAEnumNetworkEvents",
@@ -2381,7 +2421,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/winsock.rs",
       "ensures": [
-        "result @ == 0 || result @ == SOCKET_ERROR @"
+        "result @ == 0 || result @ == SOCKET_ERROR @",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-network",
       "id": "windows::Win32::Networking::WinSock::WSAEventSelect",
@@ -2391,7 +2432,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/transfer.rs",
       "ensures": [
-        "result @ == 0 || result @ == SOCKET_ERROR @"
+        "result @ == 0 || result @ == SOCKET_ERROR @",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::WSAHtonl",
@@ -2403,7 +2445,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/transfer.rs",
       "ensures": [
-        "result @ == 0 || result @ == SOCKET_ERROR @"
+        "result @ == 0 || result @ == SOCKET_ERROR @",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::WSAHtons",
@@ -2415,7 +2458,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/socket.rs",
       "ensures": [
-        "match result { Ok (leaf) => leaf . 0 != INVALID_SOCKET . 0 , Err (_) => true }"
+        "match result { Ok (leaf) => leaf . 0 != INVALID_SOCKET . 0 , Err (_) => true }",
+        "s . 0 == INVALID_SOCKET . 0 ==> match result { Err (_) => true , Ok (_) => false }"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::WSAJoinLeaf",
@@ -2428,7 +2472,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/transfer.rs",
       "ensures": [
-        "result @ == 0 || result @ == SOCKET_ERROR @"
+        "result @ == 0 || result @ == SOCKET_ERROR @",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::WSANtohl",
@@ -2440,7 +2485,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/transfer.rs",
       "ensures": [
-        "result @ == 0 || result @ == SOCKET_ERROR @"
+        "result @ == 0 || result @ == SOCKET_ERROR @",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::WSANtohs",
@@ -2452,7 +2498,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/events.rs",
       "ensures": [
-        "SOCKET_ERROR @ <= result @ && result @ <= count @"
+        "SOCKET_ERROR @ <= result @ && result @ <= count @",
+        "timeout @ < 0 ==> result @ != 0"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::WSAPoll",
@@ -2464,7 +2511,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/transfer.rs",
       "ensures": [
-        "result @ == 0 || result @ == SOCKET_ERROR @"
+        "result @ == 0 || result @ == SOCKET_ERROR @",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::WSARecvDisconnect",
@@ -2477,7 +2525,8 @@
       "contract": "specs/src/windows/Win32/Networking/WinSock/transfer.rs",
       "ensures": [
         "SOCKET_ERROR @ <= result @ && result @ <= (* buf) @ . len ()",
-        "(^ buf) @ . len () == (* buf) @ . len ()"
+        "(^ buf) @ . len () == (* buf) @ . len ()",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::WSARecvEx",
@@ -2489,7 +2538,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/transfer.rs",
       "ensures": [
-        "result @ == 0 || result @ == SOCKET_ERROR @"
+        "result @ == 0 || result @ == SOCKET_ERROR @",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::WSASendDisconnect",
@@ -2568,14 +2618,16 @@
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::WSAWaitForMultipleEvents",
       "requires": [
-        "0 < events @ . len () && events @ . len () <= WSA_MAXIMUM_WAIT_EVENTS @"
+        "0 < events @ . len () && events @ . len () <= WSA_MAXIMUM_WAIT_EVENTS @",
+        "all ==> forall < i : Int , j : Int > 0 <= i && i < j && j < events @ . len () ==> events @ [i] . 0 . addr_logic () != events @ [j] . 0 . addr_logic ()"
       ],
       "signature": "unsafe fn WSAWaitForMultipleEvents (events : & [HANDLE] , all : bool , timeout : u32 , alertable : bool ,) -> WAIT_EVENT"
     },
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/socket.rs",
       "ensures": [
-        "match result { Ok (peer) => peer . 0 != INVALID_SOCKET . 0 , Err (_) => true }"
+        "match result { Ok (peer) => peer . 0 != INVALID_SOCKET . 0 , Err (_) => true }",
+        "s . 0 == INVALID_SOCKET . 0 ==> match result { Err (_) => true , Ok (_) => false }"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::accept",
@@ -2587,7 +2639,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/socket.rs",
       "ensures": [
-        "result @ == 0 || result @ == SOCKET_ERROR @"
+        "result @ == 0 || result @ == SOCKET_ERROR @",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::bind",
@@ -2599,7 +2652,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/winsock.rs",
       "ensures": [
-        "result @ == 0 || result @ == SOCKET_ERROR @"
+        "result @ == 0 || result @ == SOCKET_ERROR @",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-network",
       "id": "windows::Win32::Networking::WinSock::closesocket",
@@ -2609,7 +2663,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/socket.rs",
       "ensures": [
-        "result @ == 0 || result @ == SOCKET_ERROR @"
+        "result @ == 0 || result @ == SOCKET_ERROR @",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::connect",
@@ -2648,7 +2703,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/socket.rs",
       "ensures": [
-        "result @ == 0 || result @ == SOCKET_ERROR @"
+        "result @ == 0 || result @ == SOCKET_ERROR @",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::getpeername",
@@ -2660,7 +2716,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/socket.rs",
       "ensures": [
-        "result @ == 0 || result @ == SOCKET_ERROR @"
+        "result @ == 0 || result @ == SOCKET_ERROR @",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::getsockname",
@@ -2672,7 +2729,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/socket.rs",
       "ensures": [
-        "result @ == 0 || result @ == SOCKET_ERROR @"
+        "result @ == 0 || result @ == SOCKET_ERROR @",
+        "s . 0 == INVALID_SOCKET . 0 && ! (level == SOL_SOCKET && option == SO_OPENTYPE) ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::getsockopt",
@@ -2731,7 +2789,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/socket.rs",
       "ensures": [
-        "result @ == 0 || result @ == SOCKET_ERROR @"
+        "result @ == 0 || result @ == SOCKET_ERROR @",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::ioctlsocket",
@@ -2743,7 +2802,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/winsock.rs",
       "ensures": [
-        "result @ == 0 || result @ == SOCKET_ERROR @"
+        "result @ == 0 || result @ == SOCKET_ERROR @",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-network",
       "id": "windows::Win32::Networking::WinSock::listen",
@@ -2774,7 +2834,9 @@
       "contract": "specs/src/windows/Win32/Networking/WinSock/winsock.rs",
       "ensures": [
         "SOCKET_ERROR @ <= result @ && result @ <= (* buf) @ . len ()",
-        "(^ buf) @ . len () == (* buf) @ . len ()"
+        "(^ buf) @ . len () == (* buf) @ . len ()",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @",
+        "(flags . 0 & MSG_WAITALL . 0) != 0i32 && (flags . 0 & (MSG_PEEK . 0 | MSG_OOB . 0)) != 0i32 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-network",
       "id": "windows::Win32::Networking::WinSock::recv",
@@ -2787,7 +2849,8 @@
       "contract": "specs/src/windows/Win32/Networking/WinSock/transfer.rs",
       "ensures": [
         "SOCKET_ERROR @ <= result @ && result @ <= (* buf) @ . len ()",
-        "(^ buf) @ . len () == (* buf) @ . len ()"
+        "(^ buf) @ . len () == (* buf) @ . len ()",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::recvfrom",
@@ -2813,7 +2876,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/winsock.rs",
       "ensures": [
-        "SOCKET_ERROR @ <= result @ && result @ <= buf @ . len ()"
+        "SOCKET_ERROR @ <= result @ && result @ <= buf @ . len ()",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-network",
       "id": "windows::Win32::Networking::WinSock::send",
@@ -2825,7 +2889,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/transfer.rs",
       "ensures": [
-        "SOCKET_ERROR @ <= result @ && result @ <= buf @ . len ()"
+        "SOCKET_ERROR @ <= result @ && result @ <= buf @ . len ()",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-internet",
       "id": "windows::Win32::Networking::WinSock::sendto",
@@ -2838,7 +2903,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/winsock.rs",
       "ensures": [
-        "result @ == 0 || result @ == SOCKET_ERROR @"
+        "result @ == 0 || result @ == SOCKET_ERROR @",
+        "s . 0 == INVALID_SOCKET . 0 && ! (level == SOL_SOCKET && option == SO_OPENTYPE) ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-network",
       "id": "windows::Win32::Networking::WinSock::setsockopt",
@@ -2850,7 +2916,8 @@
     {
       "contract": "specs/src/windows/Win32/Networking/WinSock/winsock.rs",
       "ensures": [
-        "result @ == 0 || result @ == SOCKET_ERROR @"
+        "result @ == 0 || result @ == SOCKET_ERROR @",
+        "s . 0 == INVALID_SOCKET . 0 ==> result @ == SOCKET_ERROR @"
       ],
       "feature": "proof-network",
       "id": "windows::Win32::Networking::WinSock::shutdown",
@@ -2914,7 +2981,11 @@
       ],
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::CreateFile2",
-      "requires": [],
+      "requires": [
+        "(share . 0 & (FILE_SHARE_READ . 0 | FILE_SHARE_WRITE . 0 | FILE_SHARE_DELETE . 0)) == share . 0",
+        "disposition . 0 == CREATE_NEW . 0 || disposition . 0 == CREATE_ALWAYS . 0 || disposition . 0 == OPEN_EXISTING . 0 || disposition . 0 == OPEN_ALWAYS . 0 || disposition . 0 == TRUNCATE_EXISTING . 0",
+        "disposition . 0 == TRUNCATE_EXISTING . 0 ==> (access & GENERIC_WRITE . 0) != 0u32"
+      ],
       "signature": "unsafe fn CreateFile2 < P0 : Param < PCWSTR > > (file : P0 , access : u32 , share : FILE_SHARE_MODE , disposition : FILE_CREATION_DISPOSITION , extended : Option < * const CREATEFILE2_EXTENDED_PARAMETERS > ,) -> WinResult < HANDLE >"
     },
     {
@@ -2924,7 +2995,11 @@
       ],
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::CreateFileA",
-      "requires": [],
+      "requires": [
+        "(share . 0 & (FILE_SHARE_READ . 0 | FILE_SHARE_WRITE . 0 | FILE_SHARE_DELETE . 0)) == share . 0",
+        "disposition . 0 == CREATE_NEW . 0 || disposition . 0 == CREATE_ALWAYS . 0 || disposition . 0 == OPEN_EXISTING . 0 || disposition . 0 == OPEN_ALWAYS . 0 || disposition . 0 == TRUNCATE_EXISTING . 0",
+        "disposition . 0 == TRUNCATE_EXISTING . 0 ==> (access & GENERIC_WRITE . 0) != 0u32"
+      ],
       "signature": "unsafe fn CreateFileA < P0 : Param < PCSTR > > (file : P0 , access : u32 , share : FILE_SHARE_MODE , attributes : Option < * const SECURITY_ATTRIBUTES > , disposition : FILE_CREATION_DISPOSITION , flags : FILE_FLAGS_AND_ATTRIBUTES , template : Option < HANDLE > ,) -> WinResult < HANDLE >"
     },
     {
@@ -2935,7 +3010,10 @@
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::CreateFileTransactedA",
       "requires": [
-        "reserved == None"
+        "reserved == None",
+        "(share . 0 & (FILE_SHARE_READ . 0 | FILE_SHARE_WRITE . 0 | FILE_SHARE_DELETE . 0)) == share . 0",
+        "disposition . 0 == CREATE_NEW . 0 || disposition . 0 == CREATE_ALWAYS . 0 || disposition . 0 == OPEN_EXISTING . 0 || disposition . 0 == OPEN_ALWAYS . 0 || disposition . 0 == TRUNCATE_EXISTING . 0",
+        "disposition . 0 == TRUNCATE_EXISTING . 0 ==> (access & GENERIC_WRITE . 0) != 0u32"
       ],
       "signature": "unsafe fn CreateFileTransactedA < P0 : Param < PCSTR > > (file : P0 , access : u32 , share : FILE_SHARE_MODE , attributes : Option < * const SECURITY_ATTRIBUTES > , disposition : FILE_CREATION_DISPOSITION , flags : FILE_FLAGS_AND_ATTRIBUTES , template : Option < HANDLE > , transaction : HANDLE , version : Option < * const TXFS_MINIVERSION > , reserved : Option < * const core :: ffi :: c_void > ,) -> WinResult < HANDLE >"
     },
@@ -2947,7 +3025,10 @@
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::CreateFileTransactedW",
       "requires": [
-        "reserved == None"
+        "reserved == None",
+        "(share . 0 & (FILE_SHARE_READ . 0 | FILE_SHARE_WRITE . 0 | FILE_SHARE_DELETE . 0)) == share . 0",
+        "disposition . 0 == CREATE_NEW . 0 || disposition . 0 == CREATE_ALWAYS . 0 || disposition . 0 == OPEN_EXISTING . 0 || disposition . 0 == OPEN_ALWAYS . 0 || disposition . 0 == TRUNCATE_EXISTING . 0",
+        "disposition . 0 == TRUNCATE_EXISTING . 0 ==> (access & GENERIC_WRITE . 0) != 0u32"
       ],
       "signature": "unsafe fn CreateFileTransactedW < P0 : Param < PCWSTR > > (file : P0 , access : u32 , share : FILE_SHARE_MODE , attributes : Option < * const SECURITY_ATTRIBUTES > , disposition : FILE_CREATION_DISPOSITION , flags : FILE_FLAGS_AND_ATTRIBUTES , template : Option < HANDLE > , transaction : HANDLE , version : Option < * const TXFS_MINIVERSION > , reserved : Option < * const core :: ffi :: c_void > ,) -> WinResult < HANDLE >"
     },
@@ -2958,7 +3039,11 @@
       ],
       "feature": "proof-storage",
       "id": "windows::Win32::Storage::FileSystem::CreateFileW",
-      "requires": [],
+      "requires": [
+        "(share . 0 & (FILE_SHARE_READ . 0 | FILE_SHARE_WRITE . 0 | FILE_SHARE_DELETE . 0)) == share . 0",
+        "disposition . 0 == CREATE_NEW . 0 || disposition . 0 == CREATE_ALWAYS . 0 || disposition . 0 == OPEN_EXISTING . 0 || disposition . 0 == OPEN_ALWAYS . 0 || disposition . 0 == TRUNCATE_EXISTING . 0",
+        "disposition . 0 == TRUNCATE_EXISTING . 0 ==> (access & GENERIC_WRITE . 0) != 0u32"
+      ],
       "signature": "unsafe fn CreateFileW < P0 : Param < PCWSTR > > (path : P0 , access : u32 , share : FILE_SHARE_MODE , security : Option < * const SECURITY_ATTRIBUTES > , disposition : FILE_CREATION_DISPOSITION , flags : FILE_FLAGS_AND_ATTRIBUTES , template : Option < HANDLE > ,) -> windows :: core :: Result < HANDLE >"
     },
     {
@@ -3002,7 +3087,9 @@
       "id": "windows::Win32::Storage::FileSystem::FindFirstFileExA",
       "requires": [
         "filter == None",
-        "! data . is_null_logic ()"
+        "! data . is_null_logic ()",
+        "level . 0 == FindExInfoStandard . 0 || level . 0 == FindExInfoBasic . 0",
+        "search . 0 == FindExSearchNameMatch . 0 || search . 0 == FindExSearchLimitToDirectories . 0"
       ],
       "signature": "unsafe fn FindFirstFileExA < P0 : Param < PCSTR > > (file : P0 , level : FINDEX_INFO_LEVELS , data : * mut core :: ffi :: c_void , search : FINDEX_SEARCH_OPS , filter : Option < * const core :: ffi :: c_void > , flags : FIND_FIRST_EX_FLAGS ,) -> WinResult < HANDLE >"
     },
@@ -3015,7 +3102,9 @@
       "id": "windows::Win32::Storage::FileSystem::FindFirstFileExW",
       "requires": [
         "filter == None",
-        "! data . is_null_logic ()"
+        "! data . is_null_logic ()",
+        "level . 0 == FindExInfoStandard . 0 || level . 0 == FindExInfoBasic . 0",
+        "search . 0 == FindExSearchNameMatch . 0 || search . 0 == FindExSearchLimitToDirectories . 0"
       ],
       "signature": "unsafe fn FindFirstFileExW < P0 : Param < PCWSTR > > (file : P0 , level : FINDEX_INFO_LEVELS , data : * mut core :: ffi :: c_void , search : FINDEX_SEARCH_OPS , filter : Option < * const core :: ffi :: c_void > , flags : FIND_FIRST_EX_FLAGS ,) -> WinResult < HANDLE >"
     },
@@ -3052,7 +3141,9 @@
       "id": "windows::Win32::Storage::FileSystem::FindFirstFileTransactedA",
       "requires": [
         "filter == None",
-        "! data . is_null_logic ()"
+        "! data . is_null_logic ()",
+        "level . 0 == FindExInfoStandard . 0 || level . 0 == FindExInfoBasic . 0",
+        "search . 0 == FindExSearchNameMatch . 0 || search . 0 == FindExSearchLimitToDirectories . 0"
       ],
       "signature": "unsafe fn FindFirstFileTransactedA < P0 : Param < PCSTR > > (file : P0 , level : FINDEX_INFO_LEVELS , data : * mut core :: ffi :: c_void , search : FINDEX_SEARCH_OPS , filter : Option < * const core :: ffi :: c_void > , flags : u32 , transaction : HANDLE ,) -> WinResult < HANDLE >"
     },
@@ -3065,7 +3156,9 @@
       "id": "windows::Win32::Storage::FileSystem::FindFirstFileTransactedW",
       "requires": [
         "filter == None",
-        "! data . is_null_logic ()"
+        "! data . is_null_logic ()",
+        "level . 0 == FindExInfoStandard . 0 || level . 0 == FindExInfoBasic . 0",
+        "search . 0 == FindExSearchNameMatch . 0 || search . 0 == FindExSearchLimitToDirectories . 0"
       ],
       "signature": "unsafe fn FindFirstFileTransactedW < P0 : Param < PCWSTR > > (file : P0 , level : FINDEX_INFO_LEVELS , data : * mut core :: ffi :: c_void , search : FINDEX_SEARCH_OPS , filter : Option < * const core :: ffi :: c_void > , flags : u32 , transaction : HANDLE ,) -> WinResult < HANDLE >"
     },
@@ -3090,7 +3183,8 @@
       "id": "windows::Win32::Storage::FileSystem::FindFirstStreamTransactedW",
       "requires": [
         "match flags { None => true , Some (bits) => bits @ == 0 }",
-        "! data . is_null_logic ()"
+        "! data . is_null_logic ()",
+        "level . 0 == FindStreamInfoStandard . 0"
       ],
       "signature": "unsafe fn FindFirstStreamTransactedW < P0 : Param < PCWSTR > > (file : P0 , level : STREAM_INFO_LEVELS , data : * mut core :: ffi :: c_void , flags : Option < u32 > , transaction : HANDLE ,) -> WinResult < HANDLE >"
     },
@@ -3103,7 +3197,8 @@
       "id": "windows::Win32::Storage::FileSystem::FindFirstStreamW",
       "requires": [
         "match flags { None => true , Some (bits) => bits @ == 0 }",
-        "! data . is_null_logic ()"
+        "! data . is_null_logic ()",
+        "level . 0 == FindStreamInfoStandard . 0"
       ],
       "signature": "unsafe fn FindFirstStreamW < P0 : Param < PCWSTR > > (file : P0 , level : STREAM_INFO_LEVELS , data : * mut core :: ffi :: c_void , flags : Option < u32 > ,) -> WinResult < HANDLE >"
     },
@@ -3112,7 +3207,7 @@
       "ensures": [
         "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }",
         "(^ name) @ . len () == (* name) @ . len ()",
-        "match result { Ok (_) => exists < i : Int > 0 <= i && i < (^ name) @ . len () && (^ name) @ [i] @ == 0 , Err (_) => true , }"
+        "match result { Ok (_) => exists < i : Int > 0 < i && i < (^ name) @ . len () && (^ name) @ [i] @ == 0 && (^ name) @ [0] @ == 0x005c && (^ name) @ [i - 1] @ == 0x005c && (forall < j : Int > 0 <= j && j < i ==> (^ name) @ [j] @ != 0) , Err (_) => true , }"
       ],
       "feature": "proof-storage",
       "id": "windows::Win32::Storage::FileSystem::FindFirstVolumeA",
@@ -3126,7 +3221,7 @@
       "ensures": [
         "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }",
         "(^ mount) @ . len () == (* mount) @ . len ()",
-        "match result { Ok (_) => exists < i : Int > 0 <= i && i < (^ mount) @ . len () && (^ mount) @ [i] @ == 0 , Err (_) => true , }"
+        "match result { Ok (_) => exists < i : Int > 0 < i && i < (^ mount) @ . len () && (^ mount) @ [i] @ == 0 && (forall < j : Int > 0 <= j && j < i ==> (^ mount) @ [j] @ != 0) , Err (_) => true , }"
       ],
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::FindFirstVolumeMountPointA",
@@ -3140,7 +3235,7 @@
       "ensures": [
         "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }",
         "(^ mount) @ . len () == (* mount) @ . len ()",
-        "match result { Ok (_) => exists < i : Int > 0 <= i && i < (^ mount) @ . len () && (^ mount) @ [i] @ == 0 , Err (_) => true , }"
+        "match result { Ok (_) => exists < i : Int > 0 < i && i < (^ mount) @ . len () && (^ mount) @ [i] @ == 0 && (forall < j : Int > 0 <= j && j < i ==> (^ mount) @ [j] @ != 0) , Err (_) => true , }"
       ],
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::FindFirstVolumeMountPointW",
@@ -3154,7 +3249,7 @@
       "ensures": [
         "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }",
         "(^ name) @ . len () == (* name) @ . len ()",
-        "match result { Ok (_) => exists < i : Int > 0 <= i && i < (^ name) @ . len () && (^ name) @ [i] @ == 0 , Err (_) => true , }"
+        "match result { Ok (_) => exists < i : Int > 0 < i && i < (^ name) @ . len () && (^ name) @ [i] @ == 0 && (^ name) @ [0] @ == 0x005c && (^ name) @ [i - 1] @ == 0x005c && (forall < j : Int > 0 <= j && j < i ==> (^ name) @ [j] @ != 0) , Err (_) => true , }"
       ],
       "feature": "proof-storage",
       "id": "windows::Win32::Storage::FileSystem::FindFirstVolumeW",
@@ -3217,7 +3312,8 @@
       "contract": "specs/src/windows/Win32/Storage/FileSystem/paths.rs",
       "ensures": [
         "(^ out) @ . len () == (* out) @ . len ()",
-        "0 < result @ && result @ < (^ out) @ . len () ==> (^ out) @ [result @] @ == 0"
+        "result @ != (^ out) @ . len ()",
+        "0 < result @ && result @ < (^ out) @ . len () ==> (^ out) @ [result @] @ == 0 && (forall < i : Int > 0 <= i && i < result @ ==> (^ out) @ [i] @ != 0)"
       ],
       "feature": "proof-storage",
       "id": "windows::Win32::Storage::FileSystem::GetFinalPathNameByHandleA",
@@ -3230,7 +3326,8 @@
       "contract": "specs/src/windows/Win32/Storage/FileSystem/paths.rs",
       "ensures": [
         "(^ out) @ . len () == (* out) @ . len ()",
-        "0 < result @ && result @ < (^ out) @ . len () ==> (^ out) @ [result @] @ == 0"
+        "result @ != (^ out) @ . len ()",
+        "0 < result @ && result @ < (^ out) @ . len () ==> (^ out) @ [result @] @ == 0 && (forall < i : Int > 0 <= i && i < result @ ==> (^ out) @ [i] @ != 0)"
       ],
       "feature": "proof-storage",
       "id": "windows::Win32::Storage::FileSystem::GetFinalPathNameByHandleW",
@@ -3242,7 +3339,7 @@
     {
       "contract": "specs/src/windows/Win32/Storage/FileSystem/path_names.rs",
       "ensures": [
-        "match buffer { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0) , }"
+        "match buffer { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && ((^ b) @ . len () > 0 ==> result @ != (^ b) @ . len ()) && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0 && (forall < i : Int > 0 <= i && i < result @ ==> (^ b) @ [i] @ != 0)) , }"
       ],
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::GetFullPathNameA",
@@ -3255,7 +3352,7 @@
     {
       "contract": "specs/src/windows/Win32/Storage/FileSystem/path_names.rs",
       "ensures": [
-        "match buffer { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0) , }"
+        "match buffer { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && ((^ b) @ . len () > 0 ==> result @ != (^ b) @ . len ()) && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0 && (forall < i : Int > 0 <= i && i < result @ ==> (^ b) @ [i] @ != 0)) , }"
       ],
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::GetFullPathNameTransactedA",
@@ -3268,7 +3365,7 @@
     {
       "contract": "specs/src/windows/Win32/Storage/FileSystem/path_names.rs",
       "ensures": [
-        "match buffer { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0) , }"
+        "match buffer { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && ((^ b) @ . len () > 0 ==> result @ != (^ b) @ . len ()) && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0 && (forall < i : Int > 0 <= i && i < result @ ==> (^ b) @ [i] @ != 0)) , }"
       ],
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::GetFullPathNameTransactedW",
@@ -3281,7 +3378,7 @@
     {
       "contract": "specs/src/windows/Win32/Storage/FileSystem/path_names.rs",
       "ensures": [
-        "match buffer { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0) , }"
+        "match buffer { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && ((^ b) @ . len () > 0 ==> result @ != (^ b) @ . len ()) && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0 && (forall < i : Int > 0 <= i && i < result @ ==> (^ b) @ [i] @ != 0)) , }"
       ],
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::GetFullPathNameW",
@@ -3294,7 +3391,8 @@
     {
       "contract": "specs/src/windows/Win32/Storage/FileSystem/paths.rs",
       "ensures": [
-        "match out { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @ - 1] @ == 0 && (^ b) @ [result @] @ == 0) , }"
+        "match out { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @ - 1] @ == 0 && (^ b) @ [result @] @ == 0 && (forall < i : Int > 0 <= i && i + 1 < result @ ==> (^ b) @ [i] @ != 0 || (^ b) @ [i + 1] @ != 0)) , }",
+        "match out { None => true , Some (b) => (* b) @ . len () == 0 || result @ != (* b) @ . len () }"
       ],
       "feature": "proof-storage",
       "id": "windows::Win32::Storage::FileSystem::GetLogicalDriveStringsA",
@@ -3306,7 +3404,8 @@
     {
       "contract": "specs/src/windows/Win32/Storage/FileSystem/paths.rs",
       "ensures": [
-        "match out { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @ - 1] @ == 0 && (^ b) @ [result @] @ == 0) , }"
+        "match out { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @ - 1] @ == 0 && (^ b) @ [result @] @ == 0 && (forall < i : Int > 0 <= i && i + 1 < result @ ==> (^ b) @ [i] @ != 0 || (^ b) @ [i + 1] @ != 0)) , }",
+        "match out { None => true , Some (b) => (* b) @ . len () == 0 || result @ != (* b) @ . len () }"
       ],
       "feature": "proof-storage",
       "id": "windows::Win32::Storage::FileSystem::GetLogicalDriveStringsW",
@@ -3328,7 +3427,7 @@
     {
       "contract": "specs/src/windows/Win32/Storage/FileSystem/path_names.rs",
       "ensures": [
-        "match long { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0) , }"
+        "match long { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && ((^ b) @ . len () > 0 ==> result @ != (^ b) @ . len ()) && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0 && (forall < i : Int > 0 <= i && i < result @ ==> (^ b) @ [i] @ != 0)) , }"
       ],
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::GetLongPathNameA",
@@ -3340,7 +3439,7 @@
     {
       "contract": "specs/src/windows/Win32/Storage/FileSystem/path_names.rs",
       "ensures": [
-        "match long { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0) , }"
+        "match long { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && ((^ b) @ . len () > 0 ==> result @ != (^ b) @ . len ()) && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0 && (forall < i : Int > 0 <= i && i < result @ ==> (^ b) @ [i] @ != 0)) , }"
       ],
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::GetLongPathNameTransactedA",
@@ -3352,7 +3451,7 @@
     {
       "contract": "specs/src/windows/Win32/Storage/FileSystem/path_names.rs",
       "ensures": [
-        "match long { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0) , }"
+        "match long { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && ((^ b) @ . len () > 0 ==> result @ != (^ b) @ . len ()) && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0 && (forall < i : Int > 0 <= i && i < result @ ==> (^ b) @ [i] @ != 0)) , }"
       ],
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::GetLongPathNameTransactedW",
@@ -3364,7 +3463,7 @@
     {
       "contract": "specs/src/windows/Win32/Storage/FileSystem/path_names.rs",
       "ensures": [
-        "match long { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0) , }"
+        "match long { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && ((^ b) @ . len () > 0 ==> result @ != (^ b) @ . len ()) && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0 && (forall < i : Int > 0 <= i && i < result @ ==> (^ b) @ [i] @ != 0)) , }"
       ],
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::GetLongPathNameW",
@@ -3376,7 +3475,7 @@
     {
       "contract": "specs/src/windows/Win32/Storage/FileSystem/path_names.rs",
       "ensures": [
-        "match short { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0) , }"
+        "match short { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && ((^ b) @ . len () > 0 ==> result @ != (^ b) @ . len ()) && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0 && (forall < i : Int > 0 <= i && i < result @ ==> (^ b) @ [i] @ != 0)) , }"
       ],
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::GetShortPathNameA",
@@ -3388,7 +3487,7 @@
     {
       "contract": "specs/src/windows/Win32/Storage/FileSystem/path_names.rs",
       "ensures": [
-        "match short { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0) , }"
+        "match short { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && ((^ b) @ . len () > 0 ==> result @ != (^ b) @ . len ()) && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0 && (forall < i : Int > 0 <= i && i < result @ ==> (^ b) @ [i] @ != 0)) , }"
       ],
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::GetShortPathNameW",
@@ -3400,7 +3499,7 @@
     {
       "contract": "specs/src/windows/Win32/Storage/FileSystem/paths.rs",
       "ensures": [
-        "match out { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0) , }"
+        "match out { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @ - 1] @ == 0x005c && (^ b) @ [result @] @ == 0 && (forall < i : Int > 0 <= i && i < result @ ==> (^ b) @ [i] @ != 0)) , }"
       ],
       "feature": "proof-storage",
       "id": "windows::Win32::Storage::FileSystem::GetTempPath2A",
@@ -3412,7 +3511,7 @@
     {
       "contract": "specs/src/windows/Win32/Storage/FileSystem/paths.rs",
       "ensures": [
-        "match out { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0) , }"
+        "match out { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @ - 1] @ == 0x005c && (^ b) @ [result @] @ == 0 && (forall < i : Int > 0 <= i && i < result @ ==> (^ b) @ [i] @ != 0)) , }"
       ],
       "feature": "proof-storage",
       "id": "windows::Win32::Storage::FileSystem::GetTempPath2W",
@@ -3424,7 +3523,7 @@
     {
       "contract": "specs/src/windows/Win32/Storage/FileSystem/paths.rs",
       "ensures": [
-        "match out { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0) , }"
+        "match out { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @ - 1] @ == 0x005c && (^ b) @ [result @] @ == 0 && (forall < i : Int > 0 <= i && i < result @ ==> (^ b) @ [i] @ != 0)) , }"
       ],
       "feature": "proof-storage",
       "id": "windows::Win32::Storage::FileSystem::GetTempPathA",
@@ -3436,7 +3535,8 @@
     {
       "contract": "specs/src/windows/Win32/Storage/FileSystem/directories.rs",
       "ensures": [
-        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })",
+        "0 < result @ && result @ < (match dst { None => 0 , Some (b) => (* b) @ . len () }) ==> crate :: models :: wide :: temp_path_written (dst , result @)"
       ],
       "feature": "storage-filesystem",
       "id": "windows::Win32::Storage::FileSystem::GetTempPathW",
@@ -3449,7 +3549,7 @@
       "contract": "specs/src/windows/Win32/Storage/FileSystem/volumes.rs",
       "ensures": [
         "(^ volume) @ . len () == (* volume) @ . len ()",
-        "match result { Ok (_) => exists < i : Int > 0 <= i && i < (^ volume) @ . len () && (^ volume) @ [i] @ == 0 , Err (_) => true , }"
+        "match result { Ok (_) => exists < i : Int > 0 < i && i < (^ volume) @ . len () && (^ volume) @ [i] @ == 0 && (^ volume) @ [0] @ == 0x005c && (^ volume) @ [i - 1] @ == 0x005c && (forall < j : Int > 0 <= j && j < i ==> (^ volume) @ [j] @ != 0) , Err (_) => true , }"
       ],
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::GetVolumeNameForVolumeMountPointA",
@@ -3462,7 +3562,7 @@
       "contract": "specs/src/windows/Win32/Storage/FileSystem/volumes.rs",
       "ensures": [
         "(^ volume) @ . len () == (* volume) @ . len ()",
-        "match result { Ok (_) => exists < i : Int > 0 <= i && i < (^ volume) @ . len () && (^ volume) @ [i] @ == 0 , Err (_) => true , }"
+        "match result { Ok (_) => exists < i : Int > 0 < i && i < (^ volume) @ . len () && (^ volume) @ [i] @ == 0 && (^ volume) @ [0] @ == 0x005c && (^ volume) @ [i - 1] @ == 0x005c && (forall < j : Int > 0 <= j && j < i ==> (^ volume) @ [j] @ != 0) , Err (_) => true , }"
       ],
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::GetVolumeNameForVolumeMountPointW",
@@ -3475,7 +3575,7 @@
       "contract": "specs/src/windows/Win32/Storage/FileSystem/volumes.rs",
       "ensures": [
         "(^ volume) @ . len () == (* volume) @ . len ()",
-        "match result { Ok (_) => exists < i : Int > 0 <= i && i < (^ volume) @ . len () && (^ volume) @ [i] @ == 0 , Err (_) => true , }"
+        "match result { Ok (_) => exists < i : Int > 0 < i && i < (^ volume) @ . len () && (^ volume) @ [i] @ == 0 && (forall < j : Int > 0 <= j && j < i ==> (^ volume) @ [j] @ != 0) , Err (_) => true , }"
       ],
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::GetVolumePathNameA",
@@ -3488,7 +3588,7 @@
       "contract": "specs/src/windows/Win32/Storage/FileSystem/volumes.rs",
       "ensures": [
         "(^ volume) @ . len () == (* volume) @ . len ()",
-        "match result { Ok (_) => exists < i : Int > 0 <= i && i < (^ volume) @ . len () && (^ volume) @ [i] @ == 0 , Err (_) => true , }"
+        "match result { Ok (_) => exists < i : Int > 0 < i && i < (^ volume) @ . len () && (^ volume) @ [i] @ == 0 && (forall < j : Int > 0 <= j && j < i ==> (^ volume) @ [j] @ != 0) , Err (_) => true , }"
       ],
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::GetVolumePathNameW",
@@ -3505,14 +3605,15 @@
       "feature": "proof-storage",
       "id": "windows::Win32::Storage::FileSystem::OpenFileById",
       "requires": [
-        "! id . is_null_logic ()"
+        "! id . is_null_logic ()",
+        "(share . 0 & (FILE_SHARE_READ . 0 | FILE_SHARE_WRITE . 0 | FILE_SHARE_DELETE . 0)) == share . 0"
       ],
       "signature": "unsafe fn OpenFileById (volume : HANDLE , id : * const FILE_ID_DESCRIPTOR , access : u32 , share : FILE_SHARE_MODE , security : Option < * const SECURITY_ATTRIBUTES > , flags : FILE_FLAGS_AND_ATTRIBUTES ,) -> windows :: core :: Result < HANDLE >"
     },
     {
       "contract": "specs/src/windows/Win32/Storage/FileSystem/volumes.rs",
       "ensures": [
-        "match buffer { Some (b) => result @ <= (* b) @ . len () && (^ b) @ . len () == (* b) @ . len () , None => false }"
+        "match buffer { Some (b) => result @ <= (* b) @ . len () && (^ b) @ . len () == (* b) @ . len () && (result @ > 0 ==> exists < i : Int > 0 <= i && i < result @ && (^ b) @ [i] @ == 0) , None => false , }"
       ],
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::QueryDosDeviceA",
@@ -3524,7 +3625,7 @@
     {
       "contract": "specs/src/windows/Win32/Storage/FileSystem/volumes.rs",
       "ensures": [
-        "match buffer { Some (b) => result @ <= (* b) @ . len () && (^ b) @ . len () == (* b) @ . len () , None => false }"
+        "match buffer { Some (b) => result @ <= (* b) @ . len () && (^ b) @ . len () == (* b) @ . len () && (result @ > 0 ==> exists < i : Int > 0 <= i && i < result @ && (^ b) @ [i] @ == 0) , None => false , }"
       ],
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::QueryDosDeviceW",
@@ -3540,13 +3641,15 @@
       ],
       "feature": "proof-storage",
       "id": "windows::Win32::Storage::FileSystem::ReOpenFile",
-      "requires": [],
+      "requires": [
+        "(share . 0 & (FILE_SHARE_READ . 0 | FILE_SHARE_WRITE . 0 | FILE_SHARE_DELETE . 0)) == share . 0"
+      ],
       "signature": "unsafe fn ReOpenFile (original : HANDLE , access : u32 , share : FILE_SHARE_MODE , flags : FILE_FLAGS_AND_ATTRIBUTES ,) -> windows :: core :: Result < HANDLE >"
     },
     {
       "contract": "specs/src/windows/Win32/Storage/FileSystem/path_names.rs",
       "ensures": [
-        "match buffer { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0) , }"
+        "match buffer { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && ((^ b) @ . len () > 0 ==> result @ != (^ b) @ . len ()) && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0 && (forall < i : Int > 0 <= i && i < result @ ==> (^ b) @ [i] @ != 0)) , }"
       ],
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::SearchPathA",
@@ -3559,7 +3662,7 @@
     {
       "contract": "specs/src/windows/Win32/Storage/FileSystem/path_names.rs",
       "ensures": [
-        "match buffer { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0) , }"
+        "match buffer { None => true , Some (b) => (^ b) @ . len () == (* b) @ . len () && ((^ b) @ . len () > 0 ==> result @ != (^ b) @ . len ()) && (0 < result @ && result @ < (^ b) @ . len () ==> (^ b) @ [result @] @ == 0 && (forall < i : Int > 0 <= i && i < result @ ==> (^ b) @ [i] @ != 0)) , }"
       ],
       "feature": "proof-io",
       "id": "windows::Win32::Storage::FileSystem::SearchPathW",
@@ -3748,7 +3851,8 @@
     {
       "contract": "specs/src/windows/Win32/System/Environment/directories.rs",
       "ensures": [
-        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })",
+        "0 < result @ && result @ < (match dst { None => 0 , Some (b) => (* b) @ . len () }) ==> crate :: models :: wide :: path_written (dst , result @)"
       ],
       "feature": "system-environment",
       "id": "windows::Win32::System::Environment::GetCurrentDirectoryW",
@@ -3987,7 +4091,9 @@
       "feature": "proof-io",
       "id": "windows::Win32::System::Memory::CreateFileMapping2",
       "requires": [
-        "match extended { None => true , Some (args) => (* args) @ . len () <= u32 :: MAX @ }"
+        "match extended { None => true , Some (args) => (* args) @ . len () <= u32 :: MAX @ }",
+        "! file . 0 . is_null_logic ()",
+        "file . 0 . addr_logic () == usize :: MAX ==> maximum @ > 0"
       ],
       "signature": "unsafe fn CreateFileMapping2 < P6 : Param < PCWSTR > > (file : HANDLE , attributes : Option < * const SECURITY_ATTRIBUTES > , access : u32 , protect : PAGE_PROTECTION_FLAGS , allocation : u32 , maximum : u64 , name : P6 , extended : Option < & mut [MEM_EXTENDED_PARAMETER] > ,) -> WinResult < HANDLE >"
     },
@@ -3998,7 +4104,10 @@
       ],
       "feature": "proof-io",
       "id": "windows::Win32::System::Memory::CreateFileMappingA",
-      "requires": [],
+      "requires": [
+        "! file . 0 . is_null_logic ()",
+        "file . 0 . addr_logic () == usize :: MAX ==> size_high @ > 0 || size_low @ > 0"
+      ],
       "signature": "unsafe fn CreateFileMappingA < P5 : Param < PCSTR > > (file : HANDLE , attributes : Option < * const SECURITY_ATTRIBUTES > , protect : PAGE_PROTECTION_FLAGS , size_high : u32 , size_low : u32 , name : P5 ,) -> WinResult < HANDLE >"
     },
     {
@@ -4008,7 +4117,10 @@
       ],
       "feature": "proof-io",
       "id": "windows::Win32::System::Memory::CreateFileMappingFromApp",
-      "requires": [],
+      "requires": [
+        "! file . 0 . is_null_logic ()",
+        "file . 0 . addr_logic () == usize :: MAX ==> maximum @ > 0"
+      ],
       "signature": "unsafe fn CreateFileMappingFromApp < P4 : Param < PCWSTR > > (file : HANDLE , attributes : Option < * const SECURITY_ATTRIBUTES > , protect : PAGE_PROTECTION_FLAGS , maximum : u64 , name : P4 ,) -> WinResult < HANDLE >"
     },
     {
@@ -4018,7 +4130,10 @@
       ],
       "feature": "proof-io",
       "id": "windows::Win32::System::Memory::CreateFileMappingNumaA",
-      "requires": [],
+      "requires": [
+        "! file . 0 . is_null_logic ()",
+        "file . 0 . addr_logic () == usize :: MAX ==> size_high @ > 0 || size_low @ > 0"
+      ],
       "signature": "unsafe fn CreateFileMappingNumaA < P5 : Param < PCSTR > > (file : HANDLE , attributes : Option < * const SECURITY_ATTRIBUTES > , protect : PAGE_PROTECTION_FLAGS , size_high : u32 , size_low : u32 , name : P5 , node : u32 ,) -> WinResult < HANDLE >"
     },
     {
@@ -4028,7 +4143,10 @@
       ],
       "feature": "proof-io",
       "id": "windows::Win32::System::Memory::CreateFileMappingNumaW",
-      "requires": [],
+      "requires": [
+        "! file . 0 . is_null_logic ()",
+        "file . 0 . addr_logic () == usize :: MAX ==> size_high @ > 0 || size_low @ > 0"
+      ],
       "signature": "unsafe fn CreateFileMappingNumaW < P5 : Param < PCWSTR > > (file : HANDLE , attributes : Option < * const SECURITY_ATTRIBUTES > , protect : PAGE_PROTECTION_FLAGS , size_high : u32 , size_low : u32 , name : P5 , node : u32 ,) -> WinResult < HANDLE >"
     },
     {
@@ -4038,7 +4156,10 @@
       ],
       "feature": "proof-io",
       "id": "windows::Win32::System::Memory::CreateFileMappingW",
-      "requires": [],
+      "requires": [
+        "! file . 0 . is_null_logic ()",
+        "file . 0 . addr_logic () == usize :: MAX ==> size_high @ > 0 || size_low @ > 0"
+      ],
       "signature": "unsafe fn CreateFileMappingW < P5 : Param < PCWSTR > > (file : HANDLE , attributes : Option < * const SECURITY_ATTRIBUTES > , protect : PAGE_PROTECTION_FLAGS , size_high : u32 , size_low : u32 , name : P5 ,) -> WinResult < HANDLE >"
     },
     {
@@ -4049,7 +4170,7 @@
       "feature": "proof-memory",
       "id": "windows::Win32::System::Memory::CreateMemoryResourceNotification",
       "requires": [
-        "kind . 0 @ == 0 || kind . 0 @ == 1"
+        "kind . 0 == LowMemoryResourceNotification . 0 || kind . 0 == HighMemoryResourceNotification . 0"
       ],
       "signature": "unsafe fn CreateMemoryResourceNotification (kind : MEMORY_RESOURCE_NOTIFICATION_TYPE) -> windows :: core :: Result < HANDLE >"
     },
@@ -4079,7 +4200,8 @@
     {
       "contract": "specs/src/windows/Win32/System/Memory/heap.rs",
       "ensures": [
-        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }",
+        "match result { Ok (h) => (flags . 0 & GMEM_MOVEABLE . 0) == GMEM_FIXED . 0 ==> h . 0 . addr_logic () @ + bytes @ <= usize :: MAX @ + 1 && h . 0 . addr_logic () @ % 8 == 0 , Err (_) => true , }"
       ],
       "feature": "proof-memory",
       "id": "windows::Win32::System::Memory::GlobalAlloc",
@@ -4113,6 +4235,19 @@
     {
       "contract": "specs/src/windows/Win32/System/Memory/heap.rs",
       "ensures": [
+        "! result . is_null_logic () ==> result . addr_logic () @ % (2 * (usize :: BITS @ / u8 :: BITS @)) == 0 && result . addr_logic () @ + bytes @ <= usize :: MAX @ + 1"
+      ],
+      "feature": "proof-memory",
+      "id": "windows::Win32::System::Memory::HeapAlloc",
+      "requires": [
+        "! heap . 0 . is_null_logic () && heap . 0 . addr_logic () != usize :: MAX",
+        "(flags . 0 & (HEAP_NO_SERIALIZE . 0 | HEAP_GENERATE_EXCEPTIONS . 0 | HEAP_ZERO_MEMORY . 0)) == flags . 0"
+      ],
+      "signature": "unsafe fn HeapAlloc (heap : HANDLE , flags : HEAP_FLAGS , bytes : usize) -> * mut core :: ffi :: c_void"
+    },
+    {
+      "contract": "specs/src/windows/Win32/System/Memory/heap.rs",
+      "ensures": [
         "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
       ],
       "feature": "proof-memory",
@@ -4125,7 +4260,23 @@
     {
       "contract": "specs/src/windows/Win32/System/Memory/heap.rs",
       "ensures": [
-        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }"
+        "! result . is_null_logic () ==> result . addr_logic () @ % (2 * (usize :: BITS @ / u8 :: BITS @)) == 0 && result . addr_logic () @ + bytes @ <= usize :: MAX @ + 1",
+        "! result . is_null_logic () && (flags . 0 & HEAP_REALLOC_IN_PLACE_ONLY . 0) != 0u32 ==> match ptr { Some (p) => result . addr_logic () == p . addr_logic () , None => false }"
+      ],
+      "feature": "proof-memory",
+      "id": "windows::Win32::System::Memory::HeapReAlloc",
+      "requires": [
+        "! heap . 0 . is_null_logic () && heap . 0 . addr_logic () != usize :: MAX",
+        "(flags . 0 & (HEAP_NO_SERIALIZE . 0 | HEAP_GENERATE_EXCEPTIONS . 0 | HEAP_ZERO_MEMORY . 0 | HEAP_REALLOC_IN_PLACE_ONLY . 0)) == flags . 0",
+        "match ptr { Some (p) => ! p . is_null_logic () , None => false }"
+      ],
+      "signature": "unsafe fn HeapReAlloc (heap : HANDLE , flags : HEAP_FLAGS , ptr : Option < * const core :: ffi :: c_void > , bytes : usize ,) -> * mut core :: ffi :: c_void"
+    },
+    {
+      "contract": "specs/src/windows/Win32/System/Memory/heap.rs",
+      "ensures": [
+        "match result { Ok (h) => ! h . 0 . is_null_logic () && h . 0 . addr_logic () != usize :: MAX , Err (_) => true }",
+        "match result { Ok (h) => (flags . 0 & LMEM_MOVEABLE . 0) == LMEM_FIXED . 0 ==> h . 0 . addr_logic () @ + bytes @ <= usize :: MAX @ + 1 , Err (_) => true , }"
       ],
       "feature": "proof-memory",
       "id": "windows::Win32::System::Memory::LocalAlloc",
@@ -4226,7 +4377,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (b) => (x @ == 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_FALSE . 0 @) || (x @ != 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_TRUE . 0 @) , Err (_) => true }"
+        "match result { Ok (b) => (x @ == 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_FALSE . 0 @) || (x @ != 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_TRUE . 0 @) , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarBoolFromI1",
@@ -4236,7 +4387,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (b) => (x @ == 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_FALSE . 0 @) || (x @ != 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_TRUE . 0 @) , Err (_) => true }"
+        "match result { Ok (b) => (x @ == 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_FALSE . 0 @) || (x @ != 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_TRUE . 0 @) , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarBoolFromI2",
@@ -4246,7 +4397,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (b) => (x @ == 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_FALSE . 0 @) || (x @ != 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_TRUE . 0 @) , Err (_) => true }"
+        "match result { Ok (b) => (x @ == 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_FALSE . 0 @) || (x @ != 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_TRUE . 0 @) , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarBoolFromI4",
@@ -4256,7 +4407,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (b) => (x @ == 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_FALSE . 0 @) || (x @ != 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_TRUE . 0 @) , Err (_) => true }"
+        "match result { Ok (b) => (x @ == 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_FALSE . 0 @) || (x @ != 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_TRUE . 0 @) , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarBoolFromI8",
@@ -4266,7 +4417,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (b) => (x @ == 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_FALSE . 0 @) || (x @ != 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_TRUE . 0 @) , Err (_) => true }"
+        "match result { Ok (b) => (x @ == 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_FALSE . 0 @) || (x @ != 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_TRUE . 0 @) , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarBoolFromUI1",
@@ -4276,7 +4427,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (b) => (x @ == 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_FALSE . 0 @) || (x @ != 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_TRUE . 0 @) , Err (_) => true }"
+        "match result { Ok (b) => (x @ == 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_FALSE . 0 @) || (x @ != 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_TRUE . 0 @) , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarBoolFromUI2",
@@ -4286,7 +4437,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (b) => (x @ == 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_FALSE . 0 @) || (x @ != 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_TRUE . 0 @) , Err (_) => true }"
+        "match result { Ok (b) => (x @ == 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_FALSE . 0 @) || (x @ != 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_TRUE . 0 @) , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarBoolFromUI4",
@@ -4296,7 +4447,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (b) => (x @ == 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_FALSE . 0 @) || (x @ != 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_TRUE . 0 @) , Err (_) => true }"
+        "match result { Ok (b) => (x @ == 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_FALSE . 0 @) || (x @ != 0 && b . 0 @ == windows :: Win32 :: Foundation :: VARIANT_TRUE . 0 @) , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarBoolFromUI8",
@@ -4306,7 +4457,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarI2FromI1",
@@ -4316,7 +4467,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ < i16 :: MIN @ || x @ > i16 :: MAX @ }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarI2FromI4",
@@ -4326,7 +4477,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ < i16 :: MIN @ || x @ > i16 :: MAX @ }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarI2FromI8",
@@ -4336,7 +4487,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarI2FromUI1",
@@ -4346,7 +4497,37 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ > i16 :: MAX @ }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarI2FromUI2",
+      "requires": [],
+      "signature": "unsafe fn VarI2FromUI2 (x : u16) -> WinResult < i16 >"
+    },
+    {
+      "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ > i16 :: MAX @ }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarI2FromUI4",
+      "requires": [],
+      "signature": "unsafe fn VarI2FromUI4 (x : u32) -> WinResult < i16 >"
+    },
+    {
+      "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ > i16 :: MAX @ }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarI2FromUI8",
+      "requires": [],
+      "signature": "unsafe fn VarI2FromUI8 (x : u64) -> WinResult < i16 >"
+    },
+    {
+      "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @ , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarI4FromI1",
@@ -4356,7 +4537,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarI4FromI2",
@@ -4366,7 +4547,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ < i32 :: MIN @ || x @ > i32 :: MAX @ }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarI4FromI8",
@@ -4376,7 +4557,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarI4FromUI1",
@@ -4386,7 +4567,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarI4FromUI2",
@@ -4396,7 +4577,27 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ > i32 :: MAX @ }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarI4FromUI4",
+      "requires": [],
+      "signature": "unsafe fn VarI4FromUI4 (x : u32) -> WinResult < i32 >"
+    },
+    {
+      "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ > i32 :: MAX @ }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarI4FromUI8",
+      "requires": [],
+      "signature": "unsafe fn VarI4FromUI8 (x : u64) -> WinResult < i32 >"
+    },
+    {
+      "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @ , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarI8FromI1",
@@ -4406,7 +4607,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarI8FromI2",
@@ -4416,7 +4617,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarI8FromUI1",
@@ -4426,7 +4627,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarI8FromUI2",
@@ -4436,7 +4637,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarI8FromUI4",
@@ -4446,7 +4647,57 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ > i64 :: MAX @ }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarI8FromUI8",
+      "requires": [],
+      "signature": "unsafe fn VarI8FromUI8 (x : u64) -> WinResult < i64 >"
+    },
+    {
+      "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ < u8 :: MIN @ }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI1FromI1",
+      "requires": [],
+      "signature": "unsafe fn VarUI1FromI1 (x : i8) -> WinResult < u8 >"
+    },
+    {
+      "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ < u8 :: MIN @ || x @ > u8 :: MAX @ }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI1FromI2",
+      "requires": [],
+      "signature": "unsafe fn VarUI1FromI2 (x : i16) -> WinResult < u8 >"
+    },
+    {
+      "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ < u8 :: MIN @ || x @ > u8 :: MAX @ }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI1FromI4",
+      "requires": [],
+      "signature": "unsafe fn VarUI1FromI4 (x : i32) -> WinResult < u8 >"
+    },
+    {
+      "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ < u8 :: MIN @ || x @ > u8 :: MAX @ }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI1FromI8",
+      "requires": [],
+      "signature": "unsafe fn VarUI1FromI8 (x : i64) -> WinResult < u8 >"
+    },
+    {
+      "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ > u8 :: MAX @ }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarUI1FromUI2",
@@ -4456,7 +4707,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ > u8 :: MAX @ }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarUI1FromUI4",
@@ -4466,7 +4717,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ > u8 :: MAX @ }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarUI1FromUI8",
@@ -4476,7 +4727,47 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ < u16 :: MIN @ }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI2FromI1",
+      "requires": [],
+      "signature": "unsafe fn VarUI2FromI1 (x : i8) -> WinResult < u16 >"
+    },
+    {
+      "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ < u16 :: MIN @ }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI2FromI2",
+      "requires": [],
+      "signature": "unsafe fn VarUI2FromI2 (x : i16) -> WinResult < u16 >"
+    },
+    {
+      "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ < u16 :: MIN @ || x @ > u16 :: MAX @ }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI2FromI4",
+      "requires": [],
+      "signature": "unsafe fn VarUI2FromI4 (x : i32) -> WinResult < u16 >"
+    },
+    {
+      "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ < u16 :: MIN @ || x @ > u16 :: MAX @ }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI2FromI8",
+      "requires": [],
+      "signature": "unsafe fn VarUI2FromI8 (x : i64) -> WinResult < u16 >"
+    },
+    {
+      "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @ , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarUI2FromUI1",
@@ -4486,7 +4777,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ > u16 :: MAX @ }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarUI2FromUI4",
@@ -4496,7 +4787,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ > u16 :: MAX @ }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarUI2FromUI8",
@@ -4506,7 +4797,47 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ < u32 :: MIN @ }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI4FromI1",
+      "requires": [],
+      "signature": "unsafe fn VarUI4FromI1 (x : i8) -> WinResult < u32 >"
+    },
+    {
+      "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ < u32 :: MIN @ }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI4FromI2",
+      "requires": [],
+      "signature": "unsafe fn VarUI4FromI2 (x : i16) -> WinResult < u32 >"
+    },
+    {
+      "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ < u32 :: MIN @ }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI4FromI4",
+      "requires": [],
+      "signature": "unsafe fn VarUI4FromI4 (x : i32) -> WinResult < u32 >"
+    },
+    {
+      "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ < u32 :: MIN @ || x @ > u32 :: MAX @ }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI4FromI8",
+      "requires": [],
+      "signature": "unsafe fn VarUI4FromI8 (x : i64) -> WinResult < u32 >"
+    },
+    {
+      "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @ , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarUI4FromUI1",
@@ -4516,7 +4847,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarUI4FromUI2",
@@ -4526,7 +4857,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ > u32 :: MAX @ }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarUI4FromUI8",
@@ -4536,7 +4867,37 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ < u64 :: MIN @ }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI8FromI1",
+      "requires": [],
+      "signature": "unsafe fn VarUI8FromI1 (x : i8) -> WinResult < u64 >"
+    },
+    {
+      "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ < u64 :: MIN @ }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI8FromI2",
+      "requires": [],
+      "signature": "unsafe fn VarUI8FromI2 (x : i16) -> WinResult < u64 >"
+    },
+    {
+      "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @ , Err (_) => x @ < u64 :: MIN @ }"
+      ],
+      "feature": "proof-com",
+      "id": "windows::Win32::System::Ole::VarUI8FromI8",
+      "requires": [],
+      "signature": "unsafe fn VarUI8FromI8 (x : i64) -> WinResult < u64 >"
+    },
+    {
+      "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
+      "ensures": [
+        "match result { Ok (y) => y @ == x @ , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarUI8FromUI1",
@@ -4546,7 +4907,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarUI8FromUI2",
@@ -4556,7 +4917,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Ole/automation.rs",
       "ensures": [
-        "match result { Ok (y) => y @ == x @ , Err (_) => true }"
+        "match result { Ok (y) => y @ == x @ , Err (_) => false }"
       ],
       "feature": "proof-com",
       "id": "windows::Win32::System::Ole::VarUI8FromUI4",
@@ -4847,7 +5208,8 @@
     {
       "contract": "specs/src/windows/Win32/System/SystemInformation/directories.rs",
       "ensures": [
-        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })",
+        "0 < result @ && result @ < (match dst { None => 0 , Some (b) => (* b) @ . len () }) ==> crate :: models :: wide :: path_written (dst , result @)"
       ],
       "feature": "system-information",
       "id": "windows::Win32::System::SystemInformation::GetSystemDirectoryW",
@@ -4892,7 +5254,8 @@
     {
       "contract": "specs/src/windows/Win32/System/SystemInformation/directories.rs",
       "ensures": [
-        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })",
+        "0 < result @ && result @ < (match dst { None => 0 , Some (b) => (* b) @ . len () }) ==> crate :: models :: wide :: path_written (dst , result @)"
       ],
       "feature": "system-information",
       "id": "windows::Win32::System::SystemInformation::GetSystemWindowsDirectoryW",
@@ -4904,7 +5267,8 @@
     {
       "contract": "specs/src/windows/Win32/System/SystemInformation/directories.rs",
       "ensures": [
-        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })",
+        "0 < result @ && result @ < (match dst { None => 0 , Some (b) => (* b) @ . len () }) ==> crate :: models :: wide :: path_written (dst , result @)"
       ],
       "feature": "system-information",
       "id": "windows::Win32::System::SystemInformation::GetSystemWow64DirectoryW",
@@ -4916,7 +5280,8 @@
     {
       "contract": "specs/src/windows/Win32/System/SystemInformation/directories.rs",
       "ensures": [
-        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })"
+        "(match dst { None => 0 , Some (b) => (* b) @ . len () }) > 0 ==> result @ != (match dst { None => 0 , Some (b) => (* b) @ . len () })",
+        "0 < result @ && result @ < (match dst { None => 0 , Some (b) => (* b) @ . len () }) ==> crate :: models :: wide :: path_written (dst , result @)"
       ],
       "feature": "system-information",
       "id": "windows::Win32::System::SystemInformation::GetWindowsDirectoryW",
@@ -5128,7 +5493,9 @@
       ],
       "feature": "proof-io",
       "id": "windows::Win32::System::Threading::CreateWaitableTimerExW",
-      "requires": [],
+      "requires": [
+        "(flags & (CREATE_WAITABLE_TIMER_MANUAL_RESET | CREATE_WAITABLE_TIMER_HIGH_RESOLUTION)) == flags"
+      ],
       "signature": "unsafe fn CreateWaitableTimerExW < P1 : Param < PCWSTR > > (attributes : Option < * const SECURITY_ATTRIBUTES > , name : P1 , flags : u32 , access : u32 ,) -> WinResult < HANDLE >"
     },
     {
@@ -5327,7 +5694,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Threading/wait.rs",
       "ensures": [
-        "result . 0 @ == WAIT_OBJECT_0 . 0 @ || result . 0 @ == WAIT_ABANDONED . 0 @ || (alertable && result . 0 @ == WAIT_IO_COMPLETION . 0 @) || result . 0 @ == WAIT_TIMEOUT . 0 @ || result . 0 @ == WAIT_FAILED . 0 @"
+        "result . 0 @ == WAIT_OBJECT_0 . 0 @ || result . 0 @ == WAIT_ABANDONED . 0 @ || (alertable && result . 0 @ == WAIT_IO_COMPLETION . 0 @) || (timeout != INFINITE && result . 0 @ == WAIT_TIMEOUT . 0 @) || result . 0 @ == WAIT_FAILED . 0 @"
       ],
       "feature": "proof-threading",
       "id": "windows::Win32::System::Threading::SignalObjectAndWait",
@@ -5337,7 +5704,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Threading/wait.rs",
       "ensures": [
-        "result @ == 0 || (alertable && result @ == WAIT_IO_COMPLETION . 0 @)"
+        "(timeout != INFINITE && result @ == 0) || (alertable && result @ == WAIT_IO_COMPLETION . 0 @)"
       ],
       "feature": "proof-threading",
       "id": "windows::Win32::System::Threading::SleepEx",
@@ -5347,7 +5714,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Threading/wait.rs",
       "ensures": [
-        "result @ == 0 || result @ == WAIT_TIMEOUT . 0 @ || result @ == WAIT_FAILED . 0 @"
+        "result @ == 0 || (timeout != INFINITE && result @ == WAIT_TIMEOUT . 0 @) || result @ == WAIT_FAILED . 0 @"
       ],
       "feature": "proof-threading",
       "id": "windows::Win32::System::Threading::WaitForInputIdle",
@@ -5357,31 +5724,33 @@
     {
       "contract": "specs/src/windows/Win32/System/Threading/wait.rs",
       "ensures": [
-        "result . 0 @ < WAIT_OBJECT_0 . 0 @ + handles @ . len () || (WAIT_ABANDONED_0 . 0 @ <= result . 0 @ && result . 0 @ < WAIT_ABANDONED_0 . 0 @ + handles @ . len ()) || result . 0 @ == WAIT_TIMEOUT . 0 @ || result . 0 @ == WAIT_FAILED . 0 @"
+        "result . 0 @ < WAIT_OBJECT_0 . 0 @ + handles @ . len () || (WAIT_ABANDONED_0 . 0 @ <= result . 0 @ && result . 0 @ < WAIT_ABANDONED_0 . 0 @ + handles @ . len ()) || (timeout != INFINITE && result . 0 @ == WAIT_TIMEOUT . 0 @) || result . 0 @ == WAIT_FAILED . 0 @"
       ],
       "feature": "proof-threading",
       "id": "windows::Win32::System::Threading::WaitForMultipleObjects",
       "requires": [
-        "0 < handles @ . len () && handles @ . len () <= MAXIMUM_WAIT_OBJECTS @"
+        "0 < handles @ . len () && handles @ . len () <= MAXIMUM_WAIT_OBJECTS @",
+        "forall < i : Int , j : Int > 0 <= i && i < j && j < handles @ . len () ==> handles @ [i] . 0 . addr_logic () != handles @ [j] . 0 . addr_logic ()"
       ],
       "signature": "unsafe fn WaitForMultipleObjects (handles : & [HANDLE] , all : bool , timeout : u32) -> WAIT_EVENT"
     },
     {
       "contract": "specs/src/windows/Win32/System/Threading/wait.rs",
       "ensures": [
-        "result . 0 @ < WAIT_OBJECT_0 . 0 @ + handles @ . len () || (WAIT_ABANDONED_0 . 0 @ <= result . 0 @ && result . 0 @ < WAIT_ABANDONED_0 . 0 @ + handles @ . len ()) || (alertable && result . 0 @ == WAIT_IO_COMPLETION . 0 @) || result . 0 @ == WAIT_TIMEOUT . 0 @ || result . 0 @ == WAIT_FAILED . 0 @"
+        "result . 0 @ < WAIT_OBJECT_0 . 0 @ + handles @ . len () || (WAIT_ABANDONED_0 . 0 @ <= result . 0 @ && result . 0 @ < WAIT_ABANDONED_0 . 0 @ + handles @ . len ()) || (alertable && result . 0 @ == WAIT_IO_COMPLETION . 0 @) || (timeout != INFINITE && result . 0 @ == WAIT_TIMEOUT . 0 @) || result . 0 @ == WAIT_FAILED . 0 @"
       ],
       "feature": "proof-threading",
       "id": "windows::Win32::System::Threading::WaitForMultipleObjectsEx",
       "requires": [
-        "0 < handles @ . len () && handles @ . len () <= MAXIMUM_WAIT_OBJECTS @"
+        "0 < handles @ . len () && handles @ . len () <= MAXIMUM_WAIT_OBJECTS @",
+        "forall < i : Int , j : Int > 0 <= i && i < j && j < handles @ . len () ==> handles @ [i] . 0 . addr_logic () != handles @ [j] . 0 . addr_logic ()"
       ],
       "signature": "unsafe fn WaitForMultipleObjectsEx (handles : & [HANDLE] , all : bool , timeout : u32 , alertable : bool ,) -> WAIT_EVENT"
     },
     {
       "contract": "specs/src/windows/Win32/System/Threading/wait.rs",
       "ensures": [
-        "result . 0 @ == WAIT_OBJECT_0 . 0 @ || result . 0 @ == WAIT_ABANDONED . 0 @ || result . 0 @ == WAIT_TIMEOUT . 0 @ || result . 0 @ == WAIT_FAILED . 0 @"
+        "result . 0 @ == WAIT_OBJECT_0 . 0 @ || result . 0 @ == WAIT_ABANDONED . 0 @ || (timeout != INFINITE && result . 0 @ == WAIT_TIMEOUT . 0 @) || result . 0 @ == WAIT_FAILED . 0 @"
       ],
       "feature": "proof-threading",
       "id": "windows::Win32::System::Threading::WaitForSingleObject",
@@ -5391,7 +5760,7 @@
     {
       "contract": "specs/src/windows/Win32/System/Threading/wait.rs",
       "ensures": [
-        "result . 0 @ == WAIT_OBJECT_0 . 0 @ || result . 0 @ == WAIT_ABANDONED . 0 @ || (alertable && result . 0 @ == WAIT_IO_COMPLETION . 0 @) || result . 0 @ == WAIT_TIMEOUT . 0 @ || result . 0 @ == WAIT_FAILED . 0 @"
+        "result . 0 @ == WAIT_OBJECT_0 . 0 @ || result . 0 @ == WAIT_ABANDONED . 0 @ || (alertable && result . 0 @ == WAIT_IO_COMPLETION . 0 @) || (timeout != INFINITE && result . 0 @ == WAIT_TIMEOUT . 0 @) || result . 0 @ == WAIT_FAILED . 0 @"
       ],
       "feature": "proof-threading",
       "id": "windows::Win32::System::Threading::WaitForSingleObjectEx",
@@ -5547,11 +5916,11 @@
       "ensures": [
         "denominator @ == 0 ==> result @ == - 1",
         "numerator @ == 0 && denominator @ > 0 ==> result @ == 0",
-        "number @ >= - 1000000 && number @ <= 1000000 && numerator @ >= 1 && numerator @ <= u16 :: MAX @ && denominator @ == numerator @ ==> result @ == number @",
-        "denominator @ > 0 && result @ != - 1 ==> 2 * (number @ * numerator @ - result @ * denominator @) <= denominator @ && 2 * (result @ * denominator @ - number @ * numerator @) <= denominator @",
-        "denominator @ < 0 && result @ != - 1 ==> 2 * (number @ * numerator @ - result @ * denominator @) <= 0 - denominator @ && 2 * (result @ * denominator @ - number @ * numerator @) <= 0 - denominator @",
-        "denominator @ > 0 && (number @ * numerator @ >= (i32 :: MAX @ + 1) * denominator @ || number @ * numerator @ <= (i32 :: MIN @ - 1) * denominator @) ==> result @ == - 1",
-        "denominator @ < 0 && (number @ * numerator @ <= (i32 :: MAX @ + 1) * denominator @ || number @ * numerator @ >= (i32 :: MIN @ - 1) * denominator @) ==> result @ == - 1"
+        "number @ > i32 :: MIN @ && numerator @ > 0 && denominator @ == numerator @ ==> result @ == number @",
+        "number @ > i32 :: MIN @ && numerator @ > i32 :: MIN @ && denominator @ > 0 && 2 * number @ * numerator @ < (2 * i32 :: MAX @ + 1) * denominator @ && 2 * number @ * numerator @ > (2 * i32 :: MIN @ + 1) * denominator @ ==> 2 * (result @ * denominator @ - number @ * numerator @) <= denominator @ && 2 * (number @ * numerator @ - result @ * denominator @) <= denominator @ && (number @ * numerator @ >= 0 || 2 * (result @ * denominator @ - number @ * numerator @) < denominator @) && (number @ * numerator @ <= 0 || 2 * (number @ * numerator @ - result @ * denominator @) < denominator @)",
+        "number @ > i32 :: MIN @ && numerator @ > i32 :: MIN @ && denominator @ > i32 :: MIN @ && denominator @ < 0 && 2 * number @ * numerator @ > (2 * i32 :: MAX @ + 1) * denominator @ && 2 * number @ * numerator @ < (2 * i32 :: MIN @ + 1) * denominator @ ==> 2 * (result @ * denominator @ - number @ * numerator @) <= 0 - denominator @ && 2 * (number @ * numerator @ - result @ * denominator @) <= 0 - denominator @ && (number @ * numerator @ >= 0 || 2 * (result @ * denominator @ - number @ * numerator @) < 0 - denominator @) && (number @ * numerator @ <= 0 || 2 * (number @ * numerator @ - result @ * denominator @) < 0 - denominator @)",
+        "number @ > i32 :: MIN @ && numerator @ > i32 :: MIN @ && denominator @ > 0 && (2 * number @ * numerator @ >= (2 * i32 :: MAX @ + 1) * denominator @ || 2 * number @ * numerator @ <= (2 * i32 :: MIN @ - 1) * denominator @) ==> result @ == - 1",
+        "number @ > i32 :: MIN @ && numerator @ > i32 :: MIN @ && denominator @ > i32 :: MIN @ && denominator @ < 0 && (2 * number @ * numerator @ <= (2 * i32 :: MAX @ + 1) * denominator @ || 2 * number @ * numerator @ >= (2 * i32 :: MIN @ - 1) * denominator @) ==> result @ == - 1"
       ],
       "feature": "system-windows-programming",
       "id": "windows::Win32::System::WindowsProgramming::MulDiv",

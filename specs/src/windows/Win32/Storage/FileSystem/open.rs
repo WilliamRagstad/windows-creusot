@@ -1,6 +1,12 @@
 win32_spec! {
     mod windows.Win32.Storage.FileSystem {
+        // U+005C is the Windows backslash separator in UTF-16 and the ANSI byte string.
         /// Opening a file or device carries no guarantee about its contents.
+        #[requires((share.0 & (FILE_SHARE_READ.0 | FILE_SHARE_WRITE.0 | FILE_SHARE_DELETE.0)) == share.0)]
+        #[requires(disposition.0 == CREATE_NEW.0 || disposition.0 == CREATE_ALWAYS.0
+            || disposition.0 == OPEN_EXISTING.0 || disposition.0 == OPEN_ALWAYS.0
+            || disposition.0 == TRUNCATE_EXISTING.0)]
+        #[requires(disposition.0 == TRUNCATE_EXISTING.0 ==> (access & GENERIC_WRITE.0) != 0u32)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn CreateFileW<P0: Param<PCWSTR>>(
             path: P0,
@@ -13,6 +19,7 @@ win32_spec! {
         ) -> windows::core::Result<HANDLE>;
 
         #[requires(!id.is_null_logic())]
+        #[requires((share.0 & (FILE_SHARE_READ.0 | FILE_SHARE_WRITE.0 | FILE_SHARE_DELETE.0)) == share.0)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn OpenFileById(
             volume: HANDLE,
@@ -23,6 +30,7 @@ win32_spec! {
             flags: FILE_FLAGS_AND_ATTRIBUTES,
         ) -> windows::core::Result<HANDLE>;
 
+        #[requires((share.0 & (FILE_SHARE_READ.0 | FILE_SHARE_WRITE.0 | FILE_SHARE_DELETE.0)) == share.0)]
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         unsafe fn ReOpenFile(
             original: HANDLE,
@@ -51,7 +59,9 @@ win32_spec! {
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         #[ensures((^name)@.len() == (*name)@.len())]
         #[ensures(match result {
-            Ok(_) => exists<i: Int> 0 <= i && i < (^name)@.len() && (^name)@[i]@ == 0,
+            Ok(_) => exists<i: Int> 0 < i && i < (^name)@.len() && (^name)@[i]@ == 0
+                && (^name)@[0]@ == 0x005c && (^name)@[i - 1]@ == 0x005c
+                && (forall<j: Int> 0 <= j && j < i ==> (^name)@[j]@ != 0),
             Err(_) => true,
         })]
         unsafe fn FindFirstVolumeW(name: &mut [u16]) -> windows::core::Result<HANDLE>;
@@ -60,7 +70,9 @@ win32_spec! {
         #[ensures(match result { Ok(h) => !h.0.is_null_logic() && h.0.addr_logic() != usize::MAX, Err(_) => true })]
         #[ensures((^name)@.len() == (*name)@.len())]
         #[ensures(match result {
-            Ok(_) => exists<i: Int> 0 <= i && i < (^name)@.len() && (^name)@[i]@ == 0,
+            Ok(_) => exists<i: Int> 0 < i && i < (^name)@.len() && (^name)@[i]@ == 0
+                && (^name)@[0]@ == 0x005c && (^name)@[i - 1]@ == 0x005c
+                && (forall<j: Int> 0 <= j && j < i ==> (^name)@[j]@ != 0),
             Err(_) => true,
         })]
         unsafe fn FindFirstVolumeA(name: &mut [u8]) -> windows::core::Result<HANDLE>;

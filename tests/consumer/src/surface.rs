@@ -25,6 +25,7 @@ pub fn status(hr: HRESULT) -> bool {
 #[cfg_attr(not(creusot), unsafe(export_name = "consumer_utf8"))]
 #[cfg_attr(creusot, requires(src@.len() > 0 && src@.len() <= i32::MAX@))]
 #[cfg_attr(creusot, ensures(0 <= result@ && result@ <= src@.len()))]
+#[cfg_attr(creusot, ensures(windows_creusot::models::utf8::strict_count(src, None, result@)))]
 pub fn utf8(src: &[u8]) -> i32 {
     // SAFETY: explicit counted slice and a null, zero-capacity query buffer.
     // The bound is required even in the ordinary build.
@@ -35,7 +36,7 @@ pub fn utf8(src: &[u8]) -> i32 {
 }
 
 #[cfg_attr(not(creusot), unsafe(export_name = "consumer_locale"))]
-#[cfg_attr(creusot, ensures(0 <= result@ && result@ <= windows::Win32::System::SystemServices::LOCALE_NAME_MAX_LENGTH@))]
+#[cfg_attr(creusot, ensures(0 < result@ && result@ <= windows::Win32::System::SystemServices::LOCALE_NAME_MAX_LENGTH@))]
 pub fn locale() -> i32 {
     // SAFETY: null, zero-capacity query for the default user locale.
     unsafe { LCIDToLocaleName(LOCALE_USER_DEFAULT, None, 0) }
@@ -133,7 +134,7 @@ pub fn status_code() -> u32 {
 }
 
 #[cfg_attr(not(creusot), unsafe(export_name = "consumer_conversion"))]
-#[cfg_attr(creusot, ensures(match result { Ok(y) => y@ == x@, Err(_) => true }))]
+#[cfg_attr(creusot, ensures(match result { Ok(y) => y@ == x@, Err(_) => x@ < i16::MIN@ || x@ > i16::MAX@ }))]
 pub fn conversion(x: i32) -> windows::core::Result<i16> {
     unsafe { windows::Win32::System::Ole::VarI2FromI4(x) }
 }

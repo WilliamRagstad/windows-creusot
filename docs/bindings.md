@@ -115,7 +115,7 @@ python3 scripts/check-report.py windows.json --expect-build 20348
 ## Downstream attachment for every free function
 
 Run `python3 scripts/check-external.py --consumer` with Creusot 0.16.0 to
-translate all 465 caller probes. The [audit helper](../runner/examples/external.rs)
+translate all 488 caller probes. The [audit helper](../runner/examples/external.rs)
 takes the same `windows_creusot::sources()` tokens as the property compiler.
 It parses nested modules and Rust signatures with Syn and clauses with
 Pearlite. Each caller uses the source's type imports and directly calls

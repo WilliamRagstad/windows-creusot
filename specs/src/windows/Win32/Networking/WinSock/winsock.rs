@@ -25,11 +25,15 @@ win32_spec! {
         /// A successful call can transfer fewer bytes than requested.
         #[requires(buf@.len() <= i32::MAX@)]
         #[ensures(SOCKET_ERROR@ <= result@ && result@ <= buf@.len())]
+        #[ensures(s.0 == INVALID_SOCKET.0 ==> result@ == SOCKET_ERROR@)]
         unsafe fn send(s: SOCKET, buf: &[u8], flags: SEND_RECV_FLAGS) -> i32;
 
         #[requires((*buf)@.len() <= i32::MAX@)]
         #[ensures(SOCKET_ERROR@ <= result@ && result@ <= (*buf)@.len())]
         #[ensures((^buf)@.len() == (*buf)@.len())]
+        #[ensures(s.0 == INVALID_SOCKET.0 ==> result@ == SOCKET_ERROR@)]
+        #[ensures((flags.0 & MSG_WAITALL.0) != 0i32 && (flags.0 & (MSG_PEEK.0 | MSG_OOB.0)) != 0i32
+            ==> result@ == SOCKET_ERROR@)]
         unsafe fn recv(s: SOCKET, buf: &mut [u8], flags: SEND_RECV_FLAGS) -> i32;
 
         /// The terminator is guaranteed only on success.
@@ -46,21 +50,28 @@ win32_spec! {
         unsafe fn GetHostNameW(name: &mut [u16]) -> i32;
 
         #[ensures(result@ == 0 || result@ == SOCKET_ERROR@)]
+        #[ensures(s.0 == INVALID_SOCKET.0 ==> result@ == SOCKET_ERROR@)]
         unsafe fn listen(s: SOCKET, backlog: i32) -> i32;
 
         #[requires(SD_RECEIVE.0@ <= how.0@ && how.0@ <= SD_BOTH.0@)]
         #[ensures(result@ == 0 || result@ == SOCKET_ERROR@)]
+        #[ensures(s.0 == INVALID_SOCKET.0 ==> result@ == SOCKET_ERROR@)]
         unsafe fn shutdown(s: SOCKET, how: WINSOCK_SHUTDOWN_HOW) -> i32;
 
         #[ensures(result@ == 0 || result@ == SOCKET_ERROR@)]
+        #[ensures(s.0 == INVALID_SOCKET.0 ==> result@ == SOCKET_ERROR@)]
         unsafe fn closesocket(s: SOCKET) -> i32;
 
         /// The caller still supplies a valid representation for the selected option.
         #[requires((match value { None => 0, Some(bytes) => bytes@.len() }) <= i32::MAX@)]
         #[ensures(result@ == 0 || result@ == SOCKET_ERROR@)]
+        // SO_OPENTYPE can operate on thread state without a socket.
+        #[ensures(s.0 == INVALID_SOCKET.0 && !(level == SOL_SOCKET && option == SO_OPENTYPE)
+            ==> result@ == SOCKET_ERROR@)]
         unsafe fn setsockopt(s: SOCKET, level: i32, option: i32, value: Option<&[u8]>) -> i32;
 
         #[ensures(result@ == 0 || result@ == SOCKET_ERROR@)]
+        #[ensures(s.0 == INVALID_SOCKET.0 ==> result@ == SOCKET_ERROR@)]
         unsafe fn WSAEventSelect(s: SOCKET, event: Option<WSAEVENT>, mask: i32) -> i32;
 
         #[ensures(result@ == 0 || result@ == SOCKET_ERROR@)]
