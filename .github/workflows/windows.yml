@@ -39,11 +39,11 @@ jobs:
           cargo clippy --locked --manifest-path tools/winmd/Cargo.toml --all-targets -- -D warnings
           cargo clippy --locked --workspace --features flag-tests,automation-tests --all-targets -- -D warnings
           python3 -B -m unittest discover -s scripts -p 'test_*.py'
-          python3 scripts/check-bindings.py --inventory --runner
           python3 scripts/check-flags.py
           python3 scripts/check-handles.py
-          python3 scripts/check-coverage.py
           python3 scripts/check-external.py
+          python3 scripts/check-coverage.py
+          python3 scripts/check-bindings.py --inventory --runner
           python3 scripts/reactos-evidence.py --check
           cargo run --locked -p windows-creusot-test -- --dry-run --shard 1/2 --cases 1000 --seed 42
           cargo run --locked -p windows-creusot-test -- --dry-run --shard 2/2 --cases 1000 --seed 42
@@ -104,7 +104,7 @@ jobs:
           cargo fetch --locked
           python3 scripts/check-handles.py
       - name: Verify the isolated crate package on the Windows target
-        run: cargo package -p windows-creusot --locked --target x86_64-pc-windows-gnu --features all-contracts,all-models,all-external,flags-foundation
+        run: cargo package -p windows-creusot --locked --target x86_64-pc-windows-gnu --features all-contracts,all-models,flags-foundation
       - name: Compare release code, relocations and dependencies
         run: bash scripts/check-erasure.sh
       - name: Fetch pinned Creusot 0.16.0

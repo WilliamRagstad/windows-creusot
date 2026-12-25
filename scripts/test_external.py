@@ -8,10 +8,10 @@ check = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(check)
 
 API = {"id": "windows::Win32::Networking::WinSock::recv",
-       "contract": "specs/src/external/network/winsock.rs",
+       "contract": "specs/src/windows/Win32/Networking/WinSock/winsock.rs",
        "requires": ["bound"], "ensures": ["count", "length"]}
 GOAL = """
-let%span ssrc = "/work/specs/src/external/network/winsock.rs" 1 4 1 13
+let%span ssrc = "/work/specs/src/windows/Win32/Networking/WinSock/winsock.rs" 1 4 1 13
 let recv (socket: t_SOCKET) =
 {[@expl:recv requires] [%#ssrc] bound}
   any
@@ -23,6 +23,29 @@ let probe_6 (socket: t_SOCKET) = [ s0 = recv [%#slib] {socket} ]
 """
 
 
+class CatalogTests(unittest.TestCase):
+    api = dict(API, feature="winsock")
+    files = {API["contract"]}
+    features = {"all-contracts": ["winsock"], "winsock": ["network"],
+                "network": ["windows/Win32_Networking_WinSock"]}
+
+    def test_feature_may_select_the_binding_transitively(self):
+        check.validate_catalog([self.api], self.files, self.features)
+
+    def test_duplicate_missing_and_misplaced_declarations_rejected(self):
+        mismatch = dict(self.api, id="windows::Win32::Foundation::recv")
+        for apis in [[], [self.api, self.api], [mismatch]]:
+            with self.subTest(apis=apis), self.assertRaises(ValueError):
+                check.validate_catalog(apis, self.files, self.features)
+        with self.assertRaises(ValueError):
+            check.validate_catalog([self.api], self.files | {"unregistered.rs"}, self.features)
+
+    def test_missing_aggregate_or_binding_feature_rejected(self):
+        for feature in self.features:
+            with self.subTest(feature=feature), self.assertRaises(ValueError):
+                check.validate_catalog([self.api], self.files, {**self.features, feature: []})
+
+
 class AttachmentTests(unittest.TestCase):
     def test_outer_label_is_not_an_extra_clause(self):
         check.inspect_goal(GOAL, "probe_6", API)
@@ -32,7 +55,8 @@ class AttachmentTests(unittest.TestCase):
             ("recv requires", "recv precondition"),
             ("recv ensures #1", "recv ensures #0"),
             ("recv ensures #1", "other ensures #1"),
-            ("network/winsock.rs", "network/other.rs"),
+            ("WinSock/winsock.rs", "WinSock/other.rs"),
+            ("/work/specs/", "/work/other-specs/"),
             ("s0 = recv", "s0 = send"),
             ("let recv", "let send"),
             ("let probe_6", "let probe_60"),

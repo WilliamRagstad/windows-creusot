@@ -15,8 +15,7 @@ an assumption automatically.
 
 The `windows-creusot/sal/2` inventory retains the original seven records.
 Every reviewed C name corresponds to one projected function in the
-[runner catalog](../metadata/bindings.json) or the
-[additional external contracts](../metadata/external.json). The records
+[Win32 catalog](../metadata/contracts.json). The records
 are supporting evidence for those functions and add no functions to their
 total. The unit test checks this link by name. Signature and clause
 attachment checks run separately.

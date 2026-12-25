@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Audit proof-only specs and optionally check all Win32 calls in a fresh Creusot client."""
+"""Audit every Win32 function contract and optionally check all calls in a fresh Creusot client."""
 import argparse
 from collections import Counter
 import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import subprocess
 import tempfile
-import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
-SNAPSHOT = ROOT / "metadata/external.json"
+SNAPSHOT = ROOT / "metadata/contracts.json"
 NIGHTLY = "+nightly-2026-10-26"
 
 
@@ -21,30 +21,53 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def generate():
-    native = json.loads((ROOT / "metadata/bindings.json").read_text())
-    files = sorted({api["contract"] for api in native["apis"]})
-    data = json.loads(subprocess.check_output(
-        ["cargo", "run", "--quiet", "--locked", "--example", "external", "--", *files],
-        cwd=ROOT, text=True,
-    ))
-    apis = data["apis"]
+def validate_catalog(apis, files, features):
+    """Audit the captured declarations independently of their testability."""
     counts = Counter(api["id"] for api in apis)
     duplicates = [name for name, count in counts.items() if count > 1]
     require(not duplicates, f"duplicate external contracts: {duplicates}")
-    generated = {api["id"] for api in apis if api["feature"] == "all-contracts"}
-    require(generated == {api["id"] for api in native["apis"]}, "native inventory mismatch")
-    external = [api for api in apis if api["feature"] != "all-contracts"]
+    included = {api["contract"] for api in apis}
+    require(files and files == included, f"catalog file mismatch: {sorted(files ^ included)}")
+
+    def enabled(feature):
+        selected, queue = set(), [feature]
+        while queue:
+            item = queue.pop()
+            if item not in selected:
+                selected.add(item)
+                queue.extend(features.get(item, []))
+        return selected
+
+    selected = enabled("all-contracts")
+    domains = {name: enabled(name) for name in {api["feature"] for api in apis}}
+    for api in apis:
+        name, feature = api["id"], api["feature"]
+        namespace = name.split("::")[:-1]
+        require(namespace[:2] == ["windows", "Win32"], f"{name}: expected Win32 binding")
+        require(Path(api["contract"]).parent == Path("specs/src", *namespace),
+                f"{name}: namespace mismatch in {api['contract']}")
+        require(feature in features and feature in selected,
+                f"{name}: {feature} must be selected by all-contracts")
+        binding = "windows/" + "_".join(namespace[1:])
+        require(binding in domains[feature], f"{name}: {feature} must select {binding}")
+
+
+def generate():
+    data = json.loads(subprocess.check_output(
+        ["cargo", "run", "--quiet", "--locked", "--example", "external"],
+        cwd=ROOT, text=True,
+    ))
+    audit = runpy.run_path(str(ROOT / "scripts/check-bindings.py"))
+    package, features = audit["packages"]()
     files = {path.relative_to(ROOT).as_posix()
-             for path in (ROOT / "specs/src/external").rglob("*.rs")
-             if path != ROOT / "specs/src/external/mod.rs"}
-    included = {api["contract"] for api in external}
-    require(files and files == included, f"external/mod.rs file mismatch: {sorted(files ^ included)}")
-    features = tomllib.loads((ROOT / "specs/Cargo.toml").read_text())["features"]
-    require(set(features["all-external"]) == {api["feature"] for api in external},
-            "all-external must select every proof-only domain")
-    snapshot = {key: native[key] for key in ("package", "version", "revision")}
-    snapshot["apis"] = sorted(external, key=lambda a: a["id"])
+             for path in (ROOT / "specs/src/windows").rglob("*.rs")}
+    validate_catalog(data["apis"], files, features)
+    snapshot = {
+        "package": package["name"],
+        "version": package["version"],
+        "revision": audit["vcs_info"](package)["git"]["sha1"],
+        "apis": sorted(data["apis"], key=lambda a: a["id"]),
+    }
     return snapshot, data
 
 
@@ -63,7 +86,7 @@ resolver = "3"
 [dependencies]
 creusot-std = "=0.16.0"
 windows = "=0.101.0"
-windows-creusot = {{ path = {json.dumps(str(ROOT / "specs"))}, default-features = false, features = ["all-external", "all-contracts"] }}
+windows-creusot = {{ path = {json.dumps(str(ROOT / "specs"))}, default-features = false, features = ["all-contracts"] }}
 """)
     (work / "src").mkdir()
     (work / "src/lib.rs").write_text(source)
@@ -102,7 +125,8 @@ def inspect_goal(body, probe, api):
         require([i for i, _ in labels] == expected, f"{name}: expected {n} imported {kind}, got {labels}")
         for _, span in labels:
             path = spans.get(span, "").replace("\\", "/")
-            require(path.endswith(api["contract"]), f"{name}: unexpected {kind} source {path}")
+            require(path == api["contract"] or path.endswith("/" + api["contract"]),
+                    f"{name}: unexpected {kind} source {path}")
 
 
 def consumer(data):
@@ -120,15 +144,15 @@ def consumer(data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--write", action="store_true", help="refresh metadata/external.json")
+    parser.add_argument("--write", action="store_true", help="refresh metadata/contracts.json")
     parser.add_argument("--consumer", action="store_true", help="check imported pre/postconditions")
     args = parser.parse_args()
     snapshot, data = generate()
     rendered = json.dumps(snapshot, indent=2) + "\n"
     if not args.write and SNAPSHOT.read_text() != rendered:
-        raise SystemExit("external contract inventory drift: review and regenerate with --write")
+        raise SystemExit("Win32 contract inventory drift: review and regenerate with --write")
     entries = snapshot["apis"]
-    print(f"Additional external functions: {len(entries)}; clauses: "
+    print(f"Win32 functions: {len(entries)}; clauses: "
           f"{sum(len(a['requires']) for a in entries)} requires, "
           f"{sum(len(a['ensures']) for a in entries)} ensures")
     if args.consumer:

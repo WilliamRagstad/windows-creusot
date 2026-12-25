@@ -1,7 +1,7 @@
 # Memory, files and synchronization contracts
 
 These 59 proof-only specifications target Microsoft's `windows = 0.101.0`.
-Select the individual features below or `all-external`. A separate Creusot 0.16
+Select the individual features below or `all-contracts`. A separate Creusot 0.16
 consumer translated one call per function for `x86_64-pc-windows-gnu` with
 `deny(creusot::contractless_external_function)`. The 59 Coma files contained
 all 24 preconditions and 68 postconditions, including calls specialized to
@@ -10,14 +10,14 @@ assumption, outside the property runner.
 
 | Feature | Source | APIs | Scope |
 | --- | --- | ---: | --- |
-| `proof-memory` | [Heaps and blocks](../specs/src/external/memory/heap.rs) | 8 | Process heap, private heaps, local and global allocations |
-| `proof-memory` | [Pages](../specs/src/external/memory/pages.rs) | 7 | Prefix length, information size, notification and mapping handles |
-| `proof-storage` | [Metadata](../specs/src/external/storage/metadata.rs) | 6 | Time comparison, file and drive types, attributes |
-| `proof-storage` | [Open and enumerate](../specs/src/external/storage/open.rs) | 7 | Files, change notifications and volume searches |
-| `proof-storage` | [Paths](../specs/src/external/storage/paths.rs) | 7 | Output bounds and terminators in ANSI and wide buffers |
-| `proof-threading` | [Process and thread](../specs/src/external/threading/process.rs) | 8 | Pseudo handles, IDs, priorities and opening handles |
-| `proof-threading` | [Synchronization](../specs/src/external/threading/sync.rs) | 9 | Events, mutexes, semaphores, waitable timers and timer queues |
-| `proof-threading` | [Waits](../specs/src/external/threading/wait.rs) | 7 | Wait statuses, array indices and alertable returns |
+| `proof-memory` | [Heaps and blocks](../specs/src/windows/Win32/System/Memory/heap.rs) | 8 | Process heap, private heaps, local and global allocations |
+| `proof-memory` | [Pages](../specs/src/windows/Win32/System/Memory/pages.rs) | 7 | Prefix length, information size, notification and mapping handles |
+| `proof-storage` | [Metadata](../specs/src/windows/Win32/Storage/FileSystem/metadata.rs) | 6 | Time comparison, file and drive types, attributes |
+| `proof-storage` | [Open and enumerate](../specs/src/windows/Win32/Storage/FileSystem/open.rs) | 7 | Files, change notifications and volume searches |
+| `proof-storage` | [Paths](../specs/src/windows/Win32/Storage/FileSystem/paths.rs) | 7 | Output bounds and terminators in ANSI and wide buffers |
+| `proof-threading` | [Process and thread](../specs/src/windows/Win32/System/Threading/process.rs) | 8 | Pseudo handles, IDs, priorities and opening handles |
+| `proof-threading` | [Synchronization](../specs/src/windows/Win32/System/Threading/sync.rs) | 9 | Events, mutexes, semaphores, waitable timers and timer queues |
+| `proof-threading` | [Waits](../specs/src/windows/Win32/System/Threading/wait.rs) | 7 | Wait statuses, array indices and alertable returns |
 
 ## What success establishes
 

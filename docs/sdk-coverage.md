@@ -15,9 +15,13 @@ compilation in the Rust projection. It excludes methods. This denominator is
 a way to find gaps. It does not measure ABI export coverage or contract strength.
 A namespace with no selected functions still appears.
 
+The [testability ledger](testability.md) lists the generator's reasons for each
+[free function](../metadata/contracts.json). The CLI and OLE counts include
+partial tests, if any.
+
 - **CLI** counts [wincheck functions](../metadata/bindings.json).
-- **OLE** counts [scalar conversions](../specs/src/external/com/automation.rs) in a separate Windows test.
-- **Proof only** counts [additional free functions](../metadata/external.json) without native campaigns.
+- **OLE** counts [Automation conversions](../runner/tests/automation.rs) in a separate Windows test.
+- **Proof only** counts functions without generated native calls.
 - **Masks** counts [types](../metadata/flags.json) with 6 method contracts each.
 - **Handles** counts [types](../metadata/handles.json) with one sentinel predicate each.
 

@@ -2,19 +2,10 @@
 //! Enable only the domains used by the downstream Creusot build.
 
 #![recursion_limit = "512"]
-#[cfg(windows)]
-#[allow(unused_imports)]
-use creusot_std::prelude::*;
-#[cfg(all(windows, feature = "globalization"))]
-#[allow(unused_imports)]
-use windows::Win32::Globalization::MULTI_BYTE_TO_WIDE_CHAR_FLAGS;
-#[cfg(all(windows, feature = "foundation-status"))]
-#[allow(unused_imports)]
-use windows::core::NTSTATUS;
 
 // Fold a dotted Rust path from the leaf outwards, preserving the original
 // declaration tokens for both Creusot and the independent test compiler.
-#[cfg(any(windows, feature = "codegen"))]
+#[cfg(any(all(windows, creusot), feature = "codegen"))]
 #[allow(unused_macros)]
 macro_rules! win32_spec {
     (mod $($path:ident).+ { $($items:tt)* }) => {
@@ -42,44 +33,65 @@ mod capture {
     pub(super) use tokens;
 }
 
-macro_rules! catalog {
-    ($($feature:literal => $source:literal),* $(,)?) => {
-        $(
-            #[cfg(all(windows, feature = $feature))]
-            include!($source);
-        )*
+/// One enabled group of declarations, captured before Creusot expands `extern_spec!`.
+/// Available only to opt-in tools. Ordinary consumers receive no registration data.
+#[cfg(feature = "codegen")]
+pub struct Source {
+    /// Cargo feature selecting this scope.
+    pub feature: &'static str,
+    /// Repository-relative source path.
+    pub path: &'static str,
+    /// The same Rust `use` statements visible in the specification module.
+    pub imports: proc_macro2::TokenStream,
+    /// Nested module declarations with the original signatures and Pearlite clauses.
+    pub tokens: proc_macro2::TokenStream,
+}
 
-        /// Return the enabled contracts without loading any native library.
+// Both expansions use the same files and imports. Tooling can capture every
+// scope without enabling the Windows dependency features for those bindings.
+macro_rules! catalog {
+    ($(
+        $scope:ident($feature:literal) { $($imports:item)* } => [$($source:literal),+ $(,)?]
+    ),+ $(,)?) => {
+        $(
+            #[cfg(all(windows, creusot, feature = $feature))]
+            mod $scope {
+                $($imports)*
+                $(include!($source);)+
+            }
+        )+
+
+        /// Return enabled free-function specifications in declaration order.
+        /// With `codegen-all`, capture every scope regardless of binding features.
         #[cfg(feature = "codegen")]
-        pub fn declarations() -> proc_macro2::TokenStream {
-            #[allow(unused_imports)]
-            use capture::tokens as extern_spec;
+        pub fn sources() -> Vec<Source> {
             #[allow(unused_mut)]
-            let mut out = proc_macro2::TokenStream::new();
+            let mut out = Vec::new();
             $(
-                #[cfg(feature = $feature)]
-                out.extend(include!($source));
-            )*
+                #[cfg(any(feature = "codegen-all", feature = $feature))]
+                {
+                    // Bound debug stack frames by scope as the catalog grows.
+                    fn append(out: &mut Vec<Source>) {
+                        use capture::tokens as extern_spec;
+                        let imports = quote::quote! { $($imports)* };
+                        $(
+                            out.push(Source {
+                                feature: $feature,
+                                path: concat!("specs/src/", $source),
+                                imports: imports.clone(),
+                                tokens: include!($source),
+                            });
+                        )+
+                    }
+                    append(&mut out);
+                }
+            )+
             out
         }
     };
 }
 
-catalog! {
-    "network-management-iphelper" => "windows/Win32/NetworkManagement/IpHelper/index.rs",
-    "foundation-status" => "windows/Win32/Foundation/status.rs",
-    "security" => "windows/Win32/Security/sid.rs",
-    "globalization" => "windows/Win32/Globalization/availability.rs",
-    "globalization" => "windows/Win32/Globalization/locales.rs",
-    "globalization" => "windows/Win32/Globalization/unicode.rs",
-    "system-threading" => "windows/Win32/System/Threading/processors.rs",
-    "system-environment" => "windows/Win32/System/Environment/directories.rs",
-    "system-information" => "windows/Win32/System/SystemInformation/directories.rs",
-    "storage-filesystem" => "windows/Win32/Storage/FileSystem/directories.rs",
-    "networking-winsock" => "windows/Win32/Networking/WinSock/byte_order.rs",
-    "globalization" => "windows/Win32/Globalization/conversion.rs",
-    "system-windows-programming" => "windows/Win32/System/WindowsProgramming/arithmetic.rs",
-}
+include!("catalog.rs");
 
 /// Verification-only projections and resource relations over the original bindings.
 #[cfg(all(
@@ -102,16 +114,6 @@ mod flags;
 
 #[cfg(feature = "codegen")]
 pub use flags::flag_declarations;
-
-#[cfg(all(windows, creusot))]
-mod external;
-
-/// Scalar OLE Automation contracts for the Windows test build.
-#[cfg(feature = "codegen")]
-pub fn automation_declarations() -> proc_macro2::TokenStream {
-    use capture::tokens as extern_spec;
-    include!("external/com/automation.rs")
-}
 
 #[cfg(all(windows, creusot))]
 mod handles;

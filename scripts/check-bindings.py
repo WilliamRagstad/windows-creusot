@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare reviewed declarations to the exact Windows crate in Cargo.lock."""
+"""Compare wincheck signatures to the exact Windows crate in Cargo.lock."""
 
 import argparse
 from bisect import bisect_right
@@ -42,11 +42,15 @@ def packages():
     return windows, specs["features"]
 
 
-# This audit reads only the supported free-function declaration shape. Reject
-# other forms instead of guessing at arbitrary Rust syntax or compiling a crate.
-SPEC = re.compile(r"^\s*unsafe\s+fn\s+(\w+)\s*\(([^()]*)\)\s*->\s*([^;]+);", re.M)
+def vcs_info(package):
+    metadata = Path(package["manifest_path"]).parent / ".cargo_vcs_info.json"
+    return json.loads(metadata.read_text(encoding="utf-8"))
+
+
+# Only the subset accepted by wincheck has this simple signature shape. Read
+# its generated syn signatures, never try to split Rust source files by backend.
+SPEC = re.compile(r"unsafe fn (\w+)\s*\(([^()]*)\)\s*->\s*([^;]+)")
 BINDING = re.compile(r"^pub unsafe fn (\w+)\(([^()\n]*)\) -> ([^\n{]+) \{$", re.M)
-HEADER = re.compile(r"win32_spec!\s*{\s*mod\s+(windows\.Win32(?:\.\w+)*)\s*{")
 PARAM = re.compile(r"(?:mut\s+)?\w+\s*:\s*([^,]+)")
 
 
@@ -73,50 +77,74 @@ def upstream(module):
     return functions, [i.start() for i in re.finditer("\n", source)]
 
 
-def records(package, features):
+def wincheck(apis, classifications):
+    """Select the actual executable clauses by qualified ID, even in mixed files."""
+    decisions = {row["id"]: row for row in classifications}
+    require(len(decisions) == len(classifications) == len(apis)
+            and decisions.keys() == {api["id"] for api in apis},
+            "contract and testability inventories differ or contain duplicates")
+    selected = {}
+    for api in apis:
+        key = api["id"]
+        decision = decisions[key]
+        if decision["backend"] != "wincheck":
+            continue
+        indexes = decision["checked_ensures"]
+        all_indexes = list(range(1, len(api["ensures"]) + 1))
+        require(indexes and all(type(i) is int and 1 <= i <= len(all_indexes) for i in indexes)
+                and indexes == sorted(set(indexes))
+                and decision["status"] == ("executable" if indexes == all_indexes else "partial"),
+                f"{key}: inconsistent wincheck postcondition selection")
+        selected[key] = {**api, "ensures": [api["ensures"][i - 1] for i in indexes]}
+    require(selected, "empty wincheck catalog")
+    return selected
+
+
+def records(package, selected):
     root = Path(package["manifest_path"]).parent
-    vcs = json.loads((root / ".cargo_vcs_info.json").read_text(encoding="utf-8"))
+    vcs = vcs_info(package)
     revision = vcs["git"]["sha1"]
     url = f"https://github.com/microsoft/windows-rs/blob/{revision}/{vcs['path_in_vcs']}"
-    entries = {}
-    for path in sorted((ROOT / "specs/src/windows").rglob("*.rs")):
-        relative = path.relative_to(ROOT).as_posix()
-        source = re.sub(r"//[^\n]*", "", path.read_text(encoding="utf-8"))
-        headers = HEADER.findall(source)
-        require(len(headers) == 1, f"{relative}: expected one dotted Win32 namespace")
-        namespace = headers[0].split(".")
-        require(path.parent.relative_to(ROOT / "specs/src").parts == tuple(namespace),
-                f"{relative}: path must match {headers[0]}")
-        feature = "_".join(namespace[1:])
-        domains = [d for d in features["all-contracts"]
-                   if f"windows/{feature}" in features[d]]
-        require(len(domains) == 1, f"{relative}: expected a single contract feature for {feature}")
+    entries = []
+    for api, row in sorted(selected.items()):
+        namespace = api.split("::")
+        name = namespace.pop()
+        require(namespace[:2] == ["windows", "Win32"] and all(n.isidentifier() for n in namespace),
+                f"{api}: invalid Win32 path")
+        decl = SPEC.fullmatch(row["signature"])
+        require(decl and decl[1] == name, f"{api}: missing or unsupported signature")
         module = root.joinpath("src/Windows", *namespace[1:], "mod.rs")
         funcs, newlines = upstream(module)
-        declarations = list(SPEC.finditer(source))
-        require(declarations and len(declarations) == len(re.findall(r"\bfn\b", source)),
-                f"{relative}: missing or unsupported function declaration")
-        for decl in declarations:
-            api = "::".join([*namespace, decl[1]])
-            require(api not in entries, f"duplicate contract {api}")
-            matches = funcs.get(decl[1], [])
-            require(len(matches) == 1, f"{api}: missing, ambiguous or unsupported binding")
-            original = matches[0]
-            expected, actual = signature(original), signature(decl)
-            require(tokens(expected) == tokens(actual),
-                    f"{api}: signature mismatch\nbinding: {expected}\ncontract: {actual}")
-            line = bisect_right(newlines, original.start()) + 1
-            entries[api] = {
-                "id": api,
-                "feature": domains[0],
-                "binding_feature": feature,
-                "signature": expected,
-                "contract": relative,
-                "source": f"{url}/{module.relative_to(root).as_posix()}#L{line}",
-            }
-    require(entries, "empty declaration catalog")
+        matches = funcs.get(name, [])
+        require(len(matches) == 1, f"{api}: missing, ambiguous or unsupported binding")
+        original = matches[0]
+        expected, actual = signature(original), signature(decl)
+        require(tokens(expected) == tokens(actual),
+                f"{api}: signature mismatch\nbinding: {expected}\ncontract: {actual}")
+        line = bisect_right(newlines, original.start()) + 1
+        entries.append({
+            "id": api,
+            "feature": row["feature"],
+            "binding_feature": "_".join(namespace[1:]),
+            "signature": expected,
+            "contract": row["contract"],
+            "source": f"{url}/{module.relative_to(root).as_posix()}#L{line}",
+        })
     return {"package": "windows", "version": package["version"], "revision": revision,
-            "apis": [entries[key] for key in sorted(entries)]}
+            "apis": entries}
+
+
+def checked_clauses(selected, report):
+    clauses = {r["api"]: {k: r[k] for k in ("requires", "ensures")}
+               for r in report["contracts"]}
+    require(clauses.keys() == selected.keys() and len(clauses) == len(report["contracts"]),
+            "dry run and declared functions differ")
+    for api, groups in clauses.items():
+        for key, actual in groups.items():
+            # Reprinting a Pearlite term can separate punctuation, e.g. @. or ==>.
+            require(list(map(tokens, actual)) == list(map(tokens, selected[api][key])),
+                    f"{api}: generated {key} differ from selected clauses")
+    return clauses
 
 
 def inventory(package):
@@ -135,8 +163,13 @@ def main():
     parser.add_argument("--inventory", action="store_true", help="count top-level declarations")
     parser.add_argument("--runner", action="store_true", help="compare with wincheck --list")
     args = parser.parse_args()
-    package, features = packages()
-    data = records(package, features)
+    package, _ = packages()
+    catalog = json.loads((ROOT / "metadata/contracts.json").read_text(encoding="utf-8"))
+    decisions = json.loads((ROOT / "metadata/testability.json").read_text(encoding="utf-8"))
+    selected = wincheck(catalog["apis"], decisions["contracts"])
+    data = records(package, selected)
+    require(all(catalog[k] == data[k] for k in ("package", "version", "revision")),
+            "catalog and resolved windows package differ")
     if args.runner:
         ids = cargo("run", "-q", "-p", "windows-creusot-test", "--", "--list").splitlines()
         require(sorted(ids) == [r["id"] for r in data["apis"]],
@@ -145,10 +178,7 @@ def main():
         # generate tests or infer additional properties about the bindings.
         report = json.loads(cargo("run", "-q", "-p", "windows-creusot-test", "--",
                                   "--dry-run", "--cases", "1", "--seed", "42"))
-        clauses = {r["api"]: {k: r[k] for k in ("requires", "ensures")}
-                   for r in report["contracts"]}
-        require(sorted(clauses) == sorted(ids) and len(ids) == len(report["contracts"]),
-                "dry run and declared functions differ")
+        clauses = checked_clauses(selected, report)
         snapshot = ROOT / "metadata/clauses.json"
         rendered = json.dumps(clauses, indent=2, sort_keys=True) + "\n"
         if args.write:

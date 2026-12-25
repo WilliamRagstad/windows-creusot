@@ -47,7 +47,6 @@ publish = false
     # Import the real private macros without copying their implementations.
     source = Path(__file__).resolve().parents[1] / "specs/src/lib.rs"
     bridge = [f"""#![allow(unexpected_cfgs)]
-use creusot_std::prelude::*;
 #[macro_use]
 #[path = {json.dumps(str(source))}]
 mod helpers;
@@ -58,7 +57,9 @@ use creusot_std::prelude::*;
 use scale_bridge as _;"""]
     for domain in range(DOMAINS):
         module = f"domain_{domain:02d}"
-        bridge.append(f'    "stress" => "{module}.rs",')
+        bridge.append(
+            f'    {module}("stress") {{ use creusot_std::prelude::*; }} => ["{module}.rs"],'
+        )
         bindings.append(f"pub mod {module} {{")
         contracts = [f"win32_spec! {{\n    mod scale_bindings.system.{module} {{"]
         for short_id in range(PER_DOMAIN):

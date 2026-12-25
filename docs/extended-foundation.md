@@ -8,14 +8,14 @@ handle is owned or an operation has been authorized.
 
 | Family | Functions | Scope |
 | --- | ---: | --- |
-| [Local and global release](../specs/src/external/foundation/release.rs) | 2 | Native null convention and the projected result |
-| [SID length](../specs/src/external/foundation/sid.rs) | 1 | Alignment and range for a valid SID |
-| [System policy](../specs/src/external/foundation/policy.rs) | 1 | The four documented [DEP policy values](https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-getsystemdeppolicy) |
-| [Modules](../specs/src/external/foundation/modules.rs) | 11 | Module handles, reserved arguments, path lengths and termination |
-| [Resources](../specs/src/external/foundation/resources.rs) | 6 | Update handles, ANSI resource lookup, load and legacy free |
-| [Atoms](../specs/src/external/foundation/atoms.rs) | 6 | Deletion results, copied lengths and integer atom names |
-| [Profile reads](../specs/src/external/foundation/profiles.rs) | 10 | Size limits, required buffer and space for terminators |
-| [Process names](../specs/src/external/foundation/process_names.rs) | 16 | Four queries, each in ANSI and wide form through both PSAPI and K32 |
+| [Local and global release](../specs/src/windows/Win32/Foundation/release.rs) | 2 | Native null convention and the projected result |
+| [SID length](../specs/src/windows/Win32/Security/sid_length.rs) | 1 | Alignment and range for a valid SID |
+| [System policy](../specs/src/windows/Win32/System/SystemInformation/policy.rs) | 1 | The four documented [DEP policy values](https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-getsystemdeppolicy) |
+| [Modules](../specs/src/windows/Win32/System/LibraryLoader/modules.rs) | 11 | Module handles, reserved arguments, path lengths and termination |
+| [Resources](../specs/src/windows/Win32/System/LibraryLoader/resources.rs) | 6 | Update handles, ANSI resource lookup, load and legacy free |
+| [Atoms](../specs/src/windows/Win32/System/DataExchange/atoms.rs) | 6 | Deletion results, copied lengths and integer atom names |
+| [Profile reads](../specs/src/windows/Win32/System/WindowsProgramming/profiles.rs) | 10 | Size limits, required buffer and space for terminators |
+| [Process names](../specs/src/windows/Win32/System/ProcessStatus/process_names.rs) | 16 | Four queries, each in ANSI and wide form through both PSAPI and K32 |
 
 ## Return projections
 

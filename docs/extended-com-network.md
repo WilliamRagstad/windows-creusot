@@ -4,14 +4,15 @@ These 50 external specifications target Microsoft's `windows = 0.101.0`.
 They add 11 preconditions and 55 postconditions. A separate Creusot 0.16
 consumer translated calls to all 50 x64 Windows GNU bindings with the strict
 contractless-call lint. Each caller's Coma contained the binding call and its
-postcondition. Translation checks attachment. The 34 Automation conversions are also tested on Windows. The remaining 16 calls
+postcondition. Translation checks attachment. The [test generator](testability.md)
+selects 34 Automation conversions for Windows tests. The remaining 16 calls
 depend on COM or networking state and have no native campaign.
 
 | Source | Functions | Scope |
 | --- | ---: | --- |
-| [COM initialization](../specs/src/external/com/initialize.rs) | 2 | Reserved argument, supported COINIT bits and successful HRESULTs |
-| [OLE Automation](../specs/src/external/com/automation.rs) | 34 | 26 integer conversions and 8 conversions to VARIANT_BOOL |
-| [Winsock](../specs/src/external/network/winsock.rs) | 14 | 4 constructors, 2 transfers, 2 host-name queries and 6 status calls |
+| [COM initialization](../specs/src/windows/Win32/System/Com/initialize.rs) | 2 | Reserved argument, supported COINIT bits and successful HRESULTs |
+| [OLE Automation](../specs/src/windows/Win32/System/Ole/automation.rs) | 34 | 26 integer conversions and 8 conversions to VARIANT_BOOL |
+| [Winsock](../specs/src/windows/Win32/Networking/WinSock/winsock.rs) | 14 | 4 constructors, 2 transfers, 2 host-name queries and 6 status calls |
 
 ## COM and Automation
 
@@ -84,4 +85,4 @@ The documented zero or SOCKET_ERROR status applies to
 and [WSACleanup](https://learn.microsoft.com/windows/win32/api/winsock2/nf-winsock2-wsacleanup).
 Callers remain responsible for Winsock startup, live handles, valid option
 layouts, synchronization, asynchronous operations and resource lifetimes.
-The four byte-order functions in the runtime catalog are counted separately.
+The four [byte-order functions](../specs/src/windows/Win32/Networking/WinSock/byte_order.rs) in this namespace have separate `wincheck` campaigns.

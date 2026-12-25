@@ -98,10 +98,8 @@ class SalCandidates(unittest.TestCase):
         self.assertTrue(record["release_parameters"][0]["optional"])
 
     def test_review_inventory_has_unique_projected_counterparts(self):
-        native = sal.OUTPUT.with_name("bindings.json")
-        external = sal.OUTPUT.with_name("external.json")
-        names = [entry["id"].rsplit("::", 1)[-1] for path in (native, external)
-                 for entry in json.loads(path.read_text())["apis"]]
+        catalog = json.loads(sal.OUTPUT.with_name("contracts.json").read_text())
+        names = [entry["id"].rsplit("::", 1)[-1] for entry in catalog["apis"]]
         records = json.loads(sal.OUTPUT.read_text())["records"]
         self.assertEqual(len(records), len({r["api"] for r in records}))
         for r in records:

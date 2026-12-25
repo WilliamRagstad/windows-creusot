@@ -20,7 +20,6 @@ surface = [
 ]
 complete = [
     "surface", "models", "windows-creusot/all-contracts", "windows-creusot/flags-foundation",
-    "windows-creusot/proof-time", "windows-creusot/proof-com",
 ]
 
 [dependencies]

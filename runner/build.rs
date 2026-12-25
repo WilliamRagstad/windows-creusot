@@ -14,16 +14,25 @@ use std::{env, fs, path::PathBuf};
 fn main() {
     println!("cargo::rerun-if-changed=build.rs");
     println!("cargo::rerun-if-changed=codegen");
-    let contracts = windows_creusot::declarations();
-    let suite = codegen::compile(contracts).unwrap_or_else(|e| panic!("contract compiler: {e}"));
+    let contracts = windows_creusot::sources()
+        .into_iter()
+        .map(|s| s.tokens)
+        .collect();
+    let generated =
+        codegen::compile(contracts).unwrap_or_else(|e| panic!("contract compiler: {e}"));
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
-    fs::write(out.join("suite.rs"), suite.to_string()).unwrap();
-    #[cfg(feature = "automation-tests")]
-    {
-        let tests = codegen::automation::compile(windows_creusot::automation_declarations())
-            .unwrap_or_else(|e| panic!("Automation compiler: {e}"));
-        fs::write(out.join("automation_tests.rs"), tests.to_string()).unwrap();
-    }
+    fs::write(out.join("suite.rs"), generated.suite.to_string()).unwrap();
+    fs::write(
+        out.join("automation_tests.rs"),
+        generated.automation.to_string(),
+    )
+    .unwrap();
+    let ledger = serde_json::json!({"schema": 1, "contracts": generated.contracts});
+    fs::write(
+        out.join("testability.json"),
+        serde_json::to_string_pretty(&ledger).unwrap(),
+    )
+    .unwrap();
     #[cfg(any(
         feature = "flag-tests-base",
         feature = "flag-tests-rendering",

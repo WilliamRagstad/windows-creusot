@@ -1,55 +1,57 @@
 //! Translate external declarations into typed inputs, generators, calls and checks.
-#[cfg(feature = "automation-tests")]
-pub mod automation;
+mod automation;
 mod bounds;
+mod declarations;
 mod expr;
+mod testability;
 
+use declarations::Declarations;
 use expr::Kind;
 use pearlite_syn::Term;
 use proc_macro2::{Ident, TokenStream};
 use quote::{ToTokens, format_ident, quote};
 use std::collections::{BTreeMap, BTreeSet};
-use syn::parse::{Parse, ParseStream};
-use syn::{Error, FnArg, ForeignItemFn, Pat, Result, ReturnType, Token, Type, braced, parse_quote};
+use syn::{Error, FnArg, ForeignItemFn, Pat, Result, ReturnType, Type, parse_quote};
+use testability::Decision;
 
-struct Declarations(Vec<(Vec<Ident>, ForeignItemFn)>);
-
-impl Parse for Declarations {
-    fn parse(input: ParseStream) -> Result<Self> {
-        let mut items = Self(Vec::new());
-        items.collect(input, &mut Vec::new())?;
-        if items.0.is_empty() {
-            return Err(input.error("no external contracts"));
-        }
-        Ok(items)
-    }
+#[derive(Debug)]
+pub struct Generated {
+    pub suite: TokenStream,
+    pub automation: TokenStream,
+    pub contracts: Vec<Decision>,
 }
 
-impl Declarations {
-    fn collect(&mut self, input: ParseStream, path: &mut Vec<Ident>) -> Result<()> {
-        while !input.is_empty() {
-            if input.peek(Token![mod]) {
-                input.parse::<Token![mod]>()?;
-                path.push(input.parse()?);
-                let body;
-                braced!(body in input);
-                self.collect(&body, path)?;
-                path.pop();
-            } else {
-                self.0.push((path.clone(), input.parse()?));
+struct Clauses {
+    requires: Vec<Term>,
+    ensures: Vec<Term>,
+}
+
+impl Clauses {
+    fn parse(item: &ForeignItemFn) -> Result<Self> {
+        let mut requires = Vec::new();
+        let mut ensures = Vec::new();
+        for attr in &item.attrs {
+            if attr.path().is_ident("requires") {
+                requires.push(attr.parse_args()?);
+            } else if attr.path().is_ident("ensures") {
+                ensures.push(attr.parse_args()?);
+            } else if !attr.path().is_ident("doc") {
+                return Err(Error::new_spanned(attr, "unsupported contract attribute"));
             }
         }
-        Ok(())
+        if ensures.is_empty() {
+            return Err(Error::new_spanned(&item.sig, "contract has no ensures"));
+        }
+        Ok(Self { requires, ensures })
     }
 }
 
-pub fn compile(tokens: TokenStream) -> Result<TokenStream> {
+pub fn compile(tokens: TokenStream) -> Result<Generated> {
+    let mut contracts = vec![];
+    let mut automation = TokenStream::new();
     let Declarations(items) = syn::parse2(tokens)?;
     let mut names = BTreeSet::new();
-    let mut counts = BTreeMap::new();
-    for (_, item) in &items {
-        *counts.entry(item.sig.ident.to_string()).or_insert(0usize) += 1;
-    }
+    let mut symbols = BTreeSet::new();
     let mut definitions = Vec::new();
     let mut registrations = Vec::new();
     for (index, (path, item)) in items.into_iter().enumerate() {
@@ -68,24 +70,41 @@ pub fn compile(tokens: TokenStream) -> Result<TokenStream> {
         }
         // Keep Rust identifiers private to the generator. CLI selection and
         // witness identity always use the full path, even for unique names.
-        let symbol = if counts[&api.to_string()] == 1 && !api.to_string().starts_with("__wc") {
+        let symbol = if !symbols.contains(&api.to_string()) && !api.to_string().starts_with("__wc")
+        {
             api.clone()
         } else {
             format_ident!("__wc{index}")
         };
-        definitions.push(
-            compile_item(&path, &item, &symbol, &qualified)
-                .map_err(|e| Error::new_spanned(api, format!("{qualified}: {e}")))?,
-        );
-        registrations.push(quote!(crate::runtime::descriptor::<#symbol>()));
+        let clauses = Clauses::parse(&item)
+            .map_err(|e| Error::new_spanned(api, format!("{qualified}: {e}")))?;
+        let mut decision = Decision::new(qualified);
+        if item.vis != syn::Visibility::Inherited {
+            return Err(Error::new_spanned(&item, "expected inherited visibility"));
+        } else if let Some(adapter) = automation::adapter(&path, &item.sig) {
+            automation.extend(adapter.generate(api, &clauses, &mut decision));
+        } else if let Some(definition) = compile_item(&path, &item, &symbol, clauses, &mut decision)
+            .map_err(|e| Error::new_spanned(api, format!("{}: {e}", decision.id)))?
+        {
+            symbols.insert(symbol.to_string());
+            definitions.push(definition);
+            registrations.push(quote!(crate::runtime::descriptor::<#symbol>()));
+        }
+        contracts.push(decision);
     }
-    Ok(quote! {
+    contracts.sort_by(|a, b| a.id.cmp(&b.id));
+    let suite = quote! {
         use proptest::strategy::{BoxedStrategy, Just, Strategy};
         use crate::runtime::Contract;
         #(#definitions)*
         pub fn suite() -> Vec<crate::runtime::Descriptor> {
             vec![#(#registrations),*]
         }
+    };
+    Ok(Generated {
+        suite,
+        automation,
+        contracts,
     })
 }
 
@@ -271,8 +290,26 @@ struct Param {
     kind: Kind,
 }
 
+// Inspect the projection only after the supported owned strategies have failed.
+// Optional pointers and borrows still require storage and lifetime management.
+fn missing_input(ty: &Type) -> &'static str {
+    match ty {
+        Type::Ptr(_) => "raw-pointer",
+        Type::Reference(_) => "borrowed-input",
+        Type::Path(p)
+            if let Some(last) = p.path.segments.last()
+                && last.ident == "Option"
+                && let syn::PathArguments::AngleBracketed(args) = &last.arguments
+                && let Some(syn::GenericArgument::Type(inner)) = args.args.first() =>
+        {
+            missing_input(inner)
+        }
+        _ => "unsupported-input",
+    }
+}
+
 impl Param {
-    fn parse(arg: &FnArg) -> Result<Self> {
+    fn parse(arg: &FnArg, decision: &mut Decision) -> Result<Option<Self>> {
         let FnArg::Typed(p) = arg else {
             return Err(Error::new_spanned(arg, "expected typed argument"));
         };
@@ -296,9 +333,13 @@ impl Param {
             (parse_quote!(Option<&mut [u16]>), Kind::Output),
         ];
         let Some((_, kind)) = types.into_iter().find(|(t, _)| t == p.ty.as_ref()) else {
-            return Err(Error::new_spanned(arg, "unsupported Win32 argument type"));
+            decision.block(
+                missing_input(&p.ty),
+                format!("no input generator for {}", p.to_token_stream()),
+            );
+            return Ok(None);
         };
-        Ok(Self { id, kind })
+        Ok(Some(Self { id, kind }))
     }
 
     fn strategy(&self, (lo, hi): (i128, i128)) -> TokenStream {
@@ -360,39 +401,59 @@ fn compile_item(
     path: &[Ident],
     item: &ForeignItemFn,
     name: &Ident,
-    qualified: &str,
-) -> Result<TokenStream> {
+    clauses: Clauses,
+    decision: &mut Decision,
+) -> Result<Option<TokenStream>> {
     let sig = &item.sig;
     let api = &sig.ident;
+    if sig.unsafety.is_none()
+        || sig.abi.is_some()
+        || sig.constness.is_some()
+        || sig.asyncness.is_some()
+        || sig.variadic.is_some()
+    {
+        decision.block("unsupported-signature", "expected an unsafe Rust binding");
+    }
+    if sig.generics != syn::Generics::default() {
+        decision.block(
+            "generic-binding",
+            format!(
+                "no concrete inputs selected for {}",
+                sig.generics.to_token_stream()
+            ),
+        );
+    }
+    let mut params = vec![];
+    for arg in &sig.inputs {
+        if let Some(p) = Param::parse(arg, decision)? {
+            params.push(p);
+        }
+    }
     let (result_kind, return_type) = match &sig.output {
         ReturnType::Type(_, t) if **t == parse_quote!(i8) => (Kind::I8, t),
         ReturnType::Type(_, t) if **t == parse_quote!(u8) => (Kind::U8, t),
         ReturnType::Type(_, t) if **t == parse_quote!(i32) => (Kind::I32, t),
         ReturnType::Type(_, t) if **t == parse_quote!(u32) => (Kind::U32, t),
         ReturnType::Type(_, t) if **t == parse_quote!(u16) => (Kind::U16, t),
-        _ => return Err(Error::new_spanned(sig, "unsupported result type")),
+        output => {
+            let projection = match output {
+                ReturnType::Type(_, ty) => ty.to_token_stream().to_string(),
+                ReturnType::Default => "()".into(),
+            };
+            decision.block(
+                "unsupported-result",
+                format!("no result adapter for {projection}"),
+            );
+            return Ok(None);
+        }
     };
-    if sig.unsafety.is_none()
-        || sig.abi.is_some()
-        || sig.constness.is_some()
-        || sig.asyncness.is_some()
-        || sig.generics != syn::Generics::default()
-        || sig.variadic.is_some()
-        || item.vis != syn::Visibility::Inherited
-    {
-        return Err(Error::new_spanned(sig, "expected non-generic unsafe fn"));
+    if !decision.reasons.is_empty() {
+        return Ok(None);
     }
-    let params = sig
-        .inputs
-        .iter()
-        .map(Param::parse)
-        .collect::<Result<Vec<_>>>()?;
     let kinds = params.iter().map(|p| p.kind).collect::<Vec<_>>();
     if !reviewed(path, api, &kinds, result_kind) {
-        return Err(Error::new_spanned(
-            sig,
-            "unreviewed Win32 call or signature",
-        ));
+        decision.block("unreviewed-call", "unreviewed Win32 call or signature");
+        return Ok(None);
     }
     let env = params
         .iter()
@@ -401,27 +462,27 @@ fn compile_item(
     if env.len() != params.len() {
         return Err(Error::new_spanned(sig, "duplicate parameter name"));
     }
-    let mut requires = Vec::new();
-    let mut ensures = Vec::new();
-    for attr in &item.attrs {
-        if attr.path().is_ident("requires") {
-            requires.push(attr.parse_args::<Term>()?);
-        } else if attr.path().is_ident("ensures") {
-            ensures.push(attr.parse_args::<Term>()?);
-        } else if !attr.path().is_ident("doc") {
-            return Err(Error::new_spanned(attr, "unsupported contract attribute"));
+    let Clauses { requires, ensures } = clauses;
+    let mut pre = vec![];
+    for (i, term) in requires.iter().enumerate() {
+        match expr::lower(term, &env, false) {
+            Ok(check) => pre.push(check),
+            Err(error) => decision.unsupported("requires", i, error),
         }
     }
-    if ensures.is_empty() {
-        return Err(Error::new_spanned(sig, "contract has no ensures"));
+    if !decision.reasons.is_empty() {
+        return Ok(None);
     }
-    let pre = requires
-        .iter()
-        .map(|t| expr::lower(t, &env, false))
-        .collect::<Result<Vec<_>>>()?;
-    let post = ensures
-        .iter()
-        .map(|t| {
+    let general = match product(&params, &env, &requires) {
+        Ok(strategy) => strategy,
+        Err(error) => {
+            decision.block("infeasible-inputs", error);
+            return Ok(None);
+        }
+    };
+    let post = decision.checks(
+        "wincheck",
+        ensures.iter().map(|t| {
             if let Some((hyp, cons)) = expr::top_implication(t) {
                 let guard = expr::lower(hyp, &env, true)?;
                 let check = expr::lower(cons, &env, true)?;
@@ -430,9 +491,17 @@ fn compile_item(
                 let check = expr::lower(t, &env, true)?;
                 Ok(quote!(Some(#check)))
             }
-        })
-        .collect::<Result<Vec<_>>>()?;
-    let general = product(&params, &env, &requires)?;
+        }),
+    );
+    if post.is_empty() {
+        return Ok(None);
+    }
+    let ensures: Vec<_> = decision
+        .checked_ensures
+        .iter()
+        .map(|&i| &ensures[i - 1])
+        .collect();
+    let qualified = &decision.id;
     let mut strategies = vec![general];
     for term in &ensures {
         if let Some((guard, _)) = expr::top_implication(term)
@@ -505,7 +574,7 @@ fn compile_item(
     };
     let clause = |t: &Term| t.to_token_stream().to_string().replace("== >", "==>");
     let pre_names = requires.iter().map(clause);
-    let post_names = ensures.iter().map(clause);
+    let post_names = ensures.iter().copied().map(clause);
     let smoke = format_ident!("properties_{}", name);
     let params = sig
         .inputs
@@ -524,7 +593,7 @@ fn compile_item(
         })
         .collect::<Vec<_>>();
     let signature = quote!(unsafe fn(#(#params),*) -> #return_type).to_string();
-    Ok(quote! {
+    Ok(Some(quote! {
         #[allow(non_camel_case_types)]
         #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
         #[serde(deny_unknown_fields)]
@@ -572,5 +641,5 @@ fn compile_item(
         fn #smoke() {
             crate::runtime::smoke::<#name>();
         }
-    })
+    }))
 }

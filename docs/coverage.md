@@ -5,6 +5,26 @@ modules in Microsoft's `windows = 0.101.0` projection, with zeroes for
 uncovered areas. We target Creusot 0.16.0. The [feature guide](../README.md#use-from-another-crate)
 explains how to import only the domains a caller uses. Default features are empty.
 
+## Reading the testability ledger
+
+[Each free function](testability.md) links to its original Win32 namespace.
+The [test compiler](../runner/codegen/mod.rs) selects a reviewed adapter by
+qualified path and signature, then attempts to generate its checks.
+The [decision record](../metadata/testability.json) explains which input,
+result or clause blocked generation. Clause indices are one-based within
+each kind in the [complete catalog](../metadata/contracts.json).
+
+- **Executable** means the backend implements every precondition and postcondition.
+- **Partial** means the backend checks all preconditions and a nonempty subset of
+  postconditions. The ledger records a reason for every omitted postcondition.
+- **Verification only** means the generator emits no call. A missing input adapter
+  or an unsupported precondition blocks even otherwise executable guarantees.
+
+The current catalog has 107 fully executable functions, no partial tests and
+356 verification-only functions. The compiler tests exercise partial generation
+with synthetic clauses. The ledger describes eligibility, while the Windows
+campaigns below provide runtime evidence. Method families have separate checks.
+
 ## How to interpret the counts
 
 **5,815 external specifications** cover **463 distinct Win32 free functions**
@@ -17,8 +37,8 @@ span 26 namespaces. Including methods on flag and handle types brings that to
 | Unit | Count | Evidence |
 | --- | ---: | --- |
 | Functions in `wincheck` | 73 | [Signatures](../metadata/bindings.json), [60 preconditions and 136 postconditions](../metadata/clauses.json), [native metadata](winmd.md) and generated Windows campaigns |
-| OLE conversions | 34 | [Original specs](../specs/src/external/com/automation.rs), [separate Windows tests](../runner/tests/automation.rs) and a required success observation per API |
-| Other free functions | 356 | [Additional inventory](../metadata/external.json) includes these and the 34 conversions. Each has a strict Creusot caller. These 356 have no generated native tests |
+| OLE conversions | 34 | [Original specs](../specs/src/windows/Win32/System/Ole/automation.rs), [separate Windows tests](../runner/tests/automation.rs) and a required success observation per API |
+| Other free functions | 356 | [Reasons by function](testability.md) explain why each has a strict Creusot caller only |
 | Flag methods | 5,124 | [854 projected types](flags-consumer.md) × six operations, exact source checks, downstream formulas and Windows property tests |
 | Handle methods | 221 | [Sentinel comparisons](handles.md) across 74 namespaces. A non-sentinel handle conveys no authority or lifetime |
 | Status methods | 7 | [Original methods](../specs/src/models/value.rs) and [independent proofs](../tests/consumer/src/lib.rs) |
@@ -33,7 +53,7 @@ used to test scaling and name collisions contribute nothing to the totals.
 | Phase | Current checks | Limits |
 | --- | --- | --- |
 | P0 · Direct calls | [Independent workspace](../tests/consumer) uses the upstream bindings. Negative controls remove the import and dependency in turn. [Release comparison](../scripts/check-erasure.sh) covers 15 Win32 calls plus flag and status operations | Windows x64 GNU objects, including machine code, relocations and section sizes. Compile time and other targets can differ |
-| P1 · Structure | Dotted `win32_spec!` modules expand to native `extern_spec!`. [Exact path and feature checks](bindings.md) guard both catalogs | New native adapters require a separate safety review |
+| P1 · Structure | Dotted `win32_spec!` modules expand to native `extern_spec!`. [Exact path and feature checks](bindings.md) guard the [unified catalog](../specs/src/catalog.rs) | New native adapters require a separate safety review |
 | P2 · Binding compatibility | Locked Rust projection, [WinMD](winmd.md) rows for CLI calls, independent caller per free function and source checks for method families | `windows` only. No `windows-sys` ABI equivalence claim |
 | P3 · Types | T1–T4 models, status, mask and handle methods. [Proof job](../.github/workflows/proofs.yml) checks 19 caller goals and 18 model lemmas | Resource predicates require explicit permissions and history. No proof of Windows itself |
 | P4 · Source evidence | [143 SDK declarations](sal.md) across four pinned headers. [ReactOS cases](reactos.md) plus [24 status mappings](extended-foundation.md) inform review | No automatic promotion of a candidate into a trusted specification |
@@ -65,8 +85,9 @@ Windows samples can refute a claim on a particular build.
 
 1. Run the [local commands](../README.md#run-locally). Compare the pinned
    [SDK](sal.md) and [ReactOS](reactos.md) evidence locally when updating inputs.
-   Run `python3 scripts/check-coverage.py --write` after reviewing inventory changes.
-   CI checks the committed table without rewriting it.
+   Follow the [refresh sequence](../README.md#how-the-generator-decides-what-to-test) after changing a
+   specification or adapter. CI regenerates the decisions and compares both
+   tables with the committed files without rewriting them.
 2. On Windows run `python scripts/test-flags.py`, the [Automation test](extended-com-network.md)
    and the [VM campaign](../README.md#run-on-a-windows-vm). The CLI requires
    10,000 calls per function per host and an active observation for every postcondition.
@@ -77,7 +98,7 @@ Windows samples can refute a claim on a particular build.
    Then run `bash scripts/prove.sh` with Why3find and the provers.
 4. Check release erasure with `bash scripts/check-erasure.sh` and MinGW binutils.
    Verify the distributable package with
-   `cargo package --locked -p windows-creusot --target x86_64-pc-windows-gnu --features all-contracts,all-models,all-external,flags-foundation`.
+   `cargo package --locked -p windows-creusot --target x86_64-pc-windows-gnu --features all-contracts,all-models,flags-foundation`.
 
 ## Recorded campaigns
 
@@ -117,17 +138,19 @@ histories for the current revision.
    qualified Rust path as its identifier and record the binding version.
 2. Add a feature in [the spec manifest](../specs/Cargo.toml) forwarding
    only the required upstream modules. Register a namespace file once in
-   [the catalog](../specs/src/lib.rs). Write a dotted `win32_spec!` block
-   or a native `extern_spec!` method declaration. Put reusable logical
-   predicates in a proof-only model module.
+   [the catalog](../specs/src/catalog.rs). Place the dotted `win32_spec!`
+   block under [windows/Win32](../specs/src/windows/Win32) in the projected
+   namespace. Keep method declarations in their own catalogs and reusable
+   logic in the model modules.
 3. For an executable declaration, inspect all permitted inputs and native
    side effects before adding a typed call adapter. State the expected
-   behavior only in the contract. Unknown operations must fail generation.
-   Keep stateful or proof-only operations outside the native runner until
-   it can construct, observe and clean up their resources correctly.
-4. Add an independent client, verify the imported clauses and test the
-   selected feature alone and with the other domains. Update the reviewed
-   evidence and this ledger after checking the diff.
+   behavior only in the contract. The generator records unreviewed calls
+   as verification-only. A missing input adapter blocks native execution
+   until the runner can construct, observe and clean up resources safely.
+4. Run `python3 scripts/check-external.py --consumer` to verify every
+   imported clause in generated independent callers. Test the selected
+   feature alone and with the other domains. Refresh the inventories and
+   review the generated changes to both ledgers.
 
 A future `cargo xtask` could put inventory, candidate extraction and
 drift checks behind one developer command. The current checks run directly

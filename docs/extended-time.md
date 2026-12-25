@@ -1,19 +1,19 @@
 # Time, calendars and formatting
 
-Enable `proof-time` to import [24 external specifications](../specs/src/external/time)
+Enable `proof-time` to import the 24 external specifications listed below
 with the [value models](value-models.md). These are assumptions for Creusot
 callers. They do not execute Win32 calls, change timer resolution or read a
 machine's clock during the test campaign.
 
 | Family | Functions | What callers may infer |
 | --- | ---: | --- |
-| [System clock](../specs/src/external/time/system.rs) | 4 | UTC and local calendar fields, clock ranges, upper bound on the two system-clock `FILETIME` samples |
-| [Time zones](../specs/src/external/time/zones.rs) | 2 | The standard and dynamic queries return 0, 1, 2 or the invalid sentinel |
-| [Performance](../specs/src/external/time/performance.rs) and [auxiliary](../specs/src/external/time/auxiliary.rs) counters | 3 | Both performance queries succeed with valid storage on supported systems. A successful auxiliary query supplies a positive frequency |
-| [WinMM timers](../specs/src/external/time/multimedia.rs) | 2 | The two period calls return the success or unsupported-resolution code |
-| [Formatting](../specs/src/external/time/formats.rs) | 8 | Date and time A/W/Ex and duration/Ex use signed 32-bit slice counts. A positive capacity bounds the returned length |
-| [Calendar data](../specs/src/external/time/calendar.rs) | 3 | A/W/Ex distinguish string requests from numeric output. A successful numeric request returns four ANSI or two UTF-16 units |
-| [ICU](../specs/src/external/time/icu.rs) | 2 | Calendar equivalence is reflexive for a live object. Date formatting fields 0 through 16 map to the corresponding calendar fields |
+| [System clock](../specs/src/windows/Win32/System/SystemInformation/system.rs) | 4 | UTC and local calendar fields, clock ranges, upper bound on the two system-clock `FILETIME` samples |
+| [Time zones](../specs/src/windows/Win32/System/Time/zones.rs) | 2 | The standard and dynamic queries return 0, 1, 2 or the invalid sentinel |
+| [Performance](../specs/src/windows/Win32/System/Performance/performance.rs) and [auxiliary](../specs/src/windows/Win32/System/WindowsProgramming/auxiliary.rs) counters | 3 | Both performance queries succeed with valid storage on supported systems. A successful auxiliary query supplies a positive frequency |
+| [WinMM timers](../specs/src/windows/Win32/Media/multimedia.rs) | 2 | The two period calls return the success or unsupported-resolution code |
+| [Formatting](../specs/src/windows/Win32/Globalization/date_formats.rs) | 8 | Date and time A/W/Ex and duration/Ex use signed 32-bit slice counts. A positive capacity bounds the returned length |
+| [Calendar data](../specs/src/windows/Win32/Globalization/calendar.rs) | 3 | A/W/Ex distinguish string requests from numeric output. A successful numeric request returns four ANSI or two UTF-16 units |
+| [ICU](../specs/src/windows/Win32/Globalization/icu.rs) | 2 | Calendar equivalence is reflexive for a live object. Date formatting fields 0 through 16 map to the corresponding calendar fields |
 
 ## Assumptions and limits
 

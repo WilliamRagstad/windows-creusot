@@ -39,9 +39,9 @@ live handles, writable storage, object selection, cleanup and synchronization.
 
 | Source | Functions | Assumptions checked at call sites |
 | --- | ---: | --- |
-| [Region and clipping APIs](../specs/src/external/geometry/regions.rs) | 16 | Four-way complexity results, three-way retrieval results, combination modes, SYSRGN and non-null output pointers |
-| [Drawing modes](../specs/src/external/geometry/modes.rs) | 14 | Arc direction, background, graphics, polygon fill, mapping, raster operation and stretch mode ranges, including zero on failure |
-| [Color tables and palettes](../specs/src/external/geometry/colors.rs) | 4 | Nonempty slices and bounded DWORD lengths. Returned counts cannot exceed capacities. |
+| [Region and clipping APIs](../specs/src/windows/Win32/Graphics/Gdi/regions.rs) | 16 | Four-way complexity results, three-way retrieval results, combination modes, SYSRGN and non-null output pointers |
+| [Drawing modes](../specs/src/windows/Win32/Graphics/Gdi/modes.rs) | 14 | Arc direction, background, graphics, polygon fill, mapping, raster operation and stretch mode ranges, including zero on failure |
+| [Color tables and palettes](../specs/src/windows/Win32/Graphics/Gdi/colors.rs) | 4 | Nonempty slices and bounded DWORD lengths. Returned counts cannot exceed capacities. |
 
 [CombineRgn](https://learn.microsoft.com/windows/win32/api/wingdi/nf-wingdi-combinergn)
 allows the destination to alias a source. The second source can be absent

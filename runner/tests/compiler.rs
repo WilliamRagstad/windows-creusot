@@ -6,7 +6,7 @@ use quote::quote;
 use syn::{Block, Expr, File, ImplItem, Item, Stmt, Token, parse_quote, punctuated::Punctuated};
 
 fn generated(declarations: TokenStream) -> File {
-    let suite = codegen::compile(declarations).unwrap();
+    let suite = codegen::compile(declarations).unwrap().suite;
     syn::parse_file(&suite.to_string()).expect("generated invalid Rust")
 }
 
@@ -29,7 +29,37 @@ fn vector_elements(block: &Block) -> Punctuated<Expr, Token![,]> {
 
 #[test]
 fn native_extern_spec_registers_each_contract_once() {
-    let file = generated(windows_creusot::declarations());
+    let captured = windows_creusot::sources()
+        .into_iter()
+        .map(|s| s.tokens)
+        .collect();
+    let result = codegen::compile(captured).unwrap();
+    let file: File = syn::parse2(result.suite).unwrap();
+    let inventory: serde_json::Value =
+        serde_json::from_str(include_str!("../../metadata/contracts.json")).unwrap();
+    let ids = inventory["apis"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|a| a["id"].as_str().unwrap());
+    assert!(result.contracts.iter().map(|d| d.id.as_str()).eq(ids));
+    let automation = syn::parse2::<File>(result.automation).unwrap();
+    let conversions = result
+        .contracts
+        .iter()
+        .filter(|d| d.backend == Some("automation"));
+    assert_eq!(automation.items.len(), conversions.clone().count());
+    for d in conversions {
+        let expected = format!("check_{}", d.id.rsplit("::").next().unwrap());
+        assert_eq!(
+            automation
+                .items
+                .iter()
+                .filter(|i| matches!(i, Item::Fn(f) if f.sig.ident == expected))
+                .count(),
+            1
+        );
+    }
     let suite = file
         .items
         .iter()
@@ -43,12 +73,35 @@ fn native_extern_spec_registers_each_contract_once() {
         serde_json::from_str(include_str!("../../metadata/bindings.json")).unwrap();
     let apis = inventory["apis"].as_array().unwrap();
     assert_eq!(entries.len(), apis.len());
-    for row in apis {
-        let path = row["id"].as_str().unwrap();
-        let api: syn::Ident = syn::parse_str(path.rsplit("::").next().unwrap()).unwrap();
-        let expected: Expr = parse_quote!(crate::runtime::descriptor::<#api>());
+    let mut names = vec![];
+    for item in &file.items {
+        let Item::Impl(implementation) = item else {
+            continue;
+        };
+        let ty = &implementation.self_ty;
+        let expected: Expr = parse_quote!(crate::runtime::descriptor::<#ty>());
         assert_eq!(entries.iter().filter(|e| **e == expected).count(), 1);
+        for member in &implementation.items {
+            if let ImplItem::Const(c) = member
+                && c.ident == "NAME"
+            {
+                let Expr::Lit(literal) = &c.expr else {
+                    panic!("missing qualified name")
+                };
+                let syn::Lit::Str(name) = &literal.lit else {
+                    panic!("expected name string")
+                };
+                names.push(name.value());
+            }
+        }
     }
+    names.sort();
+    assert!(
+        names
+            .iter()
+            .map(String::as_str)
+            .eq(apis.iter().map(|row| row["id"].as_str().unwrap()))
+    );
 }
 
 fn globalization(body: TokenStream) -> TokenStream {
@@ -142,8 +195,45 @@ fn invalid_contracts_fail_at_generation() {
     for (tokens, diagnostic) in [
         (quote!(), "no external contracts"),
         (quote!(#one #one), "duplicate contract name"),
-        (quote!(mod nested { #one }), "unreviewed Win32 call"),
         (conversion(quote!(#[requires(cp@ > 0)])), "no ensures"),
+        (
+            conversion(quote!(#[unrecognized(true)] #[ensures(true)])),
+            "unsupported contract attribute",
+        ),
+        (
+            conversion(quote!(#[ensures(result@ >)])),
+            "MultiByteToWideChar",
+        ),
+    ] {
+        let err = codegen::compile(tokens).unwrap_err();
+        assert!(err.to_string().contains(diagnostic), "{err}");
+    }
+}
+
+fn rejected(tokens: TokenStream) -> String {
+    let result = codegen::compile(tokens).unwrap();
+    assert!(result.automation.is_empty());
+    assert!(!result.suite.to_string().contains("invoke"));
+    assert_eq!(result.contracts.len(), 1);
+    let decision = &result.contracts[0];
+    assert_eq!(decision.status, "verification-only");
+    assert_eq!(decision.backend, None);
+    assert!(decision.checked_ensures.is_empty());
+    assert!(!decision.reasons.is_empty());
+    decision.reasons[0].detail.clone()
+}
+
+#[test]
+fn no_invocation_without_reviewed_inputs_every_precondition_and_a_check() {
+    let one = conversion(quote!(#[ensures(result@ >= 0)]));
+    for (tokens, diagnostic) in [
+        (quote!(mod nested { #one }), "unreviewed Win32 call"),
+        (
+            conversion(
+                quote!(#[requires(cp@ > 0)] #[requires(forall<i: Int> i == i)] #[ensures(true)]),
+            ),
+            "unsupported Pearlite",
+        ),
         (
             conversion(quote!(#[ensures(forall<i: Int> i == i)])),
             "unsupported Pearlite",
@@ -155,10 +245,6 @@ fn invalid_contracts_fail_at_generation() {
         (
             conversion(quote!(#[requires(cp@ < 0)] #[ensures(true)])),
             "no feasible values",
-        ),
-        (
-            conversion(quote!(#[unrecognized(true)] #[ensures(true)])),
-            "unsupported contract attribute",
         ),
         (
             globalization(quote!(
@@ -175,17 +261,62 @@ fn invalid_contracts_fail_at_generation() {
             "unreviewed Win32 call",
         ),
     ] {
-        let err = codegen::compile(tokens).unwrap_err();
-        assert!(err.to_string().contains(diagnostic), "{err}");
+        let err = rejected(tokens);
+        assert!(err.contains(diagnostic), "{err}");
     }
 }
 
-#[cfg(feature = "automation-tests")]
+#[test]
+fn partial_monitors_keep_the_original_indices_and_complete_preconditions() {
+    let tokens = conversion(quote!(
+        #[requires(cp@ == 65001)]
+        #[ensures(result@ >= 0)]
+        #[ensures(cp@ == 65001 ==> forall<i: Int> i == i)]
+        #[ensures(result@ <= 12)]
+    ));
+    let result = codegen::compile(tokens).unwrap();
+    let decision = &result.contracts[0];
+    assert_eq!(decision.status, "partial");
+    assert_eq!(decision.backend, Some("wincheck"));
+    assert_eq!(decision.checked_ensures, [1, 3]);
+    assert_eq!(decision.reasons.len(), 1);
+    assert_eq!(decision.reasons[0].clause.as_deref(), Some("ensures[2]"));
+    assert_eq!(decision.reasons[0].code, "unsupported-ensures");
+    assert!(!result.suite.to_string().contains("forall"));
+    let file = syn::parse2(result.suite).unwrap();
+    assert_eq!(vector_elements(method(&file, "requires")).len(), 1);
+    let post = vector_elements(method(&file, "ensures"));
+    assert_eq!(post.len(), 2);
+    assert_eq!(
+        post[1],
+        parse_quote!(Some((i128::from(result)) <= (12i128)))
+    );
+}
+
+#[test]
+fn mixed_catalogs_use_full_paths_and_projections() {
+    let known = conversion(quote!(#[ensures(result@ >= 0)]));
+    let unknown = globalization(quote! {
+        #[ensures(result@ >= 0)] unsafe fn Unknown(x: u32) -> i32;
+        #[ensures(true)] unsafe fn Other<T>(x: Option<*mut T>) -> WinResult<i32>;
+    });
+    let result = codegen::compile(quote!(#unknown #known)).unwrap();
+    let ds = &result.contracts;
+    assert_eq!(ds.len(), 3);
+    assert_eq!(ds[0].status, "executable");
+    assert!(ds[0].reasons.is_empty());
+    assert_eq!(
+        ds[1].reasons.iter().map(|r| r.code).collect::<Vec<_>>(),
+        ["generic-binding", "raw-pointer", "unsupported-result"]
+    );
+    assert_eq!(ds[2].reasons[0].code, "unreviewed-call");
+    assert!(!result.suite.to_string().contains("Unknown"));
+    assert!(!result.suite.to_string().contains("Other"));
+}
+
 #[test]
 fn automation_checks_follow_the_success_branch_and_reject_unreviewed_calls() {
-    use codegen::automation::compile;
-    let suite = compile(windows_creusot::automation_declarations()).unwrap();
-    assert_eq!(syn::parse2::<File>(suite).unwrap().items.len(), 34);
+    let compile = |tokens| codegen::compile(tokens).map(|result| result.automation);
     let example = |body: TokenStream| {
         quote! { mod windows { mod Win32 { mod System { mod Ole {
             #[ensures(#body)] unsafe fn VarI2FromI4(x:i32) -> WinResult<i16>;
@@ -205,21 +336,42 @@ fn automation_checks_follow_the_success_branch_and_reject_unreviewed_calls() {
         quote!(match result { Ok(y) => x@ == x@, Err(_) => true }),
         quote!(match result { Ok(y) => y@ == z@, Err(_) => true }),
     ] {
-        assert!(compile(example(bad)).is_err());
+        rejected(example(bad));
     }
-    assert!(
-        compile(quote!(
-            mod windows {
-                mod Win32 {
-                    mod System {
-                        mod Ole {
-                            #[ensures(match result { Ok(y) => y@ == x@, Err(_) => true })]
-                            unsafe fn VarI2FromI4(x: u64) -> WinResult<i16>;
-                        }
+    rejected(quote!(
+        mod windows {
+            mod Win32 {
+                mod System {
+                    mod Ole {
+                        #[ensures(match result { Ok(y) => y@ == x@, Err(_) => true })]
+                        unsafe fn VarI2FromI4(x: u64) -> WinResult<i16>;
                     }
                 }
             }
-        ))
-        .is_err()
+        }
+    ));
+    let guarded = quote! {
+        mod windows { mod Win32 { mod System { mod Ole {
+            #[requires(x@ >= 0)]
+            #[ensures(match result { Ok(y) => y@ == x@, Err(_) => true })]
+            unsafe fn VarI2FromI4(x:i32) -> WinResult<i16>;
+        } } } }
+    };
+    assert!(rejected(guarded).contains("full integer domain"));
+}
+
+#[test]
+fn an_unreviewed_namesake_cannot_change_a_native_symbol_or_create_a_call() {
+    let known = conversion(quote!(#[ensures(result@ >= 0)]));
+    let native = codegen::compile(known.clone()).unwrap();
+    let both = codegen::compile(quote!(mod Other { #known } #known)).unwrap();
+    assert_eq!(native.suite.to_string(), both.suite.to_string());
+    assert_eq!(both.contracts.len(), 2);
+    assert_eq!(
+        both.contracts
+            .iter()
+            .filter(|d| d.backend.is_some())
+            .count(),
+        1
     );
 }

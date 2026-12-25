@@ -8,9 +8,10 @@ assertions or resource tracking run in your application.
 The [coverage ledger](docs/coverage.md) tracks **463 Windows functions**
 and **5,352 Rust methods** for `windows = 0.101.0` and Creusot 0.16.0.
 The [namespace table](docs/sdk-coverage.md) includes every Win32 module in
-that projection, including the ones with no contracts. Of the 463 functions,
-73 have generated `wincheck` campaigns and 34 have separate OLE Automation
-tests. The other 356 are verification assumptions without native tests.
+that projection, including the ones with no contracts. The
+[testability ledger](docs/testability.md) shows why the generator selects
+73 functions for `wincheck`, 34 for separate OLE Automation tests and
+356 for verification only.
 
 | Component | Used by | Purpose |
 | --- | --- | --- |
@@ -88,24 +89,26 @@ before resolving verification features.
 | `foundation-status`, `security` | NTSTATUS translation and SID sizing |
 | `network-management-iphelper` | Legacy interface index |
 | `system-threading`, `system-environment`, `system-information`, `storage-filesystem` | Processor groups, system and directory queries |
-| `all-contracts` | All 73 [CLI functions](metadata/bindings.json) |
+| `all-contracts` | All 463 [Win32 free functions](metadata/contracts.json) |
 | `proof-foundation`, `proof-text` | [Status, resources and modules](docs/extended-foundation.md), [text conversions and locale queries](docs/extended-text.md) |
 | `proof-time`, `proof-geometry` | [Clocks and date formats](docs/extended-time.md), [GDI and regions](docs/extended-geometry.md) |
 | `proof-memory`, `proof-storage`, `proof-threading`, `proof-io` | [Heaps, files and synchronization](docs/extended-resources.md), [I/O, pipes and console](docs/extended-io.md) |
 | `proof-network`, `proof-internet`, `proof-com` | [Winsock and COM](docs/extended-com-network.md), [IP Helper and Internet APIs](docs/extended-internet.md) |
-| `all-external` | All 390 [additional functions](metadata/external.json), including the 34 Automation conversions |
+| `all-external` | Compatibility group enabling the `proof-*` features and their dependencies |
 | `value-models`, `resource-models`, `all-models` | [T1 and T2 values](docs/value-models.md), [geometry](docs/extended-geometry.md) and [T3 and T4 resources](docs/resource-models.md) |
 | `flags-*`, `all-flags` | [33 groups and 854 flag types](docs/flags-consumer.md), six methods per type |
 | `handles-*`, `all-handles` | [13 groups and 221 handle types](docs/handles.md), one sentinel test per type |
-| `codegen` | Token capture for development tools only |
+| `codegen` | Development tools can capture tokens for selected domains |
+| `codegen-all` | Capture the full free-function catalog for tooling without enabling all upstream binding features |
 
 Features are additive. For example, combine `networking-winsock` and
 `flags-networking` for the four byte-order functions and socket flag methods.
 Use `value-models` for expressions such as
 `windows_creusot::models::value::succeeded(hr)`. The models are visible
-under `cfg(creusot)` on Windows targets. Combine `all-contracts` and
-`all-external` for the whole free-function catalog. Prefer narrow domain
-features in applications. Enabling every flag and handle group in the same
+under `cfg(creusot)` on Windows targets. The `all-contracts` feature now
+includes `all-external`. If you previously used `all-contracts` for the
+73 CLI functions, you can select their individual domains to keep the
+smaller dependency set. Enabling every flag and handle group in the same
 build loads much of the SDK and can exhaust compiler memory.
 
 The [standalone consumer](tests/consumer) checks direct calls, including
@@ -117,9 +120,11 @@ dependency in turn and expects Creusot to reject each case.
 
 ## Write a contract
 
-Use one namespace per file under [Win32](specs/src/windows/Win32) and list
-it once in [the catalog](specs/src/lib.rs). The local `win32_spec!` helper
-expands the dotted path to native nested modules inside `extern_spec!`.
+Follow the original binding namespace under [Win32](specs/src/windows/Win32).
+For example, [arithmetic.rs](specs/src/windows/Win32/System/WindowsProgramming/arithmetic.rs)
+contains the following declaration for `windows::Win32::System::WindowsProgramming`.
+Use one `win32_spec!` block per file. The helper expands the dotted path to
+native nested modules inside `extern_spec!`.
 
 ```rust
 win32_spec! {
@@ -151,13 +156,48 @@ All inputs to this declaration are permitted. The runner samples both
 the full domain and feasible input guards from implications. For the
 identity case it draws one positive factor for both multiplier and divisor
 and shrinks them together. A guard guides sampling without adding a caller
-obligation. Add declarations inside a block under the same module path
-as the binding. Supported changes take effect on the next Cargo build.
+obligation.
 
-Use [the external modules](specs/src/external/mod.rs) for additional
-contracts, including stateful functions and generic parameters.
-`python3 scripts/check-external.py --consumer` checks the attached clauses
-from a fresh consumer across both catalogs. The inventory tool runs independently of the library build.
+Register each new file once in [the catalog](specs/src/catalog.rs), in a
+scope with the required Cargo feature and Rust imports. Keep generic and
+stateful functions in their original namespaces too. A single file can
+contain functions with different testability. Cargo tracks changes to
+the included declarations.
+
+## How the generator decides what to test
+
+The [test compiler](runner/codegen/mod.rs) classifies each function from
+its qualified binding, signature and Pearlite clauses. The source path and
+Cargo feature determine where the declaration lives and when it is loaded.
+Neither selects a test backend. For example, in `Win32::Security`,
+[GetSidLengthRequired](specs/src/windows/Win32/Security/sid.rs) takes a
+bounded byte that `wincheck` can generate. [GetLengthSid](specs/src/windows/Win32/Security/sid_length.rs)
+needs a live SID. The generator lacks a `PSID` input adapter, so this call
+stays verification-only.
+
+| Status | Native checks generated |
+| --- | --- |
+| `executable` | A reviewed adapter can enforce every precondition and check every postcondition |
+| `partial` | The adapter can enforce every precondition and check some postconditions. The ledger records each skipped clause |
+| `verification-only` | No native call. Examples include an unreviewed signature, an unsupported precondition, infeasible input bounds or no executable postcondition |
+
+Creusot always receives the full contract. The [machine-readable decisions](metadata/testability.json)
+record the backend, one-based `checked_ensures` indices in source order
+and reasons for limitations. Inspect a fresh build with
+`cargo run --locked -p windows-creusot-test --example testability`.
+Classification records what can run. Check [Windows campaign reports](#windows-versions-and-evidence)
+for what ran.
+
+After changing a declaration or adapter, refresh the [inventory](docs/bindings.md)
+and [coverage ledger](docs/testability.md). Review the generated diff, especially
+changes to executable clauses. Run the same commands without `--write` to
+check for drift.
+
+```sh
+python3 scripts/check-external.py --write
+python3 scripts/check-coverage.py --write
+python3 scripts/check-bindings.py --write --runner
+```
 
 ## Run locally
 
@@ -187,12 +227,14 @@ With Creusot 0.16.0 and the Windows GNU target installed for its pinned
 nightly, run the translation step on a Linux host.
 
 ```sh
-cargo +nightly-2026-10-26 creusot --only coma -p windows-creusot -- --target x86_64-pc-windows-gnu --locked --features all-contracts,all-models,all-external
+cargo +nightly-2026-10-26 creusot --only coma -p windows-creusot -- --target x86_64-pc-windows-gnu --locked --features all-contracts,all-models
 ```
 
 The explicit target activates the Windows declarations. This exercises the
 real Creusot macro and generates verification metadata. It does not run
 Why3 or prove the behavior of the Windows implementation.
+Run `python3 scripts/check-external.py --consumer` to check attachment of
+all clauses from a fresh consumer for every free function.
 
 With a full Creusot installation including Why3find and the provers,
 run `bash scripts/prove.sh`. The [proof workflow](.github/workflows/proofs.yml)
@@ -248,12 +290,12 @@ additional test cases in the property campaign.
 ### Windows versions and evidence
 
 [CI](.github/workflows/windows.yml) runs the same seed and 10,000 cases per
-API on Windows Server 2022 and 2025 x64. The jobs use `--expect-build 20348`
+`wincheck` API on Windows Server 2022 and 2025 x64. The jobs use `--expect-build 20348`
 and `--expect-build 26100` respectively. A host mismatch is an error before
 any API checks. Use the same switch to pin a VM, or omit it to record another
 supported system. Each job uploads its executable and report separately.
-CI [compares each report](scripts/check-report.py) with the full reviewed
-clause list and requires every postcondition to be exercised.
+CI [compares each report](scripts/check-report.py) with the reviewed
+CLI clause list and requires every generated postcondition to be exercised.
 
 Run the [Automation checks](docs/extended-com-network.md) with
 `cargo test --locked -p windows-creusot-test --features automation-tests --test automation`.
@@ -272,19 +314,21 @@ compatibility or behavior across all Windows revisions.
 
 ## What gets compiled
 
-1. For a Windows target, [the spec crate](specs/src/lib.rs) includes
-   the selected namespace files with Creusot's `extern_spec!` in scope. Creusot attaches
-   the specifications to the external bindings. Ordinary Cargo builds erase
-   the macro. Run `cargo check --locked -p windows-creusot --no-default-features`
-   on Windows to check the standalone crate.
-2. The runner enables the optional `codegen` feature on its build and test
-   dependencies. Inside `windows_creusot::declarations()`, a locally scoped
-   macro captures the same enabled blocks as tokens. This works on a
-   non-Windows build host and leaves the Windows expansion intact. Cargo
-   tracks the included file. [build.rs](runner/build.rs) passes the tokens
-   directly to the [compiler](runner/codegen/mod.rs), which uses Syn for
-   modules and signatures and Creusot's [pearlite-syn](https://docs.rs/pearlite-syn/)
-   for each `requires` and `ensures` expression.
+1. For a Windows target under `cfg(creusot)`, [the spec crate](specs/src/lib.rs)
+   includes the selected files with Creusot's `extern_spec!` in scope.
+   Creusot attaches the specifications to the original bindings. Ordinary
+   builds skip these modules.
+2. The runner enables `codegen-all` on its build and test dependencies.
+   On any host, `windows_creusot::sources()` returns the source paths,
+   feature names, imports and captured tokens for every free function.
+   With `codegen` alone, capture follows the enabled domain features.
+   [build.rs](runner/build.rs) passes the tokens to the compiler,
+   which uses Syn for modules and signatures and Creusot's
+   [pearlite-syn](https://docs.rs/pearlite-syn/) for each `requires` and
+   `ensures`. It generates the [Automation tests](runner/codegen/automation.rs)
+   and the `wincheck` suite in the same pass. The `automation-tests` feature
+   enables the separate Windows test binary. The following steps describe
+   `wincheck`.
 3. [Interval inference](runner/codegen/bounds.rs) intersects scalar and length
    constraints from `requires`. Equality produces a constant strategy, for
    example `page@ == 65001` yields `Just(65001u32)`. The generic
@@ -292,15 +336,16 @@ compatibility or behavior across all Windows revisions.
    budget. Equal scalar parameters share a single draw and shrink together.
    Byte generators include ASCII, multibyte UTF-8 and unrestricted byte sequences.
    An absent output is possible only when the interval admits zero.
-4. The complete generated predicate filters candidates, including shrinks.
-   Bounds that have no feasible values fail the build. Residual constraints
-   can exhaust Proptest's rejection budget, which fails the run.
+4. The complete generated precondition filters candidates, including shrinks.
+   If interval inference finds no feasible input, the compiler records the
+   reason and omits the native call. Residual constraints can exhaust
+   Proptest's rejection budget, which fails the run.
 5. The compiler emits typed inputs, native calls, guarded checks, test
    functions and CLI registrations into Cargo's `OUT_DIR/suite.rs`. The
    [runtime](runner/src/runtime.rs) evaluates the generated checks in release
    builds as well as tests. Input guards in `ensures` can bias sampling. Only `requires` limits admissible calls.
 
-For free functions the [executable subset](runner/codegen/expr.rs) covers boolean operations,
+The `wincheck` [executable subset](runner/codegen/expr.rs) covers boolean operations,
 implication, comparisons, bounded integer arithmetic, integer views, flag and NTSTATUS words, byte and UTF-16 slice lengths
 and the exact optional slice capacity match used by the declarations.
 Only lengths of borrowed buffers are observed. Integer projections, constants
@@ -309,9 +354,13 @@ require a nonnegative dividend and a positive literal divisor. The free
 function compiler does not support quantifiers, ghost state, arbitrary
 functions, prophetic values or general pattern matching. The flag compiler
 supports final values specifically for the two assignment methods.
-An unsupported clause stops generation. Testing a new unsafe API requires
-reviewing its path and signature in `reviewed` before allowing native calls.
-Adding a property within the subset requires only a spec edit.
+
+A parse error stops generation. For valid contracts the ledger reports
+the stage that blocks a check. A missing input adapter, for example,
+can block a call before the compiler attempts to lower its postconditions.
+Before adding a new unsafe call to `wincheck`, review the binding and register its
+path and signature in `reviewed`. The Automation adapter separately checks
+the OLE namespace and exact scalar conversion signatures.
 
 ## Selected executable contracts
 
@@ -323,7 +372,7 @@ Adding a property within the subset requires only a spec edit.
 | [htons](https://learn.microsoft.com/en-us/windows/win32/api/winsock/nf-winsock-htons) and [ntohs](https://learn.microsoft.com/en-us/windows/win32/api/winsock/nf-winsock-ntohs) | All `u16` | Exact two-byte reversal |
 | [htonl](https://learn.microsoft.com/en-us/windows/win32/api/winsock/nf-winsock-htonl) and [ntohl](https://learn.microsoft.com/en-us/windows/win32/api/winsock/nf-winsock-ntohl) | All `u32` | Exact four-byte reversal |
 
-The [complete executable inventory](metadata/clauses.json) includes the
+The [CLI clause inventory](metadata/clauses.json) includes the
 Unicode classification and casing guards, locale and directory bounds,
 processor counts, SID sizing and status mappings. The two buffer contracts
 in the table permit zero on failure. They say nothing about last-error
@@ -333,7 +382,7 @@ claims belong in the specifications and may require extending the executable
 subset. Running a Creusot proof for a downstream caller is a separate step.
 
 The [binding inventory](docs/bindings.md) tracks paths, features and signatures
-for every native call. The [SAL extractor](docs/sal.md) records review candidates
+for each CLI call. The [SAL extractor](docs/sal.md) records review candidates
 from pinned SDK headers. The [WinMD audit](docs/winmd.md) checks native
 parameter metadata. The [ReactOS index](docs/reactos.md) separates direct
 cases from indirect evidence. The [synthetic capacity check](docs/scale.md) checks

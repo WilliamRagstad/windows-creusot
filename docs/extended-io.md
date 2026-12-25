@@ -7,16 +7,16 @@ does not create operating-system resources for this group.
 
 | Source | Functions | What callers can use |
 | --- | ---: | --- |
-| [Completion ports](../specs/src/external/io/ports.rs) | 1 | Identity on successful association with a supplied port |
-| [Named pipes](../specs/src/external/io/pipes.rs) | 2 | Distinct A/W failure projections and the instance limit |
-| [Mailslots](../specs/src/external/io/mailslots.rs) | 2 | Server handle on success |
-| [Console](../specs/src/external/io/console.rs) | 6 | Title termination, screen-buffer arguments and standard handles |
-| [Memory](../specs/src/external/io/mapping.rs) | 7 | File mappings and the populated prefix of a heap list |
-| [Synchronization](../specs/src/external/io/synchronization.rs) | 11 | Event, mutex, semaphore and timer handles, count and flag restrictions |
-| [Multimedia scheduling](../specs/src/external/io/multimedia.rs) | 4 | Task handles and required index pointer |
-| [File acquisition and searches](../specs/src/external/io/files.rs) | 14 | File, stream, hard-link, change and enumeration handles |
-| [Volumes and device names](../specs/src/external/io/volumes.rs) | 8 | Mount point and volume strings, device-name output bounds |
-| [Path conversion and lookup](../specs/src/external/io/paths.rs) | 12 | Full, long, short and search paths, including size queries |
+| [Completion ports](../specs/src/windows/Win32/System/IO/ports.rs) | 1 | Identity on successful association with a supplied port |
+| [Named pipes](../specs/src/windows/Win32/System/Pipes/pipes.rs) | 2 | Distinct A/W failure projections and the instance limit |
+| [Mailslots](../specs/src/windows/Win32/System/Mailslots/mailslots.rs) | 2 | Server handle on success |
+| [Console](../specs/src/windows/Win32/System/Console/console.rs) | 6 | Title termination, screen-buffer arguments and standard handles |
+| [Memory](../specs/src/windows/Win32/System/Memory/mapping.rs) | 7 | File mappings and the populated prefix of a heap list |
+| [Synchronization](../specs/src/windows/Win32/System/Threading/synchronization.rs) | 11 | Event, mutex, semaphore and timer handles, count and flag restrictions |
+| [Multimedia scheduling](../specs/src/windows/Win32/System/Threading/multimedia.rs) | 4 | Task handles and required index pointer |
+| [File acquisition and searches](../specs/src/windows/Win32/Storage/FileSystem/files.rs) | 14 | File, stream, hard-link, change and enumeration handles |
+| [Volumes and device names](../specs/src/windows/Win32/Storage/FileSystem/volumes.rs) | 8 | Mount point and volume strings, device-name output bounds |
+| [Path conversion and lookup](../specs/src/windows/Win32/Storage/FileSystem/path_names.rs) | 12 | Full, long, short and search paths, including size queries |
 
 ## Which handle facts survive the projection?
 

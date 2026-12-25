@@ -1,11 +1,10 @@
 //! Test only scalar OLE conversions whose Rust projection is a Result.
 //! Neither pointer-based conversions nor COM object calls enter this adapter.
-use super::{Declarations, expr};
+use super::{Clauses, expr, testability::Decision};
 use pearlite_syn::Term;
 use proc_macro2::{Ident, TokenStream};
 use quote::{format_ident, quote};
-use std::collections::BTreeSet;
-use syn::{BinOp, Error, Member, Pat, Result, parse_quote};
+use syn::{BinOp, Error, Member, Pat, Result, Signature, parse_quote};
 
 fn integer(code: &str) -> Option<Ident> {
     let name = match code {
@@ -69,8 +68,8 @@ impl Monitor<'_> {
     }
 }
 
-fn monitor(term: Term, variant: bool) -> Result<TokenStream> {
-    if let Term::Match(m) = expr::peel(&term)
+fn monitor(term: &Term, variant: bool) -> Result<TokenStream> {
+    if let Term::Match(m) = expr::peel(term)
         && expr::name(&m.expr).is_some_and(|id| id == "result")
         && let [ok, err] = m.arms.as_slice()
         && ok.guard.is_none()
@@ -102,46 +101,65 @@ fn monitor(term: Term, variant: bool) -> Result<TokenStream> {
     ))
 }
 
-pub fn compile(input: TokenStream) -> Result<TokenStream> {
-    let Declarations(items) = syn::parse2(input)?;
-    let mut names = BTreeSet::new();
-    let mut tests = TokenStream::new();
-    for (path, mut function) in items {
-        let api = function.sig.ident.clone();
-        let name = api.to_string();
-        let unsupported = || Error::new_spanned(&api, "unsupported scalar conversion");
-        let (to, from) = name
-            .strip_prefix("Var")
-            .and_then(|s| s.split_once("From"))
-            .ok_or_else(unsupported)?;
-        let src = integer(from).ok_or_else(unsupported)?;
-        let dst = if to == "Bool" {
-            format_ident!("VARIANT_BOOL")
-        } else {
-            integer(to).ok_or_else(unsupported)?
-        };
-        let attrs = std::mem::take(&mut function.attrs);
-        let [attr] = attrs.as_slice() else {
-            return Err(unsupported());
-        };
-        if !path
-            .iter()
-            .map(Ident::to_string)
-            .eq(["windows", "Win32", "System", "Ole"])
-            || !names.insert(name.clone())
-            || !attr.path().is_ident("ensures")
-            || function != parse_quote!(unsafe fn #api(x: #src) -> WinResult<#dst>;)
-        {
-            return Err(unsupported());
+pub struct Adapter {
+    src: Ident,
+    dst: Ident,
+    variant: bool,
+}
+
+// Check the original namespace and the full signature. A Result return alone
+// never authorizes invocation, even if the contract matches the monitor.
+pub fn adapter(path: &[Ident], sig: &Signature) -> Option<Adapter> {
+    if !path
+        .iter()
+        .map(Ident::to_string)
+        .eq(["windows", "Win32", "System", "Ole"])
+    {
+        return None;
+    }
+    let api = &sig.ident;
+    let name = api.to_string();
+    let (to, from) = name.strip_prefix("Var")?.split_once("From")?;
+    let src = integer(from)?;
+    let variant = to == "Bool";
+    let dst = if variant {
+        format_ident!("VARIANT_BOOL")
+    } else {
+        integer(to)?
+    };
+    (*sig == parse_quote!(unsafe fn #api(x: #src) -> WinResult<#dst>)).then_some(Adapter {
+        src,
+        dst,
+        variant,
+    })
+}
+
+impl Adapter {
+    pub fn generate(self, api: &Ident, clauses: &Clauses, decision: &mut Decision) -> TokenStream {
+        // This backend samples the full domain. Never execute a narrower contract.
+        if !clauses.requires.is_empty() {
+            for i in 0..clauses.requires.len() {
+                decision.unsupported("requires", i, "Automation samples the full integer domain");
+            }
+            return TokenStream::new();
         }
-        let check = monitor(attr.parse_args()?, to == "Bool")?;
+        let Self { src, dst, variant } = self;
+        let checks = decision.checks(
+            "automation",
+            clauses.ensures.iter().map(|t| monitor(t, variant)),
+        );
+        if checks.is_empty() {
+            return TokenStream::new();
+        }
+        let indices = &decision.checked_ensures;
+        let name = api.to_string();
         let test = format_ident!("check_{api}");
-        let input = if from == "UI8" {
+        let input = if src == "u64" {
             quote!(word)
         } else {
             quote!(word as #src)
         };
-        tests.extend(quote! {
+        quote! {
             #[test]
             #[allow(non_snake_case, unused_parens)]
             fn #test() {
@@ -150,13 +168,14 @@ pub fn compile(input: TokenStream) -> Result<TokenStream> {
                     let x = #input;
                     // Only the reviewed, by-value OLE conversion family can reach this call.
                     let result: windows::core::Result<#dst> = unsafe { windows::Win32::System::Ole::#api(x) };
-                    let holds = #check;
-                    proptest::prop_assert!(holds, "{}({:?}) violated its postcondition", #name, x);
+                    #(
+                        let holds = #checks;
+                        proptest::prop_assert!(holds, "{}({:?}) violated ensures[{}]", #name, x, #indices);
+                    )*
                     Ok(())
                 });
                 assert!(successes.get() > 0, "{} never exercised its Ok branch", #name);
             }
-        });
+        }
     }
-    Ok(tests)
 }

@@ -23,7 +23,9 @@ storage-filesystem = ["foundation", "windows/Win32_Storage_FileSystem"]
 foundation-status = ["windows/Win32_Foundation"]
 security = ["foundation", "windows/Win32_Security"]
 network-management-iphelper = ["foundation", "windows/Win32_NetworkManagement_IpHelper"]
+# All free-function specifications, regardless of runner support.
 all-contracts = [
+    "all-external",
     "network-management-iphelper",
     "foundation-status", "security",
     "globalization", "system-windows-programming", "networking-winsock", "system-threading",
@@ -40,7 +42,7 @@ resource-models = [
 ]
 all-models = ["value-models", "resource-models"]
 
-# Stateful and projected calls require independent caller proofs.
+# Additional binding groups. Runtime support is determined per function.
 proof-com = ["foundation", "windows/Win32_System_Com", "windows/Win32_System_Ole"]
 proof-network = ["networking-winsock"]
 proof-memory = ["foundation", "windows/Win32_System_Memory"]
@@ -67,6 +69,7 @@ proof-internet = [
     "networking-winsock", "windows/Win32_NetworkManagement_IpHelper", "windows/Win32_NetworkManagement_Ndis",
     "windows/Win32_Networking_WinHttp", "windows/Win32_Networking_WinInet",
 ]
+# Compatibility aggregate for the proof-* features.
 all-external = [
     "proof-internet", "proof-io", "proof-foundation", "proof-text", "proof-geometry",
     "proof-time", "proof-com", "proof-network", "proof-memory", "proof-storage",
@@ -388,7 +391,9 @@ all-handles = [
     "handles-ui",
 ]
 
+# Tooling only. Capture all free functions without enabling their binding modules.
 codegen = ["dep:proc-macro2", "dep:quote"]
+codegen-all = ["codegen"]
 
 [dependencies]
 proc-macro2 = { workspace = true, optional = true }

@@ -8,15 +8,15 @@ a downstream proof. Checking their attachment requires no live network.
 
 | Area | APIs | Guarantees |
 | --- | ---: | --- |
-| [Sockets](../specs/src/external/internet/socket.rs) | 12 | Startup error values, call status, peer and leaf socket sentinels |
-| [Transfers](../specs/src/external/internet/transfer.rs) | 9 | Datagram length bounds, disconnect and provider byte-order status |
-| [Events](../specs/src/external/internet/events.rs) | 6 | Ready count bounds, event wait outcome and notification status |
-| [Lookup](../specs/src/external/internet/lookup.rs) | 6 | Enumeration counts and successful host-name termination |
-| [Presentation](../specs/src/external/internet/presentation.rs) | 8 | IPv4 and IPv6 text parsing, formatting and socket address conversions |
-| [RTL parsers](../specs/src/external/internet/parse.rs) | 10 | Ethernet, IPv4 and IPv6 status codes |
-| [RTL formatters](../specs/src/external/internet/format.rs) | 10 | Terminators in fixed-size buffers and status of extended formatters |
-| [IP Helper](../specs/src/external/internet/interfaces.rs) | 6 | Prefix and mask errors, successful interface-name and alias termination |
-| [WinHTTP](../specs/src/external/internet/winhttp.rs) and [WinINet](../specs/src/external/internet/wininet.rs) | 3 | Successful HTTP date string termination |
+| [Sockets](../specs/src/windows/Win32/Networking/WinSock/socket.rs) | 12 | Startup error values, call status, peer and leaf socket sentinels |
+| [Transfers](../specs/src/windows/Win32/Networking/WinSock/transfer.rs) | 9 | Datagram length bounds, disconnect and provider byte-order status |
+| [Events](../specs/src/windows/Win32/Networking/WinSock/events.rs) | 6 | Ready count bounds, event wait outcome and notification status |
+| [Lookup](../specs/src/windows/Win32/Networking/WinSock/lookup.rs) | 6 | Enumeration counts and successful host-name termination |
+| [Presentation](../specs/src/windows/Win32/Networking/WinSock/presentation.rs) | 8 | IPv4 and IPv6 text parsing, formatting and socket address conversions |
+| [RTL parsers](../specs/src/windows/Win32/Networking/WinSock/parse.rs) | 10 | Ethernet, IPv4 and IPv6 status codes |
+| [RTL formatters](../specs/src/windows/Win32/Networking/WinSock/format.rs) | 10 | Terminators in fixed-size buffers and status of extended formatters |
+| [IP Helper](../specs/src/windows/Win32/NetworkManagement/IpHelper/interfaces.rs) | 6 | Prefix and mask errors, successful interface-name and alias termination |
+| [WinHTTP](../specs/src/windows/Win32/Networking/WinHttp/winhttp.rs) and [WinINet](../specs/src/windows/Win32/Networking/WinInet/wininet.rs) | 3 | Successful HTTP date string termination |
 
 ## Reading the contracts
 

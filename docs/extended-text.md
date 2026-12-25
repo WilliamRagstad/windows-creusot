@@ -10,12 +10,12 @@ native property campaign.
 
 | Source | Functions | Key guarantees |
 | --- | ---: | --- |
-| [Conversion](../specs/src/external/text/conversion.rs) | 7 | Strict UTF-8 output bounds, ASCII preservation, IDN ASCII output, normalization and folding counts |
-| [Comparison](../specs/src/external/text/comparison.rs) | 7 | Comparison result codes, ordinal matches, search indices and failure sentinels |
-| [Mapping](../specs/src/external/text/mapping.rs) | 3 | Uppercase and lowercase output bounds for ANSI, Unicode and named locales |
-| [Locale](../specs/src/external/text/locale.rs) | 8 | Numeric sizes, script-list delimiters, geographical data bounds and locale name termination |
-| [Formatting](../specs/src/external/text/format.rs) | 6 | Number and currency formatting using the locale defaults |
-| [Bounded copying](../specs/src/external/text/legacy.rs) | 2 | Existence of a terminator after successful legacy copies |
+| [Conversion](../specs/src/windows/Win32/Globalization/normalization.rs) | 7 | Strict UTF-8 output bounds, ASCII preservation, IDN ASCII output, normalization and folding counts |
+| [Comparison](../specs/src/windows/Win32/Globalization/comparison.rs) | 7 | Comparison result codes, ordinal matches, search indices and failure sentinels |
+| [Mapping](../specs/src/windows/Win32/Globalization/mapping.rs) | 3 | Uppercase and lowercase output bounds for ANSI, Unicode and named locales |
+| [Locale](../specs/src/windows/Win32/Globalization/locale_info.rs) | 8 | Numeric sizes, script-list delimiters, geographical data bounds and locale name termination |
+| [Formatting](../specs/src/windows/Win32/Globalization/number_formats.rs) | 6 | Number and currency formatting using the locale defaults |
+| [Bounded copying](../specs/src/windows/Win32/Globalization/legacy.rs) | 2 | Existence of a terminator after successful legacy copies |
 
 ## Using the postconditions
 
