@@ -6,29 +6,30 @@ use creusot_std::prelude::*;
 
 #[allow(unused_macros)]
 macro_rules! flag_contracts {
-    ($($flag:tt)+) => {
-        extern_spec! {
-            impl $($flag)+ {
+    ($emit:ident $(, $ty:path)?) => {
+        $emit! {
+            $($ty)?;
+            impl {
                 #[ensures(result == ((self.0 & other.0) == other.0))]
                 fn contains(&self, other: Self) -> bool;
             }
-            impl core::ops::BitOr for $($flag)+ {
+            impl core::ops::BitOr {
                 #[ensures(result.0 == (self.0 | other.0))]
                 fn bitor(self, other: Self) -> Self;
             }
-            impl core::ops::BitAnd for $($flag)+ {
+            impl core::ops::BitAnd {
                 #[ensures(result.0 == (self.0 & other.0))]
                 fn bitand(self, other: Self) -> Self;
             }
-            impl core::ops::Not for $($flag)+ {
+            impl core::ops::Not {
                 #[ensures(result.0 == !self.0)]
                 fn not(self) -> Self;
             }
-            impl core::ops::BitOrAssign for $($flag)+ {
+            impl core::ops::BitOrAssign {
                 #[ensures((^self).0 == (self.0 | other.0))]
                 fn bitor_assign(&mut self, other: Self);
             }
-            impl core::ops::BitAndAssign for $($flag)+ {
+            impl core::ops::BitAndAssign {
                 #[ensures((^self).0 == (self.0 & other.0))]
                 fn bitand_assign(&mut self, other: Self);
             }
@@ -36,26 +37,61 @@ macro_rules! flag_contracts {
     };
 }
 
+#[cfg(all(windows, creusot))]
+#[allow(unused_macros)]
+macro_rules! verify_flags {
+    ($ty:path; $(impl $($trait_path:path)? { $($method:tt)* })+) => {
+        extern_spec! {
+            $(impl $($trait_path for)? $ty { $($method)* })+
+        }
+    };
+}
+
+/// A flag operation paired with the implementing type and optional trait.
+#[cfg(feature = "codegen")]
+#[derive(Debug, Clone)]
+pub struct FlagDeclaration {
+    pub ty: syn::Path,
+    pub trait_path: Option<syn::Path>,
+    pub method: syn::ForeignItemFn,
+}
+
+#[cfg(feature = "codegen")]
+macro_rules! capture_flags {
+    (; $(impl $($trait_path:path)? { $method:item })+) => {
+        [$((capture_flags!(@trait $($trait_path)?), syn::parse_quote!($method))),+]
+    };
+    (@trait) => { None };
+    (@trait $trait_path:path) => { Some(syn::parse_quote!($trait_path)) };
+}
+
 macro_rules! flag_catalog {
-    ($($feature:literal => $path:path),* $(,)?) => {
+    ($($feature:literal => $($part:ident)::+),* $(,)?) => {
         $(
             #[cfg(all(windows, creusot, feature = $feature))]
-            flag_contracts!($path);
+            flag_contracts!(verify_flags, $($part)::+);
         )*
 
         /// Return the enabled method specifications for the CI test generator.
         #[cfg(feature = "codegen")]
-        pub fn flag_declarations() -> proc_macro2::TokenStream {
-            #[allow(unused_imports)]
-            use crate::capture::tokens as extern_spec;
-            // Compile one quote template regardless of the number of types.
-            #[allow(unused_variables)]
-            let emit = |ty: proc_macro2::TokenStream| flag_contracts!(#ty);
-            #[allow(unused_mut)]
-            let mut out = proc_macro2::TokenStream::new();
+        pub fn flag_declarations() -> Vec<FlagDeclaration> {
+            // Parse the six declarations once for all projected types.
+            let methods: [(Option<syn::Path>, syn::ForeignItemFn); 6] =
+                flag_contracts!(capture_flags);
+            let mut out = Vec::new();
+            #[allow(unused_mut, unused_variables)]
+            let mut emit = |ty: syn::Path| {
+                for (trait_path, method) in &methods {
+                    out.push(FlagDeclaration {
+                        ty: ty.clone(),
+                        trait_path: trait_path.clone(),
+                        method: method.clone(),
+                    });
+                }
+            };
             $(
                 #[cfg(feature = $feature)]
-                out.extend(emit(quote::quote!($path)));
+                emit(syn::parse_quote!($($part)::+));
             )*
             out
         }

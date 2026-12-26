@@ -535,10 +535,12 @@ all-handles = [
 ]
 
 # Tooling only. Capture all free functions without enabling their binding modules.
-codegen = ["dep:proc-macro2", "dep:quote"]
+codegen = ["dep:pearlite-syn", "dep:proc-macro2", "dep:quote", "dep:syn"]
 codegen-all = ["codegen"]
 
 [dependencies]
+pearlite-syn = { workspace = true, optional = true }
+syn = { workspace = true, optional = true }
 proc-macro2 = { workspace = true, optional = true }
 quote = { workspace = true, optional = true }
 

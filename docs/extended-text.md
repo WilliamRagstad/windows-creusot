@@ -58,15 +58,30 @@ a successful write to have its first NUL exactly at the returned count
 minus one. The concrete name remains environment-dependent. Separate calls
 need not see the same locale.
 
-The [test compiler](../runner/codegen/expr.rs) recognizes the exact typed
-text model applications. It interprets the scalar relation with Rust’s
-checked UTF-8 decoder and UTF-16 encoder and checks the first NUL directly.
-This lowering is a reviewed implementation of the logical relations. It
-requires separate review when they change. Arbitrary logical functions do
-not become executable. The runner retains the actual post-call slice for
-these checks and includes its code units in a failure witness. A nonzero
-initial fill exposes missing terminators. The downstream verification crate
-contains no runtime decoder, buffer copy or assertion.
+### How model checks are generated
+
+The [compiler](../runner/codegen/logic.rs) follows the captured definitions
+of `strict_count`, `strict_write`, `terminated`, `terminated_output`,
+`path_written` and `temp_path_written`. The count, capacity, terminator
+and final backslash checks come directly from their bodies. An edit to a
+helper rebuilds its callers. The runner retains the actual post-call slice
+and includes its units in a failure witness.
+
+The unbounded partition in `transcodes` needs a witness. Each valid UTF-8
+sequence determines exactly one UTF-16 sequence. The [UTF-8 adapter](../runner/codegen/utf8.rs)
+uses Rust's checked decoder and encoder to produce that witness and
+evaluates the remaining conjunct against it. An invalid sequence has no
+witness. This distinction matters under negation in the zero-count case.
+For a supplied prefix, the adapter compares the encoded sequence directly.
+
+This optimization assumes the reviewed definitions of `transcodes`,
+`byte_encoding` and `wide_scalar`. The compiler checks their module,
+imports, signatures, attributes and Pearlite bodies before using it. A
+mismatch disables the affected checks and appears in the testability
+ledger. Review uniqueness and validity before updating the adapter.
+The portable [property tests](../runner/src/runtime.rs) generate valid
+scalars, malformed input, corrupted outputs and truncated observations.
+Downstream applications contain no runtime decoder, buffer copy or assertion.
 
 ### ICU values
 

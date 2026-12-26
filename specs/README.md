@@ -49,3 +49,32 @@ the [survey beyond Win32](https://github.com/WilliamRagstad/windows-creusot/blob
 and [coverage and limitations](https://github.com/WilliamRagstad/windows-creusot/blob/main/docs/coverage.md).
 External specifications are assumptions about the binding and operating
 system. Check each declared domain before relying on its guarantees.
+
+## Inspect contracts on the build host
+
+With `codegen`, `sources()` returns the enabled free functions in catalog
+order. Each `Source` retains its file, feature and imports. Each `Contract`
+contains the module path, original `syn::Signature`, `pearlite_syn::Term`
+preconditions and `pearlite_syn::EnsuresTerm` postconditions. This preserves
+explicit result binders. The verification expansion still emits Creusot's
+native `extern_spec!`.
+
+`logic_definitions()` reads the corresponding model modules. It preserves
+the path, imports, attributes and Rust body of each `#[logic]` function.
+A single `pearlite!` body also yields a parsed term, including local bindings
+in a block. Proof lemmas with empty bodies remain available for inspection.
+The test generator decides which terms can run against observed inputs and
+outputs.
+
+Use `codegen-all` to inspect every free-function file and model without
+enabling the matching Windows binding features. Flag methods are selected
+separately. For an enabled flag group, `flag_declarations()` returns a
+`FlagDeclaration` per method with its projected type and optional trait.
+These tooling APIs replace the old `Source.tokens` and flag token streams.
+The capture code and its parser dependencies are optional.
+
+Run the model inventory check from the workspace root.
+
+```sh
+cargo test --locked -p windows-creusot --features codegen-all --test capture
+```

@@ -17,10 +17,10 @@ fn main() {
     println!("cargo::rerun-if-changed=codegen");
     let contracts = windows_creusot::sources()
         .into_iter()
-        .map(|s| s.tokens)
+        .flat_map(|s| s.contracts)
         .collect();
-    let generated =
-        codegen::compile(contracts).unwrap_or_else(|e| panic!("contract compiler: {e}"));
+    let generated = codegen::compile(contracts, &windows_creusot::logic_definitions())
+        .unwrap_or_else(|e| panic!("contract compiler: {e}"));
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     fs::write(out.join("suite.rs"), generated.suite.to_string()).unwrap();
     fs::write(

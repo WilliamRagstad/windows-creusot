@@ -1,9 +1,5 @@
 //! Inventory every enabled Windows free function and generate strict downstream callers.
 //! Run through scripts/check-external.py. This program never executes a Windows API.
-#[path = "../codegen/declarations.rs"]
-mod declarations;
-
-use declarations::Declarations;
 use proc_macro2::TokenStream;
 use quote::{ToTokens, format_ident, quote};
 use serde::Serialize;
@@ -20,38 +16,26 @@ struct Api {
     ensures: Vec<String>,
 }
 
+fn clause(term: &impl ToTokens) -> String {
+    term.to_token_stream().to_string().replace("== >", "==>")
+}
+
 fn callers(apis: &mut Vec<Api>, input: Source) -> TokenStream {
     let file = input.path;
-    let Declarations(items) = syn::parse2(input.tokens).unwrap_or_else(|e| panic!("{file}: {e}"));
     let mut calls = input.imports;
-    for (path, function) in items {
+    for function in input.contracts {
+        let path = function.path;
         let mut sig = function.sig;
         let name = sig.ident.clone();
         let id = quote!(#(#path::)*#name).to_string().replace(' ', "");
-        let mut record = Api {
+        let record = Api {
             id,
             feature: input.feature,
             contract: file,
             signature: sig.to_token_stream().to_string(),
-            requires: Vec::new(),
-            ensures: Vec::new(),
+            requires: function.requires.iter().map(clause).collect(),
+            ensures: function.ensures.iter().map(clause).collect(),
         };
-        for attr in function.attrs {
-            let clauses = if attr.path().is_ident("requires") {
-                &mut record.requires
-            } else if attr.path().is_ident("ensures") {
-                &mut record.ensures
-            } else if attr.path().is_ident("doc") {
-                continue;
-            } else {
-                panic!("{file}: unexpected attribute on {name}");
-            };
-            let term = attr
-                .parse_args::<pearlite_syn::Term>()
-                .unwrap_or_else(|e| panic!("{file}: {name}: {e}"));
-            clauses.push(term.to_token_stream().to_string().replace("== >", "==>"));
-        }
-        assert!(!record.ensures.is_empty(), "{file}: no ensures on {name}");
         let args = sig.inputs.iter().map(|arg| {
             let FnArg::Typed(arg) = arg else {
                 panic!("{file}: unsupported receiver")

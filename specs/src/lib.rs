@@ -3,13 +3,12 @@
 
 #![recursion_limit = "512"]
 
-// Fold a dotted Rust path from the leaf outwards, preserving the original
-// declaration tokens for both Creusot and the independent test compiler.
+// Dispatch before folding the namespace. Only the verifier needs nested modules.
 #[cfg(any(all(windows, creusot), feature = "codegen"))]
 #[allow(unused_macros)]
 macro_rules! win32_spec {
     (mod $($path:ident).+ { $($items:tt)* }) => {
-        win32_spec!{ @wrap [$($path).+] { $($items)* } [] }
+        emit_win32!{ [$($path).+] { $($items)* } }
     };
     (@wrap [$leaf:ident] { $($items:tt)* } [$($parents:ident)*]) => {
         win32_spec!{ @emit [$($parents)*] { mod $leaf { $($items)* } } }
@@ -24,28 +23,10 @@ macro_rules! win32_spec {
 }
 
 #[cfg(feature = "codegen")]
-#[allow(unused_macros)]
-mod capture {
-    macro_rules! tokens {
-        ($($body:tt)*) => { quote::quote! { $($body)* } };
-    }
-    #[allow(unused_imports)]
-    pub(super) use tokens;
-}
+mod capture;
 
-/// One enabled group of declarations, captured before Creusot expands `extern_spec!`.
-/// Available only to opt-in tools. Ordinary consumers receive no registration data.
 #[cfg(feature = "codegen")]
-pub struct Source {
-    /// Cargo feature selecting this scope.
-    pub feature: &'static str,
-    /// Repository-relative source path.
-    pub path: &'static str,
-    /// The same Rust `use` statements visible in the specification module.
-    pub imports: proc_macro2::TokenStream,
-    /// Nested module declarations with the original signatures and Pearlite clauses.
-    pub tokens: proc_macro2::TokenStream,
-}
+pub use capture::{Contract, LogicDefinition, Source};
 
 // Both expansions use the same files and imports. Tooling can capture every
 // scope without enabling the Windows dependency features for those bindings.
@@ -56,6 +37,11 @@ macro_rules! catalog {
         $(
             #[cfg(all(windows, creusot, feature = $feature))]
             mod $scope {
+                macro_rules! emit_win32 {
+                    ($path:tt $items:tt) => {
+                        win32_spec! { @wrap $path $items [] }
+                    };
+                }
                 $($imports)*
                 $(include!($source);)+
             }
@@ -72,14 +58,14 @@ macro_rules! catalog {
                 {
                     // Bound debug stack frames by scope as the catalog grows.
                     fn append(out: &mut Vec<Source>) {
-                        use capture::tokens as extern_spec;
+                        use capture::contracts as emit_win32;
                         let imports = quote::quote! { $($imports)* };
                         $(
                             out.push(Source {
                                 feature: $feature,
                                 path: concat!("specs/src/", $source),
                                 imports: imports.clone(),
-                                tokens: include!($source),
+                                contracts: include!($source),
                             });
                         )+
                     }
@@ -102,46 +88,52 @@ mod color_helper;
 #[path = "windows/Foundation/guid_helper.rs"]
 mod guid_helper;
 
-/// Verification-only projections and resource relations over the original bindings.
-#[cfg(all(
-    windows,
-    creusot,
-    any(
-        feature = "value-models",
-        feature = "resource-models",
-        any(
-            feature = "globalization",
-            feature = "proof-text",
-            feature = "storage-filesystem",
-            feature = "system-information",
-            feature = "system-environment"
-        ),
-        feature = "winrt-stream-models"
-    )
-))]
-pub mod models {
-    #[cfg(feature = "resource-models")]
-    pub mod allocation;
-    #[cfg(feature = "value-models")]
-    pub mod geometry;
-    #[cfg(feature = "resource-models")]
-    pub mod resource;
-    #[cfg(feature = "winrt-stream-models")]
-    pub mod streams;
-    #[cfg(feature = "resource-models")]
-    pub mod synchronization;
-    #[cfg(any(feature = "globalization", feature = "proof-text"))]
-    pub mod utf8;
-    #[cfg(feature = "value-models")]
-    pub mod value;
-    #[cfg(any(
+// Keep the feature conditions shared by the verifier and the build host.
+// Nested modules are declared in their parent Rust files.
+macro_rules! model_catalog {
+    ($($module:ident $({$($child:ident),+})? => $gate:meta),+ $(,)?) => {
+        /// Verification-only projections and resource relations over the original bindings.
+        #[cfg(all(windows, creusot, any($($gate),+)))]
+        pub mod models {
+            $(
+                #[cfg($gate)]
+                pub mod $module;
+            )+
+        }
+
+        /// The same model files selected by the verification features, or all
+        /// files with `codegen-all`. Reading them does not require the bindings.
+        #[cfg(feature = "codegen")]
+        pub fn logic_definitions() -> Vec<LogicDefinition> {
+            #[allow(unused_mut)]
+            let mut out = Vec::new();
+            $(
+                #[cfg(any(feature = "codegen-all", $gate))]
+                {
+                    capture::model!(out, $module);
+                    $($(capture::model!(out, $module, $child);)+)?
+                }
+            )+
+            out
+        }
+    };
+}
+
+model_catalog! {
+    allocation => feature = "resource-models",
+    geometry => feature = "value-models",
+    resource {com, handles, overlapped} => feature = "resource-models",
+    streams => feature = "winrt-stream-models",
+    synchronization => feature = "resource-models",
+    utf8 => any(feature = "globalization", feature = "proof-text"),
+    value => feature = "value-models",
+    wide => any(
         feature = "globalization",
         feature = "proof-text",
         feature = "storage-filesystem",
         feature = "system-information",
         feature = "system-environment"
-    ))]
-    pub mod wide;
+    ),
 }
 
 // Each catalog entry is enabled independently. Ordinary builds omit the entire module.
@@ -149,7 +141,7 @@ pub mod models {
 mod flags;
 
 #[cfg(feature = "codegen")]
-pub use flags::flag_declarations;
+pub use flags::{FlagDeclaration, flag_declarations};
 
 #[cfg(all(windows, creusot))]
 mod handles;
