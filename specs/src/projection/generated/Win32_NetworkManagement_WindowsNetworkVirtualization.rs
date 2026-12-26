@@ -15,3 +15,17 @@ scalar!(WNV_OBJECT_TYPE);
 copy_value!(WNV_POLICY_MISMATCH_PARAM);
 copy_value!(WNV_PROVIDER_ADDRESS_CHANGE_PARAM);
 copy_value!(WNV_REDIRECT_PARAM);
+win32_spec! {
+    mod windows.Win32.NetworkManagement.WindowsNetworkVirtualization {
+        #[ensures(result.0.addr_logic()@ != usize::MAX@)]
+        unsafe fn WnvOpen() -> windows::Win32::Foundation::HANDLE;
+        #[requires(!wnvhandle.0.is_null_logic() && wnvhandle.0.addr_logic()@ != usize::MAX@)]
+        #[requires(!notificationparam.is_null_logic() && notificationparam.is_aligned_logic() && notificationparam.addr_logic()@ + creusot_std::std::mem::size_of_logic::<WNV_NOTIFICATION_PARAM>() <= usize::MAX@ + 1)]
+        #[requires(overlapped.is_null_logic() || (overlapped.is_aligned_logic() && overlapped.addr_logic()@ + creusot_std::std::mem::size_of_logic::<windows::Win32::System::IO::OVERLAPPED>() <= usize::MAX@ + 1))]
+        #[requires(!bytestransferred.is_null_logic() && bytestransferred.is_aligned_logic() && bytestransferred.addr_logic()@ + 4 <= usize::MAX@ + 1)]
+        #[requires(overlapped.is_null_logic() || notificationparam.addr_logic()@ + creusot_std::std::mem::size_of_logic::<WNV_NOTIFICATION_PARAM>() <= overlapped.addr_logic()@ || overlapped.addr_logic()@ + creusot_std::std::mem::size_of_logic::<windows::Win32::System::IO::OVERLAPPED>() <= notificationparam.addr_logic()@)]
+        #[requires(notificationparam.addr_logic()@ + creusot_std::std::mem::size_of_logic::<WNV_NOTIFICATION_PARAM>() <= bytestransferred.addr_logic()@ || bytestransferred.addr_logic()@ + 4 <= notificationparam.addr_logic()@)]
+        #[requires(overlapped.is_null_logic() || overlapped.addr_logic()@ + creusot_std::std::mem::size_of_logic::<windows::Win32::System::IO::OVERLAPPED>() <= bytestransferred.addr_logic()@ || bytestransferred.addr_logic()@ + 4 <= overlapped.addr_logic()@)]
+        unsafe fn WnvRequestNotification(wnvhandle: windows::Win32::Foundation::HANDLE, notificationparam: *mut WNV_NOTIFICATION_PARAM, overlapped: *mut windows::Win32::System::IO::OVERLAPPED, bytestransferred: *mut u32) -> u32;
+    }
+}

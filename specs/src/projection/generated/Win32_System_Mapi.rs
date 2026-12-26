@@ -9,3 +9,10 @@ copy_value!(MapiMessage);
 copy_value!(MapiMessageW);
 copy_value!(MapiRecipDesc);
 copy_value!(MapiRecipDescW);
+win32_spec! {
+    mod windows.Win32.System.Mapi {
+        #[requires(!pv.is_null_logic())]
+        #[ensures(result@ == SUCCESS_SUCCESS@ || result@ == MAPI_E_FAILURE@)]
+        unsafe fn MAPIFreeBuffer(pv: *mut core::ffi::c_void) -> u32;
+    }
+}

@@ -1009,6 +1009,8 @@ mod Win32_System_DeploymentServices { include!("generated/Win32_System_Deploymen
 mod Win32_System_DesktopSharing { include!("generated/Win32_System_DesktopSharing.rs"); }
 #[cfg(feature = "projection-Win32_System_DeveloperLicensing")]
 mod Win32_System_DeveloperLicensing { include!("generated/Win32_System_DeveloperLicensing.rs"); }
+#[cfg(feature = "projection-Win32_System_Diagnostics_Ceip")]
+mod Win32_System_Diagnostics_Ceip { include!("generated/Win32_System_Diagnostics_Ceip.rs"); }
 #[cfg(feature = "projection-Win32_System_Diagnostics_ClrProfiling")]
 mod Win32_System_Diagnostics_ClrProfiling { include!("generated/Win32_System_Diagnostics_ClrProfiling.rs"); }
 #[cfg(feature = "projection-Win32_System_Diagnostics_Debug")]

@@ -8,7 +8,10 @@ assertions or resource tracking run in your application.
 The [survey](docs/windows-inventory.md) inventories all 671 modules of
 `windows = 0.101.0` across Win32, the Windows Runtime (WinRT) and the
 Windows Driver Kit (WDK). Creusot 0.16.0 loads the contracts you select.
-Choose the ledger that answers your question.
+Every module with a free function or inherent method now has at least one
+API contract. The [coverage table](docs/sdk-coverage.md#all-surveyed-namespaces)
+separates input checks and result conversions from dedicated specifications.
+Many operations still lack a behavioral contract.
 
 | Question | Where to look |
 | --- | --- |

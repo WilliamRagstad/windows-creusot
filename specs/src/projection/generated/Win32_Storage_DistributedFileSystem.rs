@@ -42,3 +42,131 @@ copy_value!(DFS_STORAGE_INFO_1);
 copy_value!(DFS_SUPPORTED_NAMESPACE_VERSION_INFO);
 copy_value!(DFS_TARGET_PRIORITY);
 scalar!(DFS_TARGET_PRIORITY_CLASS);
+win32_spec! {
+    mod windows.Win32.Storage.DistributedFileSystem {
+        #[requires(flags@ <= 2)]
+        #[ensures(result@ / 536870912 % 2 == 0)]
+        unsafe fn NetDfsAdd<P0: windows_core::Param<windows_core::PCWSTR>, P1: windows_core::Param<windows_core::PCWSTR>, P2: windows_core::Param<windows_core::PCWSTR>, P3: windows_core::Param<windows_core::PCWSTR>>(dfsentrypath: P0, servername: P1, sharename: P2, comment: P3, flags: u32) -> u32;
+        #[requires(flags@ == 0)]
+        #[ensures(result@ / 536870912 % 2 == 0)]
+        unsafe fn NetDfsAddFtRoot<P0: windows_core::Param<windows_core::PCWSTR>, P1: windows_core::Param<windows_core::PCWSTR>, P2: windows_core::Param<windows_core::PCWSTR>, P3: windows_core::Param<windows_core::PCWSTR>>(servername: P0, rootshare: P1, ftdfsname: P2, comment: P3, flags: u32) -> u32;
+        #[requires(flags@ == 0)]
+        #[requires(majorversion@ <= 2)]
+        #[ensures(result@ / 536870912 % 2 == 0)]
+        unsafe fn NetDfsAddRootTarget<P0: windows_core::Param<windows_core::PCWSTR>, P1: windows_core::Param<windows_core::PCWSTR>, P3: windows_core::Param<windows_core::PCWSTR>>(pdfspath: P0, ptargetpath: P1, majorversion: u32, pcomment: P3, flags: u32) -> u32;
+        #[requires(flags@ == 0)]
+        #[ensures(result@ / 536870912 % 2 == 0)]
+        unsafe fn NetDfsAddStdRoot<P0: windows_core::Param<windows_core::PCWSTR>, P1: windows_core::Param<windows_core::PCWSTR>, P2: windows_core::Param<windows_core::PCWSTR>>(servername: P0, rootshare: P1, comment: P2, flags: u32) -> u32;
+        #[requires((1 <= level@ && level@ <= 6) || level@ == 8 || level@ == 9 || level@ == 200 || level@ == 300)]
+        #[requires(prefmaxlen@ > 0)]
+        #[requires(!buffer.is_null_logic())]
+        #[requires(buffer.addr_logic()@ % 8 == 0)]
+        #[requires(buffer.addr_logic()@ + 8 <= usize::MAX@ + 1)]
+        #[requires(!entriesread.is_null_logic())]
+        #[requires(entriesread.addr_logic()@ % 4 == 0)]
+        #[requires(entriesread.addr_logic()@ + 4 <= usize::MAX@ + 1)]
+        #[requires(!resumehandle.is_null_logic())]
+        #[requires(resumehandle.addr_logic()@ % 4 == 0)]
+        #[requires(resumehandle.addr_logic()@ + 4 <= usize::MAX@ + 1)]
+        #[requires(buffer.addr_logic()@ + 8 <= entriesread.addr_logic()@ || entriesread.addr_logic()@ + 4 <= buffer.addr_logic()@)]
+        #[requires(buffer.addr_logic()@ + 8 <= resumehandle.addr_logic()@ || resumehandle.addr_logic()@ + 4 <= buffer.addr_logic()@)]
+        #[requires(entriesread.addr_logic()@ + 4 <= resumehandle.addr_logic()@ || resumehandle.addr_logic()@ + 4 <= entriesread.addr_logic()@)]
+        #[ensures(result@ / 536870912 % 2 == 0)]
+        unsafe fn NetDfsEnum<P0: windows_core::Param<windows_core::PCWSTR>>(dfsname: P0, level: u32, prefmaxlen: u32, buffer: *mut *mut u8, entriesread: *mut u32, resumehandle: *mut u32) -> u32;
+        #[requires(1 <= level@ && level@ <= 4)]
+        #[requires(!buffer.is_null_logic())]
+        #[requires(buffer.addr_logic()@ % 8 == 0)]
+        #[requires(buffer.addr_logic()@ + 8 <= usize::MAX@ + 1)]
+        #[ensures(result@ / 536870912 % 2 == 0)]
+        unsafe fn NetDfsGetClientInfo<P0: windows_core::Param<windows_core::PCWSTR>, P1: windows_core::Param<windows_core::PCWSTR>, P2: windows_core::Param<windows_core::PCWSTR>>(dfsentrypath: P0, servername: P1, sharename: P2, level: u32, buffer: *mut *mut u8) -> u32;
+        #[requires(1 <= securityinformation@ && securityinformation@ <= 15)]
+        #[requires(!ppsecuritydescriptor.is_null_logic())]
+        #[requires(ppsecuritydescriptor.addr_logic()@ % 8 == 0)]
+        #[requires(ppsecuritydescriptor.addr_logic()@ + 8 <= usize::MAX@ + 1)]
+        #[requires(!lpcbsecuritydescriptor.is_null_logic())]
+        #[requires(lpcbsecuritydescriptor.addr_logic()@ % 4 == 0)]
+        #[requires(lpcbsecuritydescriptor.addr_logic()@ + 4 <= usize::MAX@ + 1)]
+        #[requires(ppsecuritydescriptor.addr_logic()@ + 8 <= lpcbsecuritydescriptor.addr_logic()@ || lpcbsecuritydescriptor.addr_logic()@ + 4 <= ppsecuritydescriptor.addr_logic()@)]
+        #[ensures(result@ / 536870912 % 2 == 0)]
+        unsafe fn NetDfsGetFtContainerSecurity<P0: windows_core::Param<windows_core::PCWSTR>>(domainname: P0, securityinformation: u32, ppsecuritydescriptor: *mut windows::Win32::Security::PSECURITY_DESCRIPTOR, lpcbsecuritydescriptor: *mut u32) -> u32;
+        #[requires((1 <= level@ && level@ <= 9) || level@ == 50 || level@ == 100 || level@ == 150)]
+        #[requires(!buffer.is_null_logic())]
+        #[requires(buffer.addr_logic()@ % 8 == 0)]
+        #[requires(buffer.addr_logic()@ + 8 <= usize::MAX@ + 1)]
+        #[ensures(result@ / 536870912 % 2 == 0)]
+        unsafe fn NetDfsGetInfo<P0: windows_core::Param<windows_core::PCWSTR>, P1: windows_core::Param<windows_core::PCWSTR>, P2: windows_core::Param<windows_core::PCWSTR>>(dfsentrypath: P0, servername: P1, sharename: P2, level: u32, buffer: *mut *mut u8) -> u32;
+        #[requires(1 <= securityinformation@ && securityinformation@ <= 15)]
+        #[requires(!ppsecuritydescriptor.is_null_logic())]
+        #[requires(ppsecuritydescriptor.addr_logic()@ % 8 == 0)]
+        #[requires(ppsecuritydescriptor.addr_logic()@ + 8 <= usize::MAX@ + 1)]
+        #[requires(!lpcbsecuritydescriptor.is_null_logic())]
+        #[requires(lpcbsecuritydescriptor.addr_logic()@ % 4 == 0)]
+        #[requires(lpcbsecuritydescriptor.addr_logic()@ + 4 <= usize::MAX@ + 1)]
+        #[requires(ppsecuritydescriptor.addr_logic()@ + 8 <= lpcbsecuritydescriptor.addr_logic()@ || lpcbsecuritydescriptor.addr_logic()@ + 4 <= ppsecuritydescriptor.addr_logic()@)]
+        #[ensures(result@ / 536870912 % 2 == 0)]
+        unsafe fn NetDfsGetSecurity<P0: windows_core::Param<windows_core::PCWSTR>>(dfsentrypath: P0, securityinformation: u32, ppsecuritydescriptor: *mut windows::Win32::Security::PSECURITY_DESCRIPTOR, lpcbsecuritydescriptor: *mut u32) -> u32;
+        #[requires(1 <= securityinformation@ && securityinformation@ <= 15)]
+        #[requires(!ppsecuritydescriptor.is_null_logic())]
+        #[requires(ppsecuritydescriptor.addr_logic()@ % 8 == 0)]
+        #[requires(ppsecuritydescriptor.addr_logic()@ + 8 <= usize::MAX@ + 1)]
+        #[requires(!lpcbsecuritydescriptor.is_null_logic())]
+        #[requires(lpcbsecuritydescriptor.addr_logic()@ % 4 == 0)]
+        #[requires(lpcbsecuritydescriptor.addr_logic()@ + 4 <= usize::MAX@ + 1)]
+        #[requires(ppsecuritydescriptor.addr_logic()@ + 8 <= lpcbsecuritydescriptor.addr_logic()@ || lpcbsecuritydescriptor.addr_logic()@ + 4 <= ppsecuritydescriptor.addr_logic()@)]
+        #[ensures(result@ / 536870912 % 2 == 0)]
+        unsafe fn NetDfsGetStdContainerSecurity<P0: windows_core::Param<windows_core::PCWSTR>>(machinename: P0, securityinformation: u32, ppsecuritydescriptor: *mut windows::Win32::Security::PSECURITY_DESCRIPTOR, lpcbsecuritydescriptor: *mut u32) -> u32;
+        #[requires(0 <= origin.0@ && origin.0@ <= 2)]
+        #[requires(!ppversioninfo.is_null_logic())]
+        #[requires(ppversioninfo.addr_logic()@ % 8 == 0)]
+        #[requires(ppversioninfo.addr_logic()@ + 8 <= usize::MAX@ + 1)]
+        #[ensures(result@ / 536870912 % 2 == 0)]
+        unsafe fn NetDfsGetSupportedNamespaceVersion<P1: windows_core::Param<windows_core::PCWSTR>>(origin: DFS_NAMESPACE_VERSION_ORIGIN, pname: P1, ppversioninfo: *mut *mut DFS_SUPPORTED_NAMESPACE_VERSION_INFO) -> u32;
+        #[requires(flags@ <= 1)]
+        #[ensures(result@ / 536870912 % 2 == 0)]
+        unsafe fn NetDfsMove<P0: windows_core::Param<windows_core::PCWSTR>, P1: windows_core::Param<windows_core::PCWSTR>>(olddfsentrypath: P0, newdfsentrypath: P1, flags: u32) -> u32;
+        #[ensures(result@ / 536870912 % 2 == 0)]
+        unsafe fn NetDfsRemove<P0: windows_core::Param<windows_core::PCWSTR>, P1: windows_core::Param<windows_core::PCWSTR>, P2: windows_core::Param<windows_core::PCWSTR>>(dfsentrypath: P0, servername: P1, sharename: P2) -> u32;
+        #[requires(match flags { Some(v) => v@ == 0, None => true })]
+        #[ensures(result@ / 536870912 % 2 == 0)]
+        unsafe fn NetDfsRemoveFtRoot<P0: windows_core::Param<windows_core::PCWSTR>, P1: windows_core::Param<windows_core::PCWSTR>, P2: windows_core::Param<windows_core::PCWSTR>>(servername: P0, rootshare: P1, ftdfsname: P2, flags: Option<u32>) -> u32;
+        #[requires(match flags { Some(v) => v@ == 0, None => true })]
+        #[ensures(result@ / 536870912 % 2 == 0)]
+        unsafe fn NetDfsRemoveFtRootForced<P0: windows_core::Param<windows_core::PCWSTR>, P1: windows_core::Param<windows_core::PCWSTR>, P2: windows_core::Param<windows_core::PCWSTR>, P3: windows_core::Param<windows_core::PCWSTR>>(domainname: P0, servername: P1, rootshare: P2, ftdfsname: P3, flags: Option<u32>) -> u32;
+        #[requires(flags@ == 0 || flags@ == 0x80000000)]
+        #[ensures(result@ / 536870912 % 2 == 0)]
+        unsafe fn NetDfsRemoveRootTarget<P0: windows_core::Param<windows_core::PCWSTR>, P1: windows_core::Param<windows_core::PCWSTR>>(pdfspath: P0, ptargetpath: P1, flags: u32) -> u32;
+        #[requires(match flags { Some(v) => v@ == 0, None => true })]
+        #[ensures(result@ / 536870912 % 2 == 0)]
+        unsafe fn NetDfsRemoveStdRoot<P0: windows_core::Param<windows_core::PCWSTR>, P1: windows_core::Param<windows_core::PCWSTR>>(servername: P0, rootshare: P1, flags: Option<u32>) -> u32;
+        #[requires(level@ == 101 || level@ == 102)]
+        #[requires(!buffer.is_null_logic())]
+        #[requires(buffer.addr_logic()@ % 4 == 0)]
+        #[requires(buffer.addr_logic()@ + 4 <= usize::MAX@ + 1)]
+        #[ensures(result@ / 536870912 % 2 == 0)]
+        unsafe fn NetDfsSetClientInfo<P0: windows_core::Param<windows_core::PCWSTR>, P1: windows_core::Param<windows_core::PCWSTR>, P2: windows_core::Param<windows_core::PCWSTR>>(dfsentrypath: P0, servername: P1, sharename: P2, level: u32, buffer: *const u8) -> u32;
+        #[requires(1 <= securityinformation@ && securityinformation@ <= 15)]
+        #[requires(!psecuritydescriptor.0.is_null_logic())]
+        #[requires(psecuritydescriptor.0.addr_logic()@ % 4 == 0)]
+        #[requires(psecuritydescriptor.0.addr_logic()@ + 20 <= usize::MAX@ + 1)]
+        #[ensures(result@ / 536870912 % 2 == 0)]
+        unsafe fn NetDfsSetFtContainerSecurity<P0: windows_core::Param<windows_core::PCWSTR>>(domainname: P0, securityinformation: u32, psecuritydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR) -> u32;
+        #[requires(level@ == 101 || level@ == 102)]
+        #[requires(!buffer.is_null_logic())]
+        #[requires(buffer.addr_logic()@ % 4 == 0)]
+        #[requires(buffer.addr_logic()@ + 4 <= usize::MAX@ + 1)]
+        #[ensures(result@ / 536870912 % 2 == 0)]
+        unsafe fn NetDfsSetInfo<P0: windows_core::Param<windows_core::PCWSTR>, P1: windows_core::Param<windows_core::PCWSTR>, P2: windows_core::Param<windows_core::PCWSTR>>(dfsentrypath: P0, servername: P1, sharename: P2, level: u32, buffer: *const u8) -> u32;
+        #[requires(1 <= securityinformation@ && securityinformation@ <= 15)]
+        #[requires(!psecuritydescriptor.0.is_null_logic())]
+        #[requires(psecuritydescriptor.0.addr_logic()@ % 4 == 0)]
+        #[requires(psecuritydescriptor.0.addr_logic()@ + 20 <= usize::MAX@ + 1)]
+        #[ensures(result@ / 536870912 % 2 == 0)]
+        unsafe fn NetDfsSetSecurity<P0: windows_core::Param<windows_core::PCWSTR>>(dfsentrypath: P0, securityinformation: u32, psecuritydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR) -> u32;
+        #[requires(1 <= securityinformation@ && securityinformation@ <= 15)]
+        #[requires(!psecuritydescriptor.0.is_null_logic())]
+        #[requires(psecuritydescriptor.0.addr_logic()@ % 4 == 0)]
+        #[requires(psecuritydescriptor.0.addr_logic()@ + 20 <= usize::MAX@ + 1)]
+        #[ensures(result@ / 536870912 % 2 == 0)]
+        unsafe fn NetDfsSetStdContainerSecurity<P0: windows_core::Param<windows_core::PCWSTR>>(machinename: P0, securityinformation: u32, psecuritydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR) -> u32;
+    }
+}

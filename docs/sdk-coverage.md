@@ -7,6 +7,12 @@ and its core types. This includes 1831 Windows free functions,
 
 ## All surveyed namespaces
 
+Of 671 surveyed modules, 607 declare
+at least one free function or inherent method. 607 have
+a contract on at least one such declaration. 413 have some
+contract for every declaration. The remaining 64
+modules without any callable declarations do not enter those counts.
+
 The six rightmost columns partition raw free functions and inherent methods on x64.
 Dedicated entries have their own contracts, including mask and sentinel methods.
 Conversion entries restrict how a Rust binding propagates errors. Some also have
@@ -18,31 +24,33 @@ No count here measures how many APIs have complete behavioral specifications.
 
 | Family | Modules | Declarations | Dedicated | Conversion | Input only | Constructors | Bounded results | No contract |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Win32 | 335 | 58,897 | 2,571 | 43,459 | 4,196 | 48 | 10 | 8,613 |
+| Win32 | 335 | 58,897 | 2,571 | 43,459 | 4,218 | 48 | 43 | 8,558 |
 | WinRT | 315 | 32,964 | 753 | 32,153 | 0 | 58 | 0 | 0 |
 | Wdk | 21 | 2,649 | 345 | 16 | 1,739 | 0 | 27 | 522 |
-| Total | 671 | 94,510 | 3,669 | 75,628 | 5,935 | 106 | 37 | 9,135 |
+| Total | 671 | 94,510 | 3,669 | 75,628 | 5,957 | 106 | 70 | 9,080 |
 
 The [module ledger](../metadata/projection.csv) records the source of each count.
 [Unmodeled declarations](../metadata/unmodeled.txt) remain explicit. On x64,
-5,076 projected functions have 7,261
+5,078 projected functions have 7,264
 WinMD preconditions. Direct Win32 and WDK ABI checks contribute
 3,690 slice bounds. WinRT has 372 slice length requirements
 and 44 successful read bounds.
 
-Additional family rules add 6,498 preconditions on
-2,530 calls and 51 postconditions.
+Additional family rules add 6,704 preconditions on
+2,582 calls and 84 postconditions.
 See the [ICU](projection-icu.md), [OpenGL](projection-opengl.md),
-[Direct3D](projection-d3d.md) and [WDK](projection-wdk.md) call domains.
+[Direct3D](projection-d3d.md), [network](projection-network.md),
+[storage](projection-storage.md), [recovery](projection-recovery.md),
+[system](projection-system.md) and [WDK](projection-wdk.md) call domains.
 
 ### Additional type facts
 
 | Family | Projection features | Clone and Default | Free | Numeric domains | Named constants | Distinct type/value pairs |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Win32 | 313 | 36,816 | 127 | 7,350 | 60,587 | 58,736 |
+| Win32 | 314 | 36,816 | 127 | 7,350 | 60,587 | 58,736 |
 | WinRT | 300 | 11,897 | 0 | 1,440 | 8,145 | 8,041 |
 | Wdk | 13 | 3,624 | 1 | 386 | 3,068 | 3,031 |
-| Total | 626 | 52,337 | 128 | 9,176 | 71,800 | 69,808 |
+| Total | 627 | 52,337 | 128 | 9,176 | 71,800 | 69,808 |
 
 Trait methods and [named value sets](../metadata/numeric-domains.csv) are separate
 from the declaration counts. A [release](../metadata/releases.csv) contract

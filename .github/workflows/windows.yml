@@ -38,6 +38,12 @@ jobs:
           cargo run --locked --manifest-path tools/winmd/Cargo.toml
           cargo clippy --locked --manifest-path tools/winmd/Cargo.toml --all-targets -- -D warnings
           cargo clippy --locked --workspace --features flag-tests,automation-tests --all-targets -- -D warnings
+          crate=$(python3 -c 'from pathlib import Path; import runpy; print(Path(runpy.run_path("scripts/check-bindings.py")["packages"]()[0]["manifest_path"]).parent)')
+          export WINDOWS_CRATE="$crate"
+          export WINDOWS_RECOVERY_SRC="$crate/src/Windows"
+          export WINDOWS_NETWORK_RS="$crate/src/Windows/Win32/NetworkManagement"
+          export WINDOWS_OPENGL_RS="$crate/src/Windows/Win32/Graphics/OpenGL/mod.rs"
+          export WINDOWS_GLOBALIZATION_RS="$crate/src/Windows/Win32/Globalization/mod.rs"
           python3 -B -m unittest discover -s scripts -p 'test_*.py'
           python3 scripts/check-flags.py
           python3 scripts/check-handles.py

@@ -20,3 +20,65 @@ scalar!(FDINOTIFICATIONTYPE);
 copy_value!(FDISPILLFILE);
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
 copy_value!(FDISPILLFILE);
+win32_spec! {
+    mod windows.Win32.Storage.Cabinets {
+        #[requires(match pfnfcignc { Some(_) => true, None => false })]
+        #[requires(match pfnfcis { Some(_) => true, None => false })]
+        #[requires(match pfnfcigoi { Some(_) => true, None => false })]
+        #[requires(!hfci.is_null_logic())]
+        #[requires(typecompress@ == 0 || typecompress@ == 1)]
+        unsafe fn FCIAddFile<P1: windows_core::Param<windows_core::PCSTR>, P2: windows_core::Param<windows_core::PCSTR>>(hfci: *const core::ffi::c_void, pszsourcefile: P1, pszfilename: P2, fexecute: bool, pfnfcignc: PFNFCIGETNEXTCABINET, pfnfcis: PFNFCISTATUS, pfnfcigoi: PFNFCIGETOPENINFO, typecompress: u16) -> windows_core::BOOL;
+        #[requires(match pfnfcifp { Some(_) => true, None => false })]
+        #[requires(match pfna { Some(_) => true, None => false })]
+        #[requires(match pfnf { Some(_) => true, None => false })]
+        #[requires(match pfnopen { Some(_) => true, None => false })]
+        #[requires(match pfnread { Some(_) => true, None => false })]
+        #[requires(match pfnwrite { Some(_) => true, None => false })]
+        #[requires(match pfnclose { Some(_) => true, None => false })]
+        #[requires(match pfnseek { Some(_) => true, None => false })]
+        #[requires(match pfndelete { Some(_) => true, None => false })]
+        #[requires(match pfnfcigtf { Some(_) => true, None => false })]
+        #[requires(!perf.is_null_logic())]
+        #[requires(perf.addr_logic()@ % 4 == 0)]
+        #[requires(perf.addr_logic()@ + 12 <= usize::MAX@ + 1)]
+        #[requires(!pccab.is_null_logic())]
+        #[requires(pccab.addr_logic()@ % 4 == 0)]
+        #[requires(pccab.addr_logic()@ + 804 <= usize::MAX@ + 1)]
+        #[requires(perf.addr_logic()@ + 12 <= pccab.addr_logic()@ || pccab.addr_logic()@ + 804 <= perf.addr_logic()@)]
+        unsafe fn FCICreate(perf: *const ERF, pfnfcifp: PFNFCIFILEPLACED, pfna: PFNFCIALLOC, pfnf: PFNFCIFREE, pfnopen: PFNFCIOPEN, pfnread: PFNFCIREAD, pfnwrite: PFNFCIWRITE, pfnclose: PFNFCICLOSE, pfnseek: PFNFCISEEK, pfndelete: PFNFCIDELETE, pfnfcigtf: PFNFCIGETTEMPFILE, pccab: *const CCAB, pv: Option<*const core::ffi::c_void>) -> *mut core::ffi::c_void;
+        #[requires(!hfci.is_null_logic())]
+        unsafe fn FCIDestroy(hfci: *const core::ffi::c_void) -> windows_core::BOOL;
+        #[requires(match pfnfcignc { Some(_) => true, None => false })]
+        #[requires(match pfnfcis { Some(_) => true, None => false })]
+        #[requires(!hfci.is_null_logic())]
+        unsafe fn FCIFlushCabinet(hfci: *const core::ffi::c_void, fgetnextcab: bool, pfnfcignc: PFNFCIGETNEXTCABINET, pfnfcis: PFNFCISTATUS) -> windows_core::BOOL;
+        #[requires(match pfnfcignc { Some(_) => true, None => false })]
+        #[requires(match pfnfcis { Some(_) => true, None => false })]
+        #[requires(!hfci.is_null_logic())]
+        unsafe fn FCIFlushFolder(hfci: *const core::ffi::c_void, pfnfcignc: PFNFCIGETNEXTCABINET, pfnfcis: PFNFCISTATUS) -> windows_core::BOOL;
+        #[requires(match pfnfdin { Some(_) => true, None => false })]
+        #[requires(match pfnfdid { Some(_) => false, None => true })]
+        #[requires(!hfdi.is_null_logic())]
+        #[requires(flags@ == 0)]
+        unsafe fn FDICopy<P1: windows_core::Param<windows_core::PCSTR>, P2: windows_core::Param<windows_core::PCSTR>>(hfdi: *const core::ffi::c_void, pszcabinet: P1, pszcabpath: P2, flags: i32, pfnfdin: PFNFDINOTIFY, pfnfdid: PFNFDIDECRYPT, pvuser: Option<*const core::ffi::c_void>) -> windows_core::BOOL;
+        #[requires(match pfnalloc { Some(_) => true, None => false })]
+        #[requires(match pfnfree { Some(_) => true, None => false })]
+        #[requires(match pfnopen { Some(_) => true, None => false })]
+        #[requires(match pfnread { Some(_) => true, None => false })]
+        #[requires(match pfnwrite { Some(_) => true, None => false })]
+        #[requires(match pfnclose { Some(_) => true, None => false })]
+        #[requires(match pfnseek { Some(_) => true, None => false })]
+        #[requires(!perf.is_null_logic())]
+        #[requires(perf.addr_logic()@ % 4 == 0)]
+        #[requires(perf.addr_logic()@ + 12 <= usize::MAX@ + 1)]
+        #[requires(cputype.0@ == -1)]
+        unsafe fn FDICreate(pfnalloc: PFNALLOC, pfnfree: PFNFREE, pfnopen: PFNOPEN, pfnread: PFNREAD, pfnwrite: PFNWRITE, pfnclose: PFNCLOSE, pfnseek: PFNSEEK, cputype: FDICREATE_CPU_TYPE, perf: *mut ERF) -> *mut core::ffi::c_void;
+        #[requires(!hfdi.is_null_logic())]
+        unsafe fn FDIDestroy(hfdi: *const core::ffi::c_void) -> windows_core::BOOL;
+        #[requires(!hfdi.is_null_logic())]
+        #[requires(match pfdici { Some(p) => !p.is_null_logic() && p.addr_logic()@ % 4 == 0 && p.addr_logic()@ + 24 <= usize::MAX@ + 1, None => true })]
+        unsafe fn FDIIsCabinet(hfdi: *const core::ffi::c_void, hf: isize, pfdici: Option<*mut FDICABINETINFO>) -> windows_core::BOOL;
+        #[requires(!hfdi.is_null_logic())]
+        unsafe fn FDITruncateCabinet<P1: windows_core::Param<windows_core::PCSTR>>(hfdi: *const core::ffi::c_void, pszcabinetname: P1, ifoldertodelete: u16) -> windows_core::BOOL;
+    }
+}

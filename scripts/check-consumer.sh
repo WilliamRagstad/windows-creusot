@@ -43,11 +43,12 @@ for mode in unimported contracts; do
 done
 
 translate complete
-for goal in success truth both_ok any_error safe_end cancel_then_reuse nested_unlock semaphore_round_trip \
+for goal in ceip_for_policy success truth both_ok any_error safe_end cancel_then_reuse nested_unlock semaphore_round_trip \
             cancel_can_lose single_delivery callback_once failed_operation history_preserves_identity; do
     test -s "$(find "$out/complete" -name "$goal.coma" -print -quit)"
 done
 grep -q 'is_ok ensures' "$(find "$out/complete" -name success.coma -print -quit)"
+grep -q 'CeipIsOptedIn ensures' "$(find "$out/complete" -name ceip_for_policy.coma -print -quit)"
 echo 'Downstream model projections and all seven status methods translated'
 
 # Exercise representative free functions through an unwrapped downstream binding. Check

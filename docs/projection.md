@@ -107,7 +107,9 @@ No interpretation here authorizes arbitrary calls by the test runner.
 
 The same projection features provide more specific facts for selected
 [ICU](projection-icu.md), [OpenGL](projection-opengl.md),
-[Direct3D](projection-d3d.md) and [driver](projection-wdk.md) APIs. For
+[Direct3D](projection-d3d.md), [network](projection-network.md),
+[storage](projection-storage.md), [recovery](projection-recovery.md),
+[system](projection-system.md) and [driver](projection-wdk.md) APIs. For
 example, shader slots have a hardware budget beyond the integer width of
 the count argument, and a normalized string's writable UTF-16 span must
 remain disjoint from its status cell. These restrictions select modes

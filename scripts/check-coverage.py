@@ -158,6 +158,9 @@ def projection_coverage(inventory, dedicated):
             raise ValueError(f"{gate}: invalid projection partition")
         seen.add(gate)
         values["modules"] = 1
+        values["callable_modules"] = int(count > 0)
+        values["with_contracts"] = int(count > values["unmodeled"])
+        values["without_gaps"] = int(count > 0 and not values["unmodeled"])
         values["conversions"] = sum(values[k] for k in categories[1:5])
         values["active"] = int(values["trait_contracts"] + values["conversions"] + values["constructors"] + values["inputs"] + values["bounded"] > 0)
         totals[family].update(values)
@@ -184,6 +187,12 @@ def projection_coverage(inventory, dedicated):
 
     return f"""## All surveyed namespaces
 
+Of {all_rows['modules']:,} surveyed modules, {all_rows['callable_modules']:,} declare
+at least one free function or inherent method. {all_rows['with_contracts']:,} have
+a contract on at least one such declaration. {all_rows['without_gaps']:,} have some
+contract for every declaration. The remaining {all_rows['modules'] - all_rows['callable_modules']:,}
+modules without any callable declarations do not enter those counts.
+
 The six rightmost columns partition raw free functions and inherent methods on x64.
 Dedicated entries have their own contracts, including mask and sentinel methods.
 Conversion entries restrict how a Rust binding propagates errors. Some also have
@@ -206,7 +215,9 @@ and {all_rows['get_many']:,} successful read bounds.
 Additional family rules add {all_rows['domain_clauses']:,} preconditions on
 {all_rows['domain_calls']:,} calls and {all_rows['result_clauses']:,} postconditions.
 See the [ICU](projection-icu.md), [OpenGL](projection-opengl.md),
-[Direct3D](projection-d3d.md) and [WDK](projection-wdk.md) call domains.
+[Direct3D](projection-d3d.md), [network](projection-network.md),
+[storage](projection-storage.md), [recovery](projection-recovery.md),
+[system](projection-system.md) and [WDK](projection-wdk.md) call domains.
 
 ### Additional type facts
 

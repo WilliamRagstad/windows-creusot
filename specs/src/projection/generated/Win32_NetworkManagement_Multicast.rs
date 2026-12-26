@@ -8,3 +8,45 @@ copy_value!(MCAST_LEASE_REQUEST);
 copy_value!(MCAST_LEASE_RESPONSE);
 copy_value!(MCAST_SCOPE_CTX);
 copy_value!(MCAST_SCOPE_ENTRY);
+win32_spec! {
+    mod windows.Win32.NetworkManagement.Multicast {
+        #[requires(!version.is_null_logic() && version.is_aligned_logic() && version.addr_logic()@ + 4 <= usize::MAX@ + 1)]
+        unsafe fn McastApiStartup(version: *mut u32) -> u32;
+        #[requires(addrfamily@ == 2 || addrfamily@ == 23)]
+        #[requires(pscopelist.is_null_logic() || (pscopelist.is_aligned_logic() && pscopelist.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_SCOPE_ENTRY>() <= usize::MAX@ + 1))]
+        #[requires(!pscopelen.is_null_logic() && pscopelen.is_aligned_logic() && pscopelen.addr_logic()@ + 4 <= usize::MAX@ + 1)]
+        #[requires(!pscopecount.is_null_logic() && pscopecount.is_aligned_logic() && pscopecount.addr_logic()@ + 4 <= usize::MAX@ + 1)]
+        #[requires(pscopelist.is_null_logic() || pscopelist.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_SCOPE_ENTRY>() <= pscopelen.addr_logic()@ || pscopelen.addr_logic()@ + 4 <= pscopelist.addr_logic()@)]
+        #[requires(pscopelist.is_null_logic() || pscopelist.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_SCOPE_ENTRY>() <= pscopecount.addr_logic()@ || pscopecount.addr_logic()@ + 4 <= pscopelist.addr_logic()@)]
+        #[requires(pscopelen.addr_logic()@ + 4 <= pscopecount.addr_logic()@ || pscopecount.addr_logic()@ + 4 <= pscopelen.addr_logic()@)]
+        #[ensures(pscopelist.is_null_logic() ==> result@ != 234)]
+        unsafe fn McastEnumerateScopes(addrfamily: u16, requery: bool, pscopelist: *mut MCAST_SCOPE_ENTRY, pscopelen: *mut u32, pscopecount: *mut u32) -> u32;
+        #[requires(!prequestid.is_null_logic() && prequestid.is_aligned_logic() && prequestid.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_CLIENT_UID>() <= usize::MAX@ + 1)]
+        unsafe fn McastGenUID(prequestid: *mut MCAST_CLIENT_UID) -> u32;
+        #[requires(addrfamily@ == 2 || addrfamily@ == 23)]
+        #[requires(!prequestid.is_null_logic() && prequestid.is_aligned_logic() && prequestid.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_CLIENT_UID>() <= usize::MAX@ + 1)]
+        #[requires(!preleaserequest.is_null_logic() && preleaserequest.is_aligned_logic() && preleaserequest.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_LEASE_REQUEST>() <= usize::MAX@ + 1)]
+        #[requires(prequestid.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_CLIENT_UID>() <= preleaserequest.addr_logic()@ || preleaserequest.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_LEASE_REQUEST>() <= prequestid.addr_logic()@)]
+        unsafe fn McastReleaseAddress(addrfamily: u16, prequestid: *mut MCAST_CLIENT_UID, preleaserequest: *mut MCAST_LEASE_REQUEST) -> u32;
+        #[requires(addrfamily@ == 2 || addrfamily@ == 23)]
+        #[requires(!prequestid.is_null_logic() && prequestid.is_aligned_logic() && prequestid.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_CLIENT_UID>() <= usize::MAX@ + 1)]
+        #[requires(!prenewrequest.is_null_logic() && prenewrequest.is_aligned_logic() && prenewrequest.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_LEASE_REQUEST>() <= usize::MAX@ + 1)]
+        #[requires(!prenewresponse.is_null_logic() && prenewresponse.is_aligned_logic() && prenewresponse.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_LEASE_RESPONSE>() <= usize::MAX@ + 1)]
+        #[requires(prequestid.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_CLIENT_UID>() <= prenewrequest.addr_logic()@ || prenewrequest.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_LEASE_REQUEST>() <= prequestid.addr_logic()@)]
+        #[requires(prequestid.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_CLIENT_UID>() <= prenewresponse.addr_logic()@ || prenewresponse.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_LEASE_RESPONSE>() <= prequestid.addr_logic()@)]
+        #[requires(prenewrequest.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_LEASE_REQUEST>() <= prenewresponse.addr_logic()@ || prenewresponse.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_LEASE_RESPONSE>() <= prenewrequest.addr_logic()@)]
+        unsafe fn McastRenewAddress(addrfamily: u16, prequestid: *mut MCAST_CLIENT_UID, prenewrequest: *mut MCAST_LEASE_REQUEST, prenewresponse: *mut MCAST_LEASE_RESPONSE) -> u32;
+        #[requires(addrfamily@ == 2 || addrfamily@ == 23)]
+        #[requires(!prequestid.is_null_logic() && prequestid.is_aligned_logic() && prequestid.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_CLIENT_UID>() <= usize::MAX@ + 1)]
+        #[requires(!pscopectx.is_null_logic() && pscopectx.is_aligned_logic() && pscopectx.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_SCOPE_CTX>() <= usize::MAX@ + 1)]
+        #[requires(!paddrrequest.is_null_logic() && paddrrequest.is_aligned_logic() && paddrrequest.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_LEASE_REQUEST>() <= usize::MAX@ + 1)]
+        #[requires(!paddrresponse.is_null_logic() && paddrresponse.is_aligned_logic() && paddrresponse.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_LEASE_RESPONSE>() <= usize::MAX@ + 1)]
+        #[requires(prequestid.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_CLIENT_UID>() <= pscopectx.addr_logic()@ || pscopectx.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_SCOPE_CTX>() <= prequestid.addr_logic()@)]
+        #[requires(prequestid.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_CLIENT_UID>() <= paddrrequest.addr_logic()@ || paddrrequest.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_LEASE_REQUEST>() <= prequestid.addr_logic()@)]
+        #[requires(prequestid.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_CLIENT_UID>() <= paddrresponse.addr_logic()@ || paddrresponse.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_LEASE_RESPONSE>() <= prequestid.addr_logic()@)]
+        #[requires(pscopectx.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_SCOPE_CTX>() <= paddrrequest.addr_logic()@ || paddrrequest.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_LEASE_REQUEST>() <= pscopectx.addr_logic()@)]
+        #[requires(pscopectx.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_SCOPE_CTX>() <= paddrresponse.addr_logic()@ || paddrresponse.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_LEASE_RESPONSE>() <= pscopectx.addr_logic()@)]
+        #[requires(paddrrequest.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_LEASE_REQUEST>() <= paddrresponse.addr_logic()@ || paddrresponse.addr_logic()@ + creusot_std::std::mem::size_of_logic::<MCAST_LEASE_RESPONSE>() <= paddrrequest.addr_logic()@)]
+        unsafe fn McastRequestAddress(addrfamily: u16, prequestid: *mut MCAST_CLIENT_UID, pscopectx: *mut MCAST_SCOPE_CTX, paddrrequest: *mut MCAST_LEASE_REQUEST, paddrresponse: *mut MCAST_LEASE_RESPONSE) -> u32;
+    }
+}

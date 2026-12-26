@@ -119,3 +119,12 @@ pub fn captured<D, F>(_delegate: D) -> Option<F> {
 pub fn borrowed<I, T>(_scope: I) -> Option<T> {
     dead
 }
+
+/// A caller-supplied assumption for a fixed observation interval.
+/// Some((consent, available)) means both facts hold with these values
+/// throughout verification. None permits arbitrary changes between calls.
+#[cfg(feature = "projection-Win32_System_Diagnostics_Ceip")]
+#[logic(opaque)]
+pub fn fixed_ceip_environment() -> Option<(bool, bool)> {
+    dead
+}

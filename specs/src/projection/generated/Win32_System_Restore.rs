@@ -8,3 +8,17 @@ copy_value!(RESTOREPOINTINFOW);
 scalar!(RESTOREPOINTINFO_EVENT_TYPE);
 scalar!(RESTOREPOINTINFO_TYPE);
 copy_value!(STATEMGRSTATUS);
+win32_spec! {
+    mod windows.Win32.System.Restore {
+        #[requires(dwrpnum@ > 0)]
+        unsafe fn SRRemoveRestorePoint(dwrpnum: u32) -> u32;
+        #[requires(!prestoreptspec.is_null_logic() && prestoreptspec.addr_logic()@ + 80 <= usize::MAX@ + 1)]
+        #[requires(!psmgrstatus.is_null_logic() && psmgrstatus.addr_logic()@ + 12 <= usize::MAX@ + 1)]
+        #[requires(prestoreptspec.addr_logic()@ + 80 <= psmgrstatus.addr_logic()@ || psmgrstatus.addr_logic()@ + 12 <= prestoreptspec.addr_logic()@)]
+        unsafe fn SRSetRestorePointA(prestoreptspec: *const RESTOREPOINTINFOA, psmgrstatus: *mut STATEMGRSTATUS) -> windows_core::BOOL;
+        #[requires(!prestoreptspec.is_null_logic() && prestoreptspec.addr_logic()@ + 528 <= usize::MAX@ + 1)]
+        #[requires(!psmgrstatus.is_null_logic() && psmgrstatus.addr_logic()@ + 12 <= usize::MAX@ + 1)]
+        #[requires(prestoreptspec.addr_logic()@ + 528 <= psmgrstatus.addr_logic()@ || psmgrstatus.addr_logic()@ + 12 <= prestoreptspec.addr_logic()@)]
+        unsafe fn SRSetRestorePointW(prestoreptspec: *const RESTOREPOINTINFOW, psmgrstatus: *mut STATEMGRSTATUS) -> windows_core::BOOL;
+    }
+}

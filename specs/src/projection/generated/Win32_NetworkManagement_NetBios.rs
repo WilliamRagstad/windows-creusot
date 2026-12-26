@@ -14,3 +14,9 @@ copy_value!(NCB);
 copy_value!(NCB);
 copy_value!(SESSION_BUFFER);
 copy_value!(SESSION_HEADER);
+win32_spec! {
+    mod windows.Win32.NetworkManagement.NetBios {
+        #[requires(!pncb.is_null_logic() && pncb.is_aligned_logic() && pncb.addr_logic()@ + creusot_std::std::mem::size_of_logic::<NCB>() <= usize::MAX@ + 1)]
+        unsafe fn Netbios(pncb: *mut NCB) -> u8;
+    }
+}

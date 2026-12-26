@@ -19,6 +19,10 @@ import projection_icu
 import projection_opengl
 import projection_wdk
 import projection_d3d
+import projection_system
+import projection_recovery
+import projection_network
+import projection_storage
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "specs/src/projection"
@@ -195,6 +199,10 @@ def family_clauses(gate, owner, name, signature, body):
         return projection_opengl.clauses(signature, body)
     elif gate.startswith("Wdk_"):
         return projection_wdk.clauses(signature, body)
+    else:
+        for provider in (projection_system, projection_recovery, projection_network, projection_storage):
+            if gate in provider.GATES:
+                return provider.clauses(gate, signature, body)
     return [], []
 
 
@@ -243,6 +251,13 @@ def generate_module(source, row, reviewed, missing, native):
             requires = [r for r in requires if r not in lengths and r not in pre]
             if (requires or lengths or pre or post) and not mode:
                 mode = "inputs"
+            # Retain exactly the platform guard on the seven NonVolatile
+            # imports. Never attach an x64 fact to the x86 implementation.
+            arch = ""
+            nv_guard = '#[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]'
+            if not owner and gate == "Win32_System_Memory_NonVolatile" and nv_guard in attrs:
+                arch = nv_guard
+                attrs = attrs.replace(nv_guard, "")
             # Creusot 0.16 creates an invalid internal identifier for raw method names.
             if (not mode or m["name"].startswith("r#") or "#generic_owner" in attrs or "target_" in attrs or "cfg(not(" in attrs or
                     "impl " in m["sig"] or "extern \"" in m["sig"]):
@@ -282,9 +297,10 @@ def generate_module(source, row, reviewed, missing, native):
                     free['#[cfg(target_arch = "x86_64")]'].append(
                         declaration([f"#[requires({r})]" for r in requires]))
                     if ensures or extra:
-                        free['#[cfg(not(target_arch = "x86_64"))]'].append(declaration([]))
+                        guard = '#[cfg(not(target_arch = "x86_64"))]'
+                        free[arch + "\n" + guard if arch else guard].append(declaration([]))
                 else:
-                    free[""].append(declaration([]))
+                    free[arch].append(declaration([]))
 
     visit(source)
     for m in IMPL.finditer(source):
