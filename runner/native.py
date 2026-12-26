@@ -169,6 +169,57 @@ def inventory():
     return items
 
 
+def auxiliary():
+    """Trait implementations and core methods have their own denominator."""
+    import projection
+    import winrt_values
+    rows = []
+    with (META / "windows-inventory.csv").open() as f:
+        for module in csv.DictReader(f):
+            path = projection.OUT / "generated" / (module["feature"] + ".rs")
+            if not path.exists():
+                continue
+            pattern = r"^((?:#\[cfg\([^\n]*\)\]\n)*)(scalar|pointer|copy_value)!\((\w+)\);$"
+            for guard, tag, name in re.findall(pattern, path.read_text(encoding="utf-8"), re.M):
+                key = module["namespace"] + "::" + name
+                # Preserve raw declarations in the denominator, but associate x64
+                # observations exclusively with the x64 definition.
+                inactive = guard and '"x86_64"' not in guard
+                suffix = " (other architecture)" if inactive else ""
+                rows.append((key + "::clone", "clone" + suffix))
+                if tag in {"scalar", "pointer"}:
+                    rows.append((key + "::default", "default" + suffix))
+    require(len(rows) == 52337, "unexpected projected trait inventory")
+    for key in re.findall(r"^    release!\(([\w:]+)\);$",
+                          (projection.OUT / "values.rs").read_text(), re.M):
+        rows.append((key + "::free", "free"))
+    flags = read(META / "flags.json")
+    rows.extend((t["path"] + "::" + op, "flag operator") for t in flags["types"]
+                for op in flags["methods"] if op != "contains")
+    rows.extend((f"windows::core::{ty}::{name}", "bridge")
+                for ty, names in winrt_values.BRIDGE_NAMES.items() for name in names)
+    rows.append(("windows::core::BOOL::as_bool", "status"))
+    rows.extend((f"windows::core::{ty}::{op}", "status")
+                for ty in ("HRESULT", "WIN32_ERROR", "NTSTATUS") for op in ("is_ok", "is_err"))
+    require(len(rows) == 57411, "unexpected auxiliary inventory")
+    return rows
+
+
+def check_plans(items, extra, plans):
+    surveyed = Counter(key for key, _ in items)
+    traits = Counter(key for key, mode in extra if not mode.endswith("(other architecture)"))
+    claimed = set()
+    for suite, p in plans.items():
+        required, optional = index_plan(p)
+        print(f"{suite}: {len(required)} required, {len(optional)} optional")
+        require(claimed.intersection(required | optional) == SHARED.get(suite, set()),
+                f"unexpected overlap in {suite}")
+        claimed.update(required | optional)
+    unknown = [k for k in claimed if surveyed[k] + traits[k] != 1]
+    require(not unknown, f"unknown or ambiguous targets {sorted(unknown)[:3]}")
+    return len(claimed.intersection(surveyed)), len(claimed.intersection(traits))
+
+
 def merge(source, build, commit, plans):
     groups = {suite: {"schema": 1, "observations": [], "skipped": []} for suite in plans}
     parts = set()
@@ -199,7 +250,7 @@ def merge(source, build, commit, plans):
     return evidence
 
 
-def summarize(items, evidence, out, build, commit):
+def summarize(items, evidence, out, build, commit, extra):
     counts = Counter(k for k, _ in items)
     modes = Counter()
     surveyed = []
@@ -216,13 +267,22 @@ def summarize(items, evidence, out, build, commit):
         writer = csv.writer(f)
         writer.writerow(["id", "specification", "evidence", "suite", "calls", "skip_reason"])
         writer.writerows(surveyed)
+    with (out / "auxiliary.csv").open("w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["id", "specification", "evidence", "suite", "calls"])
+        for key, mode in extra:
+            row = {} if mode.endswith("(other architecture)") else rest.get(key, {})
+            writer.writerow([key, mode, row.get("kind", "untested"), row.get("suite", ""), row.get("calls", 0)])
     by_kind = Counter(r[2] for r in surveyed)
     calls = sum(r[4] for r in surveyed)
     observed = sum(by_kind[k] for k in KINDS)
     aux = sum("calls" in r for r in rest.values())
+    aux_calls = sum(r.get("calls", 0) for r in rest.values())
     lines = [f"### Native conformance on Windows Server {build} x64", "",
              f"{observed:,} of {len(items):,} surveyed declarations exercised in {calls:,} calls.",
-             f"Separately checked {aux:,} trait and core operations.",
+             f"Separately checked {aux:,} of {len(extra):,} trait and core operations in {aux_calls:,} calls.",
+             f"Survey evidence includes {by_kind['contract']:,} predicate checks by target, "
+             f"{by_kind['scenario']:,} independent scenario targets and {by_kind['domain']:,} input-only targets.",
              "", "| Specification | Predicate checked | Scenario | Input only | Unavailable | Untested |",
              "|---|---:|---:|---:|---:|---:|"]
     for mode in sorted({m for m, k in modes}):
@@ -232,13 +292,15 @@ def summarize(items, evidence, out, build, commit):
                   "A successful scenario does not establish every contract clause."])
     report = {"schema": 1, "build": build, "commit": commit, "arch": "x86_64",
               "declarations": len(items), "surveyed_calls": calls, "surveyed_by_kind": by_kind,
-              "auxiliary_observed": aux, "evidence": list(evidence.values())}
+              "auxiliary_observed": aux, "auxiliary_total": len(extra), "auxiliary_calls": aux_calls,
+              "evidence": list(evidence.values())}
     (out / "native.json").write_text(json.dumps(report), encoding="utf-8")
     print("\n".join(lines))
     if os.getenv("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
             print("\n".join(lines), file=f)
-    return by_kind["contract"] == len(items)
+    return (by_kind["contract"] == len(items) and aux == len(extra)
+            and all(r["kind"] == "contract" for r in rest.values()))
 
 
 def main():
@@ -261,19 +323,13 @@ def main():
         run(args.suite, args.build, args.commit, args.dest.resolve(), args.shard)
         return
     plans = {suite: plan(suite, build=args.build) for suite in SUITES}
-    items = inventory()
-    claimed = set()
-    for suite, p in plans.items():
-        required, optional = index_plan(p)
-        print(f"{suite}: {len(required)} required, {len(optional)} optional")
-        require(claimed.intersection(required | optional) == SHARED.get(suite, set()),
-                f"unexpected overlap in {suite}")
-        claimed.update(required | optional)
+    items, extra = inventory(), auxiliary()
+    n, m = check_plans(items, extra, plans)
     if args.plan:
-        print(f"{len(claimed.intersection(k for k, m in items))} surveyed targets planned. No calls made.")
+        print(f"{n} surveyed and {m} auxiliary targets planned. No calls made.")
         return
     evidence = merge(args.merge, args.build, args.commit, plans)
-    complete = summarize(items, evidence, args.dest, args.build, args.commit)
+    complete = summarize(items, evidence, args.dest, args.build, args.commit, extra)
     require(complete or not args.require_complete, "incomplete native predicate coverage")
 
 

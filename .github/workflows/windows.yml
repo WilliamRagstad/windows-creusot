@@ -221,6 +221,7 @@ jobs:
           name: coverage-${{ matrix.os }}-x64
           path: |
             runs/declarations.csv
+            runs/auxiliary.csv
             runs/native.json
           if-no-files-found: error
 

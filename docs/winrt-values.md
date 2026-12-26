@@ -192,6 +192,21 @@ checked-in bytes and requires no Python ONNX package. If setup fails,
 the report names each affected getter and its setup HRESULT under
 `skipped`. After construction, an error or incorrect kind fails the test.
 
+One projection detail affects the empty property case.
+[Windows returned a null interface on S_OK](https://github.com/WilliamRagstad/windows-creusot/actions/runs/51937307996/job/160579693570)
+for `PropertyValue::CreateEmpty`. The pinned Rust projection represents
+this as `Err(Error::empty())`. The fixture checks that exact zero code.
+If an object is returned, the fixture checks its empty tag instead.
+
+The [Server 2022](https://github.com/WilliamRagstad/windows-creusot/actions/runs/51937756716/job/160581120935)
+and [Server 2025](https://github.com/WilliamRagstad/windows-creusot/actions/runs/51937756716/job/160581121276)
+runs returned false from `IsNumericScalar` for a boxed `Int32(42)`.
+The fixture verifies the type and unboxed integer independently, and
+pins that Boolean observation to those two builds. The same runs
+showed a copied memory buffer with capacity 136 and length zero. The
+fixture sets its readable length to three before reading the three
+known bytes.
+
 The report counts only calls instrumented in the successful process.
 Incidental setup, independent reads for comparison and local async
 provider checks receive no additional credit. The runner rejects unknown,

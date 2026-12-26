@@ -4,7 +4,17 @@ The six WDK features supply 337 free-function declarations for
 `windows = 0.101.0`. The [survey](windows-inventory.md) records 2,641 WDK
 free functions. Declaration coverage leaves 2,304 absent. The
 [models](../specs/src/models/wdk.rs) support explicit reasoning about data
-and resource histories. All these contracts are for verification only.
+and resource histories. The [native runner](native-runner.md)
+exercises 57 user-mode RTL exports and two Foundation operations on owned
+objects. Kernel-only routines require a driver test environment.
+
+The [documented kernel result range](https://learn.microsoft.com/windows-hardware/drivers/ddi/ntifs/nf-ntifs-rtlrandomex)
+cannot be assumed for the `ntdll.dll` imports. Both tested hosts returned
+values outside that range for `RtlRandom` and `RtlRandomEx`. For example,
+[build 20348](https://github.com/WilliamRagstad/windows-creusot/actions/runs/51937307996/job/160579693570)
+returned `0xac166ac1` from `RtlRandomEx` with input seed `0x7fffb80b`.
+Both declarations retain seed requirements only. The runner records the
+input and output of out-of-range observations without assuming a sequence.
 
 | Feature | Declarations | Examples of guarantees |
 | --- | ---: | --- |
@@ -155,4 +165,4 @@ still require lifetime, extent, alignment, initialized storage and aliasing
 proofs. Callers must also satisfy the documented IRQL, process context,
 privileges and synchronization requirements. A relation over two supplied
 snapshots cannot prove the OS produced them. Use a reviewed driver test
-environment for native calls.
+environment for actual kernel calls.

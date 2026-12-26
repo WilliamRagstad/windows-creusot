@@ -84,13 +84,13 @@ class NativeCoverage(unittest.TestCase):
         entries = [(API, "dedicated"), (OPT, "hresult"), ("unknown", "unmodeled")]
         with tempfile.TemporaryDirectory() as tmp, patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": ""}), redirect_stdout(StringIO()):
             dest = Path(tmp)
-            self.assertFalse(native["summarize"](entries, observations, dest, 20348, "1"*40))
+            self.assertFalse(native["summarize"](entries, observations, dest, 20348, "1"*40, [(aux, "clone")]))
             report = native["read"](dest / "native.json")
             self.assertEqual(report["surveyed_calls"], 4)
             self.assertEqual(report["auxiliary_observed"], 1)
             self.assertEqual(report["surveyed_by_kind"], {"scenario": 1, "unavailable": 1, "untested": 1})
             with self.assertRaises(ValueError):
-                native["summarize"](entries * 2, observations, dest, 20348, "1"*40)
+                native["summarize"](entries * 2, observations, dest, 20348, "1"*40, [(aux, "clone")])
 
     def test_value_lowering_fails_on_changed_contracts(self):
         src = (ROOT / "specs/src/projection/mod.rs").read_text()

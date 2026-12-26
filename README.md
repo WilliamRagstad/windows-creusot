@@ -17,7 +17,8 @@ Many operations still lack a behavioral contract.
 | --- | --- |
 | What does this operation guarantee? | [Dedicated contracts](docs/sdk-coverage.md) cover individual APIs and families such as conversions, flag operations, handle checks and WinRT object methods. Inspect their preconditions and assumptions in the [coverage guide](docs/coverage.md). |
 | How does the binding shape native results and arguments? | [Projection contracts](docs/projection.md) describe selected error paths, argument bounds, value representations and release methods. The [namespace ledger](metadata/projection.csv) and [unmodeled declarations](metadata/unmodeled.txt) track the remaining gaps. |
-| Which calls can run on Windows? | The [testability ledger](docs/testability.md) classifies dedicated Win32 and WDK free functions for `wincheck`, the separate Automation tests or verification only. [WinRT](docs/winrt-values.md) and [flag](docs/flags-consumer.md) checks use separate fixtures. |
+| What actually ran on Windows? | The [native runner](docs/native-runner.md) reports observed calls, independent scenarios and gaps per declaration on each tested build. |
+| Which calls can wincheck generate? | The [testability ledger](docs/testability.md) explains the CLI and Automation compilers’ decisions. |
 
 The survey counts declarations. A contract may establish just an input
 bound or an error-code constraint. [Beyond Win32](docs/beyond-win32.md)
@@ -26,7 +27,7 @@ describes the activation, lifetime and driver assumptions that still apply.
 | Component | Used by | Purpose |
 | --- | --- | --- |
 | [windows-creusot](specs) | Verification builds | Native `extern_spec!` declarations and T1–T4 models |
-| [windows-creusot-test](runner) | Developers and CI | Generate the `wincheck` CLI and separate Automation and flag property tests |
+| [windows-creusot-test](runner) | Developers and CI | Generate property tests, exercise Windows resources and report native coverage |
 | [WinMD checker](tools/winmd) | Maintainers | Check reviewed CLI imports and export x64 parameter annotations for the projection generator |
 
 Creusot assumes external contracts when proving callers. For supported calls the runner uses
@@ -384,6 +385,10 @@ for older reports. Examples are optional replay inputs and never run as
 additional test cases in the property campaign.
 
 ### Windows versions and evidence
+
+For the full set of campaigns, [run the native suite](docs/native-runner.md).
+Its coverage report keeps observations on the surveyed APIs separate from
+trait and core methods. Each row identifies the check or the gap.
 
 [CI](.github/workflows/windows.yml) runs the same seed and 10,000 cases per
 `wincheck` API on Windows Server 2022 and 2025 x64. The jobs use `--expect-build 20348`

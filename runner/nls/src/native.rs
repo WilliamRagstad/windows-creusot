@@ -280,14 +280,13 @@ fn locale_info() {
         ))),
         wide("US")
     );
-    assert_eq!(
-        checked("GetGeoInfoEx", 16, true, |b| call!(GetGeoInfoEx(
-            w!("US"),
-            GEO_ISO3,
-            Some(b)
-        ))),
-        wide("USA")
-    );
+    // MSDN describes a byte count for Ex. The binding supplies a count
+    // of u16 elements. Check both the contract's byte bound and actual text.
+    let mut country = [0xccu16; 16];
+    let count = call!(GetGeoInfoEx(w!("US"), GEO_ISO3, Some(&mut country)));
+    assert!((1..=2 * country.len() as i32).contains(&count));
+    assert_eq!(&country[..4], wide("USA\0"));
+    assert!(matches!(count, 4 | 8));
     let mut name = [0xccu16; 128];
     let length = call!(GetUserDefaultGeoName(&mut name));
     assert!((0..=name.len() as i32).contains(&length));
@@ -311,8 +310,9 @@ fn locale_info() {
         wide("en")
     );
     assert_eq!(
-        text("ResolveLocaleName", |b| call!(ResolveLocaleName(
-            US_NAME, b
+        checked("ResolveLocaleName", 85, true, |b| call!(ResolveLocaleName(
+            US_NAME,
+            Some(b)
         ))),
         wide("en-US")
     );
@@ -321,7 +321,7 @@ fn locale_info() {
     });
     assert_eq!(scripts, wide("Latn;"));
     assert_eq!(scripts.len() % 5, 0);
-    assert!(scripts.chunks_exact(5).all(|s| s[4] == 59));
+    assert!(scripts.as_chunks::<5>().0.iter().all(|s| s[4] == 59));
 }
 
 fn calendar() {

@@ -239,10 +239,33 @@ unsafe fn regions(dc: HDC) {
                 bottom: 17
             }
         );
-        assert_eq!(event!(IntersectClipRect(dc, 4, 6, 12, 14)), SIMPLEREGION);
+        // A clip update can report COMPLEXREGION even when the visible
+        // pixels form a rectangle. Verify the geometry independently on
+        // every pixel of the 32x32 memory bitmap, including the edges.
+        let intersected = event!(IntersectClipRect(dc, 4, 6, 12, 14));
+        assert!(matches!(intersected, SIMPLEREGION | COMPLEXREGION));
+        for y in 0..32 {
+            for x in 0..32 {
+                assert_eq!(
+                    PtVisible(dc, x, y).as_bool(),
+                    (4..12).contains(&x) && (6..14).contains(&y)
+                );
+            }
+        }
         assert_eq!(event!(ExcludeClipRect(dc, 6, 8, 10, 12)), COMPLEXREGION);
-        assert!(!PtVisible(dc, 7, 9).as_bool() && PtVisible(dc, 5, 7).as_bool());
-        assert_eq!(event!(IntersectClipRect(dc, 18, 19, 20, 21)), NULLREGION);
+        for y in 0..32 {
+            for x in 0..32 {
+                assert_eq!(
+                    PtVisible(dc, x, y).as_bool(),
+                    (4..12).contains(&x)
+                        && (6..14).contains(&y)
+                        && !((6..10).contains(&x) && (8..12).contains(&y))
+                );
+            }
+        }
+        let empty = event!(IntersectClipRect(dc, 18, 19, 20, 21));
+        assert_ne!(complexity(empty.0), RGN_ERROR.0);
+        assert_eq!(GetClipBox(dc, &mut bounds), NULLREGION);
         assert_ne!(
             complexity(event!(ExtSelectClipRgn(dc, None, RGN_COPY)).0),
             RGN_ERROR.0

@@ -187,14 +187,16 @@ fn memory(c: &mut Counts) -> windows::core::Result<()> {
                 .0
                 .is_null()
         );
+        let mut global_resized = 0;
+        let mut local_resized = 0;
         for size in [1, 7, 8, 9, 15, 16, 17, 256, 4095, 4096, 4097, 65536] {
             for via_trait in [false, true] {
-                let g = observe!(
+                let mut g = observe!(
                     c,
                     "Win32::System::Memory::GlobalAlloc",
                     GlobalAlloc(GMEM_FIXED | GMEM_ZEROINIT, size)
                 )?;
-                let l = observe!(
+                let mut l = observe!(
                     c,
                     "Win32::System::Memory::LocalAlloc",
                     LocalAlloc(LMEM_FIXED | LMEM_ZEROINIT, size)
@@ -216,22 +218,38 @@ fn memory(c: &mut Counts) -> windows::core::Result<()> {
                     observe!(c, "Win32::System::Memory::LocalHandle", LocalHandle(l.0))?,
                     l
                 );
-                // Shrinking a fixed block preserves the initialized prefix.
+                // Without MOVEABLE a resize must take place in situ. The
+                // allocator may refuse even a shrink. On failure the original
+                // block remains valid, including the full initialized suffix.
                 let smaller = (size / 2).max(1);
-                let g = observe!(
+                let global = observe!(
                     c,
                     "Win32::System::Memory::GlobalReAlloc",
                     GlobalReAlloc(g, smaller, 0)
-                )?;
-                let l = observe!(
+                );
+                let local = observe!(
                     c,
                     "Win32::System::Memory::LocalReAlloc",
                     LocalReAlloc(Some(l), smaller, 0)
-                )?;
-                assert!(!g.is_invalid() && !l.is_invalid());
-                for ptr in [g.0, l.0] {
+                );
+                for (ptr, result, successes) in [
+                    (&mut g.0, global.map(|h| h.0), &mut global_resized),
+                    (&mut l.0, local.map(|h| h.0), &mut local_resized),
+                ] {
+                    let retained = match result {
+                        Ok(next) => {
+                            assert_eq!(*ptr, next);
+                            *ptr = next;
+                            *successes += 1;
+                            smaller
+                        }
+                        Err(e) => {
+                            assert_eq!(e.code().0 as u32, 0x80070008, "resize of {size}");
+                            size
+                        }
+                    };
                     assert!(
-                        std::slice::from_raw_parts(ptr.cast::<u8>(), smaller)
+                        std::slice::from_raw_parts(ptr.cast::<u8>(), retained)
                             .iter()
                             .all(|b| *b == 0x5a)
                     );
@@ -252,6 +270,7 @@ fn memory(c: &mut Counts) -> windows::core::Result<()> {
                 }
             }
         }
+        assert!(global_resized > 0 && local_resized > 0);
     }
     Ok(())
 }
@@ -461,11 +480,11 @@ fn automation(c: &mut Counts) -> windows::core::Result<()> {
 fn main() -> windows::core::Result<()> {
     let mut counts = Counts::new();
     values(&mut counts);
-    events(&mut counts)?;
-    memory(&mut counts)?;
+    events(&mut counts).expect("event ownership");
+    memory(&mut counts).expect("fixed memory");
     gdi(&mut counts);
-    heap(&mut counts)?;
-    automation(&mut counts)?;
+    heap(&mut counts).expect("private heap");
+    automation(&mut counts).expect("Automation conversions");
     let observations: Vec<_> = counts
         .into_iter()
         .map(|(id, calls)| {

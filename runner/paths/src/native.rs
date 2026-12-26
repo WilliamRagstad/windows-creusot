@@ -137,7 +137,7 @@ fn names<T: Copy + Eq + From<u8>>(
     suffix: &[T],
     mut query: impl FnMut(&mut [T]) -> u32,
 ) {
-    let mut buf = vec![T::from(0xcc); 4098];
+    let mut buf = [T::from(0xcc); 4098];
     let count = query(&mut buf[1..4097]);
     assert!(buf[0] == T::from(0xcc) && buf[4097] == T::from(0xcc));
     let result = path(&buf[1..4097], count)

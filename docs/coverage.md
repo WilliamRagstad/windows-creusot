@@ -10,8 +10,8 @@ parts of the work and have different denominators.
 | Which have dedicated behavior? | [SDK coverage](sdk-coverage.md) | Cataloged Win32 and WDK functions, WinRT methods, flags, handle predicates and core status methods. |
 | Which additional bindings have generated clauses? | [Projection guide](projection.md) and [CSV](../metadata/projection.csv) | The generator reserves dedicated declarations and classifies remaining callable items by the binding logic it recognizes. Trait operations and value predicates have separate counts. |
 | Which items still need contracts? | [Unmodeled paths](../metadata/unmodeled.txt) | Free functions and inherent methods outside the recognized families. A modeled path may still lack precise success, payload or resource guarantees. |
-| Which dedicated free functions can run? | [Testability](testability.md) | One backend decision per free function in the [catalog](../metadata/contracts.json). |
-| What ran on Windows? | [Recorded campaigns](#recorded-campaigns) | Observations from particular builds, architectures and commits. |
+| Which free functions can the property compiler run? | [Testability](testability.md) | One backend decision per free function in the [catalog](../metadata/contracts.json). |
+| What ran on Windows? | [Native runner](native-runner.md) and [recorded campaigns](#recorded-campaigns) | Observations from particular builds, architectures and commits. |
 
 The [feature guide](../README.md#use-from-another-crate) explains how to
 select domains. The [WinRT and WDK guide](beyond-win32.md) covers provider
@@ -33,8 +33,9 @@ each kind in the [complete catalog](../metadata/contracts.json).
   or an unsupported precondition blocks even otherwise executable guarantees.
 
 The compiler tests exercise partial generation with synthetic clauses.
-Separate fixtures exercise flag operations and selected WinRT methods.
-Neither changes a free function's eligibility.
+The [native runner](native-runner.md) also uses separate monitors and
+owned-resource scenarios. A function without a CLI adapter can therefore
+have evidence from another campaign.
 
 ## How to interpret the counts
 
