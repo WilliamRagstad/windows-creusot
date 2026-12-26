@@ -206,7 +206,7 @@ def family_clauses(gate, owner, name, signature, body):
     return [], []
 
 
-def generate_module(source, row, reviewed, missing, native):
+def generate_module(source, row, reviewed, missing, native, report=None):
     ns, gate, family = (row[k] for k in ("namespace", "feature", "family"))
     module = ns.split("::")
     deps = {gate}
@@ -227,6 +227,8 @@ def generate_module(source, row, reviewed, missing, native):
             full = "::".join(filter(None, (ns, owner, m["name"])))
             counts["declared"] += 1
             if full in reviewed:
+                if report:
+                    report(full, "dedicated")
                 counts["dedicated"] += 1
                 continue
             mode = classify(m["sig"], m["body"], owner)
@@ -262,8 +264,12 @@ def generate_module(source, row, reviewed, missing, native):
             if (not mode or m["name"].startswith("r#") or "#generic_owner" in attrs or "target_" in attrs or "cfg(not(" in attrs or
                     "impl " in m["sig"] or "extern \"" in m["sig"]):
                 counts["unmodeled"] += 1
+                if report:
+                    report(full, "unmodeled")
                 missing.append(full)
                 continue
+            if report:
+                report(full, "bounded" if post else mode)
             deps.update(GATE.findall(attrs))
             sig = normalize(m["sig"], module, deps)
             extra = extra_clauses(sig, m["body"], family)
@@ -339,7 +345,7 @@ def generate_module(source, row, reviewed, missing, native):
     return "\n".join(lines) + "\n", deps, counts
 
 
-def outputs():
+def outputs(report=None):
     audit = runpy.run_path(str(ROOT / "scripts/check-bindings.py"))
     package, _ = audit["packages"]()
     root = Path(package["manifest_path"]).parent / "src/Windows"
@@ -357,7 +363,7 @@ def outputs():
         for row in csv.DictReader(f):
             gate = row["feature"]
             path = root.joinpath(*row["namespace"].split("::")[1:], "mod.rs")
-            text, deps, counts = generate_module(path.read_text(encoding="utf-8"), row, reviewed, missing, native)
+            text, deps, counts = generate_module(path.read_text(encoding="utf-8"), row, reviewed, missing, native, report)
             writer.writerow([row["family"], gate, *(counts[k] for k in COLUMNS)])
             totals.update(counts)
             if not counts["trait_contracts"] and not sum(counts[k] for k in ("hresult", "interface", "last_error", "nullable", "inputs", "constructors", "bounded")):

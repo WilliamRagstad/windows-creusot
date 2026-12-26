@@ -29,6 +29,8 @@ jobs:
       - run: cargo fmt --manifest-path tools/winmd/Cargo.toml -- --check
       - run: cargo fetch --locked
       - run: cargo fetch --locked --manifest-path tools/winmd/Cargo.toml
+      - run: cargo fetch --locked --manifest-path runner/icu/Cargo.toml
+      - run: cargo fetch --locked --manifest-path runner/wdk/Cargo.toml
       - name: Validate generation and portable tests offline
         env:
           CARGO_NET_OFFLINE: "true"
@@ -55,6 +57,9 @@ jobs:
           python3 scripts/wdk_checks.py
           python3 scripts/win32_handle_results.py
           python3 scripts/winrt_values.py --portable
+          python3 runner/gdiplus/run.py --check
+          python3 runner/icu/run.py --check
+          python3 runner/wdk/run.py --check
           python3 scripts/projection.py
           python3 scripts/projection_values.py
           python3 scripts/survey-windows.py
@@ -74,7 +79,7 @@ jobs:
           - os: windows-2025
             build: 26100
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -83,19 +88,8 @@ jobs:
       - run: rustup default stable
       - name: Check standalone Windows specs without the test generator
         run: cargo check --locked -p windows-creusot --no-default-features
-      - run: cargo test --locked --workspace --features automation-tests
-      - name: Run every generated flag test in bounded Cargo builds
-        shell: bash
-        run: python scripts/test-flags.py
-      - run: cargo build --locked --release -p windows-creusot-test
-      - run: .\target\release\wincheck.exe --cases 10000 --seed 42 --out windows.json --expect-build ${{ matrix.build }}
-      - name: Require complete active clause coverage and matching host
-        run: python scripts/check-report.py windows.json --expect-build ${{ matrix.build }}
-      - name: Exercise Windows Runtime value and object contracts
-        if: success() || failure()
-        env:
-          WC_WINDOWS_BUILD: "${{ matrix.build }}"
-        run: python scripts/winrt_values.py --native
+      - name: Run wincheck, Automation and all six flag shards
+        run: python runner/native.py --suite properties --build ${{ matrix.build }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -103,6 +97,106 @@ jobs:
           path: |
             target/release/wincheck.exe
             windows.json
+            runs/*.native.json
+          if-no-files-found: error
+
+  fixtures:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+        include:
+          - os: windows-2022
+            build: 20348
+          - os: windows-2025
+            build: 26100
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: rustup default stable
+      - run: cargo fetch --locked
+      - name: Exercise Windows Runtime contracts and objects
+        run: python runner/native.py --suite winrt --build ${{ matrix.build }}
+      - name: Exercise owned handles, memory, events and core values
+        if: success() || failure()
+        run: python runner/native.py --suite state --build ${{ matrix.build }}
+      - name: Exercise user-mode WDK contracts
+        if: success() || failure()
+        run: python runner/native.py --suite wdk --build ${{ matrix.build }}
+      - name: Run GDI+ predicate monitors
+        if: success() || failure()
+        run: python runner/native.py --suite gdiplus --build ${{ matrix.build }}
+      - name: Run ICU predicate monitors
+        if: success() || failure()
+        run: python runner/native.py --suite icu --build ${{ matrix.build }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: wincheck-${{ matrix.os }}-fixtures
+          path: runs/*.native.json
+          if-no-files-found: error
+
+  values:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+        shard: [1, 2, 3, 4]
+        include:
+          - os: windows-2022
+            build: 20348
+          - os: windows-2025
+            build: 26100
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: rustup default stable
+      - run: cargo fetch --locked
+      - name: Check Clone, Default and invalid-handle predicates
+        run: python runner/native.py --suite values --shard ${{ matrix.shard }}/4 --build ${{ matrix.build }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: wincheck-${{ matrix.os }}-values-${{ matrix.shard }}
+          path: runs/*.native.json
+          if-no-files-found: error
+
+  coverage:
+    needs: [conformance, fixtures, values]
+    if: success() || failure()
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            build: 20348
+          - os: windows-2025
+            build: 26100
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wincheck-${{ matrix.os }}-*
+          path: collected
+      - run: cargo fetch --locked
+      - run: cargo fetch --locked --manifest-path tools/winmd/Cargo.toml
+      - name: Require observed calls for every planned API and report survey gaps
+        run: python3 runner/native.py --merge collected --build ${{ matrix.build }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: coverage-${{ matrix.os }}-x64
+          path: |
+            runs/declarations.csv
+            runs/native.json
           if-no-files-found: error
 
   downstream:

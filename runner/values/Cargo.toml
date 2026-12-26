@@ -1,0 +1,14 @@
+[workspace]
+
+[package]
+name = "binding-values"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "probe"
+path = "probe.rs"
+
+[dependencies]
+windows = { version = "=0.101.0", default-features = false }

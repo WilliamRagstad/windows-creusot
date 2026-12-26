@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Audit the hand-written WinRT methods, import their contracts and sample Windows."""
 import argparse
+from collections import Counter
 import json
 import os
 from pathlib import Path
@@ -232,7 +233,8 @@ def render_native(m):
         raise ValueError(f"{m.target}: unsupported result type")
     args = "shortid" if m.params else ""
     body = (f'let v = {m.target}({args}).expect("{m.target}");\n'
-            f'assert!({check}, "{m.target} returned {{v:?}}");')
+            f'assert!({check}, "{m.target} returned {{v:?}}");\n'
+            f'observed("{m.owner}::{m.name}");')
     if m.params:
         ty = m.params.split(": ")[1]
         return f"for shortid in [0{ty}, 1, 0x180d, 0x2a37, {ty}::MAX] {{\n{body}\n}}"
@@ -314,26 +316,171 @@ def creusot(work, methods):
         require(file in body and " ensures]" in body, probe_name)
     print(f"Imported {len(methods)} WinRT methods and 14 error/string bridge contracts")
 
-PORTABLE = r"""
-    assert_eq!(Error::empty().code().0, 0);
-    for hr in [0, 1, -1, i32::MIN, i32::MAX, 0x535f4f4b] {
-        let expected = if hr == 0x535f4f4b { 0 } else { hr };
-        assert_eq!(Error::from_hresult(HRESULT(hr)).clone().code().0, expected);
-        assert_eq!(HRESULT::from(Error::from(HRESULT(hr))).0, expected);
+
+SUPPORT = ROOT / "runner/winrt"
+# Check entire selected classes. Only the named exceptions require external
+# objects (files, a URI or IP information from an adapter).
+PROJECTED = {
+    "Data_Json": None,
+    "Web_Http": {"HttpMethod"},
+    "Networking": {"HostName"},
+    "Foundation": {
+        "GuidHelper", "MemoryBuffer", "IMemoryBuffer", "IMemoryBufferReference",
+        "IClosable", "PropertyValue", "IPropertyValue",
+    },
+    "Storage_Streams": {
+        "Buffer", "IBuffer", "DataReader", "IDataReader", "DataWriter", "IDataWriter",
+        "InMemoryRandomAccessStream", "IRandomAccessStream", "IInputStream", "IOutputStream",
+        "RandomAccessStream", "RandomAccessStreamReference", "IRandomAccessStreamReference",
+    },
+}
+EXTERNAL = {"HostName::IPInformation", "RandomAccessStreamReference::CreateFromFile",
+            "RandomAccessStreamReference::CreateFromUri"}
+
+ML = "AI/MachineLearning/kinds.rs"
+ML_OBJECTS = {
+    "ImageFeatureValue": "image()",
+    "ImageFeatureDescriptor": "image_descriptor()",
+    "TensorFeatureDescriptor": "tensor_descriptor()",
+    "SequenceFeatureDescriptor": "sequence_descriptor()",
+    "MapFeatureDescriptor": "map_descriptor()",
+}
+BRIDGE_NAMES = {
+    "HSTRING": ("from_wide", "new", "deref", "default", "clone", "from_str", "from_string", "from_ref_string"),
+    "Error": ("empty", "from_hresult", "code", "clone", "from"),
+    "HRESULT": ("from_error",),
+}
+
+
+def fixture(name):
+    return (SUPPORT / name).read_text(encoding="utf-8")
+
+
+def render_ml(m):
+    """Compile both concrete feature-kind and tensor-element-kind postconditions."""
+    expr = success(m)
+    result = {"Kind": "LearningModelFeatureKind", "TensorKind": "TensorKind"}.get(m.name)
+    require(m.params == "&self" and m.result == result and
+            re.fullmatch(rf"v == {result}::\w+", expr), m.target)
+    return (f'let v = {m.target}(&object).expect("{m.target}");\n'
+            f'assert!({expr}, "{m.target} returned {{v:?}}");\n'
+            f'observed("{m.owner}::{m.name}");')
+
+
+def learning_cases(methods):
+    by_owner = {}
+    for method in methods:
+        if method.path == ML:
+            by_owner.setdefault(method.owner, []).append(method)
+    cases = []
+    for owner, getters in by_owner.items():
+        constructor = ML_OBJECTS.get(owner, f"{owner}::Create()")
+        checks = "\n".join(render_ml(m) for m in getters)
+        missing = "\n".join(f'unavailable("{owner}::{m.name}", &e);' for m in getters)
+        cases.append(f"match {constructor} {{\nOk(object) => {{ {checks} }}\n"
+                     f"Err(e) => {{ {missing} }}\n}}")
+    return "\n".join(cases)
+
+
+class Adapter(NamedTuple):
+    target: str
+    kind: str
+    optional: bool = False
+
+
+def scenario_labels():
+    """Collect fixture calls for drift checks, including the three typed Rust macros."""
+    source = "\n".join(fixture(name) for name in ("scenarios.rs", "streams.rs", "properties.rs"))
+    labels = set(re.findall(r"\bcall!\(\s*(\w+::\w+)\(", source))
+    for w, r in re.findall(r"transfer!\((\w+), (\w+)\)", source):
+        labels.update(f"{w}::{name}" for name in re.findall(r"call!\(\s*\$w::(\w+)\(", source))
+        labels.update(f"{r}::{name}" for name in re.findall(r"call!\(\s*\$r::(\w+)\(", source))
+    for stream in re.findall(r"positions!\((\w+)\)", source):
+        labels.update(f"{stream}::{name}" for name in re.findall(r"call!\(\s*\$s::(\w+)\(", source))
+    for group in re.findall(r"property!\(\s*\w+,((?:\s*\w+,){4})", source):
+        create, get, create_array, get_array = re.findall(r"\w+", group)
+        labels.update([f"PropertyValue::{create}", f"PropertyValue::{create_array}",
+                       f"IPropertyValue::{get}", f"IPropertyValue::{get_array}"])
+    return labels
+
+
+def adapters(methods):
+    """Bind the runner labels to exact defining items and reject fixture drift."""
+    result = {}
+
+    def add(target, kind, optional=False):
+        label = "::".join(target.split("::")[-2:])
+        require(label not in result, f"ambiguous WinRT call {label}")
+        result[label] = Adapter(target, kind, optional)
+
+    for m in methods:
+        if m.path == ML:
+            render_ml(m)
+            add(m.target, "contract", True)
+        elif m.path in VALUES:
+            add(m.target, "contract")
+        elif not m.domain:
+            add(m.target, "scenario")
+
+    projected = ROOT / "specs/src/projection/generated"
+    for module, owners in PROJECTED.items():
+        source = (projected / f"{module}.rs").read_text(encoding="utf-8")
+        groups = dict(re.findall(r"members! \{ (\w+) \{(.*?)\} \}", source, re.S))
+        namespace = module.replace("_", "::")
+        for owner in sorted(owners or groups):
+            require(owner in groups, f"missing projected methods for {owner}")
+            for name in re.findall(r"\bfn (\w+)", groups[owner]):
+                if f"{owner}::{name}" not in EXTERNAL:
+                    add(f"windows::{namespace}::{owner}::{name}", "scenario")
+    calls = scenario_labels()
+    expected = {key for key, row in result.items() if row.kind == "scenario"}
+    require(calls == expected, f"WinRT fixture drift {sorted(calls ^ expected)}")
+    bridges = {f"{owner}::{name}" for owner, names in BRIDGE_NAMES.items() for name in names}
+    calls = set(re.findall(r"\bbridge!\(\s*(\w+::\w+),", fixture("bridges.rs")))
+    require(calls == bridges, f"WinRT bridge drift {sorted(calls ^ bridges)}")
+    for key in sorted(bridges):
+        add(f"windows::core::{key}", "scenario")
+    return result
+
+
+def plan(rows):
+    return {"schema": 1,
+            "ids": sorted(r.target for r in rows.values() if not r.optional),
+            "optional": sorted(r.target for r in rows.values() if r.optional)}
+
+
+def evidence(rows, transcript):
+    """Only parse stdout of a successfully completed, native process."""
+    calls = Counter()
+    skipped = {}
+    for line in transcript.splitlines():
+        fields = line.split("\t")
+        require(len(fields) >= 2 and fields[1] in rows, f"unknown WinRT trace {line!r}")
+        op, label, *extra = fields
+        if op == "WINRT" and not extra:
+            calls[label] += 1
+        else:
+            require(op == "UNAVAILABLE" and label not in skipped and rows[label].optional
+                    and len(extra) == 1
+                    and re.fullmatch(r"WinML fixture HRESULT 0x[89A-F][0-9A-F]{7}", extra[0]),
+                    f"invalid WinRT skip {line!r}")
+            skipped[label] = extra[0]
+    missing = rows.keys() - calls.keys() - skipped.keys()
+    require(not missing, f"missing WinRT observations {sorted(missing)}")
+    conflict = calls.keys() & skipped.keys()
+    require(not conflict, f"observed and skipped {sorted(conflict)}")
+    return {
+        "schema": 1,
+        "observations": [{"id": rows[key].target, "calls": calls[key], "kind": rows[key].kind}
+                         for key in sorted(calls)],
+        "skipped": [{"id": rows[key].target, "reason": skipped[key]} for key in sorted(skipped)],
     }
-    assert_eq!(HSTRING::new(), HSTRING::default());
-    let samples: &[&[u16]] = &[&[], &[0], &[65, 0, 66], &[0xd800], &[0xd83c, 0xdf26]];
-    for x in samples {
-        let a = HSTRING::from_wide(x);
-        assert_eq!(&*a.clone(), *x);
-    }
-    for input in ["", "A", "A\u{0}B", "Å", "漢字", "\u{1f980}"] {
-        let expected = input.encode_utf16().collect::<Vec<_>>();
-        assert_eq!(&*HSTRING::from(input), &*expected);
-        assert_eq!(&*HSTRING::from(input.to_owned()), &*expected);
-        assert_eq!(&*HSTRING::from(&input.to_owned()), &*expected);
-    }
-"""
+
+
+def write_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
 
 # Keep setup, teardown and multistep observations outside the static interpreter.
 # This binary is only generated for the explicit Windows checks.
@@ -352,7 +499,12 @@ use windows::{
 
 fn main() -> Result<()> {
     unsafe { RoInitialize(RO_INIT_MULTITHREADED)? };
-    let result = exercise();
+    let result = if std::env::args().nth(1).as_deref() == Some("--mutant") {
+        /* NEGATIVE CONTROL */
+        Ok(())
+    } else {
+        exercise()
+    };
     unsafe { RoUninitialize() };
     result
 }
@@ -410,89 +562,56 @@ fn exercise() -> Result<()> {
     exercise_async()?;
     let mut failures = 0usize;
     /* EXERCISE */
-    /* BRIDGES */
-    for cap in [1, 257, 4096] {
-        let a = Buffer::Create(cap)?;
-        let b = a.clone();
-        assert_eq!(b.Capacity()?, cap);
-        assert_eq!(b.Length()?, 0);
-        a.SetLength(cap)?;
-        assert_eq!(b.Length()?, cap);
-        assert!(b.SetLength(cap + 1).unwrap_err().code().0 < 0);
-        a.SetLength(0)?;
-        assert_eq!(b.Length()?, 0);
-        assert_eq!(b.Capacity()?, cap);
-    }
-    for (cat, sub) in [(0, 0), (3, 1), (15, 2), (81, 4)] {
-        let a = BluetoothLEAppearance::FromParts(cat, sub)?;
-        assert_eq!(a.RawValue()?, (cat << 6) | sub);
-        let b = BluetoothLEAppearance::FromRawValue(a.RawValue()?)?;
-        assert_eq!((b.Category()?, b.SubCategory()?), (cat, sub));
-    }
-    let g = GattPresentationFormat::FromParts(6, -2, 0x2700, 1, 0)?;
-    assert_eq!((g.FormatType()?, g.Exponent()?, g.Unit()?, g.Namespace()?, g.Description()?),
-               (6, -2, 0x2700, 1, 0));
-    let name = HSTRING::from("Example.COM");
-    assert_eq!(HostName::CreateHostName(&name)?.RawName()?, name);
-    assert_eq!(HostName::Compare(&name, &name)?, 0);
-    for (method, expected) in [(HttpMethod::Delete()?, "DELETE"), (HttpMethod::Get()?, "GET"),
-        (HttpMethod::Head()?, "HEAD"), (HttpMethod::Options()?, "OPTIONS"),
-        (HttpMethod::Patch()?, "PATCH"), (HttpMethod::Post()?, "POST"), (HttpMethod::Put()?, "PUT")] {
-        assert_eq!(method.Method()?, HSTRING::from(expected));
-    }
-    let custom = HSTRING::from("PROPFIND");
-    assert_eq!(HttpMethod::Create(&custom)?.Method()?, custom);
-    let s = HSTRING::from("Å\u{0}X");
-    let string = JsonValue::CreateStringValue(&s)?;
-    assert_eq!(string.ValueType()?, JsonValueType::String);
-    assert_eq!(string.GetString()?, s);
-    assert!(string.GetBoolean().unwrap_err().code().0 < 0);
-    for b in [true, false] {
-        let value = JsonValue::CreateBooleanValue(b)?;
-        assert_eq!(value.GetBoolean()?, b);
-        assert_eq!(value.Stringify()?, HSTRING::from(if b { "true" } else { "false" }));
-    }
-    assert_eq!(JsonValue::CreateNullValue()?.Stringify()?, HSTRING::from("null"));
-    for (literal, tag) in [("null", JsonValueType::Null), ("false", JsonValueType::Boolean),
-        ("true", JsonValueType::Boolean), ("[]", JsonValueType::Array), ("{}", JsonValueType::Object),
-        ("\"\"", JsonValueType::String), ("0", JsonValueType::Number)] {
-        let input = HSTRING::from(literal);
-        let mut out = None;
-        assert!(JsonValue::TryParse(&input, &mut out)?);
-        assert_eq!(out.as_ref().unwrap().ValueType()?, tag);
-        let v = JsonValue::Parse(&input)?;
-        assert_eq!(v.ValueType()?, tag);
-        if literal == "[]" { assert_eq!(v.GetArray()?.ValueType()?, tag); }
-        if literal == "{}" { assert_eq!(v.GetObject()?.ValueType()?, tag); }
-        // A failed parse may still write a COM object. The Boolean is authoritative.
-        for invalid in ["", "]", "}", "[", "{"] {
-            assert!(!JsonValue::TryParse(&HSTRING::from(invalid), &mut out)?);
-            println!("JsonValue rejected {invalid:?}, populated output = {}", out.is_some());
-        }
-    }
-    let mut array = Some(JsonArray::Parse(&HSTRING::from("[]"))?);
-    let mut object = Some(JsonObject::Parse(&HSTRING::from("{}"))?);
-    for invalid in ["", "]", "}", "[", "{", "{}"] {
-        assert!(!JsonArray::TryParse(&HSTRING::from(invalid), &mut array)?);
-        println!("JsonArray rejected {invalid:?}, populated output = {}", array.is_some());
-        assert!(JsonArray::TryParse(&HSTRING::from("[]"), &mut array)?);
-        assert_eq!(array.as_ref().unwrap().ValueType()?, JsonValueType::Array);
-    }
-    for invalid in ["", "]", "}", "[", "{", "[]"] {
-        assert!(!JsonObject::TryParse(&HSTRING::from(invalid), &mut object)?);
-        println!("JsonObject rejected {invalid:?}, populated output = {}", object.is_some());
-        assert!(JsonObject::TryParse(&HSTRING::from("{}"), &mut object)?);
-        assert_eq!(object.as_ref().unwrap().ValueType()?, JsonValueType::Object);
-    }
+    bridges(0);
+    scalar_scenarios()?;
+    json_scenarios()?;
+    collection_scenarios()?;
+    stream_scenarios()?;
+    property_scenarios()?;
+    /* LEARNING */
     assert_eq!(failures, 0, "WinRT static value checks failed");
-    println!("Passed all static value calls and local WinRT round trips");
     Ok(())
+}
+
+fn observed(label: &str) {
+    println!("WINRT\t{label}");
 }
 """
 
 
+def negative_control(methods):
+    transparent, = (m for m in methods if (m.owner, m.name) == ("Colors", "Transparent"))
+    mutant = transparent._replace(clause=transparent.clause.replace("v.A@ == 0", "v.A@ == 255"))
+    require(mutant != transparent, "cannot mutate the transparent alpha channel")
+    return render_native(mutant)
 
-def run(methods, mode):
+
+def native_source(methods):
+    # Exercise remaining independent getters after a mismatch. Every caught
+    # panic fails the suite, so early traces cannot become a partial report.
+    body = "\n".join(
+        "if std::panic::catch_unwind(|| {\n" + render_native(m) +
+        "\n}).is_err() { failures += 1; }"
+        for m in methods if m.path in VALUES)
+    main = NATIVE.replace("/* EXERCISE */", body).replace("/* LEARNING */", learning_cases(methods))
+    main = main.replace("/* NEGATIVE CONTROL */", negative_control(methods))
+    files = ("bridges.rs", "scenarios.rs", "streams.rs", "properties.rs", "learning.rs", "models.rs")
+    return main + "\n".join(fixture(f) for f in files)
+
+
+def exercise(work, rows, portable=False):
+    """The positive test and the deliberately false assertion run in separate processes."""
+    command = ["cargo", "run", "--offline" if portable else "--locked"]
+    proc = subprocess.run(command, cwd=work, check=True, text=True, stdout=subprocess.PIPE)
+    report = evidence(rows, proc.stdout)
+    control = subprocess.run([*command, "--", "--mutant"], cwd=work, capture_output=True)
+    marker = b"empty HRESULT mismatch" if portable else b"windows::UI::Colors::Transparent returned"
+    require(control.returncode != 0 and marker in control.stderr,
+            f"false WinRT predicate did not fail as expected: {control.stderr[-500:]!r}")
+    return report
+
+
+def run(methods, mode, rows, output=None):
     with tempfile.TemporaryDirectory(prefix="winrt-values-") as directory:
         work = Path(directory)
         (work / "src").mkdir()
@@ -512,11 +631,19 @@ windows-result = "=0.101.0"
 windows-strings = "=0.101.0"
 """, encoding="utf-8")
             source = "use windows_result::{Error, HRESULT};\nuse windows_strings::HSTRING;\n"
-            (work / "src/main.rs").write_text(source + "fn main() {\n" + PORTABLE + "}\n", encoding="utf-8")
-            subprocess.run(["cargo", "run", "--offline"], cwd=work, check=True)
-            print("Passed portable HSTRING and Error round trips")
+            source += r"""
+fn observed(label: &str) { println!("WINRT\t{label}"); }
+fn main() {
+    let mutate = std::env::args().nth(1).as_deref() == Some("--mutant");
+    bridges(i32::from(mutate));
+}
+"""
+            (work / "src/main.rs").write_text(source + fixture("bridges.rs"), encoding="utf-8")
+            subset = {key: row for key, row in rows.items() if row.target.startswith("windows::core::")}
+            exercise(work, subset, portable=True)
+            print("Passed portable HSTRING and Error round trips and rejected a false HRESULT")
             return
-        extra = "" if mode == "consumer" else ', features = ["Win32_System_WinRT"]'
+        extra = "" if mode == "consumer" else ', features = ["Win32_System_WinRT", "Media", "Graphics_Imaging"]'
         (work / "Cargo.toml").write_text(f"""
 [package]
 name = "win32-consumer"
@@ -533,19 +660,18 @@ windows-creusot = {{ path = {json.dumps(str(ROOT / "specs"))}, features = ["all-
         if mode == "consumer":
             creusot(work, methods)
         else:
-            # Exercise the remaining independent getters after a mismatch.
-            # Every caught panic still fails the suite after all observations.
-            body = "\n".join(
-                "if std::panic::catch_unwind(|| {\n" + render_native(m) +
-                "\n}).is_err() { failures += 1; }"
-                for m in methods if m.path in VALUES)
-            (work / "src/main.rs").write_text(NATIVE.replace("/* EXERCISE */", body)
-                                              .replace("/* BRIDGES */", PORTABLE), encoding="utf-8")
-            cmd = ["cargo", "check", "--locked", "--target", TARGET]
+            (work / "src/main.rs").write_text(native_source(methods), encoding="utf-8")
             if mode == "native":
                 require(os.name == "nt", "--native requires Windows")
-                cmd = ["cargo", "run", "--locked"]
-            subprocess.run(cmd, cwd=work, check=True)
+                report = exercise(work, rows)
+                if output:
+                    write_json(output, report)
+                for skip in report["skipped"]:
+                    print(f"Skipped {skip['id']} ({skip['reason']})")
+                passed = report["observations"]
+                print(f"Passed {sum(r['calls'] for r in passed)} calls across {len(passed)} items")
+            else:
+                subprocess.run(["cargo", "check", "--locked", "--target", TARGET], cwd=work, check=True)
 
 
 def main():
@@ -553,13 +679,21 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     for flag in ["consumer", "portable", "cross-check", "native"]:
         mode.add_argument("--" + flag, dest="mode", action="store_const", const=flag)
+    mode.add_argument("--plan", type=Path, help="write the native test plan without running Windows")
+    parser.add_argument("--output", type=Path, help="write observations from a successful --native run")
     args = parser.parse_args()
+    if args.output and args.mode != "native":
+        parser.error("--output requires --native")
     methods = read_methods()
+    rows = adapters(methods)
+    if args.plan:
+        write_json(args.plan, plan(rows))
+        return
     check_projection(methods)
     print(f"Audited {len(methods)} WinRT methods, including "
           f"{sum(m.path in VALUES for m in methods)} static value adapters")
     if args.mode:
-        run(methods, args.mode)
+        run(methods, args.mode, rows, args.output)
 
 
 if __name__ == "__main__":

@@ -196,12 +196,13 @@ impl Parse for Declarations {
                     .trim_start_matches("r#")
                     .to_ascii_lowercase()
             );
-            let checks = checks.into_values();
+            let methods = checks.keys();
+            let checks = checks.values();
             tests.extend(quote! {
                 #[test]
                 fn #test() {
                     use #ty as F;
-                    crate::flag_cases(#name, |seed_a: u64, seed_b: u64| {
+                    crate::flag_cases(#name, &[#(#methods),*], |seed_a: u64, seed_b: u64| {
                         let before = F(seed_a as _);
                         let other = F(seed_b as _);
                         #(#checks)*

@@ -49,7 +49,18 @@ fn checks(item: &Item) -> Vec<Expr> {
         panic!()
     };
     assert_eq!(*driver.func, parse_quote!(crate::flag_cases));
-    let Expr::Closure(callback) = &driver.args[1] else {
+    assert_eq!(
+        driver.args[1],
+        parse_quote!(&[
+            "bitand",
+            "bitand_assign",
+            "bitor",
+            "bitor_assign",
+            "contains",
+            "not"
+        ])
+    );
+    let Expr::Closure(callback) = &driver.args[2] else {
         panic!()
     };
     let Expr::Block(body) = &*callback.body else {
