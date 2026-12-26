@@ -9,6 +9,16 @@ use windows::{
 // also checks independent witnesses below such as the object just created,
 // the expected payload and its state as read through another alias.
 macro_rules! call {
+    // The projected interface binding converts an ABI null on S_OK to
+    // Err(Error::empty()). CreateEmpty uses this representation on Windows.
+    (PropertyValue::CreateEmpty()) => {{
+        let response = PropertyValue::CreateEmpty();
+        if let Err(ref error) = response {
+            assert_eq!(error.code().0, 0, "PropertyValue::CreateEmpty");
+        }
+        observed("PropertyValue::CreateEmpty");
+        response
+    }};
     ($owner:ident::$method:ident($($arg:expr),* $(,)?)) => {{
         let response = $owner::$method($($arg),*);
         if let Err(ref error) = response {

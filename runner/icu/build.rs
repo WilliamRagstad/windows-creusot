@@ -249,7 +249,7 @@ fn main() {
         let index = callers.len();
         let result = observe(&syn::parse_quote!(result), form(ret));
         let n_args = args.len();
-        let available = !absent.split(',').any(|entry| entry == name.to_string());
+        let available = !absent.split(',').any(|entry| name == entry);
         contracts.push(quote! {
             Contract {
                 id: #id, guards: #mask, available: #available,

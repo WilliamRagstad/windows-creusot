@@ -26,12 +26,12 @@ A blocked stage prevents the call and stops analysis of subsequent stages.
 | Reason | Functions | Explanation |
 | --- | ---: | --- |
 | `unsupported-result` | 1347 | The adapter cannot observe this result projection. |
-| `raw-pointer` | 1224 | A raw pointer needs a storage and lifetime strategy. |
+| `raw-pointer` | 1223 | A raw pointer needs a storage and lifetime strategy. |
 | `unsupported-input` | 1051 | An argument lacks an input generator. |
 | `generic-binding` | 304 | The generator has no concrete instantiation for the type parameters. |
 | `borrowed-input` | 112 | The adapter cannot construct this reference or slice. |
 | `unreviewed-call` | 34 | The types fit, but the qualified binding and signature lack a reviewed call adapter. |
-| `input-only` | 1 | The binding has input requirements and no result guarantee. |
+| `input-only` | 2 | The binding has input requirements and no result guarantee. |
 
 ## `windows::Wdk::Devices::HumanInterfaceDevice`
 
@@ -224,7 +224,7 @@ A blocked stage prevents the call and stops analysis of subsequent stages.
 | [`RtlLengthSid`](../specs/src/windows/Wdk/Storage/FileSystem/operations.rs) | verification-only | — | 0/1 | `unsupported-input` |
 | [`RtlNtStatusToDosErrorNoTeb`](../specs/src/windows/Wdk/Storage/FileSystem/operations.rs) | verification-only | — | 0/24 | `unsupported-input` |
 | [`RtlPrefixString`](../specs/src/windows/Wdk/Storage/FileSystem/kernel.rs) | verification-only | — | 0/1 | `raw-pointer` |
-| [`RtlRandom`](../specs/src/windows/Wdk/Storage/FileSystem/kernel.rs) | verification-only | — | 0/1 | `raw-pointer` |
+| [`RtlRandom`](../specs/src/windows/Wdk/Storage/FileSystem/kernel.rs) | verification-only | — | — | `input-only` |
 | [`RtlRandomEx`](../specs/src/windows/Wdk/Storage/FileSystem/kernel.rs) | verification-only | — | — | `input-only` |
 | [`RtlSecondsSince1970ToTime`](../specs/src/windows/Wdk/Storage/FileSystem/operations.rs) | verification-only | — | 0/1 | `unsupported-result` |
 | [`RtlSecondsSince1980ToTime`](../specs/src/windows/Wdk/Storage/FileSystem/operations.rs) | verification-only | — | 0/1 | `unsupported-result` |

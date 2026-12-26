@@ -1,7 +1,9 @@
 //! Only fixtures and ownership live here. Every checked call goes through
 //! Suite's generated wrappers, including when a pointer value is discarded.
 use super::{Suite, icu::*};
-use std::ptr::{null, null_mut};
+#[cfg(any(icu_map, icu_trie, icu_mutable))]
+use std::ptr::null;
+use std::ptr::null_mut;
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx, CoUninitialize};
 use windows::core::{PCSTR, PCWSTR};
 
@@ -347,9 +349,11 @@ fn objects(s: &mut Suite) {
             }
         }
 
+        #[cfg(any(icu_map, icu_trie, icu_mutable))]
         let mut status = UErrorCode(0);
         #[cfg(icu_map)]
         let map = u_getIntPropertyMap(UCHAR_GENERAL_CATEGORY, &mut status);
+        #[cfg(icu_map)]
         ready(status);
         #[cfg(icu_map)]
         assert!(!map.is_null());
@@ -370,6 +374,7 @@ fn objects(s: &mut Suite) {
             ucptrie_close,
             status,
         );
+        #[cfg(any(icu_map, icu_trie, icu_mutable))]
         for start in [
             -1, 0, 65, 0xd7ff, 0xd800, 0xdbff, 0xdc00, 0xdfff, 0x10ffff, 0x110000,
         ] {

@@ -11,9 +11,11 @@ HERE = Path(__file__).resolve().parent
 
 def plan():
     src = (HERE / "src/main.rs").read_text()
+    src = src.replace("observe!(c, $id,", "observe_inner!(c, $id,")
     keys = re.findall(r'(?:observe|release)!\(\s*c,\s*"([^"]+)"', src)
     if not keys or len(keys) != len(re.findall(r'(?:observe|release)!\(\s*c,', src)):
         raise ValueError("unaccounted state transition")
+    keys.extend(re.findall(r'narrow!\(\s*"([^"]+)"', src))
     return {"schema": 1, "ids": sorted({"windows::" + key for key in keys})}
 
 

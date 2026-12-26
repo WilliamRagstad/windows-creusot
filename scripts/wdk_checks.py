@@ -195,7 +195,7 @@ class WdkContracts(unittest.TestCase):
         self.assertIn(("ensures", "left == right ==> result@ != 0"), kernel["ClfsLsnEqual"])
         self.assertIn(("ensures", "result@ % 512 == 0"), kernel["ClfsLsnBlockOffset"])
         self.assertIn(("ensures", "result@ < 512"), kernel["ClfsLsnRecordSequence"])
-        self.assertIn(("ensures", "result@ < i32::MAX@"), files["RtlRandom"])
+        self.assertEqual(files["RtlRandom"], files["RtlRandomEx"])
         self.assertEqual(files["RtlRandomEx"], [
             ("requires", "!seed.is_null_logic() && seed.addr_logic()@ % 4 == 0")
         ])

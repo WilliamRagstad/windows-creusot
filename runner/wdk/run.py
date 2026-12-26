@@ -64,7 +64,7 @@ def native(output, planned):
         if obj["schema"] != 1 or sorted(row["id"] for row in rows) != planned:
             raise ValueError("incomplete or unexpected WDK observations")
         for row in rows:
-            kind = "domain" if row["id"].endswith("::RtlRandomEx") else "scenario"
+            kind = "domain" if row["id"].endswith(("::RtlRandom", "::RtlRandomEx")) else "scenario"
             if row["kind"] != kind or type(row["calls"]) is not int or row["calls"] < 1:
                 raise ValueError(f"invalid WDK observation {row}")
         report.replace(output)

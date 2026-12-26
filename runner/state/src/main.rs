@@ -208,6 +208,34 @@ fn memory(c: &mut Counts) -> windows::core::Result<()> {
                     assert!(bytes.iter().all(|&b| b == 0));
                     bytes.fill(0x5a);
                 }
+                assert_eq!(
+                    observe!(c, "Win32::System::Memory::GlobalHandle", GlobalHandle(g.0))?,
+                    g
+                );
+                assert_eq!(
+                    observe!(c, "Win32::System::Memory::LocalHandle", LocalHandle(l.0))?,
+                    l
+                );
+                // Shrinking a fixed block preserves the initialized prefix.
+                let smaller = (size / 2).max(1);
+                let g = observe!(
+                    c,
+                    "Win32::System::Memory::GlobalReAlloc",
+                    GlobalReAlloc(g, smaller, 0)
+                )?;
+                let l = observe!(
+                    c,
+                    "Win32::System::Memory::LocalReAlloc",
+                    LocalReAlloc(Some(l), smaller, 0)
+                )?;
+                assert!(!g.is_invalid() && !l.is_invalid());
+                for ptr in [g.0, l.0] {
+                    assert!(
+                        std::slice::from_raw_parts(ptr.cast::<u8>(), smaller)
+                            .iter()
+                            .all(|b| *b == 0x5a)
+                    );
+                }
                 if via_trait {
                     release!(c, "Win32::Foundation::HGLOBAL::free", g);
                     release!(c, "Win32::Foundation::HLOCAL::free", l);
@@ -262,12 +290,182 @@ fn gdi(c: &mut Counts) {
     }
 }
 
+fn heap(c: &mut Counts) -> windows::core::Result<()> {
+    // SAFETY: all addresses below belong to these successful allocations.
+    // After a resize only the returned pointer is accessible.
+    unsafe {
+        let process = observe!(c, "Win32::System::Memory::GetProcessHeap", GetProcessHeap())?;
+        let private = observe!(
+            c,
+            "Win32::System::Memory::HeapCreate",
+            HeapCreate(HEAP_FLAGS(0), 0, 0)
+        )?;
+        assert!(!private.is_invalid() && !process.is_invalid() && private != process);
+        for heap in [private, process] {
+            for length in [1, 15, 16, 17, 127, 512, 4095, 4096, 4097] {
+                let ptr = observe!(
+                    c,
+                    "Win32::System::Memory::HeapAlloc",
+                    HeapAlloc(heap, HEAP_ZERO_MEMORY, length)
+                );
+                assert!(
+                    !ptr.is_null()
+                        && ptr.addr() % 16 == 0
+                        && ptr.addr().checked_add(length - 1).is_some()
+                );
+                let bytes = std::slice::from_raw_parts_mut(ptr.cast::<u8>(), length);
+                assert!(bytes.iter().all(|b| *b == 0));
+                bytes.fill(7);
+                let new_len = length + 64;
+                let ptr = observe!(
+                    c,
+                    "Win32::System::Memory::HeapReAlloc",
+                    HeapReAlloc(heap, HEAP_ZERO_MEMORY, Some(ptr), new_len)
+                );
+                assert!(
+                    !ptr.is_null()
+                        && ptr.addr() % 16 == 0
+                        && ptr.addr().checked_add(new_len - 1).is_some()
+                );
+                let bytes = std::slice::from_raw_parts(ptr.cast::<u8>(), new_len);
+                assert!(bytes[..length].iter().all(|b| *b == 7));
+                assert!(bytes[length..].iter().all(|b| *b == 0));
+                let sevens = vec![7u8; new_len];
+                assert_eq!(
+                    observe!(
+                        c,
+                        "Win32::System::Memory::RtlCompareMemory",
+                        RtlCompareMemory(ptr, sevens.as_ptr().cast(), new_len)
+                    ),
+                    length
+                );
+                assert_eq!(
+                    observe!(
+                        c,
+                        "Win32::System::Memory::RtlCompareMemory",
+                        RtlCompareMemory(ptr, ptr, new_len)
+                    ),
+                    new_len
+                );
+                let mut local = MEMORY_BASIC_INFORMATION::default();
+                let mut remote = MEMORY_BASIC_INFORMATION::default();
+                let size = size_of_val(&local);
+                assert_eq!(
+                    observe!(
+                        c,
+                        "Win32::System::Memory::VirtualQuery",
+                        VirtualQuery(Some(ptr), &mut local, size)
+                    ),
+                    size
+                );
+                assert_eq!(
+                    observe!(
+                        c,
+                        "Win32::System::Memory::VirtualQueryEx",
+                        VirtualQueryEx(GetCurrentProcess(), Some(ptr), &mut remote, size)
+                    ),
+                    size
+                );
+                assert_eq!(local.BaseAddress, remote.BaseAddress);
+                assert_eq!(local.State, MEM_COMMIT);
+                assert!(
+                    ptr.addr() >= local.BaseAddress.addr()
+                        && ptr.addr() - local.BaseAddress.addr() < local.RegionSize
+                );
+                HeapFree(heap, HEAP_FLAGS(0), Some(ptr))?;
+            }
+        }
+        HeapDestroy(private)?;
+    }
+    Ok(())
+}
+
+fn automation(c: &mut Counts) -> windows::core::Result<()> {
+    use windows::Win32::System::Ole::*;
+    use windows::core::PSTR;
+    // The pinned projection uses PSTR for a single signed byte output.
+    // Guard both adjacent bytes and never interpret this storage as a string.
+    unsafe {
+        for x in [VARIANT_FALSE, VARIANT_TRUE] {
+            let mut slot = [0x55, 0xaa, 0x55];
+            observe!(
+                c,
+                "Win32::System::Ole::VarI1FromBool",
+                VarI1FromBool(x, PSTR(&mut slot[1]))
+            )?;
+            assert_eq!(slot, [0x55, x.0 as u8, 0x55]);
+            assert_eq!(
+                observe!(c, "Win32::System::Ole::VarI2FromBool", VarI2FromBool(x))?,
+                x.0
+            );
+            assert_eq!(
+                observe!(c, "Win32::System::Ole::VarI4FromBool", VarI4FromBool(x))?,
+                i32::from(x.0)
+            );
+            assert_eq!(
+                observe!(c, "Win32::System::Ole::VarI8FromBool", VarI8FromBool(x))?,
+                i64::from(x.0)
+            );
+            assert_eq!(
+                observe!(c, "Win32::System::Ole::VarUI1FromBool", VarUI1FromBool(x))?,
+                x.0 as u8
+            );
+            assert_eq!(
+                observe!(c, "Win32::System::Ole::VarUI2FromBool", VarUI2FromBool(x))?,
+                x.0 as u16
+            );
+            assert_eq!(
+                observe!(c, "Win32::System::Ole::VarUI4FromBool", VarUI4FromBool(x))?,
+                x.0 as u32
+            );
+            assert_eq!(
+                observe!(c, "Win32::System::Ole::VarUI8FromBool", VarUI8FromBool(x))?,
+                x.0 as u64
+            );
+        }
+        for word in (0..=u16::MAX as u64).chain([
+            i32::MIN as u64,
+            i32::MAX as u64,
+            u32::MAX as u64,
+            i64::MIN as u64,
+            i64::MAX as u64,
+            u64::MAX,
+        ]) {
+            macro_rules! narrow {
+                ($id:literal,$api:ident,$ty:ty) => {{
+                    let x = word as $ty;
+                    let mut slot = [0xab, (word as u8) ^ 0xff, 0xcd];
+                    let result = observe!(c, $id, $api(x, PSTR(&mut slot[1])));
+                    let expected = i8::try_from(x).ok();
+                    assert_eq!(
+                        result.ok().map(|()| slot[1] as i8),
+                        expected,
+                        "{}({x})",
+                        $id
+                    );
+                    assert_eq!((slot[0], slot[2]), (0xab, 0xcd));
+                }};
+            }
+            narrow!("Win32::System::Ole::VarI1FromI2", VarI1FromI2, i16);
+            narrow!("Win32::System::Ole::VarI1FromI4", VarI1FromI4, i32);
+            narrow!("Win32::System::Ole::VarI1FromI8", VarI1FromI8, i64);
+            narrow!("Win32::System::Ole::VarI1FromUI1", VarI1FromUI1, u8);
+            narrow!("Win32::System::Ole::VarI1FromUI2", VarI1FromUI2, u16);
+            narrow!("Win32::System::Ole::VarI1FromUI4", VarI1FromUI4, u32);
+            narrow!("Win32::System::Ole::VarI1FromUI8", VarI1FromUI8, u64);
+        }
+    }
+    Ok(())
+}
+
 fn main() -> windows::core::Result<()> {
     let mut counts = Counts::new();
     values(&mut counts);
     events(&mut counts)?;
     memory(&mut counts)?;
     gdi(&mut counts);
+    heap(&mut counts)?;
+    automation(&mut counts)?;
     let observations: Vec<_> = counts
         .into_iter()
         .map(|(id, calls)| {

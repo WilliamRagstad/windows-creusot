@@ -31,6 +31,11 @@ jobs:
       - run: cargo fetch --locked --manifest-path tools/winmd/Cargo.toml
       - run: cargo fetch --locked --manifest-path runner/icu/Cargo.toml
       - run: cargo fetch --locked --manifest-path runner/wdk/Cargo.toml
+      - run: cargo fetch --locked --manifest-path runner/gdi/Cargo.toml
+      - run: cargo fetch --locked --manifest-path runner/nls/Cargo.toml
+      - run: cargo fetch --locked --manifest-path runner/address/Cargo.toml
+      - run: cargo fetch --locked --manifest-path runner/paths/Cargo.toml
+      - run: cargo fetch --locked --manifest-path runner/sync/Cargo.toml
       - name: Validate generation and portable tests offline
         env:
           CARGO_NET_OFFLINE: "true"
@@ -60,6 +65,11 @@ jobs:
           python3 runner/gdiplus/run.py --check
           python3 runner/icu/run.py --check
           python3 runner/wdk/run.py --check
+          python3 runner/gdi/run.py --check
+          python3 runner/nls/run.py --check
+          python3 runner/address/run.py --check
+          python3 runner/paths/run.py --check
+          python3 runner/sync/run.py --check
           python3 scripts/projection.py
           python3 scripts/projection_values.py
           python3 scripts/survey-windows.py
@@ -129,6 +139,21 @@ jobs:
       - name: Run GDI+ predicate monitors
         if: success() || failure()
         run: python runner/native.py --suite gdiplus --build ${{ matrix.build }}
+      - name: Check GDI clipping and drawing states
+        if: success() || failure()
+        run: python runner/native.py --suite gdi --build ${{ matrix.build }}
+      - name: Check locale conversions and output buffers
+        if: success() || failure()
+        run: python runner/native.py --suite nls --build ${{ matrix.build }}
+      - name: Check address conversions and WinSock events
+        if: success() || failure()
+        run: python runner/native.py --suite address --build ${{ matrix.build }}
+      - name: Check private file and path lifecycles
+        if: success() || failure()
+        run: python runner/native.py --suite paths --build ${{ matrix.build }}
+      - name: Check synchronization and local waits
+        if: success() || failure()
+        run: python runner/native.py --suite sync --build ${{ matrix.build }}
       - name: Run ICU predicate monitors
         if: success() || failure()
         run: python runner/native.py --suite icu --build ${{ matrix.build }}

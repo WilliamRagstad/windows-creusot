@@ -171,9 +171,11 @@ fn property_scenarios() -> Result<()> {
         }
     );
 
-    let empty: IPropertyValue = call!(PropertyValue::CreateEmpty())?.cast()?;
-    assert_eq!(call!(IPropertyValue::Type(&empty))?, PropertyType::Empty);
-    assert!(!call!(IPropertyValue::IsNumericScalar(&empty))?);
+    if let Ok(value) = call!(PropertyValue::CreateEmpty()) {
+        let empty: IPropertyValue = value.cast()?;
+        assert_eq!(call!(IPropertyValue::Type(&empty))?, PropertyType::Empty);
+        assert!(!call!(IPropertyValue::IsNumericScalar(&empty))?);
+    }
     let integer = call!(PropertyValue::CreateInt32(42))?;
     assert!(call!(IPropertyValue::IsNumericScalar(&integer.cast()?))?);
     let text = HSTRING::from("a\0Å🦀");

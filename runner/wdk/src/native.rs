@@ -78,10 +78,16 @@ fn scalars(c: &mut Calls) {
         );
     }
     for mut seed in [0, 1, 42, 0x7fffffff, u32::MAX] {
-        // RtlRandomEx exceeded the old signed bound in native CI. Keep
-        // reproducible witnesses without crediting a result predicate.
+        // Keep witnesses to the removed signed bound. Neither generator
+        // promises a deterministic sequence across processes or versions.
         for _ in 0..32 {
-            assert!(call!(c, fs::RtlRandom(&mut seed)) < i32::MAX as u32);
+            let before = seed;
+            let value = call!(c, fs::RtlRandom(&mut seed));
+            if value >= i32::MAX as u32 {
+                println!(
+                    "RtlRandom input {before:#010x}, result {value:#010x}, new seed {seed:#010x}"
+                );
+            }
             let before = seed;
             let value = call!(c, fs::RtlRandomEx(&mut seed));
             if value >= i32::MAX as u32 {

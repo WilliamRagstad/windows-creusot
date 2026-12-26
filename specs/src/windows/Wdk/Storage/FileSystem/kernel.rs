@@ -1,8 +1,8 @@
 win32_spec! {
     mod windows.Wdk.Storage.FileSystem {
-        /// The seed must be writable and aligned for ULONG.
+        /// Both ntdll exports exceeded the documented kernel bound in
+        /// Windows Server CI. Each seed must be writable and aligned for ULONG.
         #[requires(!seed.is_null_logic() && seed.addr_logic()@ % 4 == 0)]
-        #[ensures(result@ < i32::MAX@)]
         unsafe fn RtlRandom(seed: *mut u32) -> u32;
 
         /// The ntdll export exceeded the WDK kernel documentation's

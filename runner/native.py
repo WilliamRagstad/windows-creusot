@@ -20,10 +20,18 @@ SCRIPTS = ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 CHECK = runpy.run_path(str(SCRIPTS / "check-report.py"))
 require, read = CHECK["require"], CHECK["read_json"]
-SUITES = ("properties", "icu", "gdiplus", "state", "wdk", "winrt", "values")
-# The standalone CLI and ICU both test these sort-key accessors.
-SHARED = {"windows::Win32::Globalization::ucol_" + key + "Order"
-          for key in ("primary", "secondary", "tertiary")}
+SUITES = ("properties", "icu", "gdiplus", "state", "wdk", "winrt", "values", "gdi", "nls", "address", "paths", "sync")
+# Known intersections with wincheck. Preserve campaign-specific evidence and
+# count each declaration once, even when two different oracles exercise it.
+SHARED = {
+    "icu": {"windows::Win32::Globalization::ucol_" + key + "Order"
+            for key in ("primary", "secondary", "tertiary")},
+    "address": {"windows::Win32::Networking::WinSock::" + key
+                for key in ("htons", "ntohs", "htonl", "ntohl")},
+    "sync": {"windows::Win32::System::Threading::Get" + key
+             for key in ("ActiveProcessorCount", "MaximumProcessorCount", "CurrentProcessorNumber",
+                         "ActiveProcessorGroupCount", "MaximumProcessorGroupCount")},
+}
 KINDS = {"contract", "scenario", "domain"}
 
 
@@ -108,8 +116,8 @@ def validate(suite, p, obj):
         require(kind in KINDS, f"unknown evidence for {key}")
         if suite in ("properties", "icu", "values", "gdiplus"):
             require(kind == "contract", f"{key}: expected contract monitor")
-        if suite in ("state", "wdk"):
-            expected = "domain" if key.endswith("::RtlRandomEx") else "scenario"
+        if suite in ("state", "wdk", "gdi", "nls", "address", "paths", "sync"):
+            expected = "domain" if key.endswith(("::RtlRandom", "::RtlRandomEx")) else "scenario"
             require(kind == expected, f"{key}: expected {expected}")
         remaining.remove(key)
     for row in skipped:
@@ -180,11 +188,12 @@ def merge(source, build, commit, plans):
             key = row["id"]
             if key in evidence:
                 prev = evidence[key]
-                require(key in SHARED and suite == "icu" and prev["suite"] == "properties"
-                        and prev["kind"] == row["kind"] == "contract", f"duplicate claim {key}")
-                prev["by_suite"] = {"properties": prev["calls"], "icu": row["calls"]}
+                require(key in SHARED.get(suite, set()) and prev["suite"] == "properties"
+                        and prev["kind"] == "contract" and "calls" in row, f"duplicate claim {key}")
+                prev["by_suite"] = {"properties": {"calls": prev["calls"], "kind": prev["kind"]},
+                                    suite: {"calls": row["calls"], "kind": row["kind"]}}
                 prev["calls"] += row["calls"]
-                prev["suite"] = "properties+icu"
+                prev["suite"] = "properties+" + suite
             else:
                 evidence[key] = dict(row, suite=suite)
     return evidence
@@ -257,7 +266,7 @@ def main():
     for suite, p in plans.items():
         required, optional = index_plan(p)
         print(f"{suite}: {len(required)} required, {len(optional)} optional")
-        require(claimed.intersection(required | optional) == (SHARED if suite == "icu" else set()),
+        require(claimed.intersection(required | optional) == SHARED.get(suite, set()),
                 f"unexpected overlap in {suite}")
         claimed.update(required | optional)
     if args.plan:

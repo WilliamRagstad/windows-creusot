@@ -85,7 +85,11 @@ pub fn compile(tokens: TokenStream) -> Result<Generated> {
         } else if clauses.ensures.is_empty() {
             // Only reviewed domain-only contracts can omit a result predicate.
             // Dropping the last postcondition elsewhere is still a build error.
-            if decision.id != "windows::Wdk::Storage::FileSystem::RtlRandomEx" {
+            if !matches!(
+                decision.id.as_str(),
+                "windows::Wdk::Storage::FileSystem::RtlRandom"
+                    | "windows::Wdk::Storage::FileSystem::RtlRandomEx"
+            ) {
                 return Err(Error::new_spanned(api, "contract has no ensures"));
             }
             decision.block("input-only", "only seed preconditions are established");

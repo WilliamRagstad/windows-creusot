@@ -568,14 +568,18 @@ fn exercise() -> Result<()> {
         ("scalar", scalar_scenarios as fn() -> Result<()>),
         ("JSON", json_scenarios),
         ("collections", collection_scenarios),
-        ("streams", stream_scenarios),
+        ("memory buffer", memory_scenarios),
+        ("data transfers", transfer_scenarios),
+        ("stream positions", position_scenarios),
+        ("stream copies", stream_scenarios),
         ("property values", property_scenarios),
     ] {
         eprintln!("Running WinRT {name} fixtures");
+        LAST_CALL.with(|label| label.set("setup"));
         match std::panic::catch_unwind(check) {
             Ok(Ok(())) => (),
             Ok(Err(error)) => {
-                eprintln!("FAILED WinRT {name} fixture: {error:?}");
+                LAST_CALL.with(|label| eprintln!("FAILED WinRT {name} after {}: {error:?}", label.get()));
                 failures += 1;
             }
             Err(_) => failures += 1,
@@ -586,7 +590,12 @@ fn exercise() -> Result<()> {
     Ok(())
 }
 
-fn observed(label: &str) {
+thread_local! {
+    static LAST_CALL: std::cell::Cell<&'static str> = const { std::cell::Cell::new("setup") };
+}
+
+fn observed(label: &'static str) {
+    LAST_CALL.with(|last| last.set(label));
     println!("WINRT\t{label}");
 }
 """

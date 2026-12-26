@@ -4350,8 +4350,8 @@
       "id": "windows::Wdk::Storage::FileSystem::RtlRandom",
       "reasons": [
         {
-          "code": "raw-pointer",
-          "detail": "no input generator for seed : * mut u32"
+          "code": "input-only",
+          "detail": "only seed preconditions are established"
         }
       ],
       "status": "verification-only"

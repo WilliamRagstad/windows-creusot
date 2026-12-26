@@ -10,7 +10,7 @@ fn main() {
     let calls = native::exercise();
     let mut rows = vec![];
     for (id, count) in &calls {
-        let kind = if id.ends_with("::RtlRandomEx") {
+        let kind = if id.ends_with("::RtlRandomEx") || id.ends_with("::RtlRandom") {
             "domain"
         } else {
             "scenario"

@@ -1,0 +1,13 @@
+[package]
+name = "wincheck-sync"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+resolver = "3"
+
+[dependencies]
+windows = { version = "=0.101.0", default-features = false, features = [
+  "Win32_Foundation", "Win32_Security", "Win32_System_Threading",
+] }

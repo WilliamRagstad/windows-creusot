@@ -21,7 +21,9 @@ fn buffer_from(bytes: &[u8]) -> Result<IBuffer> {
 
 fn bytes_in(buffer: &IBuffer) -> Result<Vec<u8>> {
     let mut bytes = vec![0; buffer.Length()? as usize];
-    DataReader::FromBuffer(buffer)?.ReadBytes(&mut bytes)?;
+    DataReader::FromBuffer(buffer)?
+        .ReadBytes(&mut bytes)
+        .expect("reading buffer.Length() bytes");
     Ok(bytes)
 }
 
@@ -40,10 +42,18 @@ fn memory_scenarios() -> Result<()> {
     let copy = call!(Buffer::CreateCopyFromMemoryBuffer(&memory))?;
     call!(IMemoryBufferReference::Close(&reference))?;
     call!(MemoryBuffer::Close(&memory))?;
-    // The independent copy remains readable after we close the wrapper.
-    let reader = DataReader::FromBuffer(&copy)?;
+    // Memory buffers expose capacity. Explicitly publish the copied
+    // three-byte payload as the readable prefix of the resulting IBuffer.
+    eprintln!(
+        "Memory copy length {} capacity {}",
+        copy.Length()?,
+        copy.Capacity()?
+    );
+    assert!(copy.Capacity()? >= 3);
+    call!(Buffer::SetLength(&copy, 3))?;
+    let reader = call!(DataReader::FromBuffer(&copy))?;
     let mut prefix = [0; 3];
-    reader.ReadBytes(&mut prefix)?;
+    call!(DataReader::ReadBytes(&reader, &mut prefix))?;
     assert_eq!(prefix, [1, 2, 3]);
     let independent: IMemoryBuffer = call!(MemoryBuffer::Create(13))?.cast()?;
     let reference = call!(IMemoryBuffer::CreateReference(&independent))?;
@@ -207,16 +217,23 @@ macro_rules! positions {
     }};
 }
 
-fn stream_scenarios() -> Result<()> {
-    memory_scenarios()?;
+fn transfer_scenarios() -> Result<()> {
     transfer!(DataWriter, DataReader);
     transfer!(IDataWriter, IDataReader);
+    Ok(())
+}
+
+fn position_scenarios() -> Result<()> {
     positions!(InMemoryRandomAccessStream);
     positions!(IRandomAccessStream);
+    Ok(())
+}
 
+fn stream_scenarios() -> Result<()> {
     let stream = InMemoryRandomAccessStream::new()?;
     let sample = buffer_from(&[42, 43, 44])?;
     assert_eq!(stream.WriteAsync(&sample)?.join()?, 3);
+    stream.Seek(0)?;
     let reference = call!(RandomAccessStreamReference::CreateFromStream(&stream))?;
     assert_eq!(
         call!(RandomAccessStreamReference::OpenReadAsync(&reference))?
