@@ -263,6 +263,10 @@ pub fn smoke<C: Contract>() {
 mod tests {
     use super::*;
     use crate::generated::{LCIDToLocaleName, MultiByteToWideChar};
+    use proptest::{
+        collection::vec,
+        prelude::{Just, any, prop_assert_eq, prop_oneof, proptest},
+    };
 
     fn options() -> Options {
         Options::parse(["--cases".to_owned(), "100".to_owned()].into_iter()).unwrap()
@@ -436,6 +440,75 @@ mod tests {
 
     fn accepts<C: Contract>(input: &C, result: i64, units: &[u16]) -> bool {
         !input.ensures(result, units).contains(&Some(false))
+    }
+
+    // Exercise the generated checks directly, including observations a native
+    // backend could never return. No Windows calls or host locale are involved.
+    proptest! {
+        #![proptest_config(Config {
+            cases: 256,
+            rng_seed: RngSeed::Fixed(0x5EED),
+            failure_persistence: None,
+            ..Config::default()
+        })]
+
+        #[test]
+        fn wide_checks_follow_the_first_nul(
+            units in vec(prop_oneof![Just(0u16), Just(92), any::<u16>()], 0..17),
+            sample in -2i64..20,
+        ) {
+            use crate::generated::{GetCurrentDirectoryW, GetTempPathW};
+            let first = units.iter().position(|&u| u == 0);
+            let prefix = &units[..first.unwrap_or(units.len())];
+            let n = prefix.len() as i64;
+            for dst in [None, Some(0), Some(units.len()), Some(units.len() + 1)] {
+                let cap = dst.unwrap_or(0);
+                let locale = LCIDToLocaleName { locale: 1024, name: dst, options: 0 };
+                let complete = cap == units.len() && first.is_some();
+                for r in [i64::MIN, -1, 0, n, n + 1, sample, i64::MAX] {
+                    let terminated = (cap > 0 && r > 0).then_some(complete && r == n + 1);
+                    prop_assert_eq!(locale.ensures(r, &units)[4], terminated);
+                    let path = (0 < r && r < cap as i64).then_some(complete && r == n);
+                    prop_assert_eq!((GetCurrentDirectoryW { dst }).ensures(r, &units)[1], path);
+                    let temp = path.map(|ok| ok && prefix.last() == Some(&92));
+                    prop_assert_eq!((GetTempPathW { dst }).ensures(r, &units)[1], temp);
+                }
+            }
+        }
+
+        #[test]
+        fn strict_checks_follow_scalar_counts_and_exact_prefixes(
+            scalars in vec(prop_oneof![Just('\0'), any::<char>()], 1..10),
+            malformed in any::<bool>(),
+            noise in vec(any::<u16>(), 0..20),
+            sample in -2i64..22,
+        ) {
+            // Start with known scalars so the oracle never decodes the input.
+            let mut src = scalars.iter().collect::<String>().into_bytes();
+            if malformed {
+                src.push(0xff);
+            }
+            let mut expected = Vec::new();
+            for ch in scalars {
+                expected.extend_from_slice(ch.encode_utf16(&mut [0; 2]));
+            }
+            let n = expected.len();
+            for dst in [None, Some(0), Some(n - 1), Some(n), Some(n + 1)] {
+                let input = conversion(&src, dst);
+                let cap = dst.unwrap_or(0);
+                let count = if malformed || (cap > 0 && cap < n) { 0 } else { n as i64 };
+                let mut padded = expected.clone();
+                padded.resize(cap, u16::MAX);
+                for r in [i64::MIN, 0, count, count + 1, sample, i64::MAX] {
+                    let count_ok = r == count || (dst == Some(0) && r == 0);
+                    for units in [padded.as_slice(), noise.as_slice(), expected.as_slice(), &[]] {
+                        let write_ok = r <= 0 || cap == 0
+                            || (units.len() == cap && units.starts_with(&expected));
+                        prop_assert_eq!(accepts(&input, r, units), count_ok && write_ok);
+                    }
+                }
+            }
+        }
     }
 
     #[test]

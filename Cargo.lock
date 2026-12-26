@@ -419,8 +419,10 @@ name = "windows-creusot"
 version = "0.2.0"
 dependencies = [
  "creusot-std",
+ "pearlite-syn",
  "proc-macro2",
  "quote",
+ "syn 2.0.119",
  "windows",
 ]
 

@@ -1,6 +1,6 @@
 //! Test only scalar OLE conversions whose Rust projection is a Result.
 //! Neither pointer-based conversions nor COM object calls enter this adapter.
-use super::{Clauses, expr, testability::Decision};
+use super::{Contract, expr, postcondition, testability::Decision};
 use pearlite_syn::Term;
 use proc_macro2::{Ident, TokenStream};
 use quote::{format_ident, quote};
@@ -157,7 +157,7 @@ pub fn adapter(path: &[Ident], sig: &Signature) -> Option<Adapter> {
 }
 
 impl Adapter {
-    pub fn generate(self, api: &Ident, clauses: &Clauses, decision: &mut Decision) -> TokenStream {
+    pub fn generate(self, api: &Ident, clauses: &Contract, decision: &mut Decision) -> TokenStream {
         // This backend samples the full domain. Never execute a narrower contract.
         if !clauses.requires.is_empty() {
             for i in 0..clauses.requires.len() {
@@ -168,7 +168,16 @@ impl Adapter {
         let Self { src, dst, variant } = self;
         let checks = decision.checks(
             "automation",
-            clauses.ensures.iter().map(|t| monitor(t, variant)),
+            clauses.ensures.iter().map(|clause| {
+                let (t, binder) = postcondition(clause)?;
+                if binder.is_some_and(|id| id != "result") {
+                    return Err(Error::new_spanned(
+                        clause,
+                        "Automation expects the default result binder",
+                    ));
+                }
+                monitor(t, variant)
+            }),
         );
         if checks.is_empty() {
             return TokenStream::new();

@@ -2,18 +2,17 @@
 mod automation;
 mod bounds;
 mod constants;
-mod declarations;
 mod expr;
 mod testability;
 
-use declarations::Declarations;
 use expr::Kind;
-use pearlite_syn::Term;
+use pearlite_syn::{EnsuresTerm, Term};
 use proc_macro2::{Ident, TokenStream};
 use quote::{ToTokens, format_ident, quote};
 use std::collections::{BTreeMap, BTreeSet};
-use syn::{Error, FnArg, ForeignItemFn, Pat, Result, ReturnType, Type, parse_quote};
+use syn::{Error, FnArg, Pat, Result, ReturnType, Type, parse_quote};
 use testability::Decision;
+use windows_creusot::{Contract, LogicDefinition};
 
 #[derive(Debug)]
 pub struct Generated {
@@ -22,40 +21,41 @@ pub struct Generated {
     pub contracts: Vec<Decision>,
 }
 
-struct Clauses {
-    requires: Vec<Term>,
-    ensures: Vec<Term>,
-}
-
-impl Clauses {
-    fn parse(item: &ForeignItemFn) -> Result<Self> {
-        let mut requires = Vec::new();
-        let mut ensures = Vec::new();
-        for attr in &item.attrs {
-            if attr.path().is_ident("requires") {
-                requires.push(attr.parse_args()?);
-            } else if attr.path().is_ident("ensures") {
-                ensures.push(attr.parse_args()?);
-            } else if !attr.path().is_ident("doc") {
-                return Err(Error::new_spanned(attr, "unsupported contract attribute"));
+// Triggers guide the prover. Only the logical term is evaluated by the runner.
+// Like Creusot, handle both closure syntaxes. Destructuring is proof-only.
+fn postcondition(clause: &EnsuresTerm) -> Result<(&Term, Option<&Ident>)> {
+    let (pat, body) = match clause {
+        EnsuresTerm::EnsuresClosure(c) => (&c.result, c.body.term.as_ref()),
+        EnsuresTerm::TermWithTriggers(t) => match t.term.as_ref() {
+            Term::Closure(c)
+                if c.inputs.len() == 1 && c.attrs.is_empty() && c.output == ReturnType::Default =>
+            {
+                (&c.inputs[0], c.body.as_ref())
             }
-        }
-        if ensures.is_empty() {
-            return Err(Error::new_spanned(&item.sig, "contract has no ensures"));
-        }
-        Ok(Self { requires, ensures })
-    }
+            term => return Ok((term, None)),
+        },
+    };
+    let id = expr::binding(pat)
+        .ok_or_else(|| Error::new_spanned(pat, "expected a simple result binder"))?;
+    Ok((body, Some(id)))
 }
 
-pub fn compile(tokens: TokenStream) -> Result<Generated> {
+pub fn compile(items: Vec<Contract>, logic: &[LogicDefinition]) -> Result<Generated> {
+    if items.is_empty() {
+        return Err(Error::new(
+            proc_macro2::Span::call_site(),
+            "no external contracts",
+        ));
+    }
+    let models = expr::Library::new(logic)?;
     let mut contracts = vec![];
     let mut automation = TokenStream::new();
-    let Declarations(items) = syn::parse2(tokens)?;
     let mut names = BTreeSet::new();
     let mut symbols = BTreeSet::new();
     let mut definitions = Vec::new();
     let mut registrations = Vec::new();
-    for (index, (path, item)) in items.into_iter().enumerate() {
+    for (index, item) in items.into_iter().enumerate() {
+        let path = &item.path;
         let api = &item.sig.ident;
         let qualified = path
             .iter()
@@ -77,14 +77,10 @@ pub fn compile(tokens: TokenStream) -> Result<Generated> {
         } else {
             format_ident!("__wc{index}")
         };
-        let clauses = Clauses::parse(&item)
-            .map_err(|e| Error::new_spanned(api, format!("{qualified}: {e}")))?;
         let mut decision = Decision::new(qualified);
-        if item.vis != syn::Visibility::Inherited {
-            return Err(Error::new_spanned(&item, "expected inherited visibility"));
-        } else if let Some(adapter) = automation::adapter(&path, &item.sig) {
-            automation.extend(adapter.generate(api, &clauses, &mut decision));
-        } else if let Some(definition) = compile_item(&path, &item, &symbol, clauses, &mut decision)
+        if let Some(adapter) = automation::adapter(path, &item.sig) {
+            automation.extend(adapter.generate(api, &item, &mut decision));
+        } else if let Some(definition) = compile_item(&item, &symbol, &models, &mut decision)
             .map_err(|e| Error::new_spanned(api, format!("{}: {e}", decision.id)))?
         {
             symbols.insert(symbol.to_string());
@@ -94,10 +90,12 @@ pub fn compile(tokens: TokenStream) -> Result<Generated> {
         contracts.push(decision);
     }
     contracts.sort_by(|a, b| a.id.cmp(&b.id));
+    let lemma_tests = models.lemma_tests()?;
     let suite = quote! {
         use proptest::strategy::{BoxedStrategy, Just, Strategy};
         use crate::runtime::Contract;
         #(#definitions)*
+        #lemma_tests
         pub fn suite() -> Vec<crate::runtime::Descriptor> {
             vec![#(#registrations),*]
         }
@@ -321,7 +319,7 @@ impl Param {
         if !p.attrs.is_empty()
             || *p.pat != parse_quote!(#id)
             || id == "result"
-            || id == "__wc_units"
+            || id.to_string().starts_with("__wc")
         {
             return Err(Error::new_spanned(arg, "invalid parameter binding"));
         }
@@ -403,12 +401,12 @@ fn product(params: &[Param], env: &BTreeMap<String, Kind>, terms: &[Term]) -> Re
 }
 
 fn compile_item(
-    path: &[Ident],
-    item: &ForeignItemFn,
+    item: &Contract,
     name: &Ident,
-    clauses: Clauses,
+    models: &expr::Library<'_>,
     decision: &mut Decision,
 ) -> Result<Option<TokenStream>> {
+    let path = &item.path;
     let sig = &item.sig;
     let api = &sig.ident;
     if sig.unsafety.is_none()
@@ -467,10 +465,11 @@ fn compile_item(
     if env.len() != params.len() {
         return Err(Error::new_spanned(sig, "duplicate parameter name"));
     }
-    let Clauses { requires, ensures } = clauses;
+    let requires = &item.requires;
+    let ensures = &item.ensures;
     let mut pre = vec![];
     for (i, term) in requires.iter().enumerate() {
-        match expr::lower(term, &env, false) {
+        match expr::lower(term, &env, models, None) {
             Ok(check) => pre.push(check),
             Err(error) => decision.unsupported("requires", i, error),
         }
@@ -478,7 +477,7 @@ fn compile_item(
     if !decision.reasons.is_empty() {
         return Ok(None);
     }
-    let general = match product(&params, &env, &requires) {
+    let general = match product(&params, &env, requires) {
         Ok(strategy) => strategy,
         Err(error) => {
             decision.block("infeasible-inputs", error);
@@ -487,15 +486,9 @@ fn compile_item(
     };
     let post = decision.checks(
         "wincheck",
-        ensures.iter().map(|t| {
-            if let Some((hyp, cons)) = expr::top_implication(t) {
-                let guard = expr::lower(hyp, &env, true)?;
-                let check = expr::lower(cons, &env, true)?;
-                Ok(quote!(if #guard { Some(#check) } else { None }))
-            } else {
-                let check = expr::lower(t, &env, true)?;
-                Ok(quote!(Some(#check)))
-            }
+        ensures.iter().map(|clause| {
+            let (term, binder) = postcondition(clause)?;
+            expr::post(term, &env, models, binder)
         }),
     );
     if post.is_empty() {
@@ -508,9 +501,10 @@ fn compile_item(
         .collect();
     let qualified = &decision.id;
     let mut strategies = vec![general];
-    for term in &ensures {
-        if let Some((guard, _)) = expr::top_implication(term)
-            && expr::lower(guard, &env, false).is_ok()
+    for clause in &ensures {
+        if let Ok((term, _)) = postcondition(clause)
+            && let Some((guard, _)) = expr::top_implication(term)
+            && expr::lower(guard, &env, models, None).is_ok()
         {
             let mut focused = requires.clone();
             focused.push(guard.clone());
@@ -595,7 +589,9 @@ fn compile_item(
     };
     let clause = |t: &Term| t.to_token_stream().to_string().replace("== >", "==>");
     let pre_names = requires.iter().map(clause);
-    let post_names = ensures.iter().copied().map(clause);
+    let post_names = ensures
+        .iter()
+        .map(|t| t.to_token_stream().to_string().replace("== >", "==>"));
     let smoke = format_ident!("properties_{}", name);
     let params = sig
         .inputs

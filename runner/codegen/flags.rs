@@ -1,13 +1,11 @@
 //! Compile the six safe, single-word binding methods into native property checks.
 use std::collections::BTreeMap;
 
-use pearlite_syn::Term;
+use pearlite_syn::{EnsuresTerm, Term};
 use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
-use syn::parse::{Parse, ParseStream};
-use syn::{
-    BinOp, Error, ForeignItemFn, Member, Path, Result, Token, Type, UnOp, braced, parse_quote,
-};
+use syn::{BinOp, Error, ForeignItemFn, Member, Path, Result, UnOp, parse_quote};
+use windows_creusot::FlagDeclaration;
 
 #[derive(PartialEq)]
 enum Output {
@@ -77,145 +75,127 @@ fn adapters() -> [Adapter; 6] {
     ]
 }
 
-// Macro path/type fragments can introduce invisible groups.
-fn path(input: ParseStream) -> Result<Path> {
-    let mut ty = input.parse::<Type>()?;
-    while let Type::Group(g) = ty {
-        ty = *g.elem;
-    }
-    if let Type::Path(p) = &ty
-        && p.qself.is_none()
-        && p.path.leading_colon.is_none()
-        && p.path.segments.iter().all(|s| s.arguments.is_none())
-    {
-        return Ok(p.path.clone());
-    }
-    Err(Error::new_spanned(
+pub fn compile(declarations: Vec<FlagDeclaration>) -> Result<TokenStream> {
+    let adapters = adapters();
+    let mut types = BTreeMap::new();
+    for FlagDeclaration {
         ty,
-        "expected a plain flag or trait path",
-    ))
-}
-
-struct Declarations(TokenStream);
-
-impl Parse for Declarations {
-    fn parse(input: ParseStream) -> Result<Self> {
-        let adapters = adapters();
-        let mut types = BTreeMap::new();
-        while !input.is_empty() {
-            input.parse::<Token![impl]>()?;
-            let first = path(input)?;
-            let (trait_path, ty) = if input.peek(Token![for]) {
-                input.parse::<Token![for]>()?;
-                (Some(first), path(input)?)
-            } else {
-                (None, first)
-            };
-            let name = ty
-                .segments
-                .iter()
-                .map(|s| s.ident.to_string())
-                .collect::<Vec<_>>()
-                .join("::");
-            if !name.starts_with("windows::") || ty.segments.len() < 3 {
+        trait_path,
+        mut method,
+    } in declarations
+    {
+        for path in std::iter::once(&ty).chain(trait_path.as_ref()) {
+            if path.leading_colon.is_some() || path.segments.iter().any(|s| !s.arguments.is_none())
+            {
                 return Err(Error::new_spanned(
-                    ty,
-                    "expected a projected windows flag type",
+                    path,
+                    "expected a plain flag or trait path",
                 ));
-            }
-
-            let body;
-            braced!(body in input);
-            let mut method: ForeignItemFn = body.parse()?;
-            if !body.is_empty() {
-                return Err(body.error("expected a single method per external impl"));
-            }
-            let attrs = std::mem::take(&mut method.attrs);
-            let Some(adapter) = adapters
-                .iter()
-                .find(|a| a.trait_path == trait_path && a.method == method)
-            else {
-                return Err(Error::new_spanned(
-                    method,
-                    "unsupported flag method or trait",
-                ));
-            };
-            let [attr] = attrs.as_slice() else {
-                return Err(Error::new_spanned(
-                    method,
-                    "expected exactly one ensures clause",
-                ));
-            };
-            if !attr.path().is_ident("ensures") {
-                return Err(Error::new_spanned(
-                    attr,
-                    "only ensures is supported for flags",
-                ));
-            }
-            let term: Term = attr.parse_args()?;
-            let mut monitor = Monitor {
-                adapter,
-                observed: false,
-            };
-            let (sort, predicate) = monitor.lower(&term)?;
-            if sort != Sort::Bool || !monitor.observed {
-                return Err(Error::new_spanned(
-                    term,
-                    "expected a predicate on the result or final receiver",
-                ));
-            }
-
-            let call = &adapter.call;
-            let id = method.sig.ident.to_string();
-            let check = quote! {{
-                #call
-                proptest::prop_assert!(#predicate, "{}::{} failed for {:?}, {:?}", #name, #id, before, other);
-            }};
-            let (_, checks) = types.entry(name).or_insert_with(|| (ty, BTreeMap::new()));
-            if checks.insert(id, check).is_some() {
-                return Err(Error::new_spanned(method, "duplicate flag method"));
             }
         }
-        if types.is_empty() {
-            return Err(input.error("no external flag contracts"));
+        let name = ty
+            .segments
+            .iter()
+            .map(|s| s.ident.to_string())
+            .collect::<Vec<_>>()
+            .join("::");
+        if !name.starts_with("windows::") || ty.segments.len() < 3 {
+            return Err(Error::new_spanned(
+                ty,
+                "expected a projected windows flag type",
+            ));
         }
 
-        let mut tests = TokenStream::new();
-        for (index, (name, (ty, checks))) in types.into_iter().enumerate() {
-            if checks.len() != adapters.len() {
-                return Err(Error::new_spanned(ty, "incomplete set of flag methods"));
-            }
-            let test = format_ident!(
-                "flag_{}_{}",
-                index,
-                ty.segments
-                    .last()
-                    .unwrap()
-                    .ident
-                    .to_string()
-                    .trim_start_matches("r#")
-                    .to_ascii_lowercase()
-            );
-            let checks = checks.into_values();
-            tests.extend(quote! {
-                #[test]
-                fn #test() {
-                    use #ty as F;
-                    crate::flag_cases(#name, |seed_a: u64, seed_b: u64| {
-                        let before = F(seed_a as _);
-                        let other = F(seed_b as _);
-                        #(#checks)*
-                        Ok(())
-                    });
-                }
-            });
+        let attrs = std::mem::take(&mut method.attrs);
+        let Some(adapter) = adapters
+            .iter()
+            .find(|a| a.trait_path == trait_path && a.method == method)
+        else {
+            return Err(Error::new_spanned(
+                method,
+                "unsupported flag method or trait",
+            ));
+        };
+        let [attr] = attrs.as_slice() else {
+            return Err(Error::new_spanned(
+                method,
+                "expected exactly one ensures clause",
+            ));
+        };
+        if !attr.path().is_ident("ensures") {
+            return Err(Error::new_spanned(
+                attr,
+                "only ensures is supported for flags",
+            ));
         }
-        Ok(Self(tests))
+        let EnsuresTerm::TermWithTriggers(clause) = attr.parse_args()? else {
+            return Err(Error::new_spanned(attr, "unsupported flag result binder"));
+        };
+        if !clause.trigger.is_empty() {
+            return Err(Error::new_spanned(attr, "unsupported flag trigger"));
+        }
+        let term = clause.term;
+        let mut monitor = Monitor {
+            adapter,
+            observed: false,
+        };
+        let (sort, predicate) = monitor.lower(&term)?;
+        if sort != Sort::Bool || !monitor.observed {
+            return Err(Error::new_spanned(
+                term,
+                "expected a predicate on the result or final receiver",
+            ));
+        }
+
+        let call = &adapter.call;
+        let id = method.sig.ident.to_string();
+        let check = quote! {{
+            #call
+            proptest::prop_assert!(#predicate, "{}::{} failed for {:?}, {:?}", #name, #id, before, other);
+        }};
+        let (_, checks) = types.entry(name).or_insert_with(|| (ty, BTreeMap::new()));
+        if checks.insert(id, check).is_some() {
+            return Err(Error::new_spanned(method, "duplicate flag method"));
+        }
     }
-}
+    if types.is_empty() {
+        return Err(Error::new(
+            proc_macro2::Span::call_site(),
+            "no external flag contracts",
+        ));
+    }
 
-pub fn compile(tokens: TokenStream) -> Result<TokenStream> {
-    Ok(syn::parse2::<Declarations>(tokens)?.0)
+    let mut tests = TokenStream::new();
+    for (index, (name, (ty, checks))) in types.into_iter().enumerate() {
+        if checks.len() != adapters.len() {
+            return Err(Error::new_spanned(ty, "incomplete set of flag methods"));
+        }
+        let test = format_ident!(
+            "flag_{}_{}",
+            index,
+            ty.segments
+                .last()
+                .unwrap()
+                .ident
+                .to_string()
+                .trim_start_matches("r#")
+                .to_ascii_lowercase()
+        );
+        let checks = checks.into_values();
+        tests.extend(quote! {
+            #[test]
+            fn #test() {
+                use #ty as F;
+                crate::flag_cases(#name, |seed_a: u64, seed_b: u64| {
+                    let before = F(seed_a as _);
+                    let other = F(seed_b as _);
+                    #(#checks)*
+                    Ok(())
+                });
+            }
+        });
+    }
+    Ok(tests)
 }
 
 #[derive(PartialEq)]

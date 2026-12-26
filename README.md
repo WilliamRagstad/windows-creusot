@@ -106,8 +106,8 @@ before resolving verification features.
 | `winrt-foundation`, `winrt-ui`, `all-winrt-helpers` | [GUID equality and empty GUID](specs/src/windows/Foundation/guid_helper.rs), [ARGB color construction](specs/src/windows/UI/color_helper.rs) |
 | `flags-*`, `all-flags` | [48 groups and 985 flag types](docs/flags-consumer.md), six methods per type across Win32, WinRT and WDK |
 | `handles-*`, `all-handles` | [14 groups and 228 handle types](docs/handles.md), one sentinel test per type across Win32 and WDK |
-| `codegen` | Development tools can capture tokens for selected domains |
-| `codegen-all` | Capture the full free-function catalog for tooling without enabling all upstream binding features |
+| `codegen` | Expose structured declarations and model definitions for selected domains |
+| `codegen-all` | Inspect all free functions and models without enabling their Windows binding features |
 
 Features are additive. For example, combine `networking-winsock` and
 `flags-networking` for the four byte-order functions and socket flag methods.
@@ -373,16 +373,15 @@ compatibility or behavior across all Windows revisions.
    Creusot attaches the specifications to the original bindings. Ordinary
    builds skip these modules.
 2. The runner enables `codegen-all` on its build and test dependencies.
-   On any host, `windows_creusot::sources()` returns the source paths,
-   feature names, imports and captured tokens for every free function.
-   With `codegen` alone, capture follows the enabled domain features.
-   [build.rs](runner/build.rs) passes the tokens to the compiler,
-   which uses Syn for modules and signatures and Creusot's
-   [pearlite-syn](https://docs.rs/pearlite-syn/) for each `requires` and
-   `ensures`. It generates the [Automation tests](runner/codegen/automation.rs)
-   and the `wincheck` suite in the same pass. The `automation-tests` feature
-   enables the separate Windows test binary. The following steps describe
-   `wincheck`.
+   [Capture](specs/src/capture.rs) takes the namespace and function items
+   directly from `win32_spec!` before the verifier constructs nested modules.
+   `windows_creusot::sources()` supplies the original signatures, imports,
+   feature and file along with `pearlite_syn::Term` preconditions and
+   `EnsuresTerm` postconditions. `logic_definitions()` supplies the model
+   functions from the same feature groups. With `codegen` alone both APIs
+   follow the enabled domains. [build.rs](runner/build.rs) generates the
+   [Automation tests](runner/codegen/automation.rs) and the `wincheck`
+   suite in one pass. The following steps describe `wincheck`.
 3. [Interval inference](runner/codegen/bounds.rs) intersects scalar and length
    constraints from `requires`. The constraint
    `page@ == windows::Win32::Globalization::CP_UTF8@` generates a constant
@@ -400,18 +399,48 @@ compatibility or behavior across all Windows revisions.
    [runtime](runner/src/runtime.rs) evaluates the generated checks in release
    builds as well as tests. Input guards in `ensures` can bias sampling. Only `requires` limits admissible calls.
 
-The `wincheck` [executable subset](runner/codegen/expr.rs) covers boolean operations,
-implication, comparisons, bounded integer arithmetic, integer views, flag and NTSTATUS words, byte and UTF-16 slice lengths
-and the exact optional slice capacity match used by the declarations.
-Reviewed [text relations](docs/extended-text.md) also observe returned UTF-16
-prefixes, directory terminators and the final backslash of a temporary path.
-The generated caller initializes the destination with a nonzero sentinel
-and captures its contents immediately after the call. Integer projections, constants
-and intermediate computations must fit in `i128`. Division and remainder
-require a nonnegative dividend and a positive constant divisor. The free
-function compiler does not support quantifiers, ghost state, arbitrary
-functions, arbitrary prophetic expressions or general pattern matching. The flag compiler
-supports final values specifically for the two assignment methods.
+### Executable logic
+
+The [expression compiler](runner/codegen/expr.rs) supports boolean operators,
+implication, comparisons, integer views, flag and NTSTATUS words, byte and
+UTF-16 lengths and bounded arithmetic. Intermediate results must fit in
+`i128`. Division and remainder require a nonnegative dividend and a positive
+literal divisor. A postcondition can name its result with a simple binder.
+Prover triggers do not change the runtime predicate.
+
+When a clause calls an open `#[logic]` function, the [logic compiler](runner/codegen/logic.rs)
+resolves its full path and compiles its `pearlite!` body. Within that body
+a bare function name resolves in the same model module. Each invocation
+binds its own arguments. Supported bodies include local bindings, conditionals,
+exhaustive optional-buffer matches, nested calls and indexed sequence views.
+For example, changing the delimiter check in [`terminated`](specs/src/models/wide.rs)
+changes the generated checks for both locale names and directory paths.
+The [compiler tests](runner/tests/compiler.rs) mutate a callee without
+changing its callers to check this dependency.
+
+The runner can observe one mutable UTF-16 destination. Its initial view
+supplies only capacity. Its final view supplies the actual units after the
+call. The runner fills the destination with a nonzero sentinel to expose
+missing writes. Out-of-bounds observations fail the entire clause, even
+inside negation. Bounded universal checks run over half-open ranges starting
+at zero, within the runner's 256-element budget. The [UTF-8 relation](docs/extended-text.md)
+has a separate checked witness for its existential quantifiers.
+
+The compiler also generates standalone, seeded Proptest tests from empty
+lemma declarations with only `Int` and `bool` inputs and executable clauses.
+For [`resource::rebase`](specs/src/models/resource.rs) it draws five integers,
+filters them through both calls to `within` in the precondition and checks
+the rebased subrange. The integer samples lie between −32,768 and 32,767,
+with extra weight on small values and zero. Run this property without
+Windows using `cargo test --locked -p windows-creusot-test property_crate_models_resource_rebase`.
+These samples complement the universal proof.
+
+Ghost resources, recursion, general quantifiers and helper calls with
+additional proof obligations remain verification-only. A missing or
+unsupported precondition blocks invocation. An unsupported postcondition
+is reported with its original index. The runner requires at least one
+executable postcondition. The separate flag compiler supports final values
+for the two assignment methods.
 
 A parse error stops generation. For valid contracts the ledger reports
 the stage that blocks a check. A missing input adapter, for example,

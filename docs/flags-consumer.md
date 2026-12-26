@@ -135,8 +135,10 @@ words. Each API determines which combinations of bits are valid inputs.
 python scripts/test-flags.py
 ```
 
-The [development feature](../runner/Cargo.toml) captures the same six
-`extern_spec!` implementations used in verification. The
+The [flag template](../specs/src/flags/mod.rs) emits six native
+`extern_spec!` implementations per type for verification. The
+[development feature](../runner/Cargo.toml) pairs the same method
+declarations with each type and its optional trait. The
 [compiler](../runner/codegen/flags.rs) parses their Pearlite expressions,
 checks receiver types and maps `self`, `^self`, `other` and `result` to the
 values observed before and after the operation. An unknown operation,

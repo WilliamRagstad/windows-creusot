@@ -1,4 +1,7 @@
 //! Executable subset of Pearlite. Only validated operations reach generated Rust.
+#[path = "logic.rs"]
+mod logic;
+pub(super) use logic::Library;
 use std::collections::BTreeMap;
 
 use pearlite_syn::{Term, TermArm, TermMatch};
@@ -20,8 +23,60 @@ pub enum Kind {
     Output,
 }
 
-pub fn lower(t: &Term, env: &BTreeMap<String, Kind>, post: bool) -> Result<TokenStream> {
-    Compiler { env, post }.predicate(t)
+pub fn lower(
+    t: &Term,
+    env: &BTreeMap<String, Kind>,
+    models: &Library<'_>,
+    result: Option<&str>,
+) -> Result<TokenStream> {
+    let state = logic::State::default();
+    let code = Compiler {
+        env,
+        result,
+        models,
+        state: &state,
+        scope: None,
+    }
+    .predicate(t)?;
+    Ok(if state.fallible.get() {
+        quote!((|| -> Option<bool> { Some(#code) })().unwrap_or(false))
+    } else {
+        code
+    })
+}
+
+pub fn post(
+    t: &Term,
+    env: &BTreeMap<String, Kind>,
+    models: &Library<'_>,
+    binder: Option<&Ident>,
+) -> Result<TokenStream> {
+    let result = binder.map_or_else(|| "result".to_owned(), Ident::to_string);
+    if env.contains_key(&result) || result.starts_with("__wc") {
+        return Err(Error::new_spanned(t, "ambiguous result binding"));
+    }
+    let state = logic::State::default();
+    let compiler = Compiler {
+        env,
+        result: Some(&result),
+        models,
+        state: &state,
+        scope: None,
+    };
+    let mut code = if let Some((hyp, cons)) = top_implication(t) {
+        let guard = compiler.predicate(hyp)?;
+        let check = compiler.predicate(cons)?;
+        quote!(if #guard { Some(#check) } else { None })
+    } else {
+        let check = compiler.predicate(t)?;
+        quote!(Some(#check))
+    };
+    // A missing observation must fail the whole clause, even under negation
+    // or in the antecedent of an implication. Only a false guard is inactive.
+    if state.fallible.get() {
+        code = quote!((|| -> Option<Option<bool>> { Some(#code) })().unwrap_or(Some(false)));
+    }
+    Ok(code)
 }
 
 pub fn top_implication(t: &Term) -> Option<(&Term, &Term)> {
@@ -66,6 +121,10 @@ pub(super) fn length_of(t: &Term) -> Option<&Term> {
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Sort {
+    Native(Kind),
+    ByteSeq,
+    WideSeq,
+    InitialWide,
     // Inclusive range of all possible values, ignoring any requires clauses.
     // Replayed inputs must be safe to evaluate before they pass those clauses.
     Integer(i128, i128),
@@ -120,16 +179,20 @@ fn arithmetic(op: &BinOp, lhs: Sort, rhs: Sort, divisor: &Term) -> Result<Sort> 
     Ok(Sort::Integer(lo, hi))
 }
 
+#[derive(Clone)]
 struct Compiler<'a> {
     env: &'a BTreeMap<String, Kind>,
-    post: bool,
+    result: Option<&'a str>,
+    models: &'a Library<'a>,
+    scope: Option<logic::Scope>,
+    state: &'a logic::State,
 }
 
 impl Compiler<'_> {
     fn variable<'t>(&self, t: &'t Term) -> Result<(&'t Ident, Kind)> {
         let id = name(t).ok_or_else(|| Error::new_spanned(t, "expected a parameter name"))?;
-        if id == "result" {
-            if !self.post {
+        if id == self.result.unwrap_or("result") {
+            if self.result.is_none() {
                 return Err(Error::new_spanned(id, "result is only in scope in ensures"));
             }
             return Ok((id, Kind::I32));
@@ -149,88 +212,22 @@ impl Compiler<'_> {
         Ok(code)
     }
 
-    // These are the only callable text relations. Lower whole typed applications
-    // to independent standard-library observations, never arbitrary Rust paths.
-    fn text_model(&self, call: &pearlite_syn::TermCall) -> Result<TokenStream> {
-        let unsupported = || Error::new_spanned(call, "unsupported text model or argument shape");
-        let Term::Path(func) = peel(&call.func) else {
-            return Err(unsupported());
-        };
-        if !self.post
-            || func.inner.qself.is_some()
-            || !func.inner.attrs.is_empty()
-            || call.args.iter().any(|arg| !arg.trigger.is_empty())
-        {
-            return Err(unsupported());
-        }
-        let path = &func.inner.path;
-        let mut args = call.args.iter().map(|arg| &*arg.term);
-        let Some(Term::View(ret)) = args.next_back().map(peel) else {
-            return Err(unsupported());
-        };
-        if !name(&ret.term).is_some_and(|id| id == "result") {
-            return Err(unsupported());
-        }
-        let (dst, kind) = self.variable(args.next_back().ok_or_else(unsupported)?)?;
-        let capacity = match kind {
-            Kind::Output => quote!(#dst.unwrap_or(0)),
-            Kind::WideOutput => quote!(#dst),
-            _ => return Err(unsupported()),
-        };
-        let temp_path = *path == syn::parse_quote!(crate::models::wide::temp_path_written);
-        if kind == Kind::Output
-            && (temp_path || *path == syn::parse_quote!(crate::models::wide::path_written))
-            && args.len() == 0
-        {
-            return Ok(quote!({
-                #capacity == __wc_units.len()
-                    && usize::try_from(result).is_ok_and(|n| n > 0
-                        && __wc_units.iter().position(|u| *u == 0) == Some(n)
-                        && (!#temp_path || __wc_units[n - 1] == u16::from(b'\\')))
-            }));
-        }
-        if (kind == Kind::Output
-            && *path == syn::parse_quote!(crate::models::wide::terminated_output)
-            || kind == Kind::WideOutput
-                && *path == syn::parse_quote!(crate::models::wide::terminated))
-            && args.next().is_none()
-        {
-            return Ok(quote!({
-                #capacity == __wc_units.len()
-                    && usize::try_from(result).is_ok_and(|n| n > 0
-                        && __wc_units.iter().position(|u| *u == 0) == Some(n - 1))
-            }));
-        }
-        let (src, input) = self.variable(args.next().ok_or_else(unsupported)?)?;
-        if args.next().is_some() || input != Kind::Bytes || kind != Kind::Output {
-            return Err(unsupported());
-        }
-        if *path == syn::parse_quote!(crate::models::utf8::strict_count) {
-            return Ok(quote!({
-                let size = std::str::from_utf8(#src).ok()
-                    .map(|s| s.encode_utf16().count())
-                    .filter(|&n| #capacity == 0 || n <= #capacity)
-                    .unwrap_or(0);
-                usize::try_from(result) == Ok(size) || (#dst == Some(0) && result == 0)
-            }));
-        }
-        if *path == syn::parse_quote!(crate::models::utf8::strict_write) {
-            return Ok(quote!({
-                #capacity == __wc_units.len() && result > 0
-                    && usize::try_from(result).ok()
-                        .and_then(|n| __wc_units.get(..n))
-                        .is_some_and(|prefix| std::str::from_utf8(#src)
-                            .is_ok_and(|s| s.encode_utf16().eq(prefix.iter().copied())))
-            }));
-        }
-        Err(unsupported())
-    }
-
     fn expression(&self, t: &Term) -> Result<(Sort, TokenStream)> {
         use Sort::{Boolean, Integer};
         let t = peel(t);
         match t {
-            Term::Call(call) => Ok((Boolean, self.text_model(call)?)),
+            Term::Call(call) => self.logic_call(call),
+            Term::Path(_)
+            | Term::Match(_)
+            | Term::View(_)
+            | Term::Block(_)
+            | Term::If(_)
+            | Term::MethodCall(_)
+            | Term::Quant(_)
+                if self.scope.is_some() =>
+            {
+                self.logic_expr(t)
+            }
             Term::Impl(i) => {
                 let hyp = self.predicate(&i.hyp)?;
                 let cons = self.predicate(&i.cons)?;
@@ -241,6 +238,9 @@ impl Compiler<'_> {
                 let (l, left) = self.expression(&b.left)?;
                 let (r, right) = self.expression(&b.right)?;
                 let code = quote!((#left) #op (#right));
+                if !matches!(l, Integer(..) | Boolean) || !matches!(r, Integer(..) | Boolean) {
+                    return Err(Error::new_spanned(t, "expected scalar operands"));
+                }
                 match op {
                     BinOp::Add(_)
                     | BinOp::Sub(_)
@@ -313,8 +313,11 @@ impl Compiler<'_> {
                             Kind::U8 => Integer(0, i128::from(u8::MAX)),
                             Kind::U32 => Integer(0, i128::from(u32::MAX)),
                             // The shared monitor widens signed and unsigned return values.
-                            Kind::I32 if id == "result" => {
-                                Integer(i128::from(i64::MIN), i128::from(i64::MAX))
+                            Kind::I32 if self.result.is_some_and(|alias| id == alias) => {
+                                return Ok((
+                                    Integer(i64::MIN.into(), i64::MAX.into()),
+                                    quote!(i128::from(result)),
+                                ));
                             }
                             Kind::I32 => Integer(i128::from(i32::MIN), i128::from(i32::MAX)),
                             _ => {
@@ -433,7 +436,7 @@ pub(super) fn integer_literal(t: &Term) -> Result<i128> {
     ))
 }
 
-fn binding(pat: &Pat) -> Option<&Ident> {
+pub(super) fn binding(pat: &Pat) -> Option<&Ident> {
     match pat {
         Pat::Ident(p)
             if p.attrs.is_empty()
@@ -494,7 +497,17 @@ mod tests {
             ("dst".into(), Kind::Output),
         ]);
         let term = syn::parse2(input).expect("invalid Pearlite fixture");
-        syn::parse2(lower(&term, &env, post)?)
+        let defs = if matches!(term, Term::Call(_)) {
+            windows_creusot::logic_definitions()
+        } else {
+            vec![]
+        };
+        syn::parse2(lower(
+            &term,
+            &env,
+            &Library::new(&defs)?,
+            post.then_some("result"),
+        )?)
     }
 
     #[test]
@@ -511,8 +524,8 @@ mod tests {
         for term in [
             quote!(other::models::utf8::strict_write(src, dst, result@)),
             quote!(crate::models::utf8::strict_write(dst, src, result@)),
-            quote!(crate::models::utf8::strict_write(src, dst, page@)),
-            quote!(crate::models::utf8::strict_count(src, dst, result@ + 1)),
+            quote!(crate::models::utf8::strict_write(src, dst, true)),
+            quote!(crate::models::utf8::strict_count(src, dst, result@ + true)),
             quote!(crate::models::utf8::strict_count(src, dst, result)),
             quote!(crate::models::wide::terminated(dst, result@)),
             quote!(crate::models::wide::terminated_output(src, result@)),

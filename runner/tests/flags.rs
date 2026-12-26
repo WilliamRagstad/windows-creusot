@@ -3,42 +3,68 @@ mod flags;
 
 use proc_macro2::TokenStream;
 use quote::quote;
-use syn::{Expr, File, Item, Stmt, parse_quote};
+use syn::{Expr, File, Item, Path, Stmt, parse_quote};
+use windows_creusot::FlagDeclaration;
 
-fn fixture(ty: TokenStream, contains: TokenStream) -> TokenStream {
-    quote! {
-        impl #ty {
-            #contains
-            fn contains(&self, other: Self) -> bool;
-        }
-        impl core::ops::BitOr for #ty {
-            #[ensures(result.0 == (self.0 | other.0))]
-            fn bitor(self, other: Self) -> Self;
-        }
-        impl core::ops::BitAnd for #ty {
-            #[ensures(result.0 == (self.0 & other.0))]
-            fn bitand(self, other: Self) -> Self;
-        }
-        impl core::ops::Not for #ty {
-            #[ensures(result.0 == !self.0)]
-            fn not(self) -> Self;
-        }
-        impl core::ops::BitOrAssign for #ty {
-            #[ensures((^self).0 == (self.0 | other.0))]
-            fn bitor_assign(&mut self, other: Self);
-        }
-        impl core::ops::BitAndAssign for #ty {
-            #[ensures((^self).0 == (self.0 & other.0))]
-            fn bitand_assign(&mut self, other: Self);
-        }
-    }
+fn fixture(ty: Path, contains: TokenStream) -> Vec<FlagDeclaration> {
+    [
+        (
+            None,
+            parse_quote! {
+                #contains
+                fn contains(&self, other: Self) -> bool;
+            },
+        ),
+        (
+            Some(parse_quote!(core::ops::BitOr)),
+            parse_quote! {
+                #[ensures(result.0 == (self.0 | other.0))]
+                fn bitor(self, other: Self) -> Self;
+            },
+        ),
+        (
+            Some(parse_quote!(core::ops::BitAnd)),
+            parse_quote! {
+                #[ensures(result.0 == (self.0 & other.0))]
+                fn bitand(self, other: Self) -> Self;
+            },
+        ),
+        (
+            Some(parse_quote!(core::ops::Not)),
+            parse_quote! {
+                #[ensures(result.0 == !self.0)]
+                fn not(self) -> Self;
+            },
+        ),
+        (
+            Some(parse_quote!(core::ops::BitOrAssign)),
+            parse_quote! {
+                #[ensures((^self).0 == (self.0 | other.0))]
+                fn bitor_assign(&mut self, other: Self);
+            },
+        ),
+        (
+            Some(parse_quote!(core::ops::BitAndAssign)),
+            parse_quote! {
+                #[ensures((^self).0 == (self.0 & other.0))]
+                fn bitand_assign(&mut self, other: Self);
+            },
+        ),
+    ]
+    .into_iter()
+    .map(|(trait_path, method)| FlagDeclaration {
+        ty: ty.clone(),
+        trait_path,
+        method,
+    })
+    .collect()
 }
 
-fn one(attrs: TokenStream) -> TokenStream {
-    fixture(quote!(windows::Win32::Foundation::FLAG), attrs)
+fn one(attrs: TokenStream) -> Vec<FlagDeclaration> {
+    fixture(parse_quote!(windows::Win32::Foundation::FLAG), attrs)
 }
 
-fn generated(input: TokenStream) -> File {
+fn generated(input: Vec<FlagDeclaration>) -> File {
     syn::parse2(flags::compile(input).unwrap()).unwrap()
 }
 
@@ -109,15 +135,15 @@ fn contracts_determine_the_checks_and_distinguish_initial_and_final_state() {
 fn separate_namespaces_do_not_collapse_same_named_types() {
     let attrs = quote!(#[ensures(result == (self.0 == other.0))]);
     let first = one(attrs.clone());
-    let second = fixture(quote!(windows::Win32::Storage::FLAG), attrs.clone());
-    let winrt = fixture(quote!(windows::Storage::FLAG), attrs.clone());
-    let wdk = fixture(quote!(windows::Wdk::Storage::FLAG), attrs);
-    let file = generated(quote!(#first #second #winrt #wdk));
+    let second = fixture(parse_quote!(windows::Win32::Storage::FLAG), attrs.clone());
+    let winrt = fixture(parse_quote!(windows::Storage::FLAG), attrs.clone());
+    let wdk = fixture(parse_quote!(windows::Wdk::Storage::FLAG), attrs);
+    let file = generated([first.clone(), second, winrt, wdk].concat());
     assert_eq!(file.items.len(), 4);
     for item in &file.items {
         assert_eq!(checks(item).len(), 6);
     }
-    assert!(flags::compile(quote!(#first #first)).is_err());
+    assert!(flags::compile([first.clone(), first].concat()).is_err());
 }
 
 #[test]
@@ -125,6 +151,7 @@ fn unsupported_clauses_and_out_of_scope_projections_fail_closed() {
     for attrs in [
         quote!(),
         quote!(#[requires(result)]),
+        quote!(#[ensures(|ret| ret == (self.0 == other.0))]),
         quote!(#[ensures(result)] #[ensures(result)]),
         quote!(#[ensures(result == self.0)]),
         quote!(#[ensures(result.0 == self.0)]),
@@ -142,38 +169,65 @@ fn unsupported_clauses_and_out_of_scope_projections_fail_closed() {
 #[test]
 fn incomplete_or_unreviewed_external_declarations_are_rejected() {
     let attrs = quote!(#[ensures(result == (self.0 == other.0))]);
-    for (tokens, diagnostic) in [
-        (quote!(), "no external flag contracts"),
+    let single = |trait_path, method| {
+        vec![FlagDeclaration {
+            ty: parse_quote!(windows::Win32::Foundation::FLAG),
+            trait_path,
+            method,
+        }]
+    };
+    for (declarations, diagnostic) in [
+        (vec![], "no external flag contracts"),
         (
-            fixture(quote!(other::Win32::Foundation::FLAG), attrs.clone()),
+            fixture(parse_quote!(other::Win32::Foundation::FLAG), attrs.clone()),
             "expected a projected windows flag type",
         ),
         (
-            quote!(impl windows::Win32::Foundation::FLAG {
-                #attrs fn contains(&self, other: Self) -> bool;
-            }),
+            fixture(
+                parse_quote!(windows::Win32::Foundation::FLAG<u8>),
+                attrs.clone(),
+            ),
+            "expected a plain flag or trait path",
+        ),
+        (
+            single(
+                None,
+                parse_quote!(#attrs fn contains(&self, other: Self) -> bool;),
+            ),
             "incomplete set of flag methods",
         ),
         (
-            quote!(impl core::ops::BitXor for windows::Win32::Foundation::FLAG {
-                #[ensures(result.0 == self.0)] fn bitor(self, other: Self) -> Self;
-            }),
+            single(
+                Some(parse_quote!(core::ops::BitXor)),
+                parse_quote!(
+                    #[ensures(result.0 == self.0)]
+                    fn bitor(self, other: Self) -> Self;
+                ),
+            ),
             "unsupported flag method or trait",
         ),
         (
-            quote!(impl core::ops::Not for windows::Win32::Foundation::FLAG {
-                #[ensures(result.0 == other.0)] fn not(self) -> Self;
-            }),
+            single(
+                Some(parse_quote!(core::ops::Not)),
+                parse_quote!(
+                    #[ensures(result.0 == other.0)]
+                    fn not(self) -> Self;
+                ),
+            ),
             "unsupported flag expression",
         ),
         (
-            quote!(impl core::ops::BitOrAssign for windows::Win32::Foundation::FLAG {
-                #[ensures(result.0 == self.0)] fn bitor_assign(&mut self, other: Self);
-            }),
+            single(
+                Some(parse_quote!(core::ops::BitOrAssign)),
+                parse_quote!(
+                    #[ensures(result.0 == self.0)]
+                    fn bitor_assign(&mut self, other: Self);
+                ),
+            ),
             "unsupported flag expression",
         ),
     ] {
-        let err = flags::compile(tokens).unwrap_err().to_string();
+        let err = flags::compile(declarations).unwrap_err().to_string();
         assert!(err.ends_with(diagnostic), "{err}");
     }
 }

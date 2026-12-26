@@ -116,10 +116,10 @@ python3 scripts/check-report.py windows.json --expect-build 20348
 
 Run `python3 scripts/check-external.py --consumer` with Creusot 0.16.0 to
 translate all 488 caller probes. The [audit helper](../runner/examples/external.rs)
-takes the same `windows_creusot::sources()` tokens as the property compiler.
-It parses nested modules and Rust signatures with Syn and clauses with
-Pearlite. Each caller uses the source's type imports and directly calls
-the original binding. The independent workspace denies contractless calls.
+uses the same structured `windows_creusot::sources()` declarations as the
+property compiler. It records the original path, signature and parsed
+clauses, then generates callers with only the source's type imports and a
+direct call to the original binding. The independent workspace denies contractless calls.
 
 The checker verifies every imported precondition and postcondition index
 and its original source path, even when the test generator cannot run a
