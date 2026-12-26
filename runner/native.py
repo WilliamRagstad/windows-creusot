@@ -99,6 +99,12 @@ def index_plan(p):
     keys = ids + optional
     require(all(isinstance(k, str) and k.startswith("windows::") for k in keys)
             and len(set(keys)) == len(keys), "invalid or overlapping plan IDs")
+    if "kinds" in p:
+        require(p["kinds"].keys() == set(keys) and set(p["kinds"].values()) <= KINDS,
+                "inconsistent evidence kinds")
+    exact = p.get("exact", {})
+    require(exact.keys() <= set(keys) and all(type(n) is int and n > 0 for n in exact.values()),
+            "invalid call budget")
     return set(ids), set(optional)
 
 
@@ -109,11 +115,20 @@ def validate(suite, p, obj):
     require(isinstance(rows, list) and isinstance(skipped, list), "expected arrays")
     remaining = mandatory | optional
     for row in rows:
+        fields = {"id", "calls", "kind"}
+        if suite == "gdiplus":
+            fields.add("successes")
+        require(isinstance(row, dict) and row.keys() == fields, f"{suite}: invalid observation fields")
         key, n, kind = row["id"], row["calls"], row["kind"]
         require(key in remaining, f"{suite}: unexpected or repeated observation {key}")
         require(type(n) is int and n > 0 and n == p.get("exact", {}).get(key, n),
                 f"{key}: wrong invocation count {n!r}")
         require(kind in KINDS, f"unknown evidence for {key}")
+        if suite == "winrt":
+            require(kind == p["kinds"][key], f"{key}: wrong WinRT evidence")
+        if suite == "gdiplus":
+            require(type(row["successes"]) is int and 0 <= row["successes"] <= n,
+                    f"{key}: invalid number of successful GDI+ calls")
         if suite in ("properties", "icu", "values", "gdiplus"):
             require(kind == "contract", f"{key}: expected contract monitor")
         if suite in ("state", "wdk", "gdi", "nls", "address", "paths", "sync"):
@@ -121,9 +136,13 @@ def validate(suite, p, obj):
             require(kind == expected, f"{key}: expected {expected}")
         remaining.remove(key)
     for row in skipped:
+        require(isinstance(row, dict) and row.keys() == {"id", "reason"}, f"{suite}: invalid skip fields")
         key, reason = row["id"], row["reason"]
         require(key in optional and key in remaining and isinstance(reason, str) and reason.strip(),
                 f"{suite}: invalid skip {key}")
+        if suite == "winrt":
+            require(re.fullmatch(r"WinML fixture HRESULT 0x[89A-F][0-9A-F]{7}", reason),
+                    f"{key}: invalid WinML skip reason")
         if suite == "icu":
             require(reason.startswith("missing Windows ICU export "), f"{key}: no import evidence")
         remaining.remove(key)
@@ -230,6 +249,8 @@ def merge(source, build, commit, plans):
         require(suite in plans and (suite, shard) not in parts, f"{path}: unexpected suite or duplicate")
         require(shard is None or suite == "values", f"{path}: unexpected shard")
         parts.add((suite, shard))
+        require(isinstance(obj.get("observations"), list) and obj["observations"]
+                and isinstance(obj.get("skipped", []), list), f"{path}: empty or malformed artifact")
         for field in ("observations", "skipped"):
             groups[suite][field].extend(obj.get(field, []))
     evidence = {}

@@ -210,8 +210,17 @@ class WdkContracts(unittest.TestCase):
         self.assertIn(("requires", "8 <= length@ && length@ <= u16::MAX@ && length@ % 4 == 0"),
                       files["RtlCreateAcl"])
         self.assertEqual(files["RtlGetDaclSecurityDescriptor"], files["RtlGetSaclSecurityDescriptor"])
-        self.assertIn(("ensures", "result.0@ == 0 ==> !present.is_null_logic()"),
-                      files["RtlGetDaclSecurityDescriptor"])
+        outputs = {
+            "RtlGetDaclSecurityDescriptor": "present", "RtlGetSaclSecurityDescriptor": "present",
+            "RtlGetGroupSecurityDescriptor": "group", "RtlGetOwnerSecurityDescriptor": "owner",
+            "RtlUnicodeStringToInteger": "value", "RtlGUIDFromString": "guid", "RtlStringFromGUID": "text",
+        }
+        for name, output in outputs.items():
+            clauses = (files | kernel)[name]
+            self.assertTrue(any(kind == "requires" and f"!{output}.is_null_logic()" in expr
+                                for kind, expr in clauses), name)
+            self.assertFalse(any(kind == "ensures" and f"{output}.is_null_logic()" in expr
+                                 for kind, expr in clauses), name)
 
 
 if __name__ == "__main__":

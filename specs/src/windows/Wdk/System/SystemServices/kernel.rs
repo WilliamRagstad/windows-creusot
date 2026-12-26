@@ -173,23 +173,23 @@ win32_spec! {
             fold: u8, algorithm: u32, value: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
 
         #[requires(!text.is_null_logic())]
+        #[requires(!guid.is_null_logic() && guid.addr_logic()@ % 4 == 0)]
         #[ensures(result.0@ <= 0)]
-        #[ensures(result.0@ == 0 ==> !guid.is_null_logic())]
         unsafe fn RtlGUIDFromString(text: *const windows::Win32::Foundation::UNICODE_STRING,
             guid: *mut windows::core::GUID) -> windows::Win32::Foundation::NTSTATUS;
 
         /// Successful formatting allocates the buffer. Release it via RtlFreeUnicodeString.
         #[requires(!guid.is_null_logic())]
+        #[requires(!text.is_null_logic() && text.addr_logic()@ % (usize::BITS@ / u8::BITS@) == 0)]
         #[ensures(result.0@ <= 0)]
-        #[ensures(result.0@ == 0 ==> !text.is_null_logic())]
         unsafe fn RtlStringFromGUID(guid: *const windows::core::GUID,
             text: *mut windows::Win32::Foundation::UNICODE_STRING) -> windows::Win32::Foundation::NTSTATUS;
 
         /// A nonnumeric nonempty string can successfully convert to zero.
         #[requires(!text.is_null_logic())]
         #[requires(match base { None => true, Some(b) => b@ == 0 || b@ == 2 || b@ == 8 || b@ == 10 || b@ == 16 })]
+        #[requires(!value.is_null_logic() && value.addr_logic()@ % 4 == 0)]
         #[ensures(result.0@ <= 0)]
-        #[ensures(result.0@ == 0 ==> !value.is_null_logic())]
         unsafe fn RtlUnicodeStringToInteger(text: *const windows::Win32::Foundation::UNICODE_STRING,
             base: Option<u32>, value: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
 

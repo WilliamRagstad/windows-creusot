@@ -214,10 +214,10 @@ A blocked stage prevents the call and stops analysis of subsequent stages.
 | [`RtlCreateAcl`](../specs/src/windows/Wdk/Storage/FileSystem/kernel.rs) | verification-only | — | 0/1 | `raw-pointer`, `unsupported-result` |
 | [`RtlEqualPrefixSid`](../specs/src/windows/Wdk/Storage/FileSystem/kernel.rs) | verification-only | — | 0/1 | `unsupported-input` |
 | [`RtlEqualSid`](../specs/src/windows/Wdk/Storage/FileSystem/operations.rs) | verification-only | — | 0/1 | `unsupported-input` |
-| [`RtlGetDaclSecurityDescriptor`](../specs/src/windows/Wdk/Storage/FileSystem/kernel.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer`, `unsupported-result` |
-| [`RtlGetGroupSecurityDescriptor`](../specs/src/windows/Wdk/Storage/FileSystem/kernel.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer`, `unsupported-result` |
-| [`RtlGetOwnerSecurityDescriptor`](../specs/src/windows/Wdk/Storage/FileSystem/kernel.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer`, `unsupported-result` |
-| [`RtlGetSaclSecurityDescriptor`](../specs/src/windows/Wdk/Storage/FileSystem/kernel.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer`, `unsupported-result` |
+| [`RtlGetDaclSecurityDescriptor`](../specs/src/windows/Wdk/Storage/FileSystem/kernel.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer`, `unsupported-result` |
+| [`RtlGetGroupSecurityDescriptor`](../specs/src/windows/Wdk/Storage/FileSystem/kernel.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer`, `unsupported-result` |
+| [`RtlGetOwnerSecurityDescriptor`](../specs/src/windows/Wdk/Storage/FileSystem/kernel.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer`, `unsupported-result` |
+| [`RtlGetSaclSecurityDescriptor`](../specs/src/windows/Wdk/Storage/FileSystem/kernel.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer`, `unsupported-result` |
 | [`RtlIdentifierAuthoritySid`](../specs/src/windows/Wdk/Storage/FileSystem/operations.rs) | verification-only | — | 0/1 | `unsupported-input`, `unsupported-result` |
 | [`RtlInitializeSid`](../specs/src/windows/Wdk/Storage/FileSystem/operations.rs) | verification-only | — | 0/2 | `unsupported-input`, `raw-pointer`, `unsupported-result` |
 | [`RtlLengthRequiredSid`](../specs/src/windows/Wdk/Storage/FileSystem/operations.rs) | verification-only | — | 0/1 | `unreviewed-call` |
@@ -368,7 +368,7 @@ A blocked stage prevents the call and stops analysis of subsequent stages.
 | [`RtlFindMostSignificantBit`](../specs/src/windows/Wdk/System/SystemServices/bit_scan.rs) | verification-only | — | 0/3 | `unsupported-input` |
 | [`RtlFindSetBits`](../specs/src/windows/Wdk/System/SystemServices/operations.rs) | verification-only | — | 0/1 | `raw-pointer` |
 | [`RtlFindSetBitsAndClear`](../specs/src/windows/Wdk/System/SystemServices/operations.rs) | verification-only | — | 0/1 | `raw-pointer` |
-| [`RtlGUIDFromString`](../specs/src/windows/Wdk/System/SystemServices/kernel.rs) | verification-only | — | 0/2 | `raw-pointer`, `unsupported-result` |
+| [`RtlGUIDFromString`](../specs/src/windows/Wdk/System/SystemServices/kernel.rs) | verification-only | — | 0/1 | `raw-pointer`, `unsupported-result` |
 | [`RtlGetEnabledExtendedFeatures`](../specs/src/windows/Wdk/System/SystemServices/operations.rs) | verification-only | — | 0/2 | `unsupported-input`, `unsupported-result` |
 | [`RtlHashUnicodeString`](../specs/src/windows/Wdk/System/SystemServices/kernel.rs) | verification-only | — | 0/2 | `raw-pointer`, `unsupported-result` |
 | [`RtlInt64ToUnicodeString`](../specs/src/windows/Wdk/System/SystemServices/operations.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer`, `unsupported-result` |
@@ -379,8 +379,8 @@ A blocked stage prevents the call and stops analysis of subsequent stages.
 | [`RtlNumberOfSetBitsUlongPtr`](../specs/src/windows/Wdk/System/SystemServices/operations.rs) | verification-only | — | 0/4 | `unsupported-input` |
 | [`RtlPrefixUnicodeString`](../specs/src/windows/Wdk/System/SystemServices/kernel.rs) | verification-only | — | 0/1 | `raw-pointer` |
 | [`RtlSetDaclSecurityDescriptor`](../specs/src/windows/Wdk/System/SystemServices/kernel.rs) | verification-only | — | 0/1 | `unsupported-input`, `raw-pointer`, `unsupported-result` |
-| [`RtlStringFromGUID`](../specs/src/windows/Wdk/System/SystemServices/kernel.rs) | verification-only | — | 0/2 | `raw-pointer`, `unsupported-result` |
-| [`RtlUnicodeStringToInteger`](../specs/src/windows/Wdk/System/SystemServices/kernel.rs) | verification-only | — | 0/2 | `raw-pointer`, `unsupported-input`, `unsupported-result` |
+| [`RtlStringFromGUID`](../specs/src/windows/Wdk/System/SystemServices/kernel.rs) | verification-only | — | 0/1 | `raw-pointer`, `unsupported-result` |
+| [`RtlUnicodeStringToInteger`](../specs/src/windows/Wdk/System/SystemServices/kernel.rs) | verification-only | — | 0/1 | `raw-pointer`, `unsupported-input`, `unsupported-result` |
 | [`RtlUpcaseUnicodeChar`](../specs/src/windows/Wdk/System/SystemServices/operations.rs) | verification-only | — | 0/1 | `unreviewed-call` |
 | [`RtlUpperChar`](../specs/src/windows/Wdk/System/SystemServices/operations.rs) | verification-only | — | 0/1 | `unreviewed-call` |
 | [`RtlxAnsiStringToUnicodeSize`](../specs/src/windows/Wdk/System/SystemServices/kernel.rs) | verification-only | — | 0/1 | `raw-pointer` |

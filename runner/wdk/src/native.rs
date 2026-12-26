@@ -168,14 +168,15 @@ fn bitmap(c: &mut Calls) {
                     bits ^ mask(index, length)
                 }
             };
-            assert_eq!(call!(c, sys::RtlFindSetBitsAndClear(&map, length, 0)), set);
-            assert_eq!(unsafe { region.read() }, changed(set));
+            // Several runs can satisfy a request. Validate the returned run
+            // and its full post-state for each mutating call independently.
+            let removed = call!(c, sys::RtlFindSetBitsAndClear(&map, length, 0));
+            assert!(valid_find(bits, length, removed));
+            assert_eq!(unsafe { region.read() }, changed(removed));
             unsafe { region.write(bits) };
-            assert_eq!(
-                call!(c, sys::RtlFindClearBitsAndSet(&map, length, 0)),
-                clear
-            );
-            assert_eq!(unsafe { region.read() }, changed(clear));
+            let added = call!(c, sys::RtlFindClearBitsAndSet(&map, length, 0));
+            assert!(valid_find(!bits, length, added));
+            assert_eq!(unsafe { region.read() }, changed(added));
             unsafe { region.write(bits) };
         }
         assert_eq!(words[1], 0x7e57bac0ddba11);

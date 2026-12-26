@@ -5,8 +5,9 @@ They add 11 preconditions and 84 postconditions. A separate Creusot 0.16
 consumer translated calls to all 71 x64 Windows GNU bindings with the strict
 contractless-call lint. Each caller's Coma contained the binding call and its
 postcondition. Translation checks attachment. The [test generator](testability.md)
-selects 55 Automation conversions for Windows tests. The remaining 16 calls
-depend on COM or networking state and have no native campaign.
+selects 55 Automation conversions for Windows tests. The [native runner](native-runner.md)
+also checks address conversions and Winsock state in independent scenarios.
+COM activation and operations that depend on a live network need their own fixtures.
 
 | Source | Functions | Scope |
 | --- | ---: | --- |

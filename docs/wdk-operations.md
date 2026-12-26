@@ -145,7 +145,11 @@ contents on [insufficient capacity](https://learn.microsoft.com/windows-hardware
 The [ACL initializer](https://learn.microsoft.com/windows-hardware/drivers/ddi/ntifs/nf-ntifs-rtlcreateacl)
 uses complete, aligned storage and supported revisions. Successful
 [owner queries](https://learn.microsoft.com/windows-hardware/drivers/ddi/ntifs/nf-ntifs-rtlgetownersecuritydescriptor)
-can report a null SID. Use the defaulted flag only when the corresponding
+can report a null SID. The output slot for that SID must still be a valid
+writable address before the call. The same distinction applies to the
+presence flags in [DACL](https://learn.microsoft.com/windows-hardware/drivers/ddi/ntifs/nf-ntifs-rtlgetdaclsecuritydescriptor)
+and [SACL](https://learn.microsoft.com/windows-hardware/drivers/ddi/ntifs/nf-ntifs-rtlgetsaclsecuritydescriptor)
+queries. Use the defaulted flag only when the corresponding
 SID is present. Setting an owner or group borrows the SID storage.
 
 ## Checks and boundaries

@@ -43,30 +43,30 @@ win32_spec! {
 
         /// A successful getter may report an absent SID through a non-null output slot.
         #[requires(!descriptor.0.is_null_logic() && !defaulted.is_null_logic())]
+        #[requires(!owner.is_null_logic() && owner.addr_logic()@ % (usize::BITS@ / u8::BITS@) == 0)]
         #[ensures(result.0@ <= 0)]
-        #[ensures(result.0@ == 0 ==> !owner.is_null_logic())]
         unsafe fn RtlGetOwnerSecurityDescriptor(descriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR,
             owner: *mut windows::Win32::Security::PSID, defaulted: *mut u8)
             -> windows::Win32::Foundation::NTSTATUS;
 
         #[requires(!descriptor.0.is_null_logic() && !defaulted.is_null_logic())]
+        #[requires(!group.is_null_logic() && group.addr_logic()@ % (usize::BITS@ / u8::BITS@) == 0)]
         #[ensures(result.0@ <= 0)]
-        #[ensures(result.0@ == 0 ==> !group.is_null_logic())]
         unsafe fn RtlGetGroupSecurityDescriptor(descriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR,
             group: *mut windows::Win32::Security::PSID, defaulted: *mut u8)
             -> windows::Win32::Foundation::NTSTATUS;
 
         /// Only the presence output is unconditionally meaningful on success.
         #[requires(!descriptor.0.is_null_logic() && !slot.is_null_logic() && !defaulted.is_null_logic())]
+        #[requires(!present.is_null_logic())]
         #[ensures(result.0@ <= 0)]
-        #[ensures(result.0@ == 0 ==> !present.is_null_logic())]
         unsafe fn RtlGetDaclSecurityDescriptor(descriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR,
             present: *mut u8, slot: *mut *mut windows::Win32::Security::ACL, defaulted: *mut u8)
             -> windows::Win32::Foundation::NTSTATUS;
 
         #[requires(!descriptor.0.is_null_logic() && !slot.is_null_logic() && !defaulted.is_null_logic())]
+        #[requires(!present.is_null_logic())]
         #[ensures(result.0@ <= 0)]
-        #[ensures(result.0@ == 0 ==> !present.is_null_logic())]
         unsafe fn RtlGetSaclSecurityDescriptor(descriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR,
             present: *mut u8, slot: *mut *mut windows::Win32::Security::ACL, defaulted: *mut u8)
             -> windows::Win32::Foundation::NTSTATUS;

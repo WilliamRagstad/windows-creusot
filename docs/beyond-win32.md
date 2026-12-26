@@ -155,8 +155,9 @@ Classify each routine on its own requirements. For example, Microsoft's driver d
 [the low bit](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-rtlfindleastsignificantbit)
 and [the high bit](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-rtlfindmostsignificantbit)
 describes the kernel entry points. The pinned Rust projection links these
-two names through `ntdll.dll`. This distinction belongs in the evidence
-for any future native harness. Both remain verification-only.
+two names through `ntdll.dll`. The [WDK fixture](../runner/wdk/README.md)
+executes both user-mode imports and checks the bit indices. Kernel
+entry points require their own test environment.
 
 | WDK area | Review next | Required assumptions |
 | --- | --- | --- |

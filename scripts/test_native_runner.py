@@ -44,6 +44,18 @@ class NativeCoverage(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate("state", plan, REPORT)
 
+    def test_reject_credited_skips_and_changed_evidence_kinds(self):
+        for fields in [dict(kind="scenario"), dict(calls=1), dict(kind="contract", calls=99)]:
+            with self.assertRaises(ValueError):
+                validate("state", PLAN, dict(REPORT, skipped=[dict(SKIP, **fields)]))
+        plan = {"schema": 1, "ids": [API], "kinds": {API: "scenario"}}
+        with self.assertRaises(ValueError):
+            validate("winrt", plan, dict(schema=1, observations=[dict(ROW, kind="contract")]))
+        for successes in (-1, 5, True):
+            with self.assertRaises(ValueError):
+                validate("gdiplus", plan, dict(schema=1, observations=[
+                    dict(ROW, kind="contract", successes=successes)]))
+
     def test_wrong_host_revision_or_duplicate_artifacts(self):
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp)

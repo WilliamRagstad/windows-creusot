@@ -446,6 +446,7 @@ def adapters(methods):
 
 def plan(rows):
     return {"schema": 1,
+            "kinds": {r.target: r.kind for r in rows.values()},
             "ids": sorted(r.target for r in rows.values() if not r.optional),
             "optional": sorted(r.target for r in rows.values() if r.optional)}
 

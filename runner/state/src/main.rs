@@ -142,6 +142,22 @@ fn events(c: &mut Counts) -> windows::core::Result<()> {
                 assert_eq!(info.HandleCount, 2);
                 assert_ne!(info.GrantedAccess, 0);
                 release!(c, "Win32::Foundation::HANDLE::free", h);
+                // The duplicate keeps the object alive. Its count must fall
+                // even though the released Rust wrapper kept its old bits.
+                info.HandleCount = 0;
+                let status = observe!(
+                    c,
+                    "Wdk::Foundation::NtQueryObject",
+                    NtQueryObject(
+                        Some(dup),
+                        OBJECT_INFORMATION_CLASS(0),
+                        Some((&raw mut info).cast()),
+                        size,
+                        Some(&mut written)
+                    )
+                );
+                assert_eq!(status.0, 0);
+                assert_eq!(info.HandleCount, 1);
                 let mut signalled = initial;
                 for action in [0, 0, 1, 0, 0, 1, 1, 2, 0, 1, 0] {
                     match action {
@@ -240,7 +256,7 @@ fn memory(c: &mut Counts) -> windows::core::Result<()> {
                         Ok(next) => {
                             assert_eq!(*ptr, next);
                             *ptr = next;
-                            *successes += 1;
+                            *successes += usize::from(smaller < size);
                             smaller
                         }
                         Err(e) => {

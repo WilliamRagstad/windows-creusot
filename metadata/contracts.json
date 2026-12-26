@@ -2178,52 +2178,52 @@
     {
       "contract": "specs/src/windows/Wdk/Storage/FileSystem/kernel.rs",
       "ensures": [
-        "result . 0 @ <= 0",
-        "result . 0 @ == 0 ==> ! present . is_null_logic ()"
+        "result . 0 @ <= 0"
       ],
       "feature": "wdk-kernel",
       "id": "windows::Wdk::Storage::FileSystem::RtlGetDaclSecurityDescriptor",
       "requires": [
-        "! descriptor . 0 . is_null_logic () && ! slot . is_null_logic () && ! defaulted . is_null_logic ()"
+        "! descriptor . 0 . is_null_logic () && ! slot . is_null_logic () && ! defaulted . is_null_logic ()",
+        "! present . is_null_logic ()"
       ],
       "signature": "unsafe fn RtlGetDaclSecurityDescriptor (descriptor : windows :: Win32 :: Security :: PSECURITY_DESCRIPTOR , present : * mut u8 , slot : * mut * mut windows :: Win32 :: Security :: ACL , defaulted : * mut u8) -> windows :: Win32 :: Foundation :: NTSTATUS"
     },
     {
       "contract": "specs/src/windows/Wdk/Storage/FileSystem/kernel.rs",
       "ensures": [
-        "result . 0 @ <= 0",
-        "result . 0 @ == 0 ==> ! group . is_null_logic ()"
+        "result . 0 @ <= 0"
       ],
       "feature": "wdk-kernel",
       "id": "windows::Wdk::Storage::FileSystem::RtlGetGroupSecurityDescriptor",
       "requires": [
-        "! descriptor . 0 . is_null_logic () && ! defaulted . is_null_logic ()"
+        "! descriptor . 0 . is_null_logic () && ! defaulted . is_null_logic ()",
+        "! group . is_null_logic () && group . addr_logic () @ % (usize :: BITS @ / u8 :: BITS @) == 0"
       ],
       "signature": "unsafe fn RtlGetGroupSecurityDescriptor (descriptor : windows :: Win32 :: Security :: PSECURITY_DESCRIPTOR , group : * mut windows :: Win32 :: Security :: PSID , defaulted : * mut u8) -> windows :: Win32 :: Foundation :: NTSTATUS"
     },
     {
       "contract": "specs/src/windows/Wdk/Storage/FileSystem/kernel.rs",
       "ensures": [
-        "result . 0 @ <= 0",
-        "result . 0 @ == 0 ==> ! owner . is_null_logic ()"
+        "result . 0 @ <= 0"
       ],
       "feature": "wdk-kernel",
       "id": "windows::Wdk::Storage::FileSystem::RtlGetOwnerSecurityDescriptor",
       "requires": [
-        "! descriptor . 0 . is_null_logic () && ! defaulted . is_null_logic ()"
+        "! descriptor . 0 . is_null_logic () && ! defaulted . is_null_logic ()",
+        "! owner . is_null_logic () && owner . addr_logic () @ % (usize :: BITS @ / u8 :: BITS @) == 0"
       ],
       "signature": "unsafe fn RtlGetOwnerSecurityDescriptor (descriptor : windows :: Win32 :: Security :: PSECURITY_DESCRIPTOR , owner : * mut windows :: Win32 :: Security :: PSID , defaulted : * mut u8) -> windows :: Win32 :: Foundation :: NTSTATUS"
     },
     {
       "contract": "specs/src/windows/Wdk/Storage/FileSystem/kernel.rs",
       "ensures": [
-        "result . 0 @ <= 0",
-        "result . 0 @ == 0 ==> ! present . is_null_logic ()"
+        "result . 0 @ <= 0"
       ],
       "feature": "wdk-kernel",
       "id": "windows::Wdk::Storage::FileSystem::RtlGetSaclSecurityDescriptor",
       "requires": [
-        "! descriptor . 0 . is_null_logic () && ! slot . is_null_logic () && ! defaulted . is_null_logic ()"
+        "! descriptor . 0 . is_null_logic () && ! slot . is_null_logic () && ! defaulted . is_null_logic ()",
+        "! present . is_null_logic ()"
       ],
       "signature": "unsafe fn RtlGetSaclSecurityDescriptor (descriptor : windows :: Win32 :: Security :: PSECURITY_DESCRIPTOR , present : * mut u8 , slot : * mut * mut windows :: Win32 :: Security :: ACL , defaulted : * mut u8) -> windows :: Win32 :: Foundation :: NTSTATUS"
     },
@@ -3928,13 +3928,13 @@
     {
       "contract": "specs/src/windows/Wdk/System/SystemServices/kernel.rs",
       "ensures": [
-        "result . 0 @ <= 0",
-        "result . 0 @ == 0 ==> ! guid . is_null_logic ()"
+        "result . 0 @ <= 0"
       ],
       "feature": "wdk-kernel",
       "id": "windows::Wdk::System::SystemServices::RtlGUIDFromString",
       "requires": [
-        "! text . is_null_logic ()"
+        "! text . is_null_logic ()",
+        "! guid . is_null_logic () && guid . addr_logic () @ % 4 == 0"
       ],
       "signature": "unsafe fn RtlGUIDFromString (text : * const windows :: Win32 :: Foundation :: UNICODE_STRING , guid : * mut windows :: core :: GUID) -> windows :: Win32 :: Foundation :: NTSTATUS"
     },
@@ -4062,27 +4062,27 @@
     {
       "contract": "specs/src/windows/Wdk/System/SystemServices/kernel.rs",
       "ensures": [
-        "result . 0 @ <= 0",
-        "result . 0 @ == 0 ==> ! text . is_null_logic ()"
+        "result . 0 @ <= 0"
       ],
       "feature": "wdk-kernel",
       "id": "windows::Wdk::System::SystemServices::RtlStringFromGUID",
       "requires": [
-        "! guid . is_null_logic ()"
+        "! guid . is_null_logic ()",
+        "! text . is_null_logic () && text . addr_logic () @ % (usize :: BITS @ / u8 :: BITS @) == 0"
       ],
       "signature": "unsafe fn RtlStringFromGUID (guid : * const windows :: core :: GUID , text : * mut windows :: Win32 :: Foundation :: UNICODE_STRING) -> windows :: Win32 :: Foundation :: NTSTATUS"
     },
     {
       "contract": "specs/src/windows/Wdk/System/SystemServices/kernel.rs",
       "ensures": [
-        "result . 0 @ <= 0",
-        "result . 0 @ == 0 ==> ! value . is_null_logic ()"
+        "result . 0 @ <= 0"
       ],
       "feature": "wdk-kernel",
       "id": "windows::Wdk::System::SystemServices::RtlUnicodeStringToInteger",
       "requires": [
         "! text . is_null_logic ()",
-        "match base { None => true , Some (b) => b @ == 0 || b @ == 2 || b @ == 8 || b @ == 10 || b @ == 16 }"
+        "match base { None => true , Some (b) => b @ == 0 || b @ == 2 || b @ == 8 || b @ == 10 || b @ == 16 }",
+        "! value . is_null_logic () && value . addr_logic () @ % 4 == 0"
       ],
       "signature": "unsafe fn RtlUnicodeStringToInteger (text : * const windows :: Win32 :: Foundation :: UNICODE_STRING , base : Option < u32 > , value : * mut u32) -> windows :: Win32 :: Foundation :: NTSTATUS"
     },

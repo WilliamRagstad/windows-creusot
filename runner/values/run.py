@@ -89,23 +89,24 @@ def inventory():
                 if "target_arch" in attrs and '"x86_64"' not in attrs:
                     continue
                 api = f"{ns}::{name}"
-                checks = [api + "::clone"]
+                checks = {api + "::clone": 18}
                 if tag == "copy_value":
                     extra = record_fields(source, m, attrs, defaults)
                     if extra is None:
                         continue
+                    checks[api + "::clone"] = 2 if extra else 1
                     test = f'record!("{api}", {api}{extra});'
                 else:
                     ty = m[3][5:-2]
                     require((tag == "scalar" and WORD.fullmatch(ty)) or (tag == "pointer" and ty == PTR), api)
                     zero = "core::ptr::null_mut()" if ty == PTR else "0"
                     convert = f"|bits: u64| bits as {ty}"
-                    checks.append(api + "::default")
+                    checks[api + "::default"] = 1
                     if api in remaining:
                         item = remaining.pop(api)
                         require(item["repr"] == ty, api)
                         convert += f', |v: {api}| ' + sentinel(item["ensures"], ty)
-                        checks.append(api + "::is_invalid")
+                        checks[api + "::is_invalid"] = 18
                     test = f'word!("{api}", {api}, {zero}, {convert});'
                 deps.update(GATE.findall(attrs))
                 require(api not in cases, f"duplicate x64 type {api}")
@@ -171,13 +172,13 @@ def execute(index, group, native):
         result = subprocess.run(cmd, check=True, env=env, cwd=path, text=True, stdout=subprocess.PIPE)
     if not native:
         return []
-    expected = {key for _, ids in cases for key in ids}
+    expected = {key: n for _, budget in cases for key, n in budget.items()}
     rows = []
     for line in result.stdout.splitlines():
         key, count = line.split()
-        require(key in expected and int(count) > 0, f"unexpected value probe {line}")
+        require(key in expected and int(count) == expected[key], f"unexpected value probe {line}")
         rows.append({"id": key, "calls": int(count), "kind": "contract"})
-        expected.remove(key)
+        del expected[key]
     require(not expected, f"missing probes {sorted(expected)[:3]}")
     return rows
 
@@ -200,7 +201,8 @@ def main():
     require(len(ids) == len(set(ids)) and ids, "invalid type inventory")
     print(f"{len(ids)} binding operations in {len(groups)} batches", flush=True)
     if args.plan:
-        args.plan.write_text(json.dumps({"schema": 1, "ids": sorted(ids)}))
+        exact = {key: n for _, _, cases in groups for _, budget in cases for key, n in budget.items()}
+        args.plan.write_text(json.dumps({"schema": 1, "ids": sorted(ids), "exact": exact}))
     if args.native:
         require(sys.platform == "win32" and platform.machine().lower() in {"amd64", "x86_64"}
                 and sys.maxsize == (1 << 63) - 1 and not args.batch
