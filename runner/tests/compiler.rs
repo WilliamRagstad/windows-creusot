@@ -536,7 +536,20 @@ fn scalar_lemma_compilation_uses_its_actual_assumptions_and_conclusion() {
             .unwrap()
             .suite;
         let file: File = syn::parse2(suite).unwrap();
-        file.items
+        let boundaries = file
+            .items
+            .iter()
+            .find_map(|item| match item {
+                Item::Fn(f)
+                    if f.sig.ident == "property_crate_models_resource_rebase_boundaries" =>
+                {
+                    Some(quote!(#f).to_string())
+                }
+                _ => None,
+            })
+            .expect("missing generated boundary cases");
+        let random = file
+            .items
             .into_iter()
             .find_map(|item| match item {
                 Item::Macro(m)
@@ -549,9 +562,10 @@ fn scalar_lemma_compilation_uses_its_actual_assumptions_and_conclusion() {
                 }
                 _ => None,
             })
-            .expect("missing generated rebase property")
+            .expect("missing generated rebase property");
+        (random, boundaries)
     };
-    let original = compile(&defs);
+    let (original, boundaries) = compile(&defs);
     assert!(original.contains("prop_assume"));
     assert!(original.contains("prop_assert"));
     let lemma = defs.iter_mut().find(|f| f.sig.ident == "rebase").unwrap();
@@ -560,8 +574,10 @@ fn scalar_lemma_compilation_uses_its_actual_assumptions_and_conclusion() {
         .iter_mut()
         .find(|a| a.path().is_ident("ensures"))
         .unwrap();
-    *conclusion = parse_quote!(#[ensures(false)]);
-    let changed = compile(&defs);
+    *conclusion = parse_quote!(#[ensures(within(capacity, base + offset, count + 1))]);
+    let (changed, changed_boundaries) = compile(&defs);
+    assert_ne!(boundaries, changed_boundaries);
+    assert!(changed_boundaries.contains("count + 1"));
     assert_ne!(original, changed);
     assert_eq!(
         original.split_once("prop_assert").unwrap().0,

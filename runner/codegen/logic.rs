@@ -564,6 +564,9 @@ impl Library<'_> {
                 ..Scope::default()
             };
             let mut draws = vec![];
+            let mut boundary_inputs = vec![];
+            let mut aliases = vec![];
+            let mut cases = 1usize;
             for (i, arg) in sig.inputs.iter().enumerate() {
                 let FnArg::Typed(arg) = arg else {
                     unreachable!()
@@ -572,6 +575,11 @@ impl Library<'_> {
                     .ok_or_else(|| Error::new_spanned(arg, "expected a simple lemma parameter"))?;
                 let alias = format_ident!("__wc_input{i}");
                 let (sort, strategy) = if *arg.ty == parse_quote!(Int) {
+                    boundary_inputs.push(quote! {
+                        let #alias = [0i128, 1, 2, -1][__wc_case % 4];
+                        let __wc_case = __wc_case / 4;
+                    });
+                    cases = (cases * 4).min(4096);
                     (
                         Sort::Integer(-32768, 32767),
                         quote!(proptest::prop_oneof![
@@ -581,10 +589,16 @@ impl Library<'_> {
                         ]),
                     )
                 } else {
+                    boundary_inputs.push(quote! {
+                        let #alias = __wc_case % 2 != 0;
+                        let __wc_case = __wc_case / 2;
+                    });
+                    cases = (cases * 2).min(4096);
                     (Sort::Boolean, quote!(proptest::bool::ANY))
                 };
                 scope.insert(id, sort, &alias);
                 draws.push(quote!(#alias in #strategy));
+                aliases.push(alias);
             }
             let state = State::default();
             let compiler = Compiler {
@@ -596,6 +610,8 @@ impl Library<'_> {
             };
             let mut assumptions = vec![];
             let mut assertions = vec![];
+            let mut guards = vec![];
+            let mut checks = vec![];
             for attr in &def.attrs {
                 let assumption = attr.path().is_ident("requires");
                 if !assumption && !attr.path().is_ident("ensures") {
@@ -615,8 +631,13 @@ impl Library<'_> {
                     .map_err(|e| Error::new_spanned(attr, format!("{path}: {e}")))?;
                 let clause = quote!(#term).to_string();
                 if assumption {
+                    guards.push(quote!(if !(#code) { continue; }));
                     assumptions.push(quote!(proptest::prop_assume!(#code, "{}", #clause);));
                 } else {
+                    checks.push(quote! {
+                        assert!(#code, "{} failed for inputs {:?}", #clause,
+                            [#(&#aliases as &dyn ::std::fmt::Debug),*]);
+                    });
                     assertions.push(quote!(proptest::prop_assert!(#code, "{}", #clause);));
                 }
             }
@@ -627,7 +648,20 @@ impl Library<'_> {
                 ));
             }
             let name = format_ident!("property_{}", path.replace("::", "_"));
+            let boundaries = format_ident!("{name}_boundaries");
+            // Random draws rarely hit equalities such as start + count == capacity.
+            // Enumerate a bounded Cartesian product in parameter order as well.
             tests.extend(quote! {
+                #[cfg(test)]
+                #[test]
+                fn #boundaries() {
+                    for __wc_case in 0..#cases {
+                        #(#boundary_inputs)*
+                        #(#guards)*
+                        #(#checks)*
+                    }
+                }
+
                 #[cfg(test)]
                 proptest::proptest! {
                     #![proptest_config(proptest::test_runner::Config {

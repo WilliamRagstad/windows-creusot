@@ -430,8 +430,11 @@ The compiler also generates standalone, seeded Proptest tests from empty
 lemma declarations with only `Int` and `bool` inputs and executable clauses.
 For [`resource::rebase`](specs/src/models/resource.rs) it draws five integers,
 filters them through both calls to `within` in the precondition and checks
-the rebased subrange. The integer samples lie between −32,768 and 32,767,
-with extra weight on small values and zero. Run this property without
+the rebased subrange. A separate generated test enumerates all 1,024 tuples
+over `{0, 1, 2, −1}` for this lemma, including empty ranges and exact fits.
+Each lemma gets at most 4,096 such combinations. The seeded random samples
+lie between −32,768 and 32,767, with extra weight on small values.
+Run both tests without
 Windows using `cargo test --locked -p windows-creusot-test property_crate_models_resource_rebase`.
 These samples complement the universal proof.
 
