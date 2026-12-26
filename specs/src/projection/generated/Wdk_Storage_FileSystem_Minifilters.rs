@@ -95,13 +95,827 @@ scalar!(PFLT_PORT);
 scalar!(PFLT_VOLUME);
 win32_spec! {
     mod windows.Wdk.Storage.FileSystem.Minifilters {
+        #[requires(filter.0@ != 0)]
+        unsafe fn FltAcknowledgeEcp(filter: PFLT_FILTER, ecpcontext: *const core::ffi::c_void);
+        #[requires(pushlock.is_aligned_logic())]
+        unsafe fn FltAcquirePushLockExclusive(pushlock: *mut usize);
+        #[requires(pushlock.is_aligned_logic())]
+        unsafe fn FltAcquirePushLockExclusiveEx(pushlock: *mut usize, flags: u32);
+        #[requires(pushlock.is_aligned_logic())]
+        unsafe fn FltAcquirePushLockShared(pushlock: *mut usize);
+        #[requires(pushlock.is_aligned_logic())]
+        unsafe fn FltAcquirePushLockSharedEx(pushlock: *mut usize, flags: u32);
+        #[requires(resource.is_aligned_logic())]
+        unsafe fn FltAcquireResourceExclusive(resource: *mut windows::Wdk::Foundation::ERESOURCE);
+        #[requires(resource.is_aligned_logic())]
+        unsafe fn FltAcquireResourceShared(resource: *mut windows::Wdk::Foundation::ERESOURCE);
+        #[requires(filter.0@ != 0)]
+        #[requires(data.is_aligned_logic())]
+        unsafe fn FltAddOpenReparseEntry(filter: PFLT_FILTER, data: *const FLT_CALLBACK_DATA, openreparseentry: *const windows::Wdk::Storage::FileSystem::OPEN_REPARSE_LIST_ENTRY) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(sourceinstance.0@ != 0)]
+        #[requires(targetinstance.0@ != 0)]
+        unsafe fn FltAdjustDeviceStackSizeForIoRedirection(sourceinstance: PFLT_INSTANCE, targetinstance: PFLT_INSTANCE, sourcedevicestacksizemodified: Option<*mut u8>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(match fileobject { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(retnewcallbackdata.is_aligned_logic())]
+        #[ensures(((result.0@ + 2147483648) / 268435456) % 2 == 0)]
+        #[ensures(result.0@ == 0 ==> !retnewcallbackdata.is_null_logic())]
+        unsafe fn FltAllocateCallbackData(instance: PFLT_INSTANCE, fileobject: Option<*const windows::Wdk::Foundation::FILE_OBJECT>, retnewcallbackdata: *mut *mut FLT_CALLBACK_DATA) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(match fileobject { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(retnewcallbackdata.is_aligned_logic())]
+        #[ensures(((result.0@ + 2147483648) / 268435456) % 2 == 0)]
+        #[ensures(result.0@ == 0 ==> !retnewcallbackdata.is_null_logic())]
+        unsafe fn FltAllocateCallbackDataEx(instance: PFLT_INSTANCE, fileobject: Option<*const windows::Wdk::Foundation::FILE_OBJECT>, flags: u32, retnewcallbackdata: *mut *mut FLT_CALLBACK_DATA) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(returnedcontext.is_aligned_logic())]
+        #[requires(0 < contextsize@ && contextsize@ <= 65535)]
+        #[requires(contexttype@ == 1 || contexttype@ == 2 || contexttype@ == 4 || contexttype@ == 8 || contexttype@ == 16 || contexttype@ == 32 || contexttype@ == 64)]
+        #[ensures(((result.0@ + 2147483648) / 268435456) % 2 == 0)]
+        #[ensures(result.0@ == 0 ==> !returnedcontext.is_null_logic())]
+        unsafe fn FltAllocateContext(filter: PFLT_FILTER, contexttype: u16, contextsize: usize, pooltype: windows::Wdk::Foundation::POOL_TYPE, returnedcontext: *mut PFLT_CONTEXT) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(ecptype.is_aligned_logic())]
+        #[requires(ecpcontext.is_aligned_logic())]
+        unsafe fn FltAllocateExtraCreateParameter(filter: PFLT_FILTER, ecptype: *const windows_core::GUID, sizeofcontext: u32, flags: u32, cleanupcallback: windows::Wdk::Storage::FileSystem::PFSRTL_EXTRA_CREATE_PARAMETER_CLEANUP_CALLBACK, pooltag: u32, ecpcontext: *mut *mut core::ffi::c_void) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(ecptype.is_aligned_logic())]
+        #[requires(ecpcontext.is_aligned_logic())]
+        unsafe fn FltAllocateExtraCreateParameterFromLookasideList(filter: PFLT_FILTER, ecptype: *const windows_core::GUID, sizeofcontext: u32, flags: u32, cleanupcallback: windows::Wdk::Storage::FileSystem::PFSRTL_EXTRA_CREATE_PARAMETER_CLEANUP_CALLBACK, lookasidelist: *mut core::ffi::c_void, ecpcontext: *mut *mut core::ffi::c_void) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(ecplist.is_aligned_logic())]
+        unsafe fn FltAllocateExtraCreateParameterList(filter: PFLT_FILTER, flags: u32, ecplist: *mut *mut windows::Wdk::Foundation::ECP_LIST) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        unsafe fn FltAllocatePoolAlignedWithTag(instance: PFLT_INSTANCE, pooltype: windows::Wdk::Foundation::POOL_TYPE, numberofbytes: usize, tag: u32) -> *mut core::ffi::c_void;
+        #[requires(inputpriorityinfo.is_aligned_logic())]
+        #[requires(match outputpriorityinfo { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltApplyPriorityInfoThread(inputpriorityinfo: *const windows::Wdk::Storage::FileSystem::IO_PRIORITY_INFO, outputpriorityinfo: Option<*mut windows::Wdk::Storage::FileSystem::IO_PRIORITY_INFO>, thread: windows::Wdk::Foundation::PETHREAD) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(volume.0@ != 0)]
+        #[requires(match instancename { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match retinstance { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltAttachVolume(filter: PFLT_FILTER, volume: PFLT_VOLUME, instancename: Option<*const windows::Win32::Foundation::UNICODE_STRING>, retinstance: Option<*mut PFLT_INSTANCE>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(volume.0@ != 0)]
+        #[requires(altitude.is_aligned_logic())]
+        #[requires(match instancename { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match retinstance { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltAttachVolumeAtAltitude(filter: PFLT_FILTER, volume: PFLT_VOLUME, altitude: *const windows::Win32::Foundation::UNICODE_STRING, instancename: Option<*const windows::Win32::Foundation::UNICODE_STRING>, retinstance: Option<*mut PFLT_INSTANCE>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(securitydescriptor.is_aligned_logic())]
+        unsafe fn FltBuildDefaultSecurityDescriptor(securitydescriptor: *mut windows::Win32::Security::PSECURITY_DESCRIPTOR, desiredaccess: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FltCancelFileOpen(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT);
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltCancelIo(callbackdata: *const FLT_CALLBACK_DATA) -> u8;
+        #[requires(match timeout { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(callbackdata.is_aligned_logic())]
         #[requires((*objectarray)@.len() <= u32::MAX@)]
         unsafe fn FltCancellableWaitForMultipleObjects(objectarray: &[*const core::ffi::c_void], waittype: windows::Win32::System::Kernel::WAIT_TYPE, timeout: Option<*const i64>, waitblockarray: Option<*const windows::Wdk::Foundation::KWAIT_BLOCK>, callbackdata: *const FLT_CALLBACK_DATA) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match timeout { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match callbackdata { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltCancellableWaitForSingleObject(object: *const core::ffi::c_void, timeout: Option<*const i64>, callbackdata: Option<*const FLT_CALLBACK_DATA>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(!cbdq.is_null_logic() && cbdq.is_aligned_logic())]
+        unsafe fn FltCbdqDisable(cbdq: *mut FLT_CALLBACK_DATA_QUEUE);
+        #[requires(!cbdq.is_null_logic() && cbdq.is_aligned_logic())]
+        unsafe fn FltCbdqEnable(cbdq: *mut FLT_CALLBACK_DATA_QUEUE);
+        #[requires(instance.0@ != 0)]
+        #[requires(!cbdq.is_null_logic() && cbdq.is_aligned_logic())]
+        unsafe fn FltCbdqInitialize(instance: PFLT_INSTANCE, cbdq: *mut FLT_CALLBACK_DATA_QUEUE, cbdqinsertio: PFLT_CALLBACK_DATA_QUEUE_INSERT_IO, cbdqremoveio: PFLT_CALLBACK_DATA_QUEUE_REMOVE_IO, cbdqpeeknextio: PFLT_CALLBACK_DATA_QUEUE_PEEK_NEXT_IO, cbdqacquire: PFLT_CALLBACK_DATA_QUEUE_ACQUIRE, cbdqrelease: PFLT_CALLBACK_DATA_QUEUE_RELEASE, cbdqcompletecanceledio: PFLT_CALLBACK_DATA_QUEUE_COMPLETE_CANCELED_IO) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(!cbdq.is_null_logic() && cbdq.is_aligned_logic())]
+        #[requires(cbd.is_aligned_logic())]
+        #[requires(match context { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltCbdqInsertIo(cbdq: *mut FLT_CALLBACK_DATA_QUEUE, cbd: *const FLT_CALLBACK_DATA, context: Option<*const windows::Wdk::System::SystemServices::IO_CSQ_IRP_CONTEXT>, insertcontext: Option<*const core::ffi::c_void>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(!cbdq.is_null_logic() && cbdq.is_aligned_logic())]
+        #[requires(context.is_aligned_logic())]
+        unsafe fn FltCbdqRemoveIo(cbdq: *mut FLT_CALLBACK_DATA_QUEUE, context: *const windows::Wdk::System::SystemServices::IO_CSQ_IRP_CONTEXT) -> *mut FLT_CALLBACK_DATA;
+        #[requires(!cbdq.is_null_logic() && cbdq.is_aligned_logic())]
+        unsafe fn FltCbdqRemoveNextIo(cbdq: *mut FLT_CALLBACK_DATA_QUEUE, peekcontext: Option<*const core::ffi::c_void>) -> *mut FLT_CALLBACK_DATA;
+        #[requires(namectrl.is_aligned_logic())]
+        unsafe fn FltCheckAndGrowNameControl(namectrl: *mut FLT_NAME_CONTROL, newsize: u16) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filelock.is_aligned_logic())]
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltCheckLockForReadAccess(filelock: *const windows::Wdk::Storage::FileSystem::FILE_LOCK, callbackdata: *const FLT_CALLBACK_DATA) -> u8;
+        #[requires(filelock.is_aligned_logic())]
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltCheckLockForWriteAccess(filelock: *const windows::Wdk::Storage::FileSystem::FILE_LOCK, callbackdata: *const FLT_CALLBACK_DATA) -> u8;
+        #[requires(oplock.is_aligned_logic())]
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltCheckOplock(oplock: *const *const core::ffi::c_void, callbackdata: *const FLT_CALLBACK_DATA, context: Option<*const core::ffi::c_void>, waitcompletionroutine: PFLTOPLOCK_WAIT_COMPLETE_ROUTINE, prepostcallbackdataroutine: PFLTOPLOCK_PREPOST_CALLBACKDATA_ROUTINE) -> FLT_PREOP_CALLBACK_STATUS;
+        #[requires(oplock.is_aligned_logic())]
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltCheckOplockEx(oplock: *const *const core::ffi::c_void, callbackdata: *const FLT_CALLBACK_DATA, flags: u32, context: Option<*const core::ffi::c_void>, waitcompletionroutine: PFLTOPLOCK_WAIT_COMPLETE_ROUTINE, prepostcallbackdataroutine: PFLTOPLOCK_PREPOST_CALLBACKDATA_ROUTINE) -> FLT_PREOP_CALLBACK_STATUS;
+        #[requires(data.is_aligned_logic())]
+        unsafe fn FltClearCallbackDataDirty(data: *mut FLT_CALLBACK_DATA);
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltClearCancelCompletion(callbackdata: *const FLT_CALLBACK_DATA) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(clientport.is_aligned_logic())]
+        unsafe fn FltCloseClientPort(filter: PFLT_FILTER, clientport: *mut PFLT_PORT);
+        #[requires(instance.0@ != 0)]
+        unsafe fn FltCommitComplete(instance: PFLT_INSTANCE, transaction: *const windows::Wdk::Foundation::KTRANSACTION, transactioncontext: Option<PFLT_CONTEXT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        unsafe fn FltCommitFinalizeComplete(instance: PFLT_INSTANCE, transaction: *const windows::Wdk::Foundation::KTRANSACTION, transactioncontext: Option<PFLT_CONTEXT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance1.0@ != 0)]
+        #[requires(instance2.0@ != 0)]
+        #[ensures(instance1.0 == instance2.0 ==> result@ == 0)]
+        unsafe fn FltCompareInstanceAltitudes(instance1: PFLT_INSTANCE, instance2: PFLT_INSTANCE) -> i32;
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltCompletePendedPostOperation(callbackdata: *const FLT_CALLBACK_DATA);
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltCompletePendedPreOperation(callbackdata: *const FLT_CALLBACK_DATA, callbackstatus: FLT_PREOP_CALLBACK_STATUS, context: Option<*const core::ffi::c_void>);
+        #[requires(filter.0@ != 0)]
+        #[requires(data.is_aligned_logic())]
+        #[requires(ecplist.is_aligned_logic())]
+        unsafe fn FltCopyOpenReparseList(filter: PFLT_FILTER, data: *const FLT_CALLBACK_DATA, ecplist: *mut windows::Wdk::Foundation::ECP_LIST) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(serverport.is_aligned_logic())]
+        #[requires(objectattributes.is_aligned_logic())]
+        unsafe fn FltCreateCommunicationPort(filter: PFLT_FILTER, serverport: *mut PFLT_PORT, objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES, serverportcookie: Option<*const core::ffi::c_void>, connectnotifycallback: PFLT_CONNECT_NOTIFY, disconnectnotifycallback: PFLT_DISCONNECT_NOTIFY, messagenotifycallback: PFLT_MESSAGE_NOTIFY, maxconnections: i32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(filehandle.is_aligned_logic())]
+        #[requires(objectattributes.is_aligned_logic())]
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(match allocationsize { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltCreateFile(filter: PFLT_FILTER, instance: Option<PFLT_INSTANCE>, filehandle: *mut windows::Win32::Foundation::HANDLE, desiredaccess: u32, objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, allocationsize: Option<*const i64>, fileattributes: u32, shareaccess: u32, createdisposition: u32, createoptions: u32, eabuffer: Option<*const core::ffi::c_void>, ealength: u32, flags: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(filehandle.is_aligned_logic())]
+        #[requires(match fileobject { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(objectattributes.is_aligned_logic())]
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(match allocationsize { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltCreateFileEx(filter: PFLT_FILTER, instance: Option<PFLT_INSTANCE>, filehandle: *mut windows::Win32::Foundation::HANDLE, fileobject: Option<*mut *mut windows::Wdk::Foundation::FILE_OBJECT>, desiredaccess: u32, objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, allocationsize: Option<*const i64>, fileattributes: u32, shareaccess: u32, createdisposition: u32, createoptions: u32, eabuffer: Option<*const core::ffi::c_void>, ealength: u32, flags: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(filehandle.is_aligned_logic())]
+        #[requires(match fileobject { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(objectattributes.is_aligned_logic())]
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(match allocationsize { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match drivercontext { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltCreateFileEx2(filter: PFLT_FILTER, instance: Option<PFLT_INSTANCE>, filehandle: *mut windows::Win32::Foundation::HANDLE, fileobject: Option<*mut *mut windows::Wdk::Foundation::FILE_OBJECT>, desiredaccess: u32, objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, allocationsize: Option<*const i64>, fileattributes: u32, shareaccess: u32, createdisposition: u32, createoptions: u32, eabuffer: Option<*const core::ffi::c_void>, ealength: u32, flags: u32, drivercontext: Option<*const windows::Wdk::System::SystemServices::IO_DRIVER_CREATE_CONTEXT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(filehandle.is_aligned_logic())]
+        #[requires(match fileobject { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(objectattributes.is_aligned_logic())]
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(readtimeout.is_aligned_logic())]
+        #[requires(match drivercontext { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltCreateMailslotFile(filter: PFLT_FILTER, instance: Option<PFLT_INSTANCE>, filehandle: *mut windows::Win32::Foundation::HANDLE, fileobject: Option<*mut *mut windows::Wdk::Foundation::FILE_OBJECT>, desiredaccess: u32, objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, createoptions: u32, mailslotquota: u32, maximummessagesize: u32, readtimeout: *const i64, drivercontext: Option<*const windows::Wdk::System::SystemServices::IO_DRIVER_CREATE_CONTEXT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(filehandle.is_aligned_logic())]
+        #[requires(match fileobject { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(objectattributes.is_aligned_logic())]
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(match defaulttimeout { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match drivercontext { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltCreateNamedPipeFile(filter: PFLT_FILTER, instance: Option<PFLT_INSTANCE>, filehandle: *mut windows::Win32::Foundation::HANDLE, fileobject: Option<*mut *mut windows::Wdk::Foundation::FILE_OBJECT>, desiredaccess: u32, objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, shareaccess: u32, createdisposition: u32, createoptions: u32, namedpipetype: u32, readmode: u32, completionmode: u32, maximuminstances: u32, inboundquota: u32, outboundquota: u32, defaulttimeout: Option<*const i64>, drivercontext: Option<*const windows::Wdk::System::SystemServices::IO_DRIVER_CREATE_CONTEXT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(match objectattributes { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match maximumsize { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(sectionhandle.is_aligned_logic())]
+        #[requires(sectionobject.is_aligned_logic())]
+        #[requires(match sectionfilesize { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltCreateSectionForDataScan(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, sectioncontext: PFLT_CONTEXT, desiredaccess: u32, objectattributes: Option<*const windows::Wdk::Foundation::OBJECT_ATTRIBUTES>, maximumsize: Option<*const i64>, sectionpageprotection: u32, allocationattributes: u32, flags: u32, sectionhandle: *mut windows::Win32::Foundation::HANDLE, sectionobject: *mut *mut core::ffi::c_void, sectionfilesize: Option<*mut i64>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        unsafe fn FltCreateSystemVolumeInformationFolder(instance: PFLT_INSTANCE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(oplock.is_aligned_logic())]
+        unsafe fn FltCurrentBatchOplock(oplock: *const *const core::ffi::c_void) -> u8;
+        #[requires(oplock.is_aligned_logic())]
+        unsafe fn FltCurrentOplock(oplock: *const *const core::ffi::c_void) -> u8;
+        #[requires(oplock.is_aligned_logic())]
+        unsafe fn FltCurrentOplockH(oplock: *const *const core::ffi::c_void) -> u8;
+        #[requires(callbackdata.is_aligned_logic())]
+        #[requires(match mdladdresspointer { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match buffer { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match length { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltDecodeParameters(callbackdata: *const FLT_CALLBACK_DATA, mdladdresspointer: Option<*mut *mut *mut windows::Wdk::Foundation::MDL>, buffer: Option<*mut *mut *mut core::ffi::c_void>, length: Option<*mut *mut u32>, desiredaccess: Option<*mut windows::Wdk::System::SystemServices::LOCK_OPERATION>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(match oldcontext { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltDeleteFileContext(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, oldcontext: Option<*mut PFLT_CONTEXT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(match oldcontext { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltDeleteInstanceContext(instance: PFLT_INSTANCE, oldcontext: Option<*mut PFLT_CONTEXT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(pushlock.is_aligned_logic())]
+        unsafe fn FltDeletePushLock(pushlock: *const usize);
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(match oldcontext { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltDeleteStreamContext(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, oldcontext: Option<*mut PFLT_CONTEXT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(match oldcontext { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltDeleteStreamHandleContext(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, oldcontext: Option<*mut PFLT_CONTEXT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(match oldcontext { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltDeleteTransactionContext(instance: PFLT_INSTANCE, transaction: *const windows::Wdk::Foundation::KTRANSACTION, oldcontext: Option<*mut PFLT_CONTEXT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(volume.0@ != 0)]
+        #[requires(match oldcontext { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltDeleteVolumeContext(filter: PFLT_FILTER, volume: PFLT_VOLUME, oldcontext: Option<*mut PFLT_CONTEXT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(volume.0@ != 0)]
+        #[requires(match instancename { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltDetachVolume(filter: PFLT_FILTER, volume: PFLT_VOLUME, instancename: Option<*const windows::Win32::Foundation::UNICODE_STRING>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(match lengthreturned { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltDeviceIoControlFile(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, iocontrolcode: u32, inputbuffer: Option<*const core::ffi::c_void>, inputbufferlength: u32, outputbuffer: Option<*mut core::ffi::c_void>, outputbufferlength: u32, lengthreturned: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(data.is_aligned_logic())]
+        #[requires(fltobjects.is_aligned_logic())]
+        unsafe fn FltDoCompletionProcessingWhenSafe(data: *const FLT_CALLBACK_DATA, fltobjects: *const FLT_RELATED_OBJECTS, completioncontext: Option<*const core::ffi::c_void>, flags: u32, safepostcallback: PFLT_POST_OPERATION_CALLBACK, retpostoperationstatus: *mut FLT_POSTOP_CALLBACK_STATUS) -> u8;
+        #[requires(instance.0@ != 0)]
+        unsafe fn FltEnlistInTransaction(instance: PFLT_INSTANCE, transaction: *const windows::Wdk::Foundation::KTRANSACTION, transactioncontext: PFLT_CONTEXT, notificationmask: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(bytesreturned.is_aligned_logic())]
+        unsafe fn FltEnumerateFilterInformation(index: u32, informationclass: windows::Win32::Storage::InstallableFileSystems::FILTER_INFORMATION_CLASS, buffer: Option<*mut core::ffi::c_void>, buffersize: u32, bytesreturned: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(numberfiltersreturned.is_aligned_logic())]
         #[requires(match filterlist { Some(s) => (*s)@.len() <= u32::MAX@, None => true })]
         unsafe fn FltEnumerateFilters( filterlist: Option<&mut [PFLT_FILTER]>, numberfiltersreturned: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(deviceobject.is_aligned_logic())]
+        #[requires(bytesreturned.is_aligned_logic())]
+        unsafe fn FltEnumerateInstanceInformationByDeviceObject(deviceobject: *const windows::Wdk::Foundation::DEVICE_OBJECT, index: u32, informationclass: windows::Win32::Storage::InstallableFileSystems::INSTANCE_INFORMATION_CLASS, buffer: Option<*mut core::ffi::c_void>, buffersize: u32, bytesreturned: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(bytesreturned.is_aligned_logic())]
+        unsafe fn FltEnumerateInstanceInformationByFilter(filter: PFLT_FILTER, index: u32, informationclass: windows::Win32::Storage::InstallableFileSystems::INSTANCE_INFORMATION_CLASS, buffer: Option<*mut core::ffi::c_void>, buffersize: u32, bytesreturned: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(volume.0@ != 0)]
+        #[requires(bytesreturned.is_aligned_logic())]
+        unsafe fn FltEnumerateInstanceInformationByVolume(volume: PFLT_VOLUME, index: u32, informationclass: windows::Win32::Storage::InstallableFileSystems::INSTANCE_INFORMATION_CLASS, buffer: Option<*mut core::ffi::c_void>, buffersize: u32, bytesreturned: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(volumename.is_aligned_logic())]
+        #[requires(bytesreturned.is_aligned_logic())]
+        unsafe fn FltEnumerateInstanceInformationByVolumeName(volumename: *const windows::Win32::Foundation::UNICODE_STRING, index: u32, informationclass: windows::Win32::Storage::InstallableFileSystems::INSTANCE_INFORMATION_CLASS, buffer: Option<*mut core::ffi::c_void>, buffersize: u32, bytesreturned: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(numberinstancesreturned.is_aligned_logic())]
         #[requires(match instancelist { Some(s) => (*s)@.len() <= u32::MAX@, None => true })]
         unsafe fn FltEnumerateInstances(volume: Option<PFLT_VOLUME>, filter: Option<PFLT_FILTER>, instancelist: Option<&mut [PFLT_INSTANCE]>, numberinstancesreturned: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(bytesreturned.is_aligned_logic())]
+        unsafe fn FltEnumerateVolumeInformation(filter: PFLT_FILTER, index: u32, informationclass: windows::Win32::Storage::InstallableFileSystems::FILTER_VOLUME_INFORMATION_CLASS, buffer: Option<*mut core::ffi::c_void>, buffersize: u32, bytesreturned: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(numbervolumesreturned.is_aligned_logic())]
         #[requires(match volumelist { Some(s) => (*s)@.len() <= u32::MAX@, None => true })]
         unsafe fn FltEnumerateVolumes(filter: PFLT_FILTER, volumelist: Option<&mut [PFLT_VOLUME]>, numbervolumesreturned: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(initiatinginstance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(mdlchain.is_aligned_logic())]
+        #[requires(iostatus.is_aligned_logic())]
+        unsafe fn FltFastIoMdlRead(initiatinginstance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, length: u32, lockkey: u32, mdlchain: *mut *mut windows::Wdk::Foundation::MDL, iostatus: *mut windows::Win32::System::IO::IO_STATUS_BLOCK) -> u8;
+        #[requires(initiatinginstance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(mdlchain.is_aligned_logic())]
+        unsafe fn FltFastIoMdlReadComplete(initiatinginstance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, mdlchain: *const windows::Wdk::Foundation::MDL) -> u8;
+        #[requires(initiatinginstance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(mdlchain.is_aligned_logic())]
+        unsafe fn FltFastIoMdlWriteComplete(initiatinginstance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, mdlchain: *const windows::Wdk::Foundation::MDL) -> u8;
+        #[requires(initiatinginstance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(mdlchain.is_aligned_logic())]
+        #[requires(iostatus.is_aligned_logic())]
+        unsafe fn FltFastIoPrepareMdlWrite(initiatinginstance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, length: u32, lockkey: u32, mdlchain: *mut *mut windows::Wdk::Foundation::MDL, iostatus: *mut windows::Win32::System::IO::IO_STATUS_BLOCK) -> u8;
+        #[requires(filter.0@ != 0)]
+        #[requires(ecplist.is_aligned_logic())]
+        #[requires(ecptype.is_aligned_logic())]
+        #[requires(match ecpcontext { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match ecpcontextsize { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltFindExtraCreateParameter(filter: PFLT_FILTER, ecplist: *const windows::Wdk::Foundation::ECP_LIST, ecptype: *const windows_core::GUID, ecpcontext: Option<*mut *mut core::ffi::c_void>, ecpcontextsize: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FltFlushBuffers(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(match callbackdata { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltFlushBuffers2(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, flushtype: u32, callbackdata: Option<*const FLT_CALLBACK_DATA>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltFreeCallbackData(callbackdata: *const FLT_CALLBACK_DATA);
+        #[requires(filter.0@ != 0)]
+        unsafe fn FltFreeExtraCreateParameter(filter: PFLT_FILTER, ecpcontext: *const core::ffi::c_void);
+        #[requires(filter.0@ != 0)]
+        #[requires(ecplist.is_aligned_logic())]
+        unsafe fn FltFreeExtraCreateParameterList(filter: PFLT_FILTER, ecplist: *const windows::Wdk::Foundation::ECP_LIST);
+        #[requires(filelock.is_aligned_logic())]
+        unsafe fn FltFreeFileLock(filelock: *const windows::Wdk::Storage::FileSystem::FILE_LOCK);
+        #[requires(filter.0@ != 0)]
+        #[requires(ecplist.is_aligned_logic())]
+        unsafe fn FltFreeOpenReparseList(filter: PFLT_FILTER, ecplist: *const windows::Wdk::Foundation::ECP_LIST);
+        #[requires(instance.0@ != 0)]
+        unsafe fn FltFreePoolAlignedWithTag(instance: PFLT_INSTANCE, buffer: *const core::ffi::c_void, tag: u32);
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(match lengthreturned { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltFsControlFile(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fscontrolcode: u32, inputbuffer: Option<*const core::ffi::c_void>, inputbufferlength: u32, outputbuffer: Option<*mut core::ffi::c_void>, outputbufferlength: u32, lengthreturned: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(callbackdata.is_aligned_logic())]
+        #[requires(guid.is_aligned_logic())]
+        unsafe fn FltGetActivityIdCallbackData(callbackdata: *const FLT_CALLBACK_DATA, guid: *mut windows_core::GUID) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(volume.0@ != 0)]
+        #[requires(instance.is_aligned_logic())]
+        unsafe fn FltGetBottomInstance(volume: PFLT_VOLUME, instance: *mut PFLT_INSTANCE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fltobjects.is_aligned_logic())]
+        #[requires(contexts.is_aligned_logic())]
+        unsafe fn FltGetContexts(fltobjects: *const FLT_RELATED_OBJECTS, desiredcontexts: u16, contexts: *mut FLT_RELATED_CONTEXTS);
+        #[requires(fltobjects.is_aligned_logic())]
+        #[requires(contexts.is_aligned_logic())]
+        unsafe fn FltGetContextsEx(fltobjects: *const FLT_RELATED_OBJECTS, desiredcontexts: u16, contextssize: usize, contexts: *mut FLT_RELATED_CONTEXTS_EX) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(retfilenameinformation.is_aligned_logic())]
+        unsafe fn FltGetDestinationFileNameInformation<P3: windows_core::Param<windows_core::PCWSTR>>(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, rootdirectory: Option<windows::Win32::Foundation::HANDLE>, filename: P3, filenamelength: u32, nameoptions: u32, retfilenameinformation: *mut *mut FLT_FILE_NAME_INFORMATION) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(volume.0@ != 0)]
+        #[requires(deviceobject.is_aligned_logic())]
+        unsafe fn FltGetDeviceObject(volume: PFLT_VOLUME, deviceobject: *mut *mut windows::Wdk::Foundation::DEVICE_OBJECT) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(volume.0@ != 0)]
+        #[requires(diskdeviceobject.is_aligned_logic())]
+        unsafe fn FltGetDiskDeviceObject(volume: PFLT_VOLUME, diskdeviceobject: *mut *mut windows::Wdk::Foundation::DEVICE_OBJECT) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(callbackdata.is_aligned_logic())]
+        #[requires(ecplist.is_aligned_logic())]
+        unsafe fn FltGetEcpListFromCallbackData(filter: PFLT_FILTER, callbackdata: *const FLT_CALLBACK_DATA, ecplist: *mut *mut windows::Wdk::Foundation::ECP_LIST) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(context.is_aligned_logic())]
+        #[ensures(((result.0@ + 2147483648) / 268435456) % 2 == 0)]
+        #[ensures(result.0@ == 0 ==> !context.is_null_logic())]
+        unsafe fn FltGetFileContext(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, context: *mut PFLT_CONTEXT) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(callbackdata.is_aligned_logic())]
+        #[requires(filenameinformation.is_aligned_logic())]
+        unsafe fn FltGetFileNameInformation(callbackdata: *const FLT_CALLBACK_DATA, nameoptions: u32, filenameinformation: *mut *mut FLT_FILE_NAME_INFORMATION) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(filenameinformation.is_aligned_logic())]
+        unsafe fn FltGetFileNameInformationUnsafe(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, instance: Option<PFLT_INSTANCE>, nameoptions: u32, filenameinformation: *mut *mut FLT_FILE_NAME_INFORMATION) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(retfilter.is_aligned_logic())]
+        unsafe fn FltGetFilterFromInstance(instance: PFLT_INSTANCE, retfilter: *mut PFLT_FILTER) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filtername.is_aligned_logic())]
+        #[requires(retfilter.is_aligned_logic())]
+        unsafe fn FltGetFilterFromName(filtername: *const windows::Win32::Foundation::UNICODE_STRING, retfilter: *mut PFLT_FILTER) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(bytesreturned.is_aligned_logic())]
+        unsafe fn FltGetFilterInformation(filter: PFLT_FILTER, informationclass: windows::Win32::Storage::InstallableFileSystems::FILTER_INFORMATION_CLASS, buffer: Option<*mut core::ffi::c_void>, buffersize: u32, bytesreturned: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(data.is_aligned_logic())]
+        #[requires(zeroingoffset.is_aligned_logic())]
+        unsafe fn FltGetFsZeroingOffset(data: *const FLT_CALLBACK_DATA, zeroingoffset: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(context.is_aligned_logic())]
+        #[ensures(((result.0@ + 2147483648) / 268435456) % 2 == 0)]
+        #[ensures(result.0@ == 0 ==> !context.is_null_logic())]
+        unsafe fn FltGetInstanceContext(instance: PFLT_INSTANCE, context: *mut PFLT_CONTEXT) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(bytesreturned.is_aligned_logic())]
+        unsafe fn FltGetInstanceInformation(instance: PFLT_INSTANCE, informationclass: windows::Win32::Storage::InstallableFileSystems::INSTANCE_INFORMATION_CLASS, buffer: Option<*mut core::ffi::c_void>, buffersize: u32, bytesreturned: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(data.is_aligned_logic())]
+        unsafe fn FltGetIoAttributionHandleFromCallbackData(data: *const FLT_CALLBACK_DATA) -> *mut core::ffi::c_void;
+        #[requires(data.is_aligned_logic())]
+        unsafe fn FltGetIoPriorityHint(data: *const FLT_CALLBACK_DATA) -> windows::Wdk::Foundation::IO_PRIORITY_HINT;
+        #[requires(data.is_aligned_logic())]
+        unsafe fn FltGetIoPriorityHintFromCallbackData(data: *const FLT_CALLBACK_DATA) -> windows::Wdk::Foundation::IO_PRIORITY_HINT;
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FltGetIoPriorityHintFromFileObject(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT) -> windows::Wdk::Foundation::IO_PRIORITY_HINT;
+        #[requires(currentinstance.0@ != 0)]
+        #[requires(lowerinstance.is_aligned_logic())]
+        unsafe fn FltGetLowerInstance(currentinstance: PFLT_INSTANCE, lowerinstance: *mut PFLT_INSTANCE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltGetNewSystemBufferAddress(callbackdata: *const FLT_CALLBACK_DATA) -> *mut core::ffi::c_void;
+        #[requires(filter.0@ != 0)]
+        #[requires(ecplist.is_aligned_logic())]
+        #[requires(match nextecptype { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match nextecpcontext { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match nextecpcontextsize { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltGetNextExtraCreateParameter(filter: PFLT_FILTER, ecplist: *const windows::Wdk::Foundation::ECP_LIST, currentecpcontext: Option<*const core::ffi::c_void>, nextecptype: Option<*mut windows_core::GUID>, nextecpcontext: Option<*mut *mut core::ffi::c_void>, nextecpcontextsize: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltGetRequestorProcess(callbackdata: *const FLT_CALLBACK_DATA) -> windows::Wdk::Foundation::PEPROCESS;
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltGetRequestorProcessId(callbackdata: *const FLT_CALLBACK_DATA) -> u32;
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltGetRequestorProcessIdEx(callbackdata: *const FLT_CALLBACK_DATA) -> windows::Win32::Foundation::HANDLE;
+        #[requires(callbackdata.is_aligned_logic())]
+        #[requires(sessionid.is_aligned_logic())]
+        unsafe fn FltGetRequestorSessionId(callbackdata: *const FLT_CALLBACK_DATA, sessionid: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(context.is_aligned_logic())]
+        #[ensures(((result.0@ + 2147483648) / 268435456) % 2 == 0)]
+        #[ensures(result.0@ == 0 ==> !context.is_null_logic())]
+        unsafe fn FltGetSectionContext(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, context: *mut PFLT_CONTEXT) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(context.is_aligned_logic())]
+        #[ensures(((result.0@ + 2147483648) / 268435456) % 2 == 0)]
+        #[ensures(result.0@ == 0 ==> !context.is_null_logic())]
+        unsafe fn FltGetStreamContext(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, context: *mut PFLT_CONTEXT) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(context.is_aligned_logic())]
+        #[ensures(((result.0@ + 2147483648) / 268435456) % 2 == 0)]
+        #[ensures(result.0@ == 0 ==> !context.is_null_logic())]
+        unsafe fn FltGetStreamHandleContext(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, context: *mut PFLT_CONTEXT) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltGetSwappedBufferMdlAddress(callbackdata: *const FLT_CALLBACK_DATA) -> *mut windows::Wdk::Foundation::MDL;
+        #[requires(volume.0@ != 0)]
+        #[requires(instance.is_aligned_logic())]
+        unsafe fn FltGetTopInstance(volume: PFLT_VOLUME, instance: *mut PFLT_INSTANCE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(context.is_aligned_logic())]
+        #[ensures(((result.0@ + 2147483648) / 268435456) % 2 == 0)]
+        #[ensures(result.0@ == 0 ==> !context.is_null_logic())]
+        unsafe fn FltGetTransactionContext(instance: PFLT_INSTANCE, transaction: *const windows::Wdk::Foundation::KTRANSACTION, context: *mut PFLT_CONTEXT) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(callbackdata.is_aligned_logic())]
+        #[requires(filenameinformation.is_aligned_logic())]
+        #[requires(rettunneledfilenameinformation.is_aligned_logic())]
+        unsafe fn FltGetTunneledName(callbackdata: *const FLT_CALLBACK_DATA, filenameinformation: *const FLT_FILE_NAME_INFORMATION, rettunneledfilenameinformation: *mut *mut FLT_FILE_NAME_INFORMATION) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(currentinstance.0@ != 0)]
+        #[requires(upperinstance.is_aligned_logic())]
+        unsafe fn FltGetUpperInstance(currentinstance: PFLT_INSTANCE, upperinstance: *mut PFLT_INSTANCE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(volume.0@ != 0)]
+        #[requires(context.is_aligned_logic())]
+        #[ensures(((result.0@ + 2147483648) / 268435456) % 2 == 0)]
+        #[ensures(result.0@ == 0 ==> !context.is_null_logic())]
+        unsafe fn FltGetVolumeContext(filter: PFLT_FILTER, volume: PFLT_VOLUME, context: *mut PFLT_CONTEXT) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(deviceobject.is_aligned_logic())]
+        #[requires(retvolume.is_aligned_logic())]
+        unsafe fn FltGetVolumeFromDeviceObject(filter: PFLT_FILTER, deviceobject: *const windows::Wdk::Foundation::DEVICE_OBJECT, retvolume: *mut PFLT_VOLUME) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(retvolume.is_aligned_logic())]
+        unsafe fn FltGetVolumeFromFileObject(filter: PFLT_FILTER, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, retvolume: *mut PFLT_VOLUME) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(retvolume.is_aligned_logic())]
+        unsafe fn FltGetVolumeFromInstance(instance: PFLT_INSTANCE, retvolume: *mut PFLT_VOLUME) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(volumename.is_aligned_logic())]
+        #[requires(retvolume.is_aligned_logic())]
+        unsafe fn FltGetVolumeFromName(filter: PFLT_FILTER, volumename: *const windows::Win32::Foundation::UNICODE_STRING, retvolume: *mut PFLT_VOLUME) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(volume.0@ != 0)]
+        #[requires(match volumeguidname { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match buffersizeneeded { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltGetVolumeGuidName(volume: PFLT_VOLUME, volumeguidname: Option<*mut windows::Win32::Foundation::UNICODE_STRING>, buffersizeneeded: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(volume.0@ != 0)]
+        #[requires(bytesreturned.is_aligned_logic())]
+        unsafe fn FltGetVolumeInformation(volume: PFLT_VOLUME, informationclass: windows::Win32::Storage::InstallableFileSystems::FILTER_VOLUME_INFORMATION_CLASS, buffer: Option<*mut core::ffi::c_void>, buffersize: u32, bytesreturned: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(volume.0@ != 0)]
+        #[requires(match instancename { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(retinstance.is_aligned_logic())]
+        unsafe fn FltGetVolumeInstanceFromName(filter: Option<PFLT_FILTER>, volume: PFLT_VOLUME, instancename: Option<*const windows::Win32::Foundation::UNICODE_STRING>, retinstance: *mut PFLT_INSTANCE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(volume.0@ != 0)]
+        #[requires(match volumename { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match buffersizeneeded { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltGetVolumeName(volume: PFLT_VOLUME, volumename: Option<*mut windows::Win32::Foundation::UNICODE_STRING>, buffersizeneeded: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(volume.0@ != 0)]
+        #[requires(match volumeproperties { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(lengthreturned.is_aligned_logic())]
+        unsafe fn FltGetVolumeProperties(volume: PFLT_VOLUME, volumeproperties: Option<*mut FLT_VOLUME_PROPERTIES>, volumepropertieslength: u32, lengthreturned: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        unsafe fn FltInitExtraCreateParameterLookasideList(filter: PFLT_FILTER, lookaside: *mut core::ffi::c_void, flags: u32, size: usize, tag: u32);
+        #[requires(filelock.is_aligned_logic())]
+        unsafe fn FltInitializeFileLock(filelock: *mut windows::Wdk::Storage::FileSystem::FILE_LOCK);
+        #[requires(oplock.is_aligned_logic())]
+        unsafe fn FltInitializeOplock(oplock: *mut *mut core::ffi::c_void);
+        #[requires(filter.0@ != 0)]
+        #[requires(ecplist.is_aligned_logic())]
+        unsafe fn FltInsertExtraCreateParameter(filter: PFLT_FILTER, ecplist: *mut windows::Wdk::Foundation::ECP_LIST, ecpcontext: *mut core::ffi::c_void) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match callbackdata { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltIs32bitProcess(callbackdata: Option<*const FLT_CALLBACK_DATA>) -> u8;
+        #[requires(data.is_aligned_logic())]
+        unsafe fn FltIsCallbackDataDirty(data: *const FLT_CALLBACK_DATA) -> u8;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(instance.0@ != 0)]
+        unsafe fn FltIsDirectory(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, instance: PFLT_INSTANCE, isdirectory: *mut u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        unsafe fn FltIsEcpAcknowledged(filter: PFLT_FILTER, ecpcontext: *const core::ffi::c_void) -> u8;
+        #[requires(filter.0@ != 0)]
+        unsafe fn FltIsEcpFromUserMode(filter: PFLT_FILTER, ecpcontext: *const core::ffi::c_void) -> u8;
+        #[requires(deviceobject.is_aligned_logic())]
+        unsafe fn FltIsFltMgrVolumeDeviceObject(deviceobject: *const windows::Wdk::Foundation::DEVICE_OBJECT) -> u8;
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltIsIoCanceled(callbackdata: *const FLT_CALLBACK_DATA) -> u8;
+        #[requires(sourceinstance.0@ != 0)]
+        #[requires(targetinstance.0@ != 0)]
+        unsafe fn FltIsIoRedirectionAllowed(sourceinstance: PFLT_INSTANCE, targetinstance: PFLT_INSTANCE, redirectionallowed: *mut u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(data.is_aligned_logic())]
+        #[requires(targetinstance.0@ != 0)]
+        unsafe fn FltIsIoRedirectionAllowedForOperation(data: *const FLT_CALLBACK_DATA, targetinstance: PFLT_INSTANCE, redirectionallowedthisio: *mut u8, redirectionallowedallio: Option<*mut u8>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltIsOperationSynchronous(callbackdata: *const FLT_CALLBACK_DATA) -> u8;
+        #[requires(filtername.is_aligned_logic())]
+        unsafe fn FltLoadFilter(filtername: *const windows::Win32::Foundation::UNICODE_STRING) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltLockUserBuffer(callbackdata: *const FLT_CALLBACK_DATA) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(notifylist.is_aligned_logic())]
+        #[requires(fulldirectoryname.is_aligned_logic())]
+        #[requires(watchtree@ <= 1)]
+        #[requires(ignorebuffer@ <= 1)]
+        #[requires(notifycallbackdata.is_aligned_logic())]
+        #[requires(match subjectcontext { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltNotifyFilterChangeDirectory(notifysync: windows::Wdk::Foundation::PNOTIFY_SYNC, notifylist: *mut windows::Win32::System::Kernel::LIST_ENTRY, fscontext: *const core::ffi::c_void, fulldirectoryname: *const windows::Win32::System::Kernel::STRING, watchtree: u8, ignorebuffer: u8, completionfilter: u32, notifycallbackdata: *const FLT_CALLBACK_DATA, traversecallback: windows::Wdk::Storage::FileSystem::PCHECK_FOR_TRAVERSE_ACCESS, subjectcontext: Option<*const windows::Wdk::Foundation::SECURITY_SUBJECT_CONTEXT>, filtercallback: windows::Wdk::Storage::FileSystem::PFILTER_REPORT_CHANGE);
+        #[requires(instance.0@ != 0)]
+        #[requires(volumehandle.is_aligned_logic())]
+        #[requires(match volumefileobject { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltOpenVolume(instance: PFLT_INSTANCE, volumehandle: *mut windows::Win32::Foundation::HANDLE, volumefileobject: Option<*mut *mut windows::Wdk::Foundation::FILE_OBJECT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(oplock.is_aligned_logic())]
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltOplockBreakH(oplock: *const *const core::ffi::c_void, callbackdata: *const FLT_CALLBACK_DATA, flags: u32, context: Option<*const core::ffi::c_void>, waitcompletionroutine: PFLTOPLOCK_WAIT_COMPLETE_ROUTINE, prepostcallbackdataroutine: PFLTOPLOCK_PREPOST_CALLBACKDATA_ROUTINE) -> FLT_PREOP_CALLBACK_STATUS;
+        #[requires(oplock.is_aligned_logic())]
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltOplockBreakToNone(oplock: *const *const core::ffi::c_void, callbackdata: *const FLT_CALLBACK_DATA, context: Option<*const core::ffi::c_void>, waitcompletionroutine: PFLTOPLOCK_WAIT_COMPLETE_ROUTINE, prepostcallbackdataroutine: PFLTOPLOCK_PREPOST_CALLBACKDATA_ROUTINE) -> FLT_PREOP_CALLBACK_STATUS;
+        #[requires(oplock.is_aligned_logic())]
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltOplockBreakToNoneEx(oplock: *const *const core::ffi::c_void, callbackdata: *const FLT_CALLBACK_DATA, flags: u32, context: Option<*const core::ffi::c_void>, waitcompletionroutine: PFLTOPLOCK_WAIT_COMPLETE_ROUTINE, prepostcallbackdataroutine: PFLTOPLOCK_PREPOST_CALLBACKDATA_ROUTINE) -> FLT_PREOP_CALLBACK_STATUS;
+        #[requires(oplock.is_aligned_logic())]
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltOplockFsctrl(oplock: *const *const core::ffi::c_void, callbackdata: *const FLT_CALLBACK_DATA, opencount: u32) -> FLT_PREOP_CALLBACK_STATUS;
+        #[requires(oplock.is_aligned_logic())]
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltOplockFsctrlEx(oplock: *const *const core::ffi::c_void, callbackdata: *const FLT_CALLBACK_DATA, opencount: u32, flags: u32) -> FLT_PREOP_CALLBACK_STATUS;
+        #[requires(oplock.is_aligned_logic())]
+        unsafe fn FltOplockIsFastIoPossible(oplock: *const *const core::ffi::c_void) -> u8;
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltOplockIsSharedRequest(callbackdata: *const FLT_CALLBACK_DATA) -> u8;
+        #[requires(match fo1 { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match fo2 { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltOplockKeysEqual(fo1: Option<*const windows::Wdk::Foundation::FILE_OBJECT>, fo2: Option<*const windows::Wdk::Foundation::FILE_OBJECT>) -> u8;
+        #[requires(filename.is_aligned_logic())]
+        #[requires(match extension { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match stream { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match finalcomponent { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltParseFileName(filename: *const windows::Win32::Foundation::UNICODE_STRING, extension: Option<*mut windows::Win32::Foundation::UNICODE_STRING>, stream: Option<*mut windows::Win32::Foundation::UNICODE_STRING>, finalcomponent: Option<*mut windows::Win32::Foundation::UNICODE_STRING>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filenameinformation.is_aligned_logic())]
+        unsafe fn FltParseFileNameInformation(filenameinformation: *mut FLT_FILE_NAME_INFORMATION) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltPerformAsynchronousIo(callbackdata: *mut FLT_CALLBACK_DATA, callbackroutine: PFLT_COMPLETED_ASYNC_IO_CALLBACK, callbackcontext: *const core::ffi::c_void) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltPerformSynchronousIo(callbackdata: *mut FLT_CALLBACK_DATA);
+        #[requires(instance.0@ != 0)]
+        unsafe fn FltPrePrepareComplete(instance: PFLT_INSTANCE, transaction: *const windows::Wdk::Foundation::KTRANSACTION, transactioncontext: Option<PFLT_CONTEXT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        unsafe fn FltPrepareComplete(instance: PFLT_INSTANCE, transaction: *const windows::Wdk::Foundation::KTRANSACTION, transactioncontext: Option<PFLT_CONTEXT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        unsafe fn FltPrepareToReuseEcp(filter: PFLT_FILTER, ecpcontext: *const core::ffi::c_void);
+        #[requires(filelock.is_aligned_logic())]
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltProcessFileLock(filelock: *const windows::Wdk::Storage::FileSystem::FILE_LOCK, callbackdata: *const FLT_CALLBACK_DATA, context: Option<*const core::ffi::c_void>) -> FLT_PREOP_CALLBACK_STATUS;
+        #[requires(callbackdata.is_aligned_logic())]
+        #[requires(propagateid.is_aligned_logic())]
+        #[requires(originalid.is_aligned_logic())]
+        unsafe fn FltPropagateActivityIdToThread(callbackdata: *const FLT_CALLBACK_DATA, propagateid: *mut windows_core::GUID, originalid: *mut *mut windows_core::GUID) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(sourcedata.is_aligned_logic())]
+        #[requires(targetdata.is_aligned_logic())]
+        unsafe fn FltPropagateIrpExtension(sourcedata: *const FLT_CALLBACK_DATA, targetdata: *mut FLT_CALLBACK_DATA, flags: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(match fileobject { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltPurgeFileNameInformationCache(instance: PFLT_INSTANCE, fileobject: Option<*const windows::Wdk::Foundation::FILE_OBJECT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(returnsingleentry@ <= 1)]
+        #[requires(match filename { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(restartscan@ <= 1)]
+        #[requires(match lengthreturned { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltQueryDirectoryFile(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileinformation: *mut core::ffi::c_void, length: u32, fileinformationclass: windows::Wdk::Storage::FileSystem::FILE_INFORMATION_CLASS, returnsingleentry: u8, filename: Option<*const windows::Win32::Foundation::UNICODE_STRING>, restartscan: u8, lengthreturned: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(match filename { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match lengthreturned { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltQueryDirectoryFileEx(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileinformation: *mut core::ffi::c_void, length: u32, fileinformationclass: windows::Wdk::Storage::FileSystem::FILE_INFORMATION_CLASS, queryflags: u32, filename: Option<*const windows::Win32::Foundation::UNICODE_STRING>, lengthreturned: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(returnsingleentry@ <= 1)]
+        #[requires(match eaindex { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(restartscan@ <= 1)]
+        #[requires(match lengthreturned { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltQueryEaFile(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, returnedeadata: *mut core::ffi::c_void, length: u32, returnsingleentry: u8, ealist: Option<*const core::ffi::c_void>, ealistlength: u32, eaindex: Option<*const u32>, restartscan: u8, lengthreturned: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(objectattributes.is_aligned_logic())]
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(match drivercontext { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltQueryInformationByName(filter: PFLT_FILTER, instance: Option<PFLT_INSTANCE>, objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fileinformation: *mut core::ffi::c_void, length: u32, fileinformationclass: windows::Wdk::Storage::FileSystem::FILE_INFORMATION_CLASS, drivercontext: Option<*const windows::Wdk::System::SystemServices::IO_DRIVER_CREATE_CONTEXT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(match lengthreturned { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltQueryInformationFile(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileinformation: *mut core::ffi::c_void, length: u32, fileinformationclass: windows::Wdk::Storage::FileSystem::FILE_INFORMATION_CLASS, lengthreturned: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(returnsingleentry@ <= 1)]
+        #[requires(match startsid { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(restartscan@ <= 1)]
+        #[requires(match lengthreturned { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltQueryQuotaInformationFile(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, buffer: *mut core::ffi::c_void, length: u32, returnsingleentry: u8, sidlist: Option<*const core::ffi::c_void>, sidlistlength: u32, startsid: Option<*const u32>, restartscan: u8, lengthreturned: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(match lengthneeded { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltQuerySecurityObject(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, securityinformation: u32, securitydescriptor: Option<windows::Win32::Security::PSECURITY_DESCRIPTOR>, length: u32, lengthneeded: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(iosb.is_aligned_logic())]
+        unsafe fn FltQueryVolumeInformation(instance: PFLT_INSTANCE, iosb: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fsinformation: *mut core::ffi::c_void, length: u32, fsinformationclass: windows::Wdk::Storage::FileSystem::FS_INFORMATION_CLASS) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(match lengthreturned { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltQueryVolumeInformationFile(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fsinformation: *mut core::ffi::c_void, length: u32, fsinformationclass: windows::Wdk::Storage::FileSystem::FS_INFORMATION_CLASS, lengthreturned: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(data.is_aligned_logic())]
+        unsafe fn FltQueueDeferredIoWorkItem(fltworkitem: PFLT_DEFERRED_IO_WORKITEM, data: *const FLT_CALLBACK_DATA, workerroutine: PFLT_DEFERRED_IO_WORKITEM_ROUTINE, queuetype: windows::Wdk::System::SystemServices::WORK_QUEUE_TYPE, context: *const core::ffi::c_void) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(initiatinginstance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(match byteoffset { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match bytesread { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltReadFile(initiatinginstance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, byteoffset: Option<*const i64>, length: u32, buffer: *mut core::ffi::c_void, flags: u32, bytesread: Option<*mut u32>, callbackroutine: PFLT_COMPLETED_ASYNC_IO_CALLBACK, callbackcontext: Option<*const core::ffi::c_void>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(initiatinginstance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(match byteoffset { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match bytesread { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match key { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match mdl { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltReadFileEx(initiatinginstance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, byteoffset: Option<*const i64>, length: u32, buffer: Option<*mut core::ffi::c_void>, flags: u32, bytesread: Option<*mut u32>, callbackroutine: PFLT_COMPLETED_ASYNC_IO_CALLBACK, callbackcontext: Option<*const core::ffi::c_void>, key: Option<*const u32>, mdl: Option<*const windows::Wdk::Foundation::MDL>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filenameinformation.is_aligned_logic())]
+        unsafe fn FltReferenceFileNameInformation(filenameinformation: *const FLT_FILE_NAME_INFORMATION);
+        #[requires(driver.is_aligned_logic())]
+        #[requires(registration.is_aligned_logic())]
+        #[requires(retfilter.is_aligned_logic())]
+        #[ensures(((result.0@ + 2147483648) / 268435456) % 2 == 0)]
+        #[ensures(result.0@ == 0 ==> !retfilter.is_null_logic())]
+        unsafe fn FltRegisterFilter(driver: *const windows::Wdk::Foundation::DRIVER_OBJECT, registration: *const FLT_REGISTRATION, retfilter: *mut PFLT_FILTER) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        unsafe fn FltRegisterForDataScan(instance: PFLT_INSTANCE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(initiatinginstance.0@ != 0)]
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltReissueSynchronousIo(initiatinginstance: PFLT_INSTANCE, callbackdata: *const FLT_CALLBACK_DATA);
+        #[requires(contexts.is_aligned_logic())]
+        unsafe fn FltReleaseContexts(contexts: *const FLT_RELATED_CONTEXTS);
+        #[requires(contexts.is_aligned_logic())]
+        unsafe fn FltReleaseContextsEx(contextssize: usize, contexts: *const FLT_RELATED_CONTEXTS_EX);
+        #[requires(filenameinformation.is_aligned_logic())]
+        unsafe fn FltReleaseFileNameInformation(filenameinformation: *const FLT_FILE_NAME_INFORMATION);
+        #[requires(pushlock.is_aligned_logic())]
+        unsafe fn FltReleasePushLock(pushlock: *mut usize);
+        #[requires(pushlock.is_aligned_logic())]
+        unsafe fn FltReleasePushLockEx(pushlock: *mut usize, flags: u32);
+        #[requires(resource.is_aligned_logic())]
+        unsafe fn FltReleaseResource(resource: *mut windows::Wdk::Foundation::ERESOURCE);
+        #[requires(filter.0@ != 0)]
+        #[requires(ecplist.is_aligned_logic())]
+        #[requires(ecptype.is_aligned_logic())]
+        #[requires(ecpcontext.is_aligned_logic())]
+        #[requires(match ecpcontextsize { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltRemoveExtraCreateParameter(filter: PFLT_FILTER, ecplist: *mut windows::Wdk::Foundation::ECP_LIST, ecptype: *const windows_core::GUID, ecpcontext: *mut *mut core::ffi::c_void, ecpcontextsize: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(data.is_aligned_logic())]
+        unsafe fn FltRemoveOpenReparseEntry(filter: PFLT_FILTER, data: *const FLT_CALLBACK_DATA, openreparseentry: *const windows::Wdk::Storage::FileSystem::OPEN_REPARSE_LIST_ENTRY);
+        #[requires(filter.0@ != 0)]
+        #[requires(data.is_aligned_logic())]
+        unsafe fn FltRequestFileInfoOnCreateCompletion(filter: PFLT_FILTER, data: *const FLT_CALLBACK_DATA, infoclassflags: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(data.is_aligned_logic())]
+        unsafe fn FltRequestOperationStatusCallback(data: *const FLT_CALLBACK_DATA, callbackroutine: PFLT_GET_OPERATION_STATUS_CALLBACK, requestercontext: Option<*const core::ffi::c_void>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltRetainSwappedBufferMdlAddress(callbackdata: *const FLT_CALLBACK_DATA);
+        #[requires(filter.0@ != 0)]
+        #[requires(data.is_aligned_logic())]
+        #[requires(size.is_aligned_logic())]
+        unsafe fn FltRetrieveFileInfoOnCreateCompletion(filter: PFLT_FILTER, data: *const FLT_CALLBACK_DATA, infoclass: u32, size: *mut u32) -> *mut core::ffi::c_void;
+        #[requires(filter.0@ != 0)]
+        #[requires(data.is_aligned_logic())]
+        #[requires(retinfosize.is_aligned_logic())]
+        #[requires(retinfobuffer.is_aligned_logic())]
+        unsafe fn FltRetrieveFileInfoOnCreateCompletionEx(filter: PFLT_FILTER, data: *const FLT_CALLBACK_DATA, infoclass: u32, retinfosize: *mut u32, retinfobuffer: *mut *mut core::ffi::c_void) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match data { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match fileobject { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(priorityinfo.is_aligned_logic())]
+        unsafe fn FltRetrieveIoPriorityInfo(data: Option<*const FLT_CALLBACK_DATA>, fileobject: Option<*const windows::Wdk::Foundation::FILE_OBJECT>, thread: Option<windows::Wdk::Foundation::PETHREAD>, priorityinfo: *mut windows::Wdk::Storage::FileSystem::IO_PRIORITY_INFO) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltReuseCallbackData(callbackdata: *mut FLT_CALLBACK_DATA);
+        #[requires(instance.0@ != 0)]
+        unsafe fn FltRollbackComplete(instance: PFLT_INSTANCE, transaction: *const windows::Wdk::Foundation::KTRANSACTION, transactioncontext: Option<PFLT_CONTEXT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        unsafe fn FltRollbackEnlistment(instance: PFLT_INSTANCE, transaction: *const windows::Wdk::Foundation::KTRANSACTION, transactioncontext: Option<PFLT_CONTEXT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(clientport.is_aligned_logic())]
+        #[requires(match replylength { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match timeout { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltSendMessage(filter: PFLT_FILTER, clientport: *const PFLT_PORT, senderbuffer: *const core::ffi::c_void, senderbufferlength: u32, replybuffer: Option<*mut core::ffi::c_void>, replylength: Option<*mut u32>, timeout: Option<*const i64>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(callbackdata.is_aligned_logic())]
+        #[requires(match guid { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltSetActivityIdCallbackData(callbackdata: *mut FLT_CALLBACK_DATA, guid: Option<*const windows_core::GUID>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(data.is_aligned_logic())]
+        unsafe fn FltSetCallbackDataDirty(data: *mut FLT_CALLBACK_DATA);
+        #[requires(callbackdata.is_aligned_logic())]
+        unsafe fn FltSetCancelCompletion(callbackdata: *const FLT_CALLBACK_DATA, canceledcallback: PFLT_COMPLETE_CANCELED_CALLBACK) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FltSetEaFile(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, eabuffer: *const core::ffi::c_void, length: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[requires(callbackdata.is_aligned_logic())]
+        #[requires(ecplist.is_aligned_logic())]
+        unsafe fn FltSetEcpListIntoCallbackData(filter: PFLT_FILTER, callbackdata: *const FLT_CALLBACK_DATA, ecplist: *const windows::Wdk::Foundation::ECP_LIST) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(operation.0@ == 0 || operation.0@ == 1)]
+        #[requires(!newcontext.0.is_null_logic())]
+        #[requires(match oldcontext { None => true, Some(p) => p.is_aligned_logic() })]
+        #[ensures(((result.0@ + 2147483648) / 268435456) % 2 == 0)]
+        unsafe fn FltSetFileContext(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, operation: FLT_SET_CONTEXT_OPERATION, newcontext: PFLT_CONTEXT, oldcontext: Option<*mut PFLT_CONTEXT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(data.is_aligned_logic())]
+        unsafe fn FltSetFsZeroingOffset(data: *const FLT_CALLBACK_DATA, zeroingoffset: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(data.is_aligned_logic())]
+        unsafe fn FltSetFsZeroingOffsetRequired(data: *const FLT_CALLBACK_DATA) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FltSetInformationFile(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileinformation: *const core::ffi::c_void, length: u32, fileinformationclass: windows::Wdk::Storage::FileSystem::FILE_INFORMATION_CLASS) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(operation.0@ == 0 || operation.0@ == 1)]
+        #[requires(!newcontext.0.is_null_logic())]
+        #[requires(match oldcontext { None => true, Some(p) => p.is_aligned_logic() })]
+        #[ensures(((result.0@ + 2147483648) / 268435456) % 2 == 0)]
+        unsafe fn FltSetInstanceContext(instance: PFLT_INSTANCE, operation: FLT_SET_CONTEXT_OPERATION, newcontext: PFLT_CONTEXT, oldcontext: Option<*mut PFLT_CONTEXT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(data.is_aligned_logic())]
+        unsafe fn FltSetIoPriorityHintIntoCallbackData(data: *const FLT_CALLBACK_DATA, priorityhint: windows::Wdk::Foundation::IO_PRIORITY_HINT) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FltSetIoPriorityHintIntoFileObject(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, priorityhint: windows::Wdk::Foundation::IO_PRIORITY_HINT) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FltSetQuotaInformationFile(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, buffer: *const core::ffi::c_void, length: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FltSetSecurityObject(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, securityinformation: u32, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(operation.0@ == 0 || operation.0@ == 1)]
+        #[requires(!newcontext.0.is_null_logic())]
+        #[requires(match oldcontext { None => true, Some(p) => p.is_aligned_logic() })]
+        #[ensures(((result.0@ + 2147483648) / 268435456) % 2 == 0)]
+        unsafe fn FltSetStreamContext(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, operation: FLT_SET_CONTEXT_OPERATION, newcontext: PFLT_CONTEXT, oldcontext: Option<*mut PFLT_CONTEXT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(operation.0@ == 0 || operation.0@ == 1)]
+        #[requires(!newcontext.0.is_null_logic())]
+        #[requires(match oldcontext { None => true, Some(p) => p.is_aligned_logic() })]
+        #[ensures(((result.0@ + 2147483648) / 268435456) % 2 == 0)]
+        unsafe fn FltSetStreamHandleContext(instance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, operation: FLT_SET_CONTEXT_OPERATION, newcontext: PFLT_CONTEXT, oldcontext: Option<*mut PFLT_CONTEXT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(operation.0@ == 0 || operation.0@ == 1)]
+        #[requires(!newcontext.0.is_null_logic())]
+        #[requires(match oldcontext { None => true, Some(p) => p.is_aligned_logic() })]
+        #[ensures(((result.0@ + 2147483648) / 268435456) % 2 == 0)]
+        unsafe fn FltSetTransactionContext(instance: PFLT_INSTANCE, transaction: *const windows::Wdk::Foundation::KTRANSACTION, operation: FLT_SET_CONTEXT_OPERATION, newcontext: PFLT_CONTEXT, oldcontext: Option<*mut PFLT_CONTEXT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(volume.0@ != 0)]
+        #[requires(operation.0@ == 0 || operation.0@ == 1)]
+        #[requires(!newcontext.0.is_null_logic())]
+        #[requires(match oldcontext { None => true, Some(p) => p.is_aligned_logic() })]
+        #[ensures(((result.0@ + 2147483648) / 268435456) % 2 == 0)]
+        unsafe fn FltSetVolumeContext(volume: PFLT_VOLUME, operation: FLT_SET_CONTEXT_OPERATION, newcontext: PFLT_CONTEXT, oldcontext: Option<*mut PFLT_CONTEXT>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(instance.0@ != 0)]
+        #[requires(iosb.is_aligned_logic())]
+        unsafe fn FltSetVolumeInformation(instance: PFLT_INSTANCE, iosb: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fsinformation: *mut core::ffi::c_void, length: u32, fsinformationclass: windows::Wdk::Storage::FileSystem::FS_INFORMATION_CLASS) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        #[ensures(((result.0@ + 2147483648) / 268435456) % 2 == 0)]
+        unsafe fn FltStartFiltering(filter: PFLT_FILTER) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FltSupportsFileContexts(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT) -> u8;
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FltSupportsFileContextsEx(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, instance: Option<PFLT_INSTANCE>) -> u8;
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FltSupportsStreamContexts(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT) -> u8;
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FltSupportsStreamHandleContexts(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT) -> u8;
+        #[requires(initiatinginstance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(match guid { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltTagFile(initiatinginstance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, filetag: u32, guid: Option<*const windows_core::GUID>, databuffer: *const core::ffi::c_void, databufferlength: u16) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(initiatinginstance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(match guid { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match existingguid { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltTagFileEx(initiatinginstance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, filetag: u32, guid: Option<*const windows_core::GUID>, databuffer: *const core::ffi::c_void, databufferlength: u16, existingfiletag: u32, existingguid: Option<*const windows_core::GUID>, flags: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filelock.is_aligned_logic())]
+        unsafe fn FltUninitializeFileLock(filelock: *const windows::Wdk::Storage::FileSystem::FILE_LOCK);
+        #[requires(oplock.is_aligned_logic())]
+        unsafe fn FltUninitializeOplock(oplock: *const *const core::ffi::c_void);
+        #[requires(filtername.is_aligned_logic())]
+        unsafe fn FltUnloadFilter(filtername: *const windows::Win32::Foundation::UNICODE_STRING) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filter.0@ != 0)]
+        unsafe fn FltUnregisterFilter(filter: PFLT_FILTER);
+        #[requires(initiatinginstance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(match guid { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltUntagFile(initiatinginstance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, filetag: u32, guid: Option<*const windows_core::GUID>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(callbackdata.is_aligned_logic())]
+        #[requires(fltobjects.is_aligned_logic())]
+        #[requires(((operationstatus.0@ + 2147483648) / 268435456) % 2 == 0)]
+        #[requires(failurereason.is_aligned_logic())]
+        unsafe fn FltVetoBypassIo(callbackdata: *const FLT_CALLBACK_DATA, fltobjects: *const FLT_RELATED_OBJECTS, operationstatus: windows::Win32::Foundation::NTSTATUS, failurereason: *const windows::Win32::Foundation::UNICODE_STRING) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(initiatinginstance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(match byteoffset { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match byteswritten { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltWriteFile(initiatinginstance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, byteoffset: Option<*const i64>, length: u32, buffer: *const core::ffi::c_void, flags: u32, byteswritten: Option<*mut u32>, callbackroutine: PFLT_COMPLETED_ASYNC_IO_CALLBACK, callbackcontext: Option<*const core::ffi::c_void>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(initiatinginstance.0@ != 0)]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(match byteoffset { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match byteswritten { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match key { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match mdl { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FltWriteFileEx(initiatinginstance: PFLT_INSTANCE, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, byteoffset: Option<*const i64>, length: u32, buffer: Option<*const core::ffi::c_void>, flags: u32, byteswritten: Option<*mut u32>, callbackroutine: PFLT_COMPLETED_ASYNC_IO_CALLBACK, callbackcontext: Option<*const core::ffi::c_void>, key: Option<*const u32>, mdl: Option<*const windows::Wdk::Foundation::MDL>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(originatingfileobject.is_aligned_logic())]
+        #[requires(childcallbackdata.is_aligned_logic())]
+        unsafe fn FltpTraceRedirectedFileIo(originatingfileobject: *const windows::Wdk::Foundation::FILE_OBJECT, childcallbackdata: *mut FLT_CALLBACK_DATA) -> windows::Win32::Foundation::NTSTATUS;
     }
 }

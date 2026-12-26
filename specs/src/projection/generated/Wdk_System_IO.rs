@@ -5,7 +5,15 @@ use creusot_std::{prelude::*, std::ptr::PointerExt};
 #[cfg(target_arch = "x86_64")]
 win32_spec! {
     mod windows.Wdk.System.IO {
+        #[requires(iostatusblock.is_aligned_logic())]
         #[requires(!iostatusblock.is_null_logic())]
+        unsafe fn NtDeviceIoControlFile(filehandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, iocontrolcode: u32, inputbuffer: Option<*const core::ffi::c_void>, inputbufferlength: u32, outputbuffer: Option<*mut core::ffi::c_void>, outputbufferlength: u32) -> windows::Win32::Foundation::NTSTATUS;
+    }
+}
+#[cfg(not(target_arch = "x86_64"))]
+win32_spec! {
+    mod windows.Wdk.System.IO {
+        #[requires(iostatusblock.is_aligned_logic())]
         unsafe fn NtDeviceIoControlFile(filehandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, iocontrolcode: u32, inputbuffer: Option<*const core::ffi::c_void>, inputbufferlength: u32, outputbuffer: Option<*mut core::ffi::c_void>, outputbufferlength: u32) -> windows::Win32::Foundation::NTSTATUS;
     }
 }

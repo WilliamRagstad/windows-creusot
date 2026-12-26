@@ -36,7 +36,7 @@ def batches():
     todo = {}
     with (ROOT / "metadata/projection.csv").open() as f:
         for r in csv.DictReader(f):
-            count = sum(int(r[k]) for k in ("trait_contracts", "hresult", "nullable", "last_error", "interface", "inputs", "constructors"))
+            count = sum(int(r[k]) for k in ("trait_contracts", "hresult", "nullable", "last_error", "interface", "inputs", "constructors", "bounded"))
             if count:
                 todo[r["feature"]] = (count, closure(r["feature"]))
     seen = set()

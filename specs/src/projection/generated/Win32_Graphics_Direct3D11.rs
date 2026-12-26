@@ -406,57 +406,94 @@ copy_value!(ID3DX11FFT);
 copy_value!(ID3DX11Scan);
 copy_value!(ID3DX11SegmentedScan);
 extern_spec! {
+    impl ID3D11BlendState {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D11_BLEND_DESC);
+    }
+}
+extern_spec! {
+    impl ID3D11BlendState1 {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc1(&self, pdesc: *mut D3D11_BLEND_DESC1);
+    }
+}
+extern_spec! {
+    impl ID3D11Buffer {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D11_BUFFER_DESC);
+    }
+}
+extern_spec! {
+    impl ID3D11ClassInstance {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D11_CLASS_INSTANCE_DESC);
+        #[ensures(crate::projection::nullable(result))]
+        unsafe fn GetClassLinkage(&self) -> windows_core::Result<ID3D11ClassLinkage>;
+    }
+}
+extern_spec! {
+    impl ID3D11DepthStencilState {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D11_DEPTH_STENCIL_DESC);
+    }
+}
+extern_spec! {
+    impl ID3D11DepthStencilView {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D11_DEPTH_STENCIL_VIEW_DESC);
+    }
+}
+extern_spec! {
     impl ID3D11DeviceContext {
-        #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSSetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&[Option<ID3D11Buffer>]>);
-        #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSSetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&[Option<ID3D11ShaderResourceView>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(match ppconstantbuffers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@, None => true })] #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSSetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&[Option<ID3D11Buffer>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@)] #[requires(match ppshaderresourceviews { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@, None => true })] #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSSetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&[Option<ID3D11ShaderResourceView>]>);
         #[requires(match ppclassinstances { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSSetShader<P0: windows_core::Param<ID3D11PixelShader>>(&self, ppixelshader: P0, ppclassinstances: Option<&[Option<ID3D11ClassInstance>]>);
-        #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSSetSamplers(&self, startslot: u32, ppsamplers: Option<&[Option<ID3D11SamplerState>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@)] #[requires(match ppsamplers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@, None => true })] #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSSetSamplers(&self, startslot: u32, ppsamplers: Option<&[Option<ID3D11SamplerState>]>);
         #[requires(match ppclassinstances { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSSetShader<P0: windows_core::Param<ID3D11VertexShader>>(&self, pvertexshader: P0, ppclassinstances: Option<&[Option<ID3D11ClassInstance>]>);
-        #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSSetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&[Option<ID3D11Buffer>]>);
-        #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSSetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&[Option<ID3D11Buffer>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(match ppconstantbuffers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@, None => true })] #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSSetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&[Option<ID3D11Buffer>]>);
+        #[requires(startslot@ < D3D11_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT@)] #[requires(startslot@ + numbuffers@ <= D3D11_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT@)] unsafe fn IASetVertexBuffers(&self, startslot: u32, numbuffers: u32, ppvertexbuffers: Option<*const Option<ID3D11Buffer>>, pstrides: Option<*const u32>, poffsets: Option<*const u32>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(match ppconstantbuffers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@, None => true })] #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSSetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&[Option<ID3D11Buffer>]>);
         #[requires(match ppclassinstances { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSSetShader<P0: windows_core::Param<ID3D11GeometryShader>>(&self, pshader: P0, ppclassinstances: Option<&[Option<ID3D11ClassInstance>]>);
-        #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSSetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&[Option<ID3D11ShaderResourceView>]>);
-        #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSSetSamplers(&self, startslot: u32, ppsamplers: Option<&[Option<ID3D11SamplerState>]>);
-        #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSSetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&[Option<ID3D11ShaderResourceView>]>);
-        #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSSetSamplers(&self, startslot: u32, ppsamplers: Option<&[Option<ID3D11SamplerState>]>);
-        #[requires(match pprendertargetviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn OMSetRenderTargets<P2: windows_core::Param<ID3D11DepthStencilView>>(&self, pprendertargetviews: Option<&[Option<ID3D11RenderTargetView>]>, pdepthstencilview: P2);
+        #[requires(startslot@ < D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@)] #[requires(match ppshaderresourceviews { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@, None => true })] #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSSetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&[Option<ID3D11ShaderResourceView>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@)] #[requires(match ppsamplers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@, None => true })] #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSSetSamplers(&self, startslot: u32, ppsamplers: Option<&[Option<ID3D11SamplerState>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@)] #[requires(match ppshaderresourceviews { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@, None => true })] #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSSetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&[Option<ID3D11ShaderResourceView>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@)] #[requires(match ppsamplers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@, None => true })] #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSSetSamplers(&self, startslot: u32, ppsamplers: Option<&[Option<ID3D11SamplerState>]>);
+        #[requires(match pprendertargetviews { Some(s) => (*s)@.len() <= D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT@, None => true })] #[requires(match pprendertargetviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn OMSetRenderTargets<P2: windows_core::Param<ID3D11DepthStencilView>>(&self, pprendertargetviews: Option<&[Option<ID3D11RenderTargetView>]>, pdepthstencilview: P2);
         #[requires(match pprendertargetviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn OMSetRenderTargetsAndUnorderedAccessViews<P2: windows_core::Param<ID3D11DepthStencilView>>(&self, pprendertargetviews: Option<&[Option<ID3D11RenderTargetView>]>, pdepthstencilview: P2, uavstartslot: u32, numuavs: u32, ppunorderedaccessviews: Option<*const Option<ID3D11UnorderedAccessView>>, puavinitialcounts: Option<*const u32>);
-        #[requires(match pviewports { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn RSSetViewports(&self, pviewports: Option<&[D3D11_VIEWPORT]>);
-        #[requires(match prects { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn RSSetScissorRects(&self, prects: Option<&[windows::Win32::Foundation::RECT]>);
-        #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn HSSetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&[Option<ID3D11ShaderResourceView>]>);
+        #[requires(numbuffers@ <= D3D11_SO_BUFFER_SLOT_COUNT@)] unsafe fn SOSetTargets(&self, numbuffers: u32, ppsotargets: Option<*const Option<ID3D11Buffer>>, poffsets: Option<*const u32>);
+        #[requires(match pviewports { Some(s) => (*s)@.len() <= D3D11_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE@, None => true })] #[requires(match pviewports { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn RSSetViewports(&self, pviewports: Option<&[D3D11_VIEWPORT]>);
+        #[requires(match prects { Some(s) => (*s)@.len() <= D3D11_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE@, None => true })] #[requires(match prects { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn RSSetScissorRects(&self, prects: Option<&[windows::Win32::Foundation::RECT]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@)] #[requires(match ppshaderresourceviews { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@, None => true })] #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn HSSetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&[Option<ID3D11ShaderResourceView>]>);
         #[requires(match ppclassinstances { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn HSSetShader<P0: windows_core::Param<ID3D11HullShader>>(&self, phullshader: P0, ppclassinstances: Option<&[Option<ID3D11ClassInstance>]>);
-        #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn HSSetSamplers(&self, startslot: u32, ppsamplers: Option<&[Option<ID3D11SamplerState>]>);
-        #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn HSSetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&[Option<ID3D11Buffer>]>);
-        #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn DSSetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&[Option<ID3D11ShaderResourceView>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@)] #[requires(match ppsamplers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@, None => true })] #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn HSSetSamplers(&self, startslot: u32, ppsamplers: Option<&[Option<ID3D11SamplerState>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(match ppconstantbuffers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@, None => true })] #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn HSSetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&[Option<ID3D11Buffer>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@)] #[requires(match ppshaderresourceviews { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@, None => true })] #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn DSSetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&[Option<ID3D11ShaderResourceView>]>);
         #[requires(match ppclassinstances { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn DSSetShader<P0: windows_core::Param<ID3D11DomainShader>>(&self, pdomainshader: P0, ppclassinstances: Option<&[Option<ID3D11ClassInstance>]>);
-        #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn DSSetSamplers(&self, startslot: u32, ppsamplers: Option<&[Option<ID3D11SamplerState>]>);
-        #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn DSSetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&[Option<ID3D11Buffer>]>);
-        #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn CSSetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&[Option<ID3D11ShaderResourceView>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@)] #[requires(match ppsamplers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@, None => true })] #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn DSSetSamplers(&self, startslot: u32, ppsamplers: Option<&[Option<ID3D11SamplerState>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(match ppconstantbuffers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@, None => true })] #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn DSSetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&[Option<ID3D11Buffer>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@)] #[requires(match ppshaderresourceviews { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@, None => true })] #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn CSSetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&[Option<ID3D11ShaderResourceView>]>);
+        #[requires(startslot@ < D3D11_PS_CS_UAV_REGISTER_COUNT@)] #[requires(startslot@ + numuavs@ <= D3D11_PS_CS_UAV_REGISTER_COUNT@)] unsafe fn CSSetUnorderedAccessViews(&self, startslot: u32, numuavs: u32, ppunorderedaccessviews: Option<*const Option<ID3D11UnorderedAccessView>>, puavinitialcounts: Option<*const u32>);
         #[requires(match ppclassinstances { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn CSSetShader<P0: windows_core::Param<ID3D11ComputeShader>>(&self, pcomputeshader: P0, ppclassinstances: Option<&[Option<ID3D11ClassInstance>]>);
-        #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn CSSetSamplers(&self, startslot: u32, ppsamplers: Option<&[Option<ID3D11SamplerState>]>);
-        #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn CSSetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&[Option<ID3D11Buffer>]>);
-        #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSGetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&mut [Option<ID3D11Buffer>]>);
-        #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSGetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&mut [Option<ID3D11ShaderResourceView>]>);
-        #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSGetSamplers(&self, startslot: u32, ppsamplers: Option<&mut [Option<ID3D11SamplerState>]>);
-        #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSGetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&mut [Option<ID3D11Buffer>]>);
-        #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSGetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&mut [Option<ID3D11Buffer>]>);
-        #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSGetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&mut [Option<ID3D11ShaderResourceView>]>);
-        #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSGetSamplers(&self, startslot: u32, ppsamplers: Option<&mut [Option<ID3D11SamplerState>]>);
-        #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSGetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&mut [Option<ID3D11ShaderResourceView>]>);
-        #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSGetSamplers(&self, startslot: u32, ppsamplers: Option<&mut [Option<ID3D11SamplerState>]>);
-        #[requires(match pprendertargetviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn OMGetRenderTargets(&self, pprendertargetviews: Option<&mut [Option<ID3D11RenderTargetView>]>, ppdepthstencilview: Option<*mut Option<ID3D11DepthStencilView>>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@)] #[requires(match ppsamplers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@, None => true })] #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn CSSetSamplers(&self, startslot: u32, ppsamplers: Option<&[Option<ID3D11SamplerState>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(match ppconstantbuffers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@, None => true })] #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn CSSetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&[Option<ID3D11Buffer>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(match ppconstantbuffers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@, None => true })] #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSGetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&mut [Option<ID3D11Buffer>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@)] #[requires(match ppshaderresourceviews { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@, None => true })] #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSGetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&mut [Option<ID3D11ShaderResourceView>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@)] #[requires(match ppsamplers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@, None => true })] #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSGetSamplers(&self, startslot: u32, ppsamplers: Option<&mut [Option<ID3D11SamplerState>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(match ppconstantbuffers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@, None => true })] #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSGetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&mut [Option<ID3D11Buffer>]>);
+        #[requires(startslot@ < D3D11_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT@)] #[requires(startslot@ + numbuffers@ <= D3D11_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT@)] unsafe fn IAGetVertexBuffers(&self, startslot: u32, numbuffers: u32, ppvertexbuffers: Option<*mut Option<ID3D11Buffer>>, pstrides: Option<*mut u32>, poffsets: Option<*mut u32>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(match ppconstantbuffers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@, None => true })] #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSGetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&mut [Option<ID3D11Buffer>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@)] #[requires(match ppshaderresourceviews { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@, None => true })] #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSGetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&mut [Option<ID3D11ShaderResourceView>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@)] #[requires(match ppsamplers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@, None => true })] #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSGetSamplers(&self, startslot: u32, ppsamplers: Option<&mut [Option<ID3D11SamplerState>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@)] #[requires(match ppshaderresourceviews { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@, None => true })] #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSGetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&mut [Option<ID3D11ShaderResourceView>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@)] #[requires(match ppsamplers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@, None => true })] #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSGetSamplers(&self, startslot: u32, ppsamplers: Option<&mut [Option<ID3D11SamplerState>]>);
+        #[requires(match pprendertargetviews { Some(s) => (*s)@.len() <= D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT@, None => true })] #[requires(match pprendertargetviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn OMGetRenderTargets(&self, pprendertargetviews: Option<&mut [Option<ID3D11RenderTargetView>]>, ppdepthstencilview: Option<*mut Option<ID3D11DepthStencilView>>);
         #[requires(match pprendertargetviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] #[requires(match ppunorderedaccessviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn OMGetRenderTargetsAndUnorderedAccessViews(&self, pprendertargetviews: Option<&mut [Option<ID3D11RenderTargetView>]>, ppdepthstencilview: Option<*mut Option<ID3D11DepthStencilView>>, uavstartslot: u32, ppunorderedaccessviews: Option<&mut [Option<ID3D11UnorderedAccessView>]>);
-        #[requires(match ppsotargets { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn SOGetTargets(&self, ppsotargets: Option<&mut [Option<ID3D11Buffer>]>);
-        #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn HSGetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&mut [Option<ID3D11ShaderResourceView>]>);
-        #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn HSGetSamplers(&self, startslot: u32, ppsamplers: Option<&mut [Option<ID3D11SamplerState>]>);
-        #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn HSGetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&mut [Option<ID3D11Buffer>]>);
-        #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn DSGetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&mut [Option<ID3D11ShaderResourceView>]>);
-        #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn DSGetSamplers(&self, startslot: u32, ppsamplers: Option<&mut [Option<ID3D11SamplerState>]>);
-        #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn DSGetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&mut [Option<ID3D11Buffer>]>);
-        #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn CSGetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&mut [Option<ID3D11ShaderResourceView>]>);
-        #[requires(match ppunorderedaccessviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn CSGetUnorderedAccessViews(&self, startslot: u32, ppunorderedaccessviews: Option<&mut [Option<ID3D11UnorderedAccessView>]>);
-        #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn CSGetSamplers(&self, startslot: u32, ppsamplers: Option<&mut [Option<ID3D11SamplerState>]>);
-        #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn CSGetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&mut [Option<ID3D11Buffer>]>);
+        #[requires(match ppsotargets { Some(s) => (*s)@.len() <= D3D11_SO_BUFFER_SLOT_COUNT@, None => true })] #[requires(match ppsotargets { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn SOGetTargets(&self, ppsotargets: Option<&mut [Option<ID3D11Buffer>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@)] #[requires(match ppshaderresourceviews { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@, None => true })] #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn HSGetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&mut [Option<ID3D11ShaderResourceView>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@)] #[requires(match ppsamplers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@, None => true })] #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn HSGetSamplers(&self, startslot: u32, ppsamplers: Option<&mut [Option<ID3D11SamplerState>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(match ppconstantbuffers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@, None => true })] #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn HSGetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&mut [Option<ID3D11Buffer>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@)] #[requires(match ppshaderresourceviews { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@, None => true })] #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn DSGetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&mut [Option<ID3D11ShaderResourceView>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@)] #[requires(match ppsamplers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@, None => true })] #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn DSGetSamplers(&self, startslot: u32, ppsamplers: Option<&mut [Option<ID3D11SamplerState>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(match ppconstantbuffers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@, None => true })] #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn DSGetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&mut [Option<ID3D11Buffer>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@)] #[requires(match ppshaderresourceviews { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@, None => true })] #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn CSGetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&mut [Option<ID3D11ShaderResourceView>]>);
+        #[requires(startslot@ < D3D11_PS_CS_UAV_REGISTER_COUNT@)] #[requires(match ppunorderedaccessviews { Some(s) => startslot@ + (*s)@.len() <= D3D11_PS_CS_UAV_REGISTER_COUNT@, None => true })] #[requires(match ppunorderedaccessviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn CSGetUnorderedAccessViews(&self, startslot: u32, ppunorderedaccessviews: Option<&mut [Option<ID3D11UnorderedAccessView>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@)] #[requires(match ppsamplers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT@, None => true })] #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn CSGetSamplers(&self, startslot: u32, ppsamplers: Option<&mut [Option<ID3D11SamplerState>]>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(match ppconstantbuffers { Some(s) => startslot@ + (*s)@.len() <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@, None => true })] #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn CSGetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&mut [Option<ID3D11Buffer>]>);
+        #[ensures(result.0@ == 0 || result.0@ == 1)] unsafe fn GetType(&self) -> D3D11_DEVICE_CONTEXT_TYPE;
         #[ensures(crate::projection::hresult(result))]
         unsafe fn Map<P0: windows_core::Param<ID3D11Resource>>(&self, presource: P0, subresource: u32, maptype: D3D11_MAP, mapflags: u32, pmappedresource: Option<*mut D3D11_MAPPED_SUBRESOURCE>) -> windows_core::Result<()>;
         #[ensures(crate::projection::hresult(result))]
@@ -471,6 +508,18 @@ extern_spec! {
 }
 extern_spec! {
     impl ID3D11DeviceContext1 {
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(startslot@ + numbuffers@ <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] unsafe fn VSSetConstantBuffers1(&self, startslot: u32, numbuffers: u32, ppconstantbuffers: Option<*const Option<ID3D11Buffer>>, pfirstconstant: Option<*const u32>, pnumconstants: Option<*const u32>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(startslot@ + numbuffers@ <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] unsafe fn HSSetConstantBuffers1(&self, startslot: u32, numbuffers: u32, ppconstantbuffers: Option<*const Option<ID3D11Buffer>>, pfirstconstant: Option<*const u32>, pnumconstants: Option<*const u32>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(startslot@ + numbuffers@ <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] unsafe fn DSSetConstantBuffers1(&self, startslot: u32, numbuffers: u32, ppconstantbuffers: Option<*const Option<ID3D11Buffer>>, pfirstconstant: Option<*const u32>, pnumconstants: Option<*const u32>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(startslot@ + numbuffers@ <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] unsafe fn GSSetConstantBuffers1(&self, startslot: u32, numbuffers: u32, ppconstantbuffers: Option<*const Option<ID3D11Buffer>>, pfirstconstant: Option<*const u32>, pnumconstants: Option<*const u32>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(startslot@ + numbuffers@ <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] unsafe fn PSSetConstantBuffers1(&self, startslot: u32, numbuffers: u32, ppconstantbuffers: Option<*const Option<ID3D11Buffer>>, pfirstconstant: Option<*const u32>, pnumconstants: Option<*const u32>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(startslot@ + numbuffers@ <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] unsafe fn CSSetConstantBuffers1(&self, startslot: u32, numbuffers: u32, ppconstantbuffers: Option<*const Option<ID3D11Buffer>>, pfirstconstant: Option<*const u32>, pnumconstants: Option<*const u32>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(startslot@ + numbuffers@ <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] unsafe fn VSGetConstantBuffers1(&self, startslot: u32, numbuffers: u32, ppconstantbuffers: Option<*mut Option<ID3D11Buffer>>, pfirstconstant: Option<*mut u32>, pnumconstants: Option<*mut u32>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(startslot@ + numbuffers@ <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] unsafe fn HSGetConstantBuffers1(&self, startslot: u32, numbuffers: u32, ppconstantbuffers: Option<*mut Option<ID3D11Buffer>>, pfirstconstant: Option<*mut u32>, pnumconstants: Option<*mut u32>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(startslot@ + numbuffers@ <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] unsafe fn DSGetConstantBuffers1(&self, startslot: u32, numbuffers: u32, ppconstantbuffers: Option<*mut Option<ID3D11Buffer>>, pfirstconstant: Option<*mut u32>, pnumconstants: Option<*mut u32>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(startslot@ + numbuffers@ <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] unsafe fn GSGetConstantBuffers1(&self, startslot: u32, numbuffers: u32, ppconstantbuffers: Option<*mut Option<ID3D11Buffer>>, pfirstconstant: Option<*mut u32>, pnumconstants: Option<*mut u32>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(startslot@ + numbuffers@ <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] unsafe fn PSGetConstantBuffers1(&self, startslot: u32, numbuffers: u32, ppconstantbuffers: Option<*mut Option<ID3D11Buffer>>, pfirstconstant: Option<*mut u32>, pnumconstants: Option<*mut u32>);
+        #[requires(startslot@ < D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(startslot@ + numbuffers@ <= D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] unsafe fn CSGetConstantBuffers1(&self, startslot: u32, numbuffers: u32, ppconstantbuffers: Option<*mut Option<ID3D11Buffer>>, pfirstconstant: Option<*mut u32>, pnumconstants: Option<*mut u32>);
         #[requires(match prect { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn ClearView<P0: windows_core::Param<ID3D11View>>(&self, pview: P0, color: &[f32; 4], prect: Option<&[windows::Win32::Foundation::RECT]>);
         #[requires(match prects { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn DiscardView1<P0: windows_core::Param<ID3D11View>>(&self, presourceview: P0, prects: Option<&[windows::Win32::Foundation::RECT]>);
     }
@@ -480,7 +529,7 @@ extern_spec! {
         #[ensures(crate::projection::borrowed(result) == Some(*this))]
         fn new<'a, T: ID3D11FunctionParameterReflection_Impl>(this: &'a T) -> windows_core::ScopedInterface<'a, Self>;
         #[ensures(crate::projection::hresult(result))]
-        unsafe fn GetDesc(&self, pdesc: *mut D3D11_PARAMETER_DESC) -> windows_core::Result<()>;
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D11_PARAMETER_DESC) -> windows_core::Result<()>;
     }
 }
 extern_spec! {
@@ -488,7 +537,7 @@ extern_spec! {
         #[ensures(crate::projection::borrowed(result) == Some(*this))]
         fn new<'a, T: ID3D11FunctionReflection_Impl>(this: &'a T) -> windows_core::ScopedInterface<'a, Self>;
         #[ensures(crate::projection::hresult(result))]
-        unsafe fn GetDesc(&self, pdesc: *mut D3D11_FUNCTION_DESC) -> windows_core::Result<()>;
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D11_FUNCTION_DESC) -> windows_core::Result<()>;
         #[ensures(crate::projection::hresult(result))]
         unsafe fn GetResourceBindingDesc(&self, resourceindex: u32, pdesc: *mut D3D11_SHADER_INPUT_BIND_DESC) -> windows_core::Result<()>;
         #[ensures(crate::projection::hresult(result))]
@@ -496,11 +545,41 @@ extern_spec! {
     }
 }
 extern_spec! {
+    impl ID3D11RasterizerState {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D11_RASTERIZER_DESC);
+    }
+}
+extern_spec! {
+    impl ID3D11RasterizerState1 {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc1(&self, pdesc: *mut D3D11_RASTERIZER_DESC1);
+    }
+}
+extern_spec! {
+    impl ID3D11RasterizerState2 {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc2(&self, pdesc: *mut D3D11_RASTERIZER_DESC2);
+    }
+}
+extern_spec! {
+    impl ID3D11RenderTargetView {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D11_RENDER_TARGET_VIEW_DESC);
+    }
+}
+extern_spec! {
+    impl ID3D11Resource {
+        #[ensures(0 <= result.0@ && result.0@ <= 4)] unsafe fn GetType(&self) -> D3D11_RESOURCE_DIMENSION;
+    }
+}
+extern_spec! {
+    impl ID3D11SamplerState {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D11_SAMPLER_DESC);
+    }
+}
+extern_spec! {
     impl ID3D11ShaderReflectionConstantBuffer {
         #[ensures(crate::projection::borrowed(result) == Some(*this))]
         fn new<'a, T: ID3D11ShaderReflectionConstantBuffer_Impl>(this: &'a T) -> windows_core::ScopedInterface<'a, Self>;
         #[ensures(crate::projection::hresult(result))]
-        unsafe fn GetDesc(&self, pdesc: *mut D3D11_SHADER_BUFFER_DESC) -> windows_core::Result<()>;
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D11_SHADER_BUFFER_DESC) -> windows_core::Result<()>;
     }
 }
 extern_spec! {
@@ -508,7 +587,7 @@ extern_spec! {
         #[ensures(crate::projection::borrowed(result) == Some(*this))]
         fn new<'a, T: ID3D11ShaderReflectionType_Impl>(this: &'a T) -> windows_core::ScopedInterface<'a, Self>;
         #[ensures(crate::projection::hresult(result))]
-        unsafe fn GetDesc(&self, pdesc: *mut D3D11_SHADER_TYPE_DESC) -> windows_core::Result<()>;
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D11_SHADER_TYPE_DESC) -> windows_core::Result<()>;
         #[ensures(crate::projection::hresult(result))]
         unsafe fn IsEqual<P0: windows_core::Param<Self>>(&self, ptype: P0) -> windows_core::Result<()>;
         #[ensures(crate::projection::hresult(result))]
@@ -522,7 +601,42 @@ extern_spec! {
         #[ensures(crate::projection::borrowed(result) == Some(*this))]
         fn new<'a, T: ID3D11ShaderReflectionVariable_Impl>(this: &'a T) -> windows_core::ScopedInterface<'a, Self>;
         #[ensures(crate::projection::hresult(result))]
-        unsafe fn GetDesc(&self, pdesc: *mut D3D11_SHADER_VARIABLE_DESC) -> windows_core::Result<()>;
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D11_SHADER_VARIABLE_DESC) -> windows_core::Result<()>;
+    }
+}
+extern_spec! {
+    impl ID3D11ShaderResourceView {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D11_SHADER_RESOURCE_VIEW_DESC);
+    }
+}
+extern_spec! {
+    impl ID3D11Texture1D {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D11_TEXTURE1D_DESC);
+    }
+}
+extern_spec! {
+    impl ID3D11Texture2D {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D11_TEXTURE2D_DESC);
+    }
+}
+extern_spec! {
+    impl ID3D11Texture2D1 {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc1(&self, pdesc: *mut D3D11_TEXTURE2D_DESC1);
+    }
+}
+extern_spec! {
+    impl ID3D11Texture3D {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D11_TEXTURE3D_DESC);
+    }
+}
+extern_spec! {
+    impl ID3D11Texture3D1 {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc1(&self, pdesc: *mut D3D11_TEXTURE3D_DESC1);
+    }
+}
+extern_spec! {
+    impl ID3D11UnorderedAccessView {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D11_UNORDERED_ACCESS_VIEW_DESC);
     }
 }
 extern_spec! {
@@ -553,12 +667,14 @@ extern_spec! {
         unsafe fn ConfigureAuthenticatedChannel<P0: windows_core::Param<ID3D11AuthenticatedChannel>>(&self, pchannel: P0, inputsize: u32, pinput: *const core::ffi::c_void, poutput: *mut D3D11_AUTHENTICATED_CONFIGURE_OUTPUT) -> windows_core::Result<()>;
     }
 }
+extern_spec! {
+    impl ID3D11VideoDecoderOutputView {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D11_VIDEO_DECODER_OUTPUT_VIEW_DESC);
+    }
+}
 members! { ID3D11AuthenticatedChannel {
     hresult [unsafe fn GetCertificateSize(&self) -> windows_core::Result<u32>]
     hresult [#[requires((*pcertificate)@.len() <= u32::MAX@)] unsafe fn GetCertificate(&self, pcertificate: &mut [u8]) -> windows_core::Result<()>]
-} }
-members! { ID3D11ClassInstance {
-    nullable [unsafe fn GetClassLinkage(&self) -> windows_core::Result<ID3D11ClassLinkage>]
 } }
 members! { ID3D11ClassLinkage {
     interface [unsafe fn GetClassInstance<P0: windows_core::Param<windows_core::PCSTR>>(&self, pclassinstancename: P0, instanceindex: u32) -> windows_core::Result<ID3D11ClassInstance>]
@@ -725,7 +841,7 @@ members! { ID3D11RefTrackingOptions {
     hresult [unsafe fn SetTrackingOptions(&self, uoptions: u32) -> windows_core::Result<()>]
 } }
 members! { ID3D11ShaderReflection {
-    hresult [unsafe fn GetDesc(&self, pdesc: *mut D3D11_SHADER_DESC) -> windows_core::Result<()>]
+    hresult [#[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D11_SHADER_DESC) -> windows_core::Result<()>]
     hresult [unsafe fn GetResourceBindingDesc(&self, resourceindex: u32, pdesc: *mut D3D11_SHADER_INPUT_BIND_DESC) -> windows_core::Result<()>]
     hresult [unsafe fn GetInputParameterDesc(&self, parameterindex: u32, pdesc: *mut D3D11_SIGNATURE_PARAMETER_DESC) -> windows_core::Result<()>]
     hresult [unsafe fn GetOutputParameterDesc(&self, parameterindex: u32, pdesc: *mut D3D11_SIGNATURE_PARAMETER_DESC) -> windows_core::Result<()>]

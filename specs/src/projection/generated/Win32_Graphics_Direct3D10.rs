@@ -185,29 +185,60 @@ copy_value!(ID3D10Texture3D);
 copy_value!(ID3D10VertexShader);
 copy_value!(ID3D10View);
 extern_spec! {
+    impl ID3D10BlendState {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D10_BLEND_DESC);
+    }
+}
+extern_spec! {
+    impl ID3D10BlendState1 {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc1(&self, pdesc: *mut D3D10_BLEND_DESC1);
+    }
+}
+extern_spec! {
+    impl ID3D10Buffer {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D10_BUFFER_DESC);
+        #[ensures(crate::projection::hresult(result))]
+        unsafe fn Map(&self, maptype: D3D10_MAP, mapflags: u32, ppdata: *mut *mut core::ffi::c_void) -> windows_core::Result<()>;
+    }
+}
+extern_spec! {
+    impl ID3D10DepthStencilState {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D10_DEPTH_STENCIL_DESC);
+    }
+}
+extern_spec! {
+    impl ID3D10DepthStencilView {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D10_DEPTH_STENCIL_VIEW_DESC);
+    }
+}
+extern_spec! {
     impl ID3D10Device {
-        #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSSetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&[Option<ID3D10Buffer>]>);
-        #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSSetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&[Option<ID3D10ShaderResourceView>]>);
-        #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSSetSamplers(&self, startslot: u32, ppsamplers: Option<&[Option<ID3D10SamplerState>]>);
-        #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSSetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&[Option<ID3D10Buffer>]>);
-        #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSSetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&[Option<ID3D10Buffer>]>);
-        #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSSetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&[Option<ID3D10ShaderResourceView>]>);
-        #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSSetSamplers(&self, startslot: u32, ppsamplers: Option<&[Option<ID3D10SamplerState>]>);
-        #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSSetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&[Option<ID3D10ShaderResourceView>]>);
-        #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSSetSamplers(&self, startslot: u32, ppsamplers: Option<&[Option<ID3D10SamplerState>]>);
-        #[requires(match pprendertargetviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn OMSetRenderTargets<P2: windows_core::Param<ID3D10DepthStencilView>>(&self, pprendertargetviews: Option<&[Option<ID3D10RenderTargetView>]>, pdepthstencilview: P2);
-        #[requires(match pviewports { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn RSSetViewports(&self, pviewports: Option<&[D3D10_VIEWPORT]>);
-        #[requires(match prects { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn RSSetScissorRects(&self, prects: Option<&[windows::Win32::Foundation::RECT]>);
-        #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSGetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&mut [Option<ID3D10Buffer>]>);
-        #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSGetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&mut [Option<ID3D10ShaderResourceView>]>);
-        #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSGetSamplers(&self, startslot: u32, ppsamplers: Option<&mut [Option<ID3D10SamplerState>]>);
-        #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSGetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&mut [Option<ID3D10Buffer>]>);
-        #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSGetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&mut [Option<ID3D10Buffer>]>);
-        #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSGetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&mut [Option<ID3D10ShaderResourceView>]>);
-        #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSGetSamplers(&self, startslot: u32, ppsamplers: Option<&mut [Option<ID3D10SamplerState>]>);
-        #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSGetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&mut [Option<ID3D10ShaderResourceView>]>);
-        #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSGetSamplers(&self, startslot: u32, ppsamplers: Option<&mut [Option<ID3D10SamplerState>]>);
-        #[requires(match pprendertargetviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn OMGetRenderTargets(&self, pprendertargetviews: Option<&mut [Option<ID3D10RenderTargetView>]>, ppdepthstencilview: Option<*mut Option<ID3D10DepthStencilView>>);
+        #[requires(startslot@ < D3D10_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(match ppconstantbuffers { Some(s) => startslot@ + (*s)@.len() <= D3D10_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@, None => true })] #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSSetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&[Option<ID3D10Buffer>]>);
+        #[requires(startslot@ < D3D10_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@)] #[requires(match ppshaderresourceviews { Some(s) => startslot@ + (*s)@.len() <= D3D10_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@, None => true })] #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSSetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&[Option<ID3D10ShaderResourceView>]>);
+        #[requires(startslot@ < D3D10_COMMONSHADER_SAMPLER_SLOT_COUNT@)] #[requires(match ppsamplers { Some(s) => startslot@ + (*s)@.len() <= D3D10_COMMONSHADER_SAMPLER_SLOT_COUNT@, None => true })] #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSSetSamplers(&self, startslot: u32, ppsamplers: Option<&[Option<ID3D10SamplerState>]>);
+        #[requires(startslot@ < D3D10_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(match ppconstantbuffers { Some(s) => startslot@ + (*s)@.len() <= D3D10_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@, None => true })] #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSSetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&[Option<ID3D10Buffer>]>);
+        #[requires(startslot@ < D3D10_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT@)] #[requires(startslot@ + numbuffers@ <= D3D10_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT@)] unsafe fn IASetVertexBuffers(&self, startslot: u32, numbuffers: u32, ppvertexbuffers: Option<*const Option<ID3D10Buffer>>, pstrides: Option<*const u32>, poffsets: Option<*const u32>);
+        #[requires(startslot@ < D3D10_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(match ppconstantbuffers { Some(s) => startslot@ + (*s)@.len() <= D3D10_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@, None => true })] #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSSetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&[Option<ID3D10Buffer>]>);
+        #[requires(startslot@ < D3D10_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@)] #[requires(match ppshaderresourceviews { Some(s) => startslot@ + (*s)@.len() <= D3D10_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@, None => true })] #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSSetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&[Option<ID3D10ShaderResourceView>]>);
+        #[requires(startslot@ < D3D10_COMMONSHADER_SAMPLER_SLOT_COUNT@)] #[requires(match ppsamplers { Some(s) => startslot@ + (*s)@.len() <= D3D10_COMMONSHADER_SAMPLER_SLOT_COUNT@, None => true })] #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSSetSamplers(&self, startslot: u32, ppsamplers: Option<&[Option<ID3D10SamplerState>]>);
+        #[requires(startslot@ < D3D10_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@)] #[requires(match ppshaderresourceviews { Some(s) => startslot@ + (*s)@.len() <= D3D10_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@, None => true })] #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSSetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&[Option<ID3D10ShaderResourceView>]>);
+        #[requires(startslot@ < D3D10_COMMONSHADER_SAMPLER_SLOT_COUNT@)] #[requires(match ppsamplers { Some(s) => startslot@ + (*s)@.len() <= D3D10_COMMONSHADER_SAMPLER_SLOT_COUNT@, None => true })] #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSSetSamplers(&self, startslot: u32, ppsamplers: Option<&[Option<ID3D10SamplerState>]>);
+        #[requires(match pprendertargetviews { Some(s) => (*s)@.len() <= D3D10_SIMULTANEOUS_RENDER_TARGET_COUNT@, None => true })] #[requires(match pprendertargetviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn OMSetRenderTargets<P2: windows_core::Param<ID3D10DepthStencilView>>(&self, pprendertargetviews: Option<&[Option<ID3D10RenderTargetView>]>, pdepthstencilview: P2);
+        #[requires(numbuffers@ <= D3D10_SO_BUFFER_SLOT_COUNT@)] unsafe fn SOSetTargets(&self, numbuffers: u32, ppsotargets: Option<*const Option<ID3D10Buffer>>, poffsets: Option<*const u32>);
+        #[requires(match pviewports { Some(s) => (*s)@.len() <= D3D10_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE@, None => true })] #[requires(match pviewports { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn RSSetViewports(&self, pviewports: Option<&[D3D10_VIEWPORT]>);
+        #[requires(match prects { Some(s) => (*s)@.len() <= D3D10_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE@, None => true })] #[requires(match prects { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn RSSetScissorRects(&self, prects: Option<&[windows::Win32::Foundation::RECT]>);
+        #[requires(startslot@ < D3D10_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(match ppconstantbuffers { Some(s) => startslot@ + (*s)@.len() <= D3D10_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@, None => true })] #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSGetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&mut [Option<ID3D10Buffer>]>);
+        #[requires(startslot@ < D3D10_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@)] #[requires(match ppshaderresourceviews { Some(s) => startslot@ + (*s)@.len() <= D3D10_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@, None => true })] #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSGetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&mut [Option<ID3D10ShaderResourceView>]>);
+        #[requires(startslot@ < D3D10_COMMONSHADER_SAMPLER_SLOT_COUNT@)] #[requires(match ppsamplers { Some(s) => startslot@ + (*s)@.len() <= D3D10_COMMONSHADER_SAMPLER_SLOT_COUNT@, None => true })] #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSGetSamplers(&self, startslot: u32, ppsamplers: Option<&mut [Option<ID3D10SamplerState>]>);
+        #[requires(startslot@ < D3D10_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(match ppconstantbuffers { Some(s) => startslot@ + (*s)@.len() <= D3D10_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@, None => true })] #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn PSGetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&mut [Option<ID3D10Buffer>]>);
+        #[requires(startslot@ < D3D10_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT@)] #[requires(startslot@ + numbuffers@ <= D3D10_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT@)] unsafe fn IAGetVertexBuffers(&self, startslot: u32, numbuffers: u32, ppvertexbuffers: Option<*mut Option<ID3D10Buffer>>, pstrides: Option<*mut u32>, poffsets: Option<*mut u32>);
+        #[requires(startslot@ < D3D10_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@)] #[requires(match ppconstantbuffers { Some(s) => startslot@ + (*s)@.len() <= D3D10_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT@, None => true })] #[requires(match ppconstantbuffers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSGetConstantBuffers(&self, startslot: u32, ppconstantbuffers: Option<&mut [Option<ID3D10Buffer>]>);
+        #[requires(startslot@ < D3D10_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@)] #[requires(match ppshaderresourceviews { Some(s) => startslot@ + (*s)@.len() <= D3D10_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@, None => true })] #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSGetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&mut [Option<ID3D10ShaderResourceView>]>);
+        #[requires(startslot@ < D3D10_COMMONSHADER_SAMPLER_SLOT_COUNT@)] #[requires(match ppsamplers { Some(s) => startslot@ + (*s)@.len() <= D3D10_COMMONSHADER_SAMPLER_SLOT_COUNT@, None => true })] #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn VSGetSamplers(&self, startslot: u32, ppsamplers: Option<&mut [Option<ID3D10SamplerState>]>);
+        #[requires(startslot@ < D3D10_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@)] #[requires(match ppshaderresourceviews { Some(s) => startslot@ + (*s)@.len() <= D3D10_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT@, None => true })] #[requires(match ppshaderresourceviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSGetShaderResources(&self, startslot: u32, ppshaderresourceviews: Option<&mut [Option<ID3D10ShaderResourceView>]>);
+        #[requires(startslot@ < D3D10_COMMONSHADER_SAMPLER_SLOT_COUNT@)] #[requires(match ppsamplers { Some(s) => startslot@ + (*s)@.len() <= D3D10_COMMONSHADER_SAMPLER_SLOT_COUNT@, None => true })] #[requires(match ppsamplers { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn GSGetSamplers(&self, startslot: u32, ppsamplers: Option<&mut [Option<ID3D10SamplerState>]>);
+        #[requires(match pprendertargetviews { Some(s) => (*s)@.len() <= D3D10_SIMULTANEOUS_RENDER_TARGET_COUNT@, None => true })] #[requires(match pprendertargetviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn OMGetRenderTargets(&self, pprendertargetviews: Option<&mut [Option<ID3D10RenderTargetView>]>, ppdepthstencilview: Option<*mut Option<ID3D10DepthStencilView>>);
+        #[requires(numbuffers@ <= D3D10_SO_BUFFER_SLOT_COUNT@)] unsafe fn SOGetTargets(&self, numbuffers: u32, ppsotargets: Option<*mut Option<ID3D10Buffer>>, poffsets: Option<*mut u32>);
         #[ensures(crate::projection::nullable(result))]
         unsafe fn PSGetShader(&self) -> windows_core::Result<ID3D10PixelShader>;
         #[ensures(crate::projection::nullable(result))]
@@ -351,7 +382,7 @@ extern_spec! {
         #[ensures(crate::projection::borrowed(result) == Some(*this))]
         fn new<'a, T: ID3D10EffectPass_Impl>(this: &'a T) -> windows_core::ScopedInterface<'a, Self>;
         #[ensures(crate::projection::hresult(result))]
-        unsafe fn GetDesc(&self, pdesc: *mut D3D10_PASS_DESC) -> windows_core::Result<()>;
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D10_PASS_DESC) -> windows_core::Result<()>;
         #[ensures(crate::projection::hresult(result))]
         unsafe fn GetVertexShaderDesc(&self, pdesc: *mut D3D10_PASS_SHADER_DESC) -> windows_core::Result<()>;
         #[ensures(crate::projection::hresult(result))]
@@ -475,7 +506,7 @@ extern_spec! {
         #[ensures(crate::projection::borrowed(result) == Some(*this))]
         fn new<'a, T: ID3D10EffectTechnique_Impl>(this: &'a T) -> windows_core::ScopedInterface<'a, Self>;
         #[ensures(crate::projection::hresult(result))]
-        unsafe fn GetDesc(&self, pdesc: *mut D3D10_TECHNIQUE_DESC) -> windows_core::Result<()>;
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D10_TECHNIQUE_DESC) -> windows_core::Result<()>;
         #[ensures(crate::projection::hresult(result))]
         unsafe fn ComputeStateBlockMask(&self, pstateblockmask: *mut D3D10_STATE_BLOCK_MASK) -> windows_core::Result<()>;
     }
@@ -485,7 +516,7 @@ extern_spec! {
         #[ensures(crate::projection::borrowed(result) == Some(*this))]
         fn new<'a, T: ID3D10EffectType_Impl>(this: &'a T) -> windows_core::ScopedInterface<'a, Self>;
         #[ensures(crate::projection::hresult(result))]
-        unsafe fn GetDesc(&self, pdesc: *mut D3D10_EFFECT_TYPE_DESC) -> windows_core::Result<()>;
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D10_EFFECT_TYPE_DESC) -> windows_core::Result<()>;
     }
 }
 extern_spec! {
@@ -493,7 +524,7 @@ extern_spec! {
         #[ensures(crate::projection::borrowed(result) == Some(*this))]
         fn new<'a, T: ID3D10EffectVariable_Impl>(this: &'a T) -> windows_core::ScopedInterface<'a, Self>;
         #[ensures(crate::projection::hresult(result))]
-        unsafe fn GetDesc(&self, pdesc: *mut D3D10_EFFECT_VARIABLE_DESC) -> windows_core::Result<()>;
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D10_EFFECT_VARIABLE_DESC) -> windows_core::Result<()>;
         #[ensures(crate::projection::hresult(result))]
         unsafe fn SetRawValue(&self, pdata: *const core::ffi::c_void, offset: u32, bytecount: u32) -> windows_core::Result<()>;
         #[ensures(crate::projection::hresult(result))]
@@ -531,11 +562,31 @@ extern_spec! {
     }
 }
 extern_spec! {
+    impl ID3D10RasterizerState {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D10_RASTERIZER_DESC);
+    }
+}
+extern_spec! {
+    impl ID3D10RenderTargetView {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D10_RENDER_TARGET_VIEW_DESC);
+    }
+}
+extern_spec! {
+    impl ID3D10Resource {
+        #[ensures(0 <= result.0@ && result.0@ <= 4)] unsafe fn GetType(&self) -> D3D10_RESOURCE_DIMENSION;
+    }
+}
+extern_spec! {
+    impl ID3D10SamplerState {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D10_SAMPLER_DESC);
+    }
+}
+extern_spec! {
     impl ID3D10ShaderReflectionConstantBuffer {
         #[ensures(crate::projection::borrowed(result) == Some(*this))]
         fn new<'a, T: ID3D10ShaderReflectionConstantBuffer_Impl>(this: &'a T) -> windows_core::ScopedInterface<'a, Self>;
         #[ensures(crate::projection::hresult(result))]
-        unsafe fn GetDesc(&self, pdesc: *mut D3D10_SHADER_BUFFER_DESC) -> windows_core::Result<()>;
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D10_SHADER_BUFFER_DESC) -> windows_core::Result<()>;
     }
 }
 extern_spec! {
@@ -543,7 +594,7 @@ extern_spec! {
         #[ensures(crate::projection::borrowed(result) == Some(*this))]
         fn new<'a, T: ID3D10ShaderReflectionType_Impl>(this: &'a T) -> windows_core::ScopedInterface<'a, Self>;
         #[ensures(crate::projection::hresult(result))]
-        unsafe fn GetDesc(&self, pdesc: *mut D3D10_SHADER_TYPE_DESC) -> windows_core::Result<()>;
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D10_SHADER_TYPE_DESC) -> windows_core::Result<()>;
     }
 }
 extern_spec! {
@@ -551,14 +602,42 @@ extern_spec! {
         #[ensures(crate::projection::borrowed(result) == Some(*this))]
         fn new<'a, T: ID3D10ShaderReflectionVariable_Impl>(this: &'a T) -> windows_core::ScopedInterface<'a, Self>;
         #[ensures(crate::projection::hresult(result))]
-        unsafe fn GetDesc(&self, pdesc: *mut D3D10_SHADER_VARIABLE_DESC) -> windows_core::Result<()>;
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D10_SHADER_VARIABLE_DESC) -> windows_core::Result<()>;
+    }
+}
+extern_spec! {
+    impl ID3D10ShaderResourceView {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D10_SHADER_RESOURCE_VIEW_DESC);
+    }
+}
+extern_spec! {
+    impl ID3D10ShaderResourceView1 {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc1(&self, pdesc: *mut D3D10_SHADER_RESOURCE_VIEW_DESC1);
+    }
+}
+extern_spec! {
+    impl ID3D10Texture1D {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D10_TEXTURE1D_DESC);
+        #[ensures(crate::projection::hresult(result))]
+        unsafe fn Map(&self, subresource: u32, maptype: D3D10_MAP, mapflags: u32, ppdata: *mut *mut core::ffi::c_void) -> windows_core::Result<()>;
+    }
+}
+extern_spec! {
+    impl ID3D10Texture2D {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D10_TEXTURE2D_DESC);
+        #[ensures(crate::projection::hresult(result))]
+        unsafe fn Map(&self, subresource: u32, maptype: D3D10_MAP, mapflags: u32) -> windows_core::Result<D3D10_MAPPED_TEXTURE2D>;
+    }
+}
+extern_spec! {
+    impl ID3D10Texture3D {
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D10_TEXTURE3D_DESC);
+        #[ensures(crate::projection::hresult(result))]
+        unsafe fn Map(&self, subresource: u32, maptype: D3D10_MAP, mapflags: u32) -> windows_core::Result<D3D10_MAPPED_TEXTURE3D>;
     }
 }
 members! { ID3D10Asynchronous {
     hresult [unsafe fn GetData(&self, pdata: Option<*mut core::ffi::c_void>, datasize: u32, getdataflags: u32) -> windows_core::Result<()>]
-} }
-members! { ID3D10Buffer {
-    hresult [unsafe fn Map(&self, maptype: D3D10_MAP, mapflags: u32, ppdata: *mut *mut core::ffi::c_void) -> windows_core::Result<()>]
 } }
 members! { ID3D10Debug {
     hresult [unsafe fn SetFeatureMask(&self, mask: u32) -> windows_core::Result<()>]
@@ -579,7 +658,7 @@ members! { ID3D10DeviceChild {
 } }
 members! { ID3D10Effect {
     interface [unsafe fn GetDevice(&self) -> windows_core::Result<ID3D10Device>]
-    hresult [unsafe fn GetDesc(&self, pdesc: *mut D3D10_EFFECT_DESC) -> windows_core::Result<()>]
+    hresult [#[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D10_EFFECT_DESC) -> windows_core::Result<()>]
     hresult [unsafe fn Optimize(&self) -> windows_core::Result<()>]
 } }
 members! { ID3D10InfoQueue {
@@ -602,13 +681,13 @@ members! { ID3D10InfoQueue {
     hresult [unsafe fn SetBreakOnID(&self, id: D3D10_MESSAGE_ID, benable: bool) -> windows_core::Result<()>]
 } }
 members! { ID3D10ShaderReflection {
-    hresult [unsafe fn GetDesc(&self, pdesc: *mut D3D10_SHADER_DESC) -> windows_core::Result<()>]
+    hresult [#[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D10_SHADER_DESC) -> windows_core::Result<()>]
     hresult [unsafe fn GetResourceBindingDesc(&self, resourceindex: u32, pdesc: *mut D3D10_SHADER_INPUT_BIND_DESC) -> windows_core::Result<()>]
     hresult [unsafe fn GetInputParameterDesc(&self, parameterindex: u32, pdesc: *mut D3D10_SIGNATURE_PARAMETER_DESC) -> windows_core::Result<()>]
     hresult [unsafe fn GetOutputParameterDesc(&self, parameterindex: u32, pdesc: *mut D3D10_SIGNATURE_PARAMETER_DESC) -> windows_core::Result<()>]
 } }
 members! { ID3D10ShaderReflection1 {
-    hresult [unsafe fn GetDesc(&self, pdesc: *mut D3D10_SHADER_DESC) -> windows_core::Result<()>]
+    hresult [#[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D10_SHADER_DESC) -> windows_core::Result<()>]
     hresult [unsafe fn GetResourceBindingDesc(&self, resourceindex: u32, pdesc: *mut D3D10_SHADER_INPUT_BIND_DESC) -> windows_core::Result<()>]
     hresult [unsafe fn GetInputParameterDesc(&self, parameterindex: u32, pdesc: *mut D3D10_SIGNATURE_PARAMETER_DESC) -> windows_core::Result<()>]
     hresult [unsafe fn GetOutputParameterDesc(&self, parameterindex: u32, pdesc: *mut D3D10_SIGNATURE_PARAMETER_DESC) -> windows_core::Result<()>]
@@ -626,15 +705,6 @@ members! { ID3D10StateBlock {
     hresult [unsafe fn Apply(&self) -> windows_core::Result<()>]
     hresult [unsafe fn ReleaseAllDeviceObjects(&self) -> windows_core::Result<()>]
     interface [unsafe fn GetDevice(&self) -> windows_core::Result<ID3D10Device>]
-} }
-members! { ID3D10Texture1D {
-    hresult [unsafe fn Map(&self, subresource: u32, maptype: D3D10_MAP, mapflags: u32, ppdata: *mut *mut core::ffi::c_void) -> windows_core::Result<()>]
-} }
-members! { ID3D10Texture2D {
-    hresult [unsafe fn Map(&self, subresource: u32, maptype: D3D10_MAP, mapflags: u32) -> windows_core::Result<D3D10_MAPPED_TEXTURE2D>]
-} }
-members! { ID3D10Texture3D {
-    hresult [unsafe fn Map(&self, subresource: u32, maptype: D3D10_MAP, mapflags: u32) -> windows_core::Result<D3D10_MAPPED_TEXTURE3D>]
 } }
 members! { ID3D10View {
     nullable [unsafe fn GetResource(&self) -> windows_core::Result<ID3D10Resource>]

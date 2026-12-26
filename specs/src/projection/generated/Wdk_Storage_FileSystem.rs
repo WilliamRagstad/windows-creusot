@@ -323,6 +323,12 @@ win32_spec! {
         #[requires(!pmessage.is_null_logic())]
         #[ensures(crate::projection::hresult(result))]
         unsafe fn MakeSignature(phcontext: *const SecHandle, fqop: u32, pmessage: *const SecBufferDesc, messageseqno: u32) -> windows_core::Result<()>;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(objecttypename.is_aligned_logic())]
+        #[requires(objectname.is_aligned_logic())]
+        #[requires(objectcreation@ <= 1)]
+        #[requires(grantedaccess.is_aligned_logic())]
+        #[requires(accessstatus.is_aligned_logic())]
         #[requires(!subsystemname.is_null_logic())]
         #[requires(!objecttypename.is_null_logic())]
         #[requires(!objectname.is_null_logic())]
@@ -331,6 +337,12 @@ win32_spec! {
         #[requires(!accessstatus.is_null_logic())]
         #[requires(!generateonclose.is_null_logic())]
         unsafe fn NtAccessCheckAndAuditAlarm(subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, objecttypename: *const windows::Win32::Foundation::UNICODE_STRING, objectname: *const windows::Win32::Foundation::UNICODE_STRING, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, desiredaccess: u32, genericmapping: *const windows::Win32::Security::GENERIC_MAPPING, objectcreation: u8, grantedaccess: *mut u32, accessstatus: *mut i32, generateonclose: *mut u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(objecttypename.is_aligned_logic())]
+        #[requires(objectname.is_aligned_logic())]
+        #[requires(objectcreation@ <= 1)]
+        #[requires(grantedaccess.is_aligned_logic())]
+        #[requires(accessstatus.is_aligned_logic())]
         #[requires(match objecttypelist { Some(s) => (*s)@.len() <= u32::MAX@, None => true })]
         #[requires(!subsystemname.is_null_logic())]
         #[requires(!objecttypename.is_null_logic())]
@@ -340,6 +352,12 @@ win32_spec! {
         #[requires(!accessstatus.is_null_logic())]
         #[requires(!generateonclose.is_null_logic())]
         unsafe fn NtAccessCheckByTypeAndAuditAlarm( subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, objecttypename: *const windows::Win32::Foundation::UNICODE_STRING, objectname: *const windows::Win32::Foundation::UNICODE_STRING, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, principalselfsid: Option<windows::Win32::Security::PSID>, desiredaccess: u32, audittype: windows::Win32::Security::AUDIT_EVENT_TYPE, flags: u32, objecttypelist: Option<&[windows::Win32::Security::OBJECT_TYPE_LIST]>, genericmapping: *const windows::Win32::Security::GENERIC_MAPPING, objectcreation: u8, grantedaccess: *mut u32, accessstatus: *mut i32, generateonclose: *mut u8, ) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(objecttypename.is_aligned_logic())]
+        #[requires(objectname.is_aligned_logic())]
+        #[requires(objectcreation@ <= 1)]
+        #[requires(grantedaccess.is_aligned_logic())]
+        #[requires(accessstatus.is_aligned_logic())]
         #[requires(!subsystemname.is_null_logic())]
         #[requires(!objecttypename.is_null_logic())]
         #[requires(!objectname.is_null_logic())]
@@ -348,6 +366,12 @@ win32_spec! {
         #[requires(objecttypelistlength@ > 0 ==> (!accessstatus.is_null_logic() && accessstatus.addr_logic()@ + objecttypelistlength@ * 4 <= usize::MAX@ + 1))]
         #[requires(!generateonclose.is_null_logic())]
         unsafe fn NtAccessCheckByTypeResultListAndAuditAlarm( subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, objecttypename: *const windows::Win32::Foundation::UNICODE_STRING, objectname: *const windows::Win32::Foundation::UNICODE_STRING, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, principalselfsid: Option<windows::Win32::Security::PSID>, desiredaccess: u32, audittype: windows::Win32::Security::AUDIT_EVENT_TYPE, flags: u32, objecttypelist: Option<*const windows::Win32::Security::OBJECT_TYPE_LIST>, objecttypelistlength: u32, genericmapping: *const windows::Win32::Security::GENERIC_MAPPING, objectcreation: u8, grantedaccess: *mut u32, accessstatus: *mut i32, generateonclose: *mut u8, ) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(objecttypename.is_aligned_logic())]
+        #[requires(objectname.is_aligned_logic())]
+        #[requires(objectcreation@ <= 1)]
+        #[requires(grantedaccess.is_aligned_logic())]
+        #[requires(accessstatus.is_aligned_logic())]
         #[requires(!subsystemname.is_null_logic())]
         #[requires(!objecttypename.is_null_logic())]
         #[requires(!objectname.is_null_logic())]
@@ -356,110 +380,195 @@ win32_spec! {
         #[requires(objecttypelistlength@ > 0 ==> (!accessstatus.is_null_logic() && accessstatus.addr_logic()@ + objecttypelistlength@ * 4 <= usize::MAX@ + 1))]
         #[requires(!generateonclose.is_null_logic())]
         unsafe fn NtAccessCheckByTypeResultListAndAuditAlarmByHandle( subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, clienttoken: windows::Win32::Foundation::HANDLE, objecttypename: *const windows::Win32::Foundation::UNICODE_STRING, objectname: *const windows::Win32::Foundation::UNICODE_STRING, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, principalselfsid: Option<windows::Win32::Security::PSID>, desiredaccess: u32, audittype: windows::Win32::Security::AUDIT_EVENT_TYPE, flags: u32, objecttypelist: Option<*const windows::Win32::Security::OBJECT_TYPE_LIST>, objecttypelistlength: u32, genericmapping: *const windows::Win32::Security::GENERIC_MAPPING, objectcreation: u8, grantedaccess: *mut u32, accessstatus: *mut i32, generateonclose: *mut u8, ) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(resettodefault@ <= 1)]
+        #[requires(match newstate { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match previousstate { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(returnlength.is_aligned_logic())]
         #[requires(!returnlength.is_null_logic())]
         unsafe fn NtAdjustGroupsToken(tokenhandle: windows::Win32::Foundation::HANDLE, resettodefault: u8, newstate: Option<*const windows::Win32::Security::TOKEN_GROUPS>, bufferlength: u32, previousstate: Option<*mut windows::Win32::Security::TOKEN_GROUPS>, returnlength: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(baseaddress.is_aligned_logic())]
+        #[requires(regionsize.is_aligned_logic())]
         #[requires(!baseaddress.is_null_logic())]
         #[requires(!regionsize.is_null_logic())]
         unsafe fn NtAllocateVirtualMemory(processhandle: windows::Win32::Foundation::HANDLE, baseaddress: *mut *mut core::ffi::c_void, zerobits: usize, regionsize: *mut usize, allocationtype: u32, protect: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(generateonclose@ <= 1)]
         #[requires(!subsystemname.is_null_logic())]
         unsafe fn NtCloseObjectAuditAlarm(subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, generateonclose: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filehandle.is_aligned_logic())]
+        #[requires(objectattributes.is_aligned_logic())]
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(match allocationsize { None => true, Some(p) => p.is_aligned_logic() })]
         #[requires(!filehandle.is_null_logic())]
         #[requires(!objectattributes.is_null_logic())]
         #[requires(!iostatusblock.is_null_logic())]
         unsafe fn NtCreateFile(filehandle: *mut windows::Win32::Foundation::HANDLE, desiredaccess: windows::Win32::Storage::FileSystem::FILE_ACCESS_RIGHTS, objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, allocationsize: Option<*const i64>, fileattributes: windows::Win32::Storage::FileSystem::FILE_FLAGS_AND_ATTRIBUTES, shareaccess: windows::Win32::Storage::FileSystem::FILE_SHARE_MODE, createdisposition: NTCREATEFILE_CREATE_DISPOSITION, createoptions: NTCREATEFILE_CREATE_OPTIONS, eabuffer: Option<*const core::ffi::c_void>, ealength: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(sectionhandle.is_aligned_logic())]
+        #[requires(match objectattributes { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match maximumsize { None => true, Some(p) => p.is_aligned_logic() })]
         #[requires(!sectionhandle.is_null_logic())]
         unsafe fn NtCreateSection(sectionhandle: *mut windows::Win32::Foundation::HANDLE, desiredaccess: u32, objectattributes: Option<*const windows::Wdk::Foundation::OBJECT_ATTRIBUTES>, maximumsize: Option<*const i64>, sectionpageprotection: u32, allocationattributes: u32, filehandle: Option<windows::Win32::Foundation::HANDLE>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(generateonclose@ <= 1)]
         #[requires(!subsystemname.is_null_logic())]
         unsafe fn NtDeleteObjectAuditAlarm(subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, generateonclose: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match objectattributes { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(effectiveonly@ <= 1)]
+        #[requires(newtokenhandle.is_aligned_logic())]
         #[requires(!newtokenhandle.is_null_logic())]
         unsafe fn NtDuplicateToken(existingtokenhandle: windows::Win32::Foundation::HANDLE, desiredaccess: u32, objectattributes: Option<*const windows::Wdk::Foundation::OBJECT_ATTRIBUTES>, effectiveonly: u8, tokentype: windows::Win32::Security::TOKEN_TYPE, newtokenhandle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match sidstodisable { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match privilegestodelete { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match restrictedsids { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(newtokenhandle.is_aligned_logic())]
         #[requires(!newtokenhandle.is_null_logic())]
         unsafe fn NtFilterToken(existingtokenhandle: windows::Win32::Foundation::HANDLE, flags: u32, sidstodisable: Option<*const windows::Win32::Security::TOKEN_GROUPS>, privilegestodelete: Option<*const windows::Win32::Security::TOKEN_PRIVILEGES>, restrictedsids: Option<*const windows::Win32::Security::TOKEN_GROUPS>, newtokenhandle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
         #[requires(parameterssize@ > 0 ==> (!parameters.is_null_logic() && parameters.addr_logic()@ + parameterssize@ * 1 <= usize::MAX@ + 1))]
         #[requires(!iostatusblock.is_null_logic())]
         unsafe fn NtFlushBuffersFileEx(filehandle: windows::Win32::Foundation::HANDLE, flags: u32, parameters: *const core::ffi::c_void, parameterssize: u32, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(baseaddress.is_aligned_logic())]
+        #[requires(regionsize.is_aligned_logic())]
         #[requires(!baseaddress.is_null_logic())]
         #[requires(!regionsize.is_null_logic())]
         unsafe fn NtFreeVirtualMemory(processhandle: windows::Win32::Foundation::HANDLE, baseaddress: *mut *mut core::ffi::c_void, regionsize: *mut usize, freetype: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
         #[requires(!iostatusblock.is_null_logic())]
         unsafe fn NtFsControlFile(filehandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fscontrolcode: u32, inputbuffer: Option<*const core::ffi::c_void>, inputbufferlength: u32, outputbuffer: Option<*mut core::ffi::c_void>, outputbufferlength: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(byteoffset.is_aligned_logic())]
+        #[requires(length.is_aligned_logic())]
+        #[requires(failimmediately@ <= 1)]
+        #[requires(exclusivelock@ <= 1)]
         #[requires(!iostatusblock.is_null_logic())]
         #[requires(!byteoffset.is_null_logic())]
         #[requires(!length.is_null_logic())]
         unsafe fn NtLockFile(filehandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, byteoffset: *const i64, length: *const i64, key: u32, failimmediately: u8, exclusivelock: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filehandle.is_aligned_logic())]
+        #[requires(objectattributes.is_aligned_logic())]
+        #[requires(iostatusblock.is_aligned_logic())]
         #[requires(!filehandle.is_null_logic())]
         #[requires(!objectattributes.is_null_logic())]
         #[requires(!iostatusblock.is_null_logic())]
         unsafe fn NtOpenFile(filehandle: *mut windows::Win32::Foundation::HANDLE, desiredaccess: u32, objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, shareaccess: u32, openoptions: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(objecttypename.is_aligned_logic())]
+        #[requires(objectname.is_aligned_logic())]
+        #[requires(match privileges { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(objectcreation@ <= 1)]
+        #[requires(accessgranted@ <= 1)]
         #[requires(!subsystemname.is_null_logic())]
         #[requires(!objecttypename.is_null_logic())]
         #[requires(!objectname.is_null_logic())]
         #[requires(!generateonclose.is_null_logic())]
         unsafe fn NtOpenObjectAuditAlarm(subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, objecttypename: *const windows::Win32::Foundation::UNICODE_STRING, objectname: *const windows::Win32::Foundation::UNICODE_STRING, securitydescriptor: Option<windows::Win32::Security::PSECURITY_DESCRIPTOR>, clienttoken: windows::Win32::Foundation::HANDLE, desiredaccess: u32, grantedaccess: u32, privileges: Option<*const windows::Win32::Security::PRIVILEGE_SET>, objectcreation: u8, accessgranted: u8, generateonclose: *mut u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(tokenhandle.is_aligned_logic())]
         #[requires(!tokenhandle.is_null_logic())]
         unsafe fn NtOpenProcessToken(processhandle: windows::Win32::Foundation::HANDLE, desiredaccess: u32, tokenhandle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(tokenhandle.is_aligned_logic())]
         #[requires(!tokenhandle.is_null_logic())]
         unsafe fn NtOpenProcessTokenEx(processhandle: windows::Win32::Foundation::HANDLE, desiredaccess: u32, handleattributes: u32, tokenhandle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(openasself@ <= 1)]
+        #[requires(tokenhandle.is_aligned_logic())]
         #[requires(!tokenhandle.is_null_logic())]
         unsafe fn NtOpenThreadToken(threadhandle: windows::Win32::Foundation::HANDLE, desiredaccess: u32, openasself: u8, tokenhandle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(openasself@ <= 1)]
+        #[requires(tokenhandle.is_aligned_logic())]
         #[requires(!tokenhandle.is_null_logic())]
         unsafe fn NtOpenThreadTokenEx(threadhandle: windows::Win32::Foundation::HANDLE, desiredaccess: u32, openasself: u8, handleattributes: u32, tokenhandle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(requiredprivileges.is_aligned_logic())]
         #[requires(!requiredprivileges.is_null_logic())]
         unsafe fn NtPrivilegeCheck(clienttoken: windows::Win32::Foundation::HANDLE, requiredprivileges: *mut windows::Win32::Security::PRIVILEGE_SET, arg_result: *mut u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(privileges.is_aligned_logic())]
+        #[requires(accessgranted@ <= 1)]
         #[requires(!subsystemname.is_null_logic())]
         #[requires(!privileges.is_null_logic())]
         unsafe fn NtPrivilegeObjectAuditAlarm(subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, clienttoken: windows::Win32::Foundation::HANDLE, desiredaccess: u32, privileges: *const windows::Win32::Security::PRIVILEGE_SET, accessgranted: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(servicename.is_aligned_logic())]
+        #[requires(privileges.is_aligned_logic())]
+        #[requires(accessgranted@ <= 1)]
         #[requires(!subsystemname.is_null_logic())]
         #[requires(!servicename.is_null_logic())]
         #[requires(!privileges.is_null_logic())]
         unsafe fn NtPrivilegedServiceAuditAlarm(subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, servicename: *const windows::Win32::Foundation::UNICODE_STRING, clienttoken: windows::Win32::Foundation::HANDLE, privileges: *const windows::Win32::Security::PRIVILEGE_SET, accessgranted: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(returnsingleentry@ <= 1)]
+        #[requires(match filename { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(restartscan@ <= 1)]
         #[requires(!iostatusblock.is_null_logic())]
         #[requires(length@ > 0 ==> (!fileinformation.is_null_logic() && fileinformation.addr_logic()@ + length@ * 1 <= usize::MAX@ + 1))]
         unsafe fn NtQueryDirectoryFile(filehandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fileinformation: *mut core::ffi::c_void, length: u32, fileinformationclass: FILE_INFORMATION_CLASS, returnsingleentry: u8, filename: Option<*const windows::Win32::Foundation::UNICODE_STRING>, restartscan: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(match filename { None => true, Some(p) => p.is_aligned_logic() })]
         #[requires(!iostatusblock.is_null_logic())]
         #[requires(length@ > 0 ==> (!fileinformation.is_null_logic() && fileinformation.addr_logic()@ + length@ * 1 <= usize::MAX@ + 1))]
         unsafe fn NtQueryDirectoryFileEx(filehandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fileinformation: *mut core::ffi::c_void, length: u32, fileinformationclass: FILE_INFORMATION_CLASS, queryflags: u32, filename: Option<*const windows::Win32::Foundation::UNICODE_STRING>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(objectattributes.is_aligned_logic())]
+        #[requires(iostatusblock.is_aligned_logic())]
         #[requires(!objectattributes.is_null_logic())]
         #[requires(!iostatusblock.is_null_logic())]
         #[requires(length@ > 0 ==> (!fileinformation.is_null_logic() && fileinformation.addr_logic()@ + length@ * 1 <= usize::MAX@ + 1))]
         unsafe fn NtQueryInformationByName(objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fileinformation: *mut core::ffi::c_void, length: u32, fileinformationclass: FILE_INFORMATION_CLASS) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
         #[requires(!iostatusblock.is_null_logic())]
         #[requires(length@ > 0 ==> (!fileinformation.is_null_logic() && fileinformation.addr_logic()@ + length@ * 1 <= usize::MAX@ + 1))]
         unsafe fn NtQueryInformationFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fileinformation: *mut core::ffi::c_void, length: u32, fileinformationclass: FILE_INFORMATION_CLASS) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(returnsingleentry@ <= 1)]
+        #[requires(restartscan@ <= 1)]
         #[requires(!iostatusblock.is_null_logic())]
         #[requires(length@ > 0 ==> (!buffer.is_null_logic() && buffer.addr_logic()@ + length@ * 1 <= usize::MAX@ + 1))]
         unsafe fn NtQueryQuotaInformationFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, buffer: *mut core::ffi::c_void, length: u32, returnsingleentry: u8, sidlist: Option<*const core::ffi::c_void>, sidlistlength: u32, startsid: Option<windows::Win32::Security::PSID>, restartscan: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(lengthneeded.is_aligned_logic())]
         #[requires(!lengthneeded.is_null_logic())]
         unsafe fn NtQuerySecurityObject(handle: windows::Win32::Foundation::HANDLE, securityinformation: u32, securitydescriptor: Option<windows::Win32::Security::PSECURITY_DESCRIPTOR>, length: u32, lengthneeded: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match returnlength { None => true, Some(p) => p.is_aligned_logic() })]
         #[requires(memoryinformationlength@ > 0 ==> (!memoryinformation.is_null_logic() && memoryinformation.addr_logic()@ + memoryinformationlength@ * 1 <= usize::MAX@ + 1))]
         unsafe fn NtQueryVirtualMemory(processhandle: windows::Win32::Foundation::HANDLE, baseaddress: Option<*const core::ffi::c_void>, memoryinformationclass: MEMORY_INFORMATION_CLASS, memoryinformation: *mut core::ffi::c_void, memoryinformationlength: usize, returnlength: Option<*mut usize>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
         #[requires(!iostatusblock.is_null_logic())]
         #[requires(length@ > 0 ==> (!fsinformation.is_null_logic() && fsinformation.addr_logic()@ + length@ * 1 <= usize::MAX@ + 1))]
         unsafe fn NtQueryVolumeInformationFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fsinformation: *mut core::ffi::c_void, length: u32, fsinformationclass: FS_INFORMATION_CLASS) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(match byteoffset { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match key { None => true, Some(p) => p.is_aligned_logic() })]
         #[requires(!iostatusblock.is_null_logic())]
         #[requires(length@ > 0 ==> (!buffer.is_null_logic() && buffer.addr_logic()@ + length@ * 1 <= usize::MAX@ + 1))]
         unsafe fn NtReadFile(filehandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, buffer: *mut core::ffi::c_void, length: u32, byteoffset: Option<*const i64>, key: Option<*const u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
         #[requires(!iostatusblock.is_null_logic())]
         #[requires(length@ > 0 ==> (!fileinformation.is_null_logic() && fileinformation.addr_logic()@ + length@ * 1 <= usize::MAX@ + 1))]
         unsafe fn NtSetInformationFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fileinformation: *const core::ffi::c_void, length: u32, fileinformationclass: FILE_INFORMATION_CLASS) -> windows::Win32::Foundation::NTSTATUS;
         #[requires(vminformationlength@ > 0 ==> (!vminformation.is_null_logic() && vminformation.addr_logic()@ + vminformationlength@ * 1 <= usize::MAX@ + 1))]
         unsafe fn NtSetInformationVirtualMemory(processhandle: windows::Win32::Foundation::HANDLE, vminformationclass: VIRTUAL_MEMORY_INFORMATION_CLASS, virtualaddresses: &[MEMORY_RANGE_ENTRY], vminformation: *const core::ffi::c_void, vminformationlength: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
         #[requires(!iostatusblock.is_null_logic())]
         #[requires(length@ > 0 ==> (!buffer.is_null_logic() && buffer.addr_logic()@ + length@ * 1 <= usize::MAX@ + 1))]
         unsafe fn NtSetQuotaInformationFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, buffer: *const core::ffi::c_void, length: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
         #[requires(!iostatusblock.is_null_logic())]
         #[requires(length@ > 0 ==> (!fsinformation.is_null_logic() && fsinformation.addr_logic()@ + length@ * 1 <= usize::MAX@ + 1))]
         unsafe fn NtSetVolumeInformationFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fsinformation: *const core::ffi::c_void, length: u32, fsinformationclass: FS_INFORMATION_CLASS) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(byteoffset.is_aligned_logic())]
+        #[requires(length.is_aligned_logic())]
         #[requires(!iostatusblock.is_null_logic())]
         #[requires(!byteoffset.is_null_logic())]
         #[requires(!length.is_null_logic())]
         unsafe fn NtUnlockFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, byteoffset: *const i64, length: *const i64, key: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(match byteoffset { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match key { None => true, Some(p) => p.is_aligned_logic() })]
         #[requires(!iostatusblock.is_null_logic())]
         #[requires(length@ > 0 ==> (!buffer.is_null_logic() && buffer.addr_logic()@ + length@ * 1 <= usize::MAX@ + 1))]
         unsafe fn NtWriteFile(filehandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, buffer: *const core::ffi::c_void, length: u32, byteoffset: Option<*const i64>, key: Option<*const u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fullname.is_aligned_logic())]
         #[requires(!prefixtable.is_null_logic())]
         #[requires(!fullname.is_null_logic())]
         unsafe fn PfxFindPrefix(prefixtable: *const PREFIX_TABLE, fullname: *const windows::Win32::System::Kernel::STRING) -> *mut PREFIX_TABLE_ENTRY;
+        #[requires(prefix.is_aligned_logic())]
         #[requires(!prefixtable.is_null_logic())]
         #[requires(!prefix.is_null_logic())]
         #[requires(!prefixtableentry.is_null_logic())]
@@ -471,12 +580,16 @@ win32_spec! {
         #[requires(!token.is_null_logic())]
         #[ensures(crate::projection::hresult(result))]
         unsafe fn QuerySecurityContextToken(phcontext: *const SecHandle, token: *mut *mut core::ffi::c_void) -> windows_core::Result<()>;
+        #[requires(bufferlength.is_aligned_logic())]
         #[requires(!bufferlength.is_null_logic())]
         unsafe fn RtlAbsoluteToSelfRelativeSD(absolutesecuritydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, selfrelativesecuritydescriptor: Option<windows::Win32::Security::PSECURITY_DESCRIPTOR>, bufferlength: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(acl.is_aligned_logic())]
         #[requires(!acl.is_null_logic())]
         unsafe fn RtlAddAccessAllowedAce(acl: *mut windows::Win32::Security::ACL, acerevision: u32, accessmask: u32, sid: windows::Win32::Security::PSID) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(acl.is_aligned_logic())]
         #[requires(!acl.is_null_logic())]
         unsafe fn RtlAddAccessAllowedAceEx(acl: *mut windows::Win32::Security::ACL, acerevision: u32, aceflags: u32, accessmask: u32, sid: windows::Win32::Security::PSID) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(acl.is_aligned_logic())]
         #[requires(!acl.is_null_logic())]
         #[requires(acelistlength@ > 0 ==> (!acelist.is_null_logic() && acelist.addr_logic()@ + acelistlength@ * 1 <= usize::MAX@ + 1))]
         unsafe fn RtlAddAce(acl: *mut windows::Win32::Security::ACL, acerevision: u32, startingaceindex: u32, acelist: *const core::ffi::c_void, acelistlength: u32) -> windows::Win32::Foundation::NTSTATUS;
@@ -484,69 +597,102 @@ win32_spec! {
         #[requires(!identifierauthority.is_null_logic())]
         #[requires(!sid.is_null_logic())]
         unsafe fn RtlAllocateAndInitializeSidEx(identifierauthority: *const windows::Win32::Security::SID_IDENTIFIER_AUTHORITY, subauthorities: &[u32], sid: *mut windows::Win32::Security::PSID) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(destination.is_aligned_logic())]
+        #[requires(source.is_aligned_logic())]
         #[requires(!destination.is_null_logic())]
         #[requires(!source.is_null_logic())]
         unsafe fn RtlAppendStringToString(destination: *mut windows::Win32::System::Kernel::STRING, source: *const windows::Win32::System::Kernel::STRING) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(altitude1.is_aligned_logic())]
+        #[requires(altitude2.is_aligned_logic())]
         #[requires(!altitude1.is_null_logic())]
         #[requires(!altitude2.is_null_logic())]
         unsafe fn RtlCompareAltitudes(altitude1: *const windows::Win32::Foundation::UNICODE_STRING, altitude2: *const windows::Win32::Foundation::UNICODE_STRING) -> i32;
+        #[requires(finalcompressedsize.is_aligned_logic())]
         #[requires((*uncompressedbuffer)@.len() <= u32::MAX@)]
         #[requires((*compressedbuffer)@.len() <= u32::MAX@)]
         #[requires(!finalcompressedsize.is_null_logic())]
         unsafe fn RtlCompressBuffer(compressionformatandengine: u16, uncompressedbuffer: &[u8], compressedbuffer: &mut [u8], uncompressedchunksize: u32, finalcompressedsize: *mut u32, workspace: *const core::ffi::c_void) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(destinationluid.is_aligned_logic())]
+        #[requires(sourceluid.is_aligned_logic())]
         #[requires(!destinationluid.is_null_logic())]
         #[requires(!sourceluid.is_null_logic())]
         unsafe fn RtlCopyLuid(destinationluid: *mut windows::Win32::Foundation::LUID, sourceluid: *const windows::Win32::Foundation::LUID);
+        #[requires(servicename.is_aligned_logic())]
+        #[requires(servicesidlength.is_aligned_logic())]
         #[requires(!servicename.is_null_logic())]
         #[requires(!servicesidlength.is_null_logic())]
         unsafe fn RtlCreateServiceSid(servicename: *const windows::Win32::Foundation::UNICODE_STRING, servicesid: Option<windows::Win32::Security::PSID>, servicesidlength: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(volumerootpath.is_aligned_logic())]
         #[requires(!volumerootpath.is_null_logic())]
         unsafe fn RtlCreateSystemVolumeInformationFolder(volumerootpath: *const windows::Win32::Foundation::UNICODE_STRING) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(destinationstring.is_aligned_logic())]
         #[requires(!destinationstring.is_null_logic())]
         unsafe fn RtlCreateUnicodeString<P1: windows_core::Param<windows_core::PCWSTR>>(destinationstring: *mut windows::Win32::Foundation::UNICODE_STRING, sourcestring: P1) -> u8;
+        #[requires(name.is_aligned_logic())]
+        #[requires(sidlength.is_aligned_logic())]
         #[requires(!name.is_null_logic())]
         #[requires(!sidlength.is_null_logic())]
         unsafe fn RtlCreateVirtualAccountSid(name: *const windows::Win32::Foundation::UNICODE_STRING, basesubauthority: u32, sid: windows::Win32::Security::PSID, sidlength: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match bytesinunicodestring { None => true, Some(p) => p.is_aligned_logic() })]
         #[requires((*customcpstring)@.len() <= u32::MAX@)]
         #[requires(!customcp.is_null_logic())]
         unsafe fn RtlCustomCPToUnicodeN(customcp: *const CPTABLEINFO, unicodestring: windows_core::PWSTR, maxbytesinunicodestring: u32, bytesinunicodestring: Option<*mut u32>, customcpstring: &[u8]) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(finaluncompressedsize.is_aligned_logic())]
         #[requires((*uncompressedbuffer)@.len() <= u32::MAX@)]
         #[requires((*compressedbuffer)@.len() <= u32::MAX@)]
         #[requires(!finaluncompressedsize.is_null_logic())]
         unsafe fn RtlDecompressBuffer(compressionformat: u16, uncompressedbuffer: &mut [u8], compressedbuffer: &[u8], finaluncompressedsize: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(finaluncompressedsize.is_aligned_logic())]
         #[requires((*uncompressedbuffer)@.len() <= u32::MAX@)]
         #[requires((*compressedbuffer)@.len() <= u32::MAX@)]
         #[requires(!finaluncompressedsize.is_null_logic())]
         unsafe fn RtlDecompressBufferEx(compressionformat: u16, uncompressedbuffer: &mut [u8], compressedbuffer: &[u8], finaluncompressedsize: *mut u32, workspace: Option<*const core::ffi::c_void>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(finaluncompressedsize.is_aligned_logic())]
         #[requires((*uncompressedfragment)@.len() <= u32::MAX@)]
         #[requires((*compressedbuffer)@.len() <= u32::MAX@)]
         #[requires(!finaluncompressedsize.is_null_logic())]
         unsafe fn RtlDecompressFragment(compressionformat: u16, uncompressedfragment: &mut [u8], compressedbuffer: &[u8], fragmentoffset: u32, finaluncompressedsize: *mut u32, workspace: *const core::ffi::c_void) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(acl.is_aligned_logic())]
         #[requires(!acl.is_null_logic())]
         unsafe fn RtlDeleteAce(acl: *mut windows::Win32::Security::ACL, aceindex: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(destinationstring.is_aligned_logic())]
+        #[requires(sourcestring.is_aligned_logic())]
+        #[requires(allocatedestinationstring@ <= 1)]
         #[requires(!sourcestring.is_null_logic())]
         unsafe fn RtlDowncaseUnicodeString(destinationstring: *mut windows::Win32::Foundation::UNICODE_STRING, sourcestring: *const windows::Win32::Foundation::UNICODE_STRING, allocatedestinationstring: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(stringin.is_aligned_logic())]
+        #[requires(stringout.is_aligned_logic())]
         #[requires(!stringin.is_null_logic())]
         #[requires(!stringout.is_null_logic())]
         unsafe fn RtlDuplicateUnicodeString(flags: u32, stringin: *const windows::Win32::Foundation::UNICODE_STRING, stringout: *mut windows::Win32::Foundation::UNICODE_STRING) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(name.is_aligned_logic())]
+        #[requires(name8dot3.is_aligned_logic())]
         #[requires(!name.is_null_logic())]
         #[requires(!context.is_null_logic())]
         #[requires(!name8dot3.is_null_logic())]
         unsafe fn RtlGenerate8dot3Name(name: *const windows::Win32::Foundation::UNICODE_STRING, allowextendedcharacters: u8, context: *mut GENERATE_NAME_CONTEXT, name8dot3: *mut windows::Win32::Foundation::UNICODE_STRING) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(acl.is_aligned_logic())]
+        #[requires(ace.is_aligned_logic())]
         #[requires(!acl.is_null_logic())]
         #[requires(!ace.is_null_logic())]
         unsafe fn RtlGetAce(acl: *const windows::Win32::Security::ACL, aceindex: u32, ace: *mut *mut core::ffi::c_void) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(compressbufferworkspacesize.is_aligned_logic())]
+        #[requires(compressfragmentworkspacesize.is_aligned_logic())]
         #[requires(!compressbufferworkspacesize.is_null_logic())]
         #[requires(!compressfragmentworkspacesize.is_null_logic())]
         unsafe fn RtlGetCompressionWorkSpaceSize(compressionformatandengine: u16, compressbufferworkspacesize: *mut u32, compressfragmentworkspacesize: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(destinationstringlength.is_aligned_logic())]
         #[requires(!destinationstringlength.is_null_logic())]
         unsafe fn RtlIdnToAscii<P1: windows_core::Param<windows_core::PCWSTR>>(flags: u32, sourcestring: P1, sourcestringlength: i32, destinationstring: windows_core::PWSTR, destinationstringlength: *mut i32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(destinationstringlength.is_aligned_logic())]
         #[requires(!destinationstringlength.is_null_logic())]
         unsafe fn RtlIdnToNameprepUnicode<P1: windows_core::Param<windows_core::PCWSTR>>(flags: u32, sourcestring: P1, sourcestringlength: i32, destinationstring: windows_core::PWSTR, destinationstringlength: *mut i32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(destinationstringlength.is_aligned_logic())]
         #[requires(!destinationstringlength.is_null_logic())]
         unsafe fn RtlIdnToUnicode<P1: windows_core::Param<windows_core::PCWSTR>>(flags: u32, sourcestring: P1, sourcestringlength: i32, destinationstring: windows_core::PWSTR, destinationstringlength: *mut i32) -> windows::Win32::Foundation::NTSTATUS;
         #[requires(!codepagetable.is_null_logic())]
         unsafe fn RtlInitCodePageTable(tablebase: Option<&[u16; 2]>, codepagetable: *mut CPTABLEINFO);
+        #[requires(destinationstring.is_aligned_logic())]
         #[requires(!destinationstring.is_null_logic())]
         unsafe fn RtlInitUnicodeStringEx<P1: windows_core::Param<windows_core::PCWSTR>>(destinationstring: *mut windows::Win32::Foundation::UNICODE_STRING, sourcestring: P1) -> windows::Win32::Foundation::NTSTATUS;
         #[requires(!normalized.is_null_logic())]
@@ -555,54 +701,96 @@ win32_spec! {
         unsafe fn RtlIsPartialPlaceholderFileHandle(filehandle: windows::Win32::Foundation::HANDLE, ispartialplaceholder: *mut u8) -> windows::Win32::Foundation::NTSTATUS;
         #[requires(!ispartialplaceholder.is_null_logic())]
         unsafe fn RtlIsPartialPlaceholderFileInfo(infobuffer: *const core::ffi::c_void, infoclass: FILE_INFORMATION_CLASS, ispartialplaceholder: *mut u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(bytesinunicodestring.is_aligned_logic())]
         #[requires((*multibytestring)@.len() <= u32::MAX@)]
         #[requires(!bytesinunicodestring.is_null_logic())]
         unsafe fn RtlMultiByteToUnicodeSize(bytesinunicodestring: *mut u32, multibytestring: &[u8]) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(destinationstringlength.is_aligned_logic())]
         #[requires(!destinationstringlength.is_null_logic())]
         unsafe fn RtlNormalizeString<P1: windows_core::Param<windows_core::PCWSTR>>(normform: u32, sourcestring: P1, sourcestringlength: i32, destinationstring: windows_core::PWSTR, destinationstringlength: *mut i32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(destinationstring.is_aligned_logic())]
+        #[requires(sourcestring.is_aligned_logic())]
+        #[requires(allocatedestinationstring@ <= 1)]
         #[requires(!sourcestring.is_null_logic())]
         unsafe fn RtlOemStringToUnicodeString(destinationstring: *mut windows::Win32::Foundation::UNICODE_STRING, sourcestring: *const windows::Win32::System::Kernel::STRING, allocatedestinationstring: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(packagesize.is_aligned_logic())]
+        #[requires(match appidsize { None => true, Some(p) => p.is_aligned_logic() })]
         #[requires(!packagesize.is_null_logic())]
         unsafe fn RtlQueryPackageIdentity(tokenobject: *const core::ffi::c_void, packagefullname: windows_core::PWSTR, packagesize: *mut usize, appid: Option<windows_core::PWSTR>, appidsize: Option<*mut usize>, packaged: Option<*mut u8>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(packagesize.is_aligned_logic())]
+        #[requires(match appidsize { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match dynamicid { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match flags { None => true, Some(p) => p.is_aligned_logic() })]
         #[requires(!packagesize.is_null_logic())]
         unsafe fn RtlQueryPackageIdentityEx(tokenobject: *const core::ffi::c_void, packagefullname: windows_core::PWSTR, packagesize: *mut usize, appid: Option<windows_core::PWSTR>, appidsize: Option<*mut usize>, dynamicid: Option<*mut windows_core::GUID>, flags: Option<*mut u64>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(numchanges.is_aligned_logic())]
         #[requires(!numchanges.is_null_logic())]
         unsafe fn RtlReplaceSidInSd(securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, oldsid: windows::Win32::Security::PSID, newsid: windows::Win32::Security::PSID, numchanges: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(absolutesecuritydescriptorsize.is_aligned_logic())]
+        #[requires(match dacl { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(daclsize.is_aligned_logic())]
+        #[requires(match sacl { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(saclsize.is_aligned_logic())]
+        #[requires(ownersize.is_aligned_logic())]
+        #[requires(primarygroupsize.is_aligned_logic())]
         #[requires(!absolutesecuritydescriptorsize.is_null_logic())]
         #[requires(!daclsize.is_null_logic())]
         #[requires(!saclsize.is_null_logic())]
         #[requires(!ownersize.is_null_logic())]
         #[requires(!primarygroupsize.is_null_logic())]
         unsafe fn RtlSelfRelativeToAbsoluteSD(selfrelativesecuritydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, absolutesecuritydescriptor: Option<windows::Win32::Security::PSECURITY_DESCRIPTOR>, absolutesecuritydescriptorsize: *mut u32, dacl: Option<*mut windows::Win32::Security::ACL>, daclsize: *mut u32, sacl: Option<*mut windows::Win32::Security::ACL>, saclsize: *mut u32, owner: Option<windows::Win32::Security::PSID>, ownersize: *mut u32, primarygroup: Option<windows::Win32::Security::PSID>, primarygroupsize: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(time.is_aligned_logic())]
+        #[requires(elapsedseconds.is_aligned_logic())]
         #[requires(!time.is_null_logic())]
         #[requires(!elapsedseconds.is_null_logic())]
         unsafe fn RtlTimeToSecondsSince1980(time: *const i64, elapsedseconds: *mut u32) -> u8;
+        #[requires(destinationstring.is_aligned_logic())]
+        #[requires(sourcestring.is_aligned_logic())]
+        #[requires(allocatedestinationstring@ <= 1)]
         #[requires(!sourcestring.is_null_logic())]
         unsafe fn RtlUnicodeStringToCountedOemString(destinationstring: *mut windows::Win32::System::Kernel::STRING, sourcestring: *const windows::Win32::Foundation::UNICODE_STRING, allocatedestinationstring: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match bytesincustomcpstring { None => true, Some(p) => p.is_aligned_logic() })]
         #[requires((*customcpstring)@.len() <= u32::MAX@)]
         #[requires(!customcp.is_null_logic())]
         unsafe fn RtlUnicodeToCustomCPN<P4: windows_core::Param<windows_core::PCWSTR>>(customcp: *const CPTABLEINFO, customcpstring: &mut [u8], bytesincustomcpstring: Option<*mut u32>, unicodestring: P4, bytesinunicodestring: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match bytesinmultibytestring { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(unicodestring.is_aligned_logic())]
         #[requires((*multibytestring)@.len() <= u32::MAX@)]
         #[requires(bytesinunicodestring@ > 0 ==> (!unicodestring.is_null_logic() && unicodestring.addr_logic()@ + bytesinunicodestring@ * 1 <= usize::MAX@ + 1))]
         unsafe fn RtlUnicodeToMultiByteN(multibytestring: &mut [u8], bytesinmultibytestring: Option<*mut u32>, unicodestring: *const u16, bytesinunicodestring: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match bytesinoemstring { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(unicodestring.is_aligned_logic())]
         #[requires((*oemstring)@.len() <= u32::MAX@)]
         #[requires(bytesinunicodestring@ > 0 ==> (!unicodestring.is_null_logic() && unicodestring.addr_logic()@ + bytesinunicodestring@ * 1 <= usize::MAX@ + 1))]
         unsafe fn RtlUnicodeToOemN(oemstring: &mut [u8], bytesinoemstring: Option<*mut u32>, unicodestring: *const u16, bytesinunicodestring: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(destinationstring.is_aligned_logic())]
+        #[requires(sourcestring.is_aligned_logic())]
+        #[requires(allocatedestinationstring@ <= 1)]
         #[requires(!sourcestring.is_null_logic())]
         unsafe fn RtlUpcaseUnicodeStringToCountedOemString(destinationstring: *mut windows::Win32::System::Kernel::STRING, sourcestring: *const windows::Win32::Foundation::UNICODE_STRING, allocatedestinationstring: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(destinationstring.is_aligned_logic())]
+        #[requires(sourcestring.is_aligned_logic())]
+        #[requires(allocatedestinationstring@ <= 1)]
         #[requires(!sourcestring.is_null_logic())]
         unsafe fn RtlUpcaseUnicodeStringToOemString(destinationstring: *mut windows::Win32::System::Kernel::STRING, sourcestring: *const windows::Win32::Foundation::UNICODE_STRING, allocatedestinationstring: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match bytesincustomcpstring { None => true, Some(p) => p.is_aligned_logic() })]
         #[requires((*customcpstring)@.len() <= u32::MAX@)]
         #[requires(!customcp.is_null_logic())]
         unsafe fn RtlUpcaseUnicodeToCustomCPN<P4: windows_core::Param<windows_core::PCWSTR>>(customcp: *const CPTABLEINFO, customcpstring: &mut [u8], bytesincustomcpstring: Option<*mut u32>, unicodestring: P4, bytesinunicodestring: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match bytesinmultibytestring { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(unicodestring.is_aligned_logic())]
         #[requires((*multibytestring)@.len() <= u32::MAX@)]
         #[requires(bytesinunicodestring@ > 0 ==> (!unicodestring.is_null_logic() && unicodestring.addr_logic()@ + bytesinunicodestring@ * 1 <= usize::MAX@ + 1))]
         unsafe fn RtlUpcaseUnicodeToMultiByteN(multibytestring: &mut [u8], bytesinmultibytestring: Option<*mut u32>, unicodestring: *const u16, bytesinunicodestring: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match bytesinoemstring { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(unicodestring.is_aligned_logic())]
         #[requires((*oemstring)@.len() <= u32::MAX@)]
         #[requires(bytesinunicodestring@ > 0 ==> (!unicodestring.is_null_logic() && unicodestring.addr_logic()@ + bytesinunicodestring@ * 1 <= usize::MAX@ + 1))]
         unsafe fn RtlUpcaseUnicodeToOemN(oemstring: &mut [u8], bytesinoemstring: Option<*mut u32>, unicodestring: *const u16, bytesinunicodestring: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(string.is_aligned_logic())]
         #[requires(!string.is_null_logic())]
         unsafe fn RtlValidateUnicodeString(flags: Option<u32>, string: *const windows::Win32::Foundation::UNICODE_STRING) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(unicodestring.is_aligned_logic())]
         #[requires(!unicodestring.is_null_logic())]
         unsafe fn RtlxUnicodeStringToOemSize(unicodestring: *const windows::Win32::Foundation::UNICODE_STRING) -> u32;
         #[requires(!phcontext.is_null_logic())]
@@ -613,78 +801,134 @@ win32_spec! {
         #[requires(!pmessage.is_null_logic())]
         #[ensures(crate::projection::hresult(result))]
         unsafe fn VerifySignature(phcontext: *const SecHandle, pmessage: *const SecBufferDesc, messageseqno: u32) -> windows_core::Result<u32>;
+        #[requires(baseaddress.is_aligned_logic())]
+        #[requires(regionsize.is_aligned_logic())]
         #[requires(!baseaddress.is_null_logic())]
         #[requires(!regionsize.is_null_logic())]
         unsafe fn ZwAllocateVirtualMemory(processhandle: windows::Win32::Foundation::HANDLE, baseaddress: *mut *mut core::ffi::c_void, zerobits: usize, regionsize: *mut usize, allocationtype: u32, protect: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(directoryhandle.is_aligned_logic())]
+        #[requires(objectattributes.is_aligned_logic())]
         #[requires(!directoryhandle.is_null_logic())]
         #[requires(!objectattributes.is_null_logic())]
         unsafe fn ZwCreateDirectoryObject(directoryhandle: *mut windows::Win32::Foundation::HANDLE, desiredaccess: u32, objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(eventhandle.is_aligned_logic())]
+        #[requires(match objectattributes { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(initialstate@ <= 1)]
         #[requires(!eventhandle.is_null_logic())]
         unsafe fn ZwCreateEvent(eventhandle: *mut windows::Win32::Foundation::HANDLE, desiredaccess: u32, objectattributes: Option<*const windows::Wdk::Foundation::OBJECT_ATTRIBUTES>, eventtype: windows::Win32::System::Kernel::EVENT_TYPE, initialstate: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(objectattributes.is_aligned_logic())]
         #[requires(!objectattributes.is_null_logic())]
         unsafe fn ZwDeleteFile(objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match objectattributes { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(effectiveonly@ <= 1)]
+        #[requires(newtokenhandle.is_aligned_logic())]
         #[requires(!newtokenhandle.is_null_logic())]
         unsafe fn ZwDuplicateToken(existingtokenhandle: windows::Win32::Foundation::HANDLE, desiredaccess: u32, objectattributes: Option<*const windows::Wdk::Foundation::OBJECT_ATTRIBUTES>, effectiveonly: u8, tokentype: windows::Win32::Security::TOKEN_TYPE, newtokenhandle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
         #[requires(!iostatusblock.is_null_logic())]
         unsafe fn ZwFlushBuffersFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
         #[requires(parameterssize@ > 0 ==> (!parameters.is_null_logic() && parameters.addr_logic()@ + parameterssize@ * 1 <= usize::MAX@ + 1))]
         #[requires(!iostatusblock.is_null_logic())]
         unsafe fn ZwFlushBuffersFileEx(filehandle: windows::Win32::Foundation::HANDLE, flags: u32, parameters: *const core::ffi::c_void, parameterssize: u32, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(baseaddress.is_aligned_logic())]
+        #[requires(regionsize.is_aligned_logic())]
+        #[requires(iostatus.is_aligned_logic())]
         #[requires(!baseaddress.is_null_logic())]
         #[requires(!regionsize.is_null_logic())]
         #[requires(!iostatus.is_null_logic())]
         unsafe fn ZwFlushVirtualMemory(processhandle: windows::Win32::Foundation::HANDLE, baseaddress: *mut *mut core::ffi::c_void, regionsize: *mut usize, iostatus: *mut windows::Win32::System::IO::IO_STATUS_BLOCK) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(baseaddress.is_aligned_logic())]
+        #[requires(regionsize.is_aligned_logic())]
         #[requires(!baseaddress.is_null_logic())]
         #[requires(!regionsize.is_null_logic())]
         unsafe fn ZwFreeVirtualMemory(processhandle: windows::Win32::Foundation::HANDLE, baseaddress: *mut *mut core::ffi::c_void, regionsize: *mut usize, freetype: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
         #[requires(!iostatusblock.is_null_logic())]
         unsafe fn ZwFsControlFile(filehandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fscontrolcode: u32, inputbuffer: Option<*const core::ffi::c_void>, inputbufferlength: u32, outputbuffer: Option<*mut core::ffi::c_void>, outputbufferlength: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(byteoffset.is_aligned_logic())]
+        #[requires(length.is_aligned_logic())]
+        #[requires(failimmediately@ <= 1)]
+        #[requires(exclusivelock@ <= 1)]
         #[requires(!iostatusblock.is_null_logic())]
         #[requires(!byteoffset.is_null_logic())]
         #[requires(!length.is_null_logic())]
         unsafe fn ZwLockFile(filehandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, byteoffset: *const i64, length: *const i64, key: u32, failimmediately: u8, exclusivelock: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(watchtree@ <= 1)]
+        #[requires(asynchronous@ <= 1)]
         #[requires(!iostatusblock.is_null_logic())]
         unsafe fn ZwNotifyChangeKey(keyhandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, completionfilter: u32, watchtree: u8, buffer: Option<*mut core::ffi::c_void>, buffersize: u32, asynchronous: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(directoryhandle.is_aligned_logic())]
+        #[requires(objectattributes.is_aligned_logic())]
         #[requires(!directoryhandle.is_null_logic())]
         #[requires(!objectattributes.is_null_logic())]
         unsafe fn ZwOpenDirectoryObject(directoryhandle: *mut windows::Win32::Foundation::HANDLE, desiredaccess: u32, objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(tokenhandle.is_aligned_logic())]
         #[requires(!tokenhandle.is_null_logic())]
         unsafe fn ZwOpenProcessTokenEx(processhandle: windows::Win32::Foundation::HANDLE, desiredaccess: u32, handleattributes: u32, tokenhandle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(openasself@ <= 1)]
+        #[requires(tokenhandle.is_aligned_logic())]
         #[requires(!tokenhandle.is_null_logic())]
         unsafe fn ZwOpenThreadTokenEx(threadhandle: windows::Win32::Foundation::HANDLE, desiredaccess: u32, openasself: u8, handleattributes: u32, tokenhandle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(returnsingleentry@ <= 1)]
+        #[requires(match filename { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(restartscan@ <= 1)]
         #[requires(!iostatusblock.is_null_logic())]
         #[requires(length@ > 0 ==> (!fileinformation.is_null_logic() && fileinformation.addr_logic()@ + length@ * 1 <= usize::MAX@ + 1))]
         unsafe fn ZwQueryDirectoryFile(filehandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fileinformation: *mut core::ffi::c_void, length: u32, fileinformationclass: FILE_INFORMATION_CLASS, returnsingleentry: u8, filename: Option<*const windows::Win32::Foundation::UNICODE_STRING>, restartscan: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(match filename { None => true, Some(p) => p.is_aligned_logic() })]
         #[requires(!iostatusblock.is_null_logic())]
         #[requires(length@ > 0 ==> (!fileinformation.is_null_logic() && fileinformation.addr_logic()@ + length@ * 1 <= usize::MAX@ + 1))]
         unsafe fn ZwQueryDirectoryFileEx(filehandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fileinformation: *mut core::ffi::c_void, length: u32, fileinformationclass: FILE_INFORMATION_CLASS, queryflags: u32, filename: Option<*const windows::Win32::Foundation::UNICODE_STRING>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(returnsingleentry@ <= 1)]
+        #[requires(match eaindex { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(restartscan@ <= 1)]
         #[requires(!iostatusblock.is_null_logic())]
         #[requires(length@ > 0 ==> (!buffer.is_null_logic() && buffer.addr_logic()@ + length@ * 1 <= usize::MAX@ + 1))]
         unsafe fn ZwQueryEaFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, buffer: *mut core::ffi::c_void, length: u32, returnsingleentry: u8, ealist: Option<*const core::ffi::c_void>, ealistlength: u32, eaindex: Option<*const u32>, restartscan: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(objectattributes.is_aligned_logic())]
+        #[requires(fileinformation.is_aligned_logic())]
         #[requires(!objectattributes.is_null_logic())]
         #[requires(!fileinformation.is_null_logic())]
         unsafe fn ZwQueryFullAttributesFile(objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES, fileinformation: *mut FILE_NETWORK_OPEN_INFORMATION) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(returnsingleentry@ <= 1)]
+        #[requires(restartscan@ <= 1)]
         #[requires(!iostatusblock.is_null_logic())]
         #[requires(length@ > 0 ==> (!buffer.is_null_logic() && buffer.addr_logic()@ + length@ * 1 <= usize::MAX@ + 1))]
         unsafe fn ZwQueryQuotaInformationFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, buffer: *mut core::ffi::c_void, length: u32, returnsingleentry: u8, sidlist: Option<*const core::ffi::c_void>, sidlistlength: u32, startsid: Option<windows::Win32::Security::PSID>, restartscan: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(lengthneeded.is_aligned_logic())]
         #[requires(!lengthneeded.is_null_logic())]
         unsafe fn ZwQuerySecurityObject(handle: windows::Win32::Foundation::HANDLE, securityinformation: u32, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, length: u32, lengthneeded: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match returnlength { None => true, Some(p) => p.is_aligned_logic() })]
         #[requires(memoryinformationlength@ > 0 ==> (!memoryinformation.is_null_logic() && memoryinformation.addr_logic()@ + memoryinformationlength@ * 1 <= usize::MAX@ + 1))]
         unsafe fn ZwQueryVirtualMemory(processhandle: windows::Win32::Foundation::HANDLE, baseaddress: Option<*const core::ffi::c_void>, memoryinformationclass: MEMORY_INFORMATION_CLASS, memoryinformation: *mut core::ffi::c_void, memoryinformationlength: usize, returnlength: Option<*mut usize>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
         #[requires(!iostatusblock.is_null_logic())]
         #[requires(length@ > 0 ==> (!fsinformation.is_null_logic() && fsinformation.addr_logic()@ + length@ * 1 <= usize::MAX@ + 1))]
         unsafe fn ZwQueryVolumeInformationFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fsinformation: *mut core::ffi::c_void, length: u32, fsinformationclass: FS_INFORMATION_CLASS) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
         #[requires(!iostatusblock.is_null_logic())]
         #[requires(length@ > 0 ==> (!buffer.is_null_logic() && buffer.addr_logic()@ + length@ * 1 <= usize::MAX@ + 1))]
         unsafe fn ZwSetEaFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, buffer: *const core::ffi::c_void, length: u32) -> windows::Win32::Foundation::NTSTATUS;
         #[requires(vminformationlength@ > 0 ==> (!vminformation.is_null_logic() && vminformation.addr_logic()@ + vminformationlength@ * 1 <= usize::MAX@ + 1))]
         unsafe fn ZwSetInformationVirtualMemory(processhandle: windows::Win32::Foundation::HANDLE, vminformationclass: VIRTUAL_MEMORY_INFORMATION_CLASS, virtualaddresses: &[MEMORY_RANGE_ENTRY], vminformation: *const core::ffi::c_void, vminformationlength: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
         #[requires(!iostatusblock.is_null_logic())]
         #[requires(length@ > 0 ==> (!buffer.is_null_logic() && buffer.addr_logic()@ + length@ * 1 <= usize::MAX@ + 1))]
         unsafe fn ZwSetQuotaInformationFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, buffer: *const core::ffi::c_void, length: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
         #[requires(!iostatusblock.is_null_logic())]
         #[requires(length@ > 0 ==> (!fsinformation.is_null_logic() && fsinformation.addr_logic()@ + length@ * 1 <= usize::MAX@ + 1))]
         unsafe fn ZwSetVolumeInformationFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fsinformation: *const core::ffi::c_void, length: u32, fsinformationclass: FS_INFORMATION_CLASS) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(byteoffset.is_aligned_logic())]
+        #[requires(length.is_aligned_logic())]
         #[requires(!iostatusblock.is_null_logic())]
         #[requires(!byteoffset.is_null_logic())]
         #[requires(!length.is_null_logic())]
@@ -702,61 +946,1338 @@ win32_spec! {
         unsafe fn ExportSecurityContext(phcontext: *const SecHandle, fflags: u32, ppackedcontext: *mut SecBuffer, ptoken: *mut *mut core::ffi::c_void) -> windows_core::Result<()>;
         #[ensures(crate::projection::hresult(result))]
         unsafe fn MakeSignature(phcontext: *const SecHandle, fqop: u32, pmessage: *const SecBufferDesc, messageseqno: u32) -> windows_core::Result<()>;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(objecttypename.is_aligned_logic())]
+        #[requires(objectname.is_aligned_logic())]
+        #[requires(objectcreation@ <= 1)]
+        #[requires(grantedaccess.is_aligned_logic())]
+        #[requires(accessstatus.is_aligned_logic())]
+        unsafe fn NtAccessCheckAndAuditAlarm(subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, objecttypename: *const windows::Win32::Foundation::UNICODE_STRING, objectname: *const windows::Win32::Foundation::UNICODE_STRING, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, desiredaccess: u32, genericmapping: *const windows::Win32::Security::GENERIC_MAPPING, objectcreation: u8, grantedaccess: *mut u32, accessstatus: *mut i32, generateonclose: *mut u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(objecttypename.is_aligned_logic())]
+        #[requires(objectname.is_aligned_logic())]
+        #[requires(objectcreation@ <= 1)]
+        #[requires(grantedaccess.is_aligned_logic())]
+        #[requires(accessstatus.is_aligned_logic())]
         #[requires(match objecttypelist { Some(s) => (*s)@.len() <= u32::MAX@, None => true })]
         unsafe fn NtAccessCheckByTypeAndAuditAlarm( subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, objecttypename: *const windows::Win32::Foundation::UNICODE_STRING, objectname: *const windows::Win32::Foundation::UNICODE_STRING, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, principalselfsid: Option<windows::Win32::Security::PSID>, desiredaccess: u32, audittype: windows::Win32::Security::AUDIT_EVENT_TYPE, flags: u32, objecttypelist: Option<&[windows::Win32::Security::OBJECT_TYPE_LIST]>, genericmapping: *const windows::Win32::Security::GENERIC_MAPPING, objectcreation: u8, grantedaccess: *mut u32, accessstatus: *mut i32, generateonclose: *mut u8, ) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(objecttypename.is_aligned_logic())]
+        #[requires(objectname.is_aligned_logic())]
+        #[requires(objectcreation@ <= 1)]
+        #[requires(grantedaccess.is_aligned_logic())]
+        #[requires(accessstatus.is_aligned_logic())]
+        unsafe fn NtAccessCheckByTypeResultListAndAuditAlarm( subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, objecttypename: *const windows::Win32::Foundation::UNICODE_STRING, objectname: *const windows::Win32::Foundation::UNICODE_STRING, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, principalselfsid: Option<windows::Win32::Security::PSID>, desiredaccess: u32, audittype: windows::Win32::Security::AUDIT_EVENT_TYPE, flags: u32, objecttypelist: Option<*const windows::Win32::Security::OBJECT_TYPE_LIST>, objecttypelistlength: u32, genericmapping: *const windows::Win32::Security::GENERIC_MAPPING, objectcreation: u8, grantedaccess: *mut u32, accessstatus: *mut i32, generateonclose: *mut u8, ) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(objecttypename.is_aligned_logic())]
+        #[requires(objectname.is_aligned_logic())]
+        #[requires(objectcreation@ <= 1)]
+        #[requires(grantedaccess.is_aligned_logic())]
+        #[requires(accessstatus.is_aligned_logic())]
+        unsafe fn NtAccessCheckByTypeResultListAndAuditAlarmByHandle( subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, clienttoken: windows::Win32::Foundation::HANDLE, objecttypename: *const windows::Win32::Foundation::UNICODE_STRING, objectname: *const windows::Win32::Foundation::UNICODE_STRING, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, principalselfsid: Option<windows::Win32::Security::PSID>, desiredaccess: u32, audittype: windows::Win32::Security::AUDIT_EVENT_TYPE, flags: u32, objecttypelist: Option<*const windows::Win32::Security::OBJECT_TYPE_LIST>, objecttypelistlength: u32, genericmapping: *const windows::Win32::Security::GENERIC_MAPPING, objectcreation: u8, grantedaccess: *mut u32, accessstatus: *mut i32, generateonclose: *mut u8, ) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(resettodefault@ <= 1)]
+        #[requires(match newstate { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match previousstate { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(returnlength.is_aligned_logic())]
+        unsafe fn NtAdjustGroupsToken(tokenhandle: windows::Win32::Foundation::HANDLE, resettodefault: u8, newstate: Option<*const windows::Win32::Security::TOKEN_GROUPS>, bufferlength: u32, previousstate: Option<*mut windows::Win32::Security::TOKEN_GROUPS>, returnlength: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(baseaddress.is_aligned_logic())]
+        #[requires(regionsize.is_aligned_logic())]
+        unsafe fn NtAllocateVirtualMemory(processhandle: windows::Win32::Foundation::HANDLE, baseaddress: *mut *mut core::ffi::c_void, zerobits: usize, regionsize: *mut usize, allocationtype: u32, protect: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(generateonclose@ <= 1)]
+        unsafe fn NtCloseObjectAuditAlarm(subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, generateonclose: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filehandle.is_aligned_logic())]
+        #[requires(objectattributes.is_aligned_logic())]
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(match allocationsize { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn NtCreateFile(filehandle: *mut windows::Win32::Foundation::HANDLE, desiredaccess: windows::Win32::Storage::FileSystem::FILE_ACCESS_RIGHTS, objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, allocationsize: Option<*const i64>, fileattributes: windows::Win32::Storage::FileSystem::FILE_FLAGS_AND_ATTRIBUTES, shareaccess: windows::Win32::Storage::FileSystem::FILE_SHARE_MODE, createdisposition: NTCREATEFILE_CREATE_DISPOSITION, createoptions: NTCREATEFILE_CREATE_OPTIONS, eabuffer: Option<*const core::ffi::c_void>, ealength: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(sectionhandle.is_aligned_logic())]
+        #[requires(match objectattributes { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match maximumsize { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn NtCreateSection(sectionhandle: *mut windows::Win32::Foundation::HANDLE, desiredaccess: u32, objectattributes: Option<*const windows::Wdk::Foundation::OBJECT_ATTRIBUTES>, maximumsize: Option<*const i64>, sectionpageprotection: u32, allocationattributes: u32, filehandle: Option<windows::Win32::Foundation::HANDLE>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(generateonclose@ <= 1)]
+        unsafe fn NtDeleteObjectAuditAlarm(subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, generateonclose: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match objectattributes { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(effectiveonly@ <= 1)]
+        #[requires(newtokenhandle.is_aligned_logic())]
+        unsafe fn NtDuplicateToken(existingtokenhandle: windows::Win32::Foundation::HANDLE, desiredaccess: u32, objectattributes: Option<*const windows::Wdk::Foundation::OBJECT_ATTRIBUTES>, effectiveonly: u8, tokentype: windows::Win32::Security::TOKEN_TYPE, newtokenhandle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match sidstodisable { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match privilegestodelete { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match restrictedsids { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(newtokenhandle.is_aligned_logic())]
+        unsafe fn NtFilterToken(existingtokenhandle: windows::Win32::Foundation::HANDLE, flags: u32, sidstodisable: Option<*const windows::Win32::Security::TOKEN_GROUPS>, privilegestodelete: Option<*const windows::Win32::Security::TOKEN_PRIVILEGES>, restrictedsids: Option<*const windows::Win32::Security::TOKEN_GROUPS>, newtokenhandle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        unsafe fn NtFlushBuffersFileEx(filehandle: windows::Win32::Foundation::HANDLE, flags: u32, parameters: *const core::ffi::c_void, parameterssize: u32, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(baseaddress.is_aligned_logic())]
+        #[requires(regionsize.is_aligned_logic())]
+        unsafe fn NtFreeVirtualMemory(processhandle: windows::Win32::Foundation::HANDLE, baseaddress: *mut *mut core::ffi::c_void, regionsize: *mut usize, freetype: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        unsafe fn NtFsControlFile(filehandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fscontrolcode: u32, inputbuffer: Option<*const core::ffi::c_void>, inputbufferlength: u32, outputbuffer: Option<*mut core::ffi::c_void>, outputbufferlength: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(byteoffset.is_aligned_logic())]
+        #[requires(length.is_aligned_logic())]
+        #[requires(failimmediately@ <= 1)]
+        #[requires(exclusivelock@ <= 1)]
+        unsafe fn NtLockFile(filehandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, byteoffset: *const i64, length: *const i64, key: u32, failimmediately: u8, exclusivelock: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filehandle.is_aligned_logic())]
+        #[requires(objectattributes.is_aligned_logic())]
+        #[requires(iostatusblock.is_aligned_logic())]
+        unsafe fn NtOpenFile(filehandle: *mut windows::Win32::Foundation::HANDLE, desiredaccess: u32, objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, shareaccess: u32, openoptions: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(objecttypename.is_aligned_logic())]
+        #[requires(objectname.is_aligned_logic())]
+        #[requires(match privileges { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(objectcreation@ <= 1)]
+        #[requires(accessgranted@ <= 1)]
+        unsafe fn NtOpenObjectAuditAlarm(subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, objecttypename: *const windows::Win32::Foundation::UNICODE_STRING, objectname: *const windows::Win32::Foundation::UNICODE_STRING, securitydescriptor: Option<windows::Win32::Security::PSECURITY_DESCRIPTOR>, clienttoken: windows::Win32::Foundation::HANDLE, desiredaccess: u32, grantedaccess: u32, privileges: Option<*const windows::Win32::Security::PRIVILEGE_SET>, objectcreation: u8, accessgranted: u8, generateonclose: *mut u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(tokenhandle.is_aligned_logic())]
+        unsafe fn NtOpenProcessToken(processhandle: windows::Win32::Foundation::HANDLE, desiredaccess: u32, tokenhandle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(tokenhandle.is_aligned_logic())]
+        unsafe fn NtOpenProcessTokenEx(processhandle: windows::Win32::Foundation::HANDLE, desiredaccess: u32, handleattributes: u32, tokenhandle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(openasself@ <= 1)]
+        #[requires(tokenhandle.is_aligned_logic())]
+        unsafe fn NtOpenThreadToken(threadhandle: windows::Win32::Foundation::HANDLE, desiredaccess: u32, openasself: u8, tokenhandle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(openasself@ <= 1)]
+        #[requires(tokenhandle.is_aligned_logic())]
+        unsafe fn NtOpenThreadTokenEx(threadhandle: windows::Win32::Foundation::HANDLE, desiredaccess: u32, openasself: u8, handleattributes: u32, tokenhandle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(requiredprivileges.is_aligned_logic())]
+        unsafe fn NtPrivilegeCheck(clienttoken: windows::Win32::Foundation::HANDLE, requiredprivileges: *mut windows::Win32::Security::PRIVILEGE_SET, arg_result: *mut u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(privileges.is_aligned_logic())]
+        #[requires(accessgranted@ <= 1)]
+        unsafe fn NtPrivilegeObjectAuditAlarm(subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, clienttoken: windows::Win32::Foundation::HANDLE, desiredaccess: u32, privileges: *const windows::Win32::Security::PRIVILEGE_SET, accessgranted: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(servicename.is_aligned_logic())]
+        #[requires(privileges.is_aligned_logic())]
+        #[requires(accessgranted@ <= 1)]
+        unsafe fn NtPrivilegedServiceAuditAlarm(subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, servicename: *const windows::Win32::Foundation::UNICODE_STRING, clienttoken: windows::Win32::Foundation::HANDLE, privileges: *const windows::Win32::Security::PRIVILEGE_SET, accessgranted: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(returnsingleentry@ <= 1)]
+        #[requires(match filename { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(restartscan@ <= 1)]
+        unsafe fn NtQueryDirectoryFile(filehandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fileinformation: *mut core::ffi::c_void, length: u32, fileinformationclass: FILE_INFORMATION_CLASS, returnsingleentry: u8, filename: Option<*const windows::Win32::Foundation::UNICODE_STRING>, restartscan: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(match filename { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn NtQueryDirectoryFileEx(filehandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fileinformation: *mut core::ffi::c_void, length: u32, fileinformationclass: FILE_INFORMATION_CLASS, queryflags: u32, filename: Option<*const windows::Win32::Foundation::UNICODE_STRING>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(objectattributes.is_aligned_logic())]
+        #[requires(iostatusblock.is_aligned_logic())]
+        unsafe fn NtQueryInformationByName(objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fileinformation: *mut core::ffi::c_void, length: u32, fileinformationclass: FILE_INFORMATION_CLASS) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        unsafe fn NtQueryInformationFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fileinformation: *mut core::ffi::c_void, length: u32, fileinformationclass: FILE_INFORMATION_CLASS) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(returnsingleentry@ <= 1)]
+        #[requires(restartscan@ <= 1)]
+        unsafe fn NtQueryQuotaInformationFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, buffer: *mut core::ffi::c_void, length: u32, returnsingleentry: u8, sidlist: Option<*const core::ffi::c_void>, sidlistlength: u32, startsid: Option<windows::Win32::Security::PSID>, restartscan: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(lengthneeded.is_aligned_logic())]
+        unsafe fn NtQuerySecurityObject(handle: windows::Win32::Foundation::HANDLE, securityinformation: u32, securitydescriptor: Option<windows::Win32::Security::PSECURITY_DESCRIPTOR>, length: u32, lengthneeded: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match returnlength { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn NtQueryVirtualMemory(processhandle: windows::Win32::Foundation::HANDLE, baseaddress: Option<*const core::ffi::c_void>, memoryinformationclass: MEMORY_INFORMATION_CLASS, memoryinformation: *mut core::ffi::c_void, memoryinformationlength: usize, returnlength: Option<*mut usize>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        unsafe fn NtQueryVolumeInformationFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fsinformation: *mut core::ffi::c_void, length: u32, fsinformationclass: FS_INFORMATION_CLASS) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(match byteoffset { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match key { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn NtReadFile(filehandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, buffer: *mut core::ffi::c_void, length: u32, byteoffset: Option<*const i64>, key: Option<*const u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        unsafe fn NtSetInformationFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fileinformation: *const core::ffi::c_void, length: u32, fileinformationclass: FILE_INFORMATION_CLASS) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        unsafe fn NtSetQuotaInformationFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, buffer: *const core::ffi::c_void, length: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        unsafe fn NtSetVolumeInformationFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fsinformation: *const core::ffi::c_void, length: u32, fsinformationclass: FS_INFORMATION_CLASS) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(byteoffset.is_aligned_logic())]
+        #[requires(length.is_aligned_logic())]
+        unsafe fn NtUnlockFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, byteoffset: *const i64, length: *const i64, key: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(match byteoffset { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match key { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn NtWriteFile(filehandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, buffer: *const core::ffi::c_void, length: u32, byteoffset: Option<*const i64>, key: Option<*const u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fullname.is_aligned_logic())]
+        unsafe fn PfxFindPrefix(prefixtable: *const PREFIX_TABLE, fullname: *const windows::Win32::System::Kernel::STRING) -> *mut PREFIX_TABLE_ENTRY;
+        #[requires(prefix.is_aligned_logic())]
+        unsafe fn PfxInsertPrefix(prefixtable: *const PREFIX_TABLE, prefix: *const windows::Win32::System::Kernel::STRING, prefixtableentry: *mut PREFIX_TABLE_ENTRY) -> u8;
         #[ensures(crate::projection::hresult(result))]
         unsafe fn QuerySecurityContextToken(phcontext: *const SecHandle, token: *mut *mut core::ffi::c_void) -> windows_core::Result<()>;
+        #[requires(bufferlength.is_aligned_logic())]
+        unsafe fn RtlAbsoluteToSelfRelativeSD(absolutesecuritydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, selfrelativesecuritydescriptor: Option<windows::Win32::Security::PSECURITY_DESCRIPTOR>, bufferlength: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(acl.is_aligned_logic())]
+        unsafe fn RtlAddAccessAllowedAce(acl: *mut windows::Win32::Security::ACL, acerevision: u32, accessmask: u32, sid: windows::Win32::Security::PSID) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(acl.is_aligned_logic())]
+        unsafe fn RtlAddAccessAllowedAceEx(acl: *mut windows::Win32::Security::ACL, acerevision: u32, aceflags: u32, accessmask: u32, sid: windows::Win32::Security::PSID) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(acl.is_aligned_logic())]
+        unsafe fn RtlAddAce(acl: *mut windows::Win32::Security::ACL, acerevision: u32, startingaceindex: u32, acelist: *const core::ffi::c_void, acelistlength: u32) -> windows::Win32::Foundation::NTSTATUS;
         #[requires((*subauthorities)@.len() <= u8::MAX@)]
         unsafe fn RtlAllocateAndInitializeSidEx(identifierauthority: *const windows::Win32::Security::SID_IDENTIFIER_AUTHORITY, subauthorities: &[u32], sid: *mut windows::Win32::Security::PSID) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(destination.is_aligned_logic())]
+        #[requires(source.is_aligned_logic())]
+        unsafe fn RtlAppendStringToString(destination: *mut windows::Win32::System::Kernel::STRING, source: *const windows::Win32::System::Kernel::STRING) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(altitude1.is_aligned_logic())]
+        #[requires(altitude2.is_aligned_logic())]
+        unsafe fn RtlCompareAltitudes(altitude1: *const windows::Win32::Foundation::UNICODE_STRING, altitude2: *const windows::Win32::Foundation::UNICODE_STRING) -> i32;
+        #[requires(finalcompressedsize.is_aligned_logic())]
         #[requires((*uncompressedbuffer)@.len() <= u32::MAX@)]
         #[requires((*compressedbuffer)@.len() <= u32::MAX@)]
         unsafe fn RtlCompressBuffer(compressionformatandengine: u16, uncompressedbuffer: &[u8], compressedbuffer: &mut [u8], uncompressedchunksize: u32, finalcompressedsize: *mut u32, workspace: *const core::ffi::c_void) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(destinationluid.is_aligned_logic())]
+        #[requires(sourceluid.is_aligned_logic())]
+        unsafe fn RtlCopyLuid(destinationluid: *mut windows::Win32::Foundation::LUID, sourceluid: *const windows::Win32::Foundation::LUID);
+        #[requires(servicename.is_aligned_logic())]
+        #[requires(servicesidlength.is_aligned_logic())]
+        unsafe fn RtlCreateServiceSid(servicename: *const windows::Win32::Foundation::UNICODE_STRING, servicesid: Option<windows::Win32::Security::PSID>, servicesidlength: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(volumerootpath.is_aligned_logic())]
+        unsafe fn RtlCreateSystemVolumeInformationFolder(volumerootpath: *const windows::Win32::Foundation::UNICODE_STRING) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(destinationstring.is_aligned_logic())]
+        unsafe fn RtlCreateUnicodeString<P1: windows_core::Param<windows_core::PCWSTR>>(destinationstring: *mut windows::Win32::Foundation::UNICODE_STRING, sourcestring: P1) -> u8;
+        #[requires(name.is_aligned_logic())]
+        #[requires(sidlength.is_aligned_logic())]
+        unsafe fn RtlCreateVirtualAccountSid(name: *const windows::Win32::Foundation::UNICODE_STRING, basesubauthority: u32, sid: windows::Win32::Security::PSID, sidlength: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match bytesinunicodestring { None => true, Some(p) => p.is_aligned_logic() })]
         #[requires((*customcpstring)@.len() <= u32::MAX@)]
         unsafe fn RtlCustomCPToUnicodeN(customcp: *const CPTABLEINFO, unicodestring: windows_core::PWSTR, maxbytesinunicodestring: u32, bytesinunicodestring: Option<*mut u32>, customcpstring: &[u8]) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(finaluncompressedsize.is_aligned_logic())]
         #[requires((*uncompressedbuffer)@.len() <= u32::MAX@)]
         #[requires((*compressedbuffer)@.len() <= u32::MAX@)]
         unsafe fn RtlDecompressBuffer(compressionformat: u16, uncompressedbuffer: &mut [u8], compressedbuffer: &[u8], finaluncompressedsize: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(finaluncompressedsize.is_aligned_logic())]
         #[requires((*uncompressedbuffer)@.len() <= u32::MAX@)]
         #[requires((*compressedbuffer)@.len() <= u32::MAX@)]
         unsafe fn RtlDecompressBufferEx(compressionformat: u16, uncompressedbuffer: &mut [u8], compressedbuffer: &[u8], finaluncompressedsize: *mut u32, workspace: Option<*const core::ffi::c_void>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(finaluncompressedsize.is_aligned_logic())]
         #[requires((*uncompressedfragment)@.len() <= u32::MAX@)]
         #[requires((*compressedbuffer)@.len() <= u32::MAX@)]
         unsafe fn RtlDecompressFragment(compressionformat: u16, uncompressedfragment: &mut [u8], compressedbuffer: &[u8], fragmentoffset: u32, finaluncompressedsize: *mut u32, workspace: *const core::ffi::c_void) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(acl.is_aligned_logic())]
+        unsafe fn RtlDeleteAce(acl: *mut windows::Win32::Security::ACL, aceindex: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(destinationstring.is_aligned_logic())]
+        #[requires(sourcestring.is_aligned_logic())]
+        #[requires(allocatedestinationstring@ <= 1)]
+        unsafe fn RtlDowncaseUnicodeString(destinationstring: *mut windows::Win32::Foundation::UNICODE_STRING, sourcestring: *const windows::Win32::Foundation::UNICODE_STRING, allocatedestinationstring: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(stringin.is_aligned_logic())]
+        #[requires(stringout.is_aligned_logic())]
+        unsafe fn RtlDuplicateUnicodeString(flags: u32, stringin: *const windows::Win32::Foundation::UNICODE_STRING, stringout: *mut windows::Win32::Foundation::UNICODE_STRING) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(name.is_aligned_logic())]
+        #[requires(name8dot3.is_aligned_logic())]
+        unsafe fn RtlGenerate8dot3Name(name: *const windows::Win32::Foundation::UNICODE_STRING, allowextendedcharacters: u8, context: *mut GENERATE_NAME_CONTEXT, name8dot3: *mut windows::Win32::Foundation::UNICODE_STRING) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(acl.is_aligned_logic())]
+        #[requires(ace.is_aligned_logic())]
+        unsafe fn RtlGetAce(acl: *const windows::Win32::Security::ACL, aceindex: u32, ace: *mut *mut core::ffi::c_void) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(compressbufferworkspacesize.is_aligned_logic())]
+        #[requires(compressfragmentworkspacesize.is_aligned_logic())]
+        unsafe fn RtlGetCompressionWorkSpaceSize(compressionformatandengine: u16, compressbufferworkspacesize: *mut u32, compressfragmentworkspacesize: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(destinationstringlength.is_aligned_logic())]
+        unsafe fn RtlIdnToAscii<P1: windows_core::Param<windows_core::PCWSTR>>(flags: u32, sourcestring: P1, sourcestringlength: i32, destinationstring: windows_core::PWSTR, destinationstringlength: *mut i32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(destinationstringlength.is_aligned_logic())]
+        unsafe fn RtlIdnToNameprepUnicode<P1: windows_core::Param<windows_core::PCWSTR>>(flags: u32, sourcestring: P1, sourcestringlength: i32, destinationstring: windows_core::PWSTR, destinationstringlength: *mut i32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(destinationstringlength.is_aligned_logic())]
+        unsafe fn RtlIdnToUnicode<P1: windows_core::Param<windows_core::PCWSTR>>(flags: u32, sourcestring: P1, sourcestringlength: i32, destinationstring: windows_core::PWSTR, destinationstringlength: *mut i32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(destinationstring.is_aligned_logic())]
+        unsafe fn RtlInitUnicodeStringEx<P1: windows_core::Param<windows_core::PCWSTR>>(destinationstring: *mut windows::Win32::Foundation::UNICODE_STRING, sourcestring: P1) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(bytesinunicodestring.is_aligned_logic())]
         #[requires((*multibytestring)@.len() <= u32::MAX@)]
         unsafe fn RtlMultiByteToUnicodeSize(bytesinunicodestring: *mut u32, multibytestring: &[u8]) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(destinationstringlength.is_aligned_logic())]
+        unsafe fn RtlNormalizeString<P1: windows_core::Param<windows_core::PCWSTR>>(normform: u32, sourcestring: P1, sourcestringlength: i32, destinationstring: windows_core::PWSTR, destinationstringlength: *mut i32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(destinationstring.is_aligned_logic())]
+        #[requires(sourcestring.is_aligned_logic())]
+        #[requires(allocatedestinationstring@ <= 1)]
+        unsafe fn RtlOemStringToUnicodeString(destinationstring: *mut windows::Win32::Foundation::UNICODE_STRING, sourcestring: *const windows::Win32::System::Kernel::STRING, allocatedestinationstring: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(packagesize.is_aligned_logic())]
+        #[requires(match appidsize { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn RtlQueryPackageIdentity(tokenobject: *const core::ffi::c_void, packagefullname: windows_core::PWSTR, packagesize: *mut usize, appid: Option<windows_core::PWSTR>, appidsize: Option<*mut usize>, packaged: Option<*mut u8>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(packagesize.is_aligned_logic())]
+        #[requires(match appidsize { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match dynamicid { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match flags { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn RtlQueryPackageIdentityEx(tokenobject: *const core::ffi::c_void, packagefullname: windows_core::PWSTR, packagesize: *mut usize, appid: Option<windows_core::PWSTR>, appidsize: Option<*mut usize>, dynamicid: Option<*mut windows_core::GUID>, flags: Option<*mut u64>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(numchanges.is_aligned_logic())]
+        unsafe fn RtlReplaceSidInSd(securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, oldsid: windows::Win32::Security::PSID, newsid: windows::Win32::Security::PSID, numchanges: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(absolutesecuritydescriptorsize.is_aligned_logic())]
+        #[requires(match dacl { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(daclsize.is_aligned_logic())]
+        #[requires(match sacl { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(saclsize.is_aligned_logic())]
+        #[requires(ownersize.is_aligned_logic())]
+        #[requires(primarygroupsize.is_aligned_logic())]
+        unsafe fn RtlSelfRelativeToAbsoluteSD(selfrelativesecuritydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, absolutesecuritydescriptor: Option<windows::Win32::Security::PSECURITY_DESCRIPTOR>, absolutesecuritydescriptorsize: *mut u32, dacl: Option<*mut windows::Win32::Security::ACL>, daclsize: *mut u32, sacl: Option<*mut windows::Win32::Security::ACL>, saclsize: *mut u32, owner: Option<windows::Win32::Security::PSID>, ownersize: *mut u32, primarygroup: Option<windows::Win32::Security::PSID>, primarygroupsize: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(time.is_aligned_logic())]
+        #[requires(elapsedseconds.is_aligned_logic())]
+        unsafe fn RtlTimeToSecondsSince1980(time: *const i64, elapsedseconds: *mut u32) -> u8;
+        #[requires(destinationstring.is_aligned_logic())]
+        #[requires(sourcestring.is_aligned_logic())]
+        #[requires(allocatedestinationstring@ <= 1)]
+        unsafe fn RtlUnicodeStringToCountedOemString(destinationstring: *mut windows::Win32::System::Kernel::STRING, sourcestring: *const windows::Win32::Foundation::UNICODE_STRING, allocatedestinationstring: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match bytesincustomcpstring { None => true, Some(p) => p.is_aligned_logic() })]
         #[requires((*customcpstring)@.len() <= u32::MAX@)]
         unsafe fn RtlUnicodeToCustomCPN<P4: windows_core::Param<windows_core::PCWSTR>>(customcp: *const CPTABLEINFO, customcpstring: &mut [u8], bytesincustomcpstring: Option<*mut u32>, unicodestring: P4, bytesinunicodestring: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match bytesinmultibytestring { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(unicodestring.is_aligned_logic())]
         #[requires((*multibytestring)@.len() <= u32::MAX@)]
         unsafe fn RtlUnicodeToMultiByteN(multibytestring: &mut [u8], bytesinmultibytestring: Option<*mut u32>, unicodestring: *const u16, bytesinunicodestring: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match bytesinoemstring { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(unicodestring.is_aligned_logic())]
         #[requires((*oemstring)@.len() <= u32::MAX@)]
         unsafe fn RtlUnicodeToOemN(oemstring: &mut [u8], bytesinoemstring: Option<*mut u32>, unicodestring: *const u16, bytesinunicodestring: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(destinationstring.is_aligned_logic())]
+        #[requires(sourcestring.is_aligned_logic())]
+        #[requires(allocatedestinationstring@ <= 1)]
+        unsafe fn RtlUpcaseUnicodeStringToCountedOemString(destinationstring: *mut windows::Win32::System::Kernel::STRING, sourcestring: *const windows::Win32::Foundation::UNICODE_STRING, allocatedestinationstring: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(destinationstring.is_aligned_logic())]
+        #[requires(sourcestring.is_aligned_logic())]
+        #[requires(allocatedestinationstring@ <= 1)]
+        unsafe fn RtlUpcaseUnicodeStringToOemString(destinationstring: *mut windows::Win32::System::Kernel::STRING, sourcestring: *const windows::Win32::Foundation::UNICODE_STRING, allocatedestinationstring: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match bytesincustomcpstring { None => true, Some(p) => p.is_aligned_logic() })]
         #[requires((*customcpstring)@.len() <= u32::MAX@)]
         unsafe fn RtlUpcaseUnicodeToCustomCPN<P4: windows_core::Param<windows_core::PCWSTR>>(customcp: *const CPTABLEINFO, customcpstring: &mut [u8], bytesincustomcpstring: Option<*mut u32>, unicodestring: P4, bytesinunicodestring: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match bytesinmultibytestring { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(unicodestring.is_aligned_logic())]
         #[requires((*multibytestring)@.len() <= u32::MAX@)]
         unsafe fn RtlUpcaseUnicodeToMultiByteN(multibytestring: &mut [u8], bytesinmultibytestring: Option<*mut u32>, unicodestring: *const u16, bytesinunicodestring: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match bytesinoemstring { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(unicodestring.is_aligned_logic())]
         #[requires((*oemstring)@.len() <= u32::MAX@)]
         unsafe fn RtlUpcaseUnicodeToOemN(oemstring: &mut [u8], bytesinoemstring: Option<*mut u32>, unicodestring: *const u16, bytesinunicodestring: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(string.is_aligned_logic())]
+        unsafe fn RtlValidateUnicodeString(flags: Option<u32>, string: *const windows::Win32::Foundation::UNICODE_STRING) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(unicodestring.is_aligned_logic())]
+        unsafe fn RtlxUnicodeStringToOemSize(unicodestring: *const windows::Win32::Foundation::UNICODE_STRING) -> u32;
         #[ensures(crate::projection::hresult(result))]
         unsafe fn SetContextAttributesW(phcontext: *const SecHandle, ulattribute: u32, pbuffer: *const core::ffi::c_void, cbbuffer: u32) -> windows_core::Result<()>;
         #[ensures(crate::projection::hresult(result))]
         unsafe fn VerifySignature(phcontext: *const SecHandle, pmessage: *const SecBufferDesc, messageseqno: u32) -> windows_core::Result<u32>;
+        #[requires(baseaddress.is_aligned_logic())]
+        #[requires(regionsize.is_aligned_logic())]
+        unsafe fn ZwAllocateVirtualMemory(processhandle: windows::Win32::Foundation::HANDLE, baseaddress: *mut *mut core::ffi::c_void, zerobits: usize, regionsize: *mut usize, allocationtype: u32, protect: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(directoryhandle.is_aligned_logic())]
+        #[requires(objectattributes.is_aligned_logic())]
+        unsafe fn ZwCreateDirectoryObject(directoryhandle: *mut windows::Win32::Foundation::HANDLE, desiredaccess: u32, objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(eventhandle.is_aligned_logic())]
+        #[requires(match objectattributes { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(initialstate@ <= 1)]
+        unsafe fn ZwCreateEvent(eventhandle: *mut windows::Win32::Foundation::HANDLE, desiredaccess: u32, objectattributes: Option<*const windows::Wdk::Foundation::OBJECT_ATTRIBUTES>, eventtype: windows::Win32::System::Kernel::EVENT_TYPE, initialstate: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(objectattributes.is_aligned_logic())]
+        unsafe fn ZwDeleteFile(objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match objectattributes { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(effectiveonly@ <= 1)]
+        #[requires(newtokenhandle.is_aligned_logic())]
+        unsafe fn ZwDuplicateToken(existingtokenhandle: windows::Win32::Foundation::HANDLE, desiredaccess: u32, objectattributes: Option<*const windows::Wdk::Foundation::OBJECT_ATTRIBUTES>, effectiveonly: u8, tokentype: windows::Win32::Security::TOKEN_TYPE, newtokenhandle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        unsafe fn ZwFlushBuffersFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        unsafe fn ZwFlushBuffersFileEx(filehandle: windows::Win32::Foundation::HANDLE, flags: u32, parameters: *const core::ffi::c_void, parameterssize: u32, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(baseaddress.is_aligned_logic())]
+        #[requires(regionsize.is_aligned_logic())]
+        #[requires(iostatus.is_aligned_logic())]
+        unsafe fn ZwFlushVirtualMemory(processhandle: windows::Win32::Foundation::HANDLE, baseaddress: *mut *mut core::ffi::c_void, regionsize: *mut usize, iostatus: *mut windows::Win32::System::IO::IO_STATUS_BLOCK) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(baseaddress.is_aligned_logic())]
+        #[requires(regionsize.is_aligned_logic())]
+        unsafe fn ZwFreeVirtualMemory(processhandle: windows::Win32::Foundation::HANDLE, baseaddress: *mut *mut core::ffi::c_void, regionsize: *mut usize, freetype: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        unsafe fn ZwFsControlFile(filehandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fscontrolcode: u32, inputbuffer: Option<*const core::ffi::c_void>, inputbufferlength: u32, outputbuffer: Option<*mut core::ffi::c_void>, outputbufferlength: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(byteoffset.is_aligned_logic())]
+        #[requires(length.is_aligned_logic())]
+        #[requires(failimmediately@ <= 1)]
+        #[requires(exclusivelock@ <= 1)]
+        unsafe fn ZwLockFile(filehandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, byteoffset: *const i64, length: *const i64, key: u32, failimmediately: u8, exclusivelock: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(watchtree@ <= 1)]
+        #[requires(asynchronous@ <= 1)]
+        unsafe fn ZwNotifyChangeKey(keyhandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, completionfilter: u32, watchtree: u8, buffer: Option<*mut core::ffi::c_void>, buffersize: u32, asynchronous: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(directoryhandle.is_aligned_logic())]
+        #[requires(objectattributes.is_aligned_logic())]
+        unsafe fn ZwOpenDirectoryObject(directoryhandle: *mut windows::Win32::Foundation::HANDLE, desiredaccess: u32, objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(tokenhandle.is_aligned_logic())]
+        unsafe fn ZwOpenProcessTokenEx(processhandle: windows::Win32::Foundation::HANDLE, desiredaccess: u32, handleattributes: u32, tokenhandle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(openasself@ <= 1)]
+        #[requires(tokenhandle.is_aligned_logic())]
+        unsafe fn ZwOpenThreadTokenEx(threadhandle: windows::Win32::Foundation::HANDLE, desiredaccess: u32, openasself: u8, handleattributes: u32, tokenhandle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(returnsingleentry@ <= 1)]
+        #[requires(match filename { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(restartscan@ <= 1)]
+        unsafe fn ZwQueryDirectoryFile(filehandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fileinformation: *mut core::ffi::c_void, length: u32, fileinformationclass: FILE_INFORMATION_CLASS, returnsingleentry: u8, filename: Option<*const windows::Win32::Foundation::UNICODE_STRING>, restartscan: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(match filename { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn ZwQueryDirectoryFileEx(filehandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fileinformation: *mut core::ffi::c_void, length: u32, fileinformationclass: FILE_INFORMATION_CLASS, queryflags: u32, filename: Option<*const windows::Win32::Foundation::UNICODE_STRING>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(returnsingleentry@ <= 1)]
+        #[requires(match eaindex { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(restartscan@ <= 1)]
+        unsafe fn ZwQueryEaFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, buffer: *mut core::ffi::c_void, length: u32, returnsingleentry: u8, ealist: Option<*const core::ffi::c_void>, ealistlength: u32, eaindex: Option<*const u32>, restartscan: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(objectattributes.is_aligned_logic())]
+        #[requires(fileinformation.is_aligned_logic())]
+        unsafe fn ZwQueryFullAttributesFile(objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES, fileinformation: *mut FILE_NETWORK_OPEN_INFORMATION) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(returnsingleentry@ <= 1)]
+        #[requires(restartscan@ <= 1)]
+        unsafe fn ZwQueryQuotaInformationFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, buffer: *mut core::ffi::c_void, length: u32, returnsingleentry: u8, sidlist: Option<*const core::ffi::c_void>, sidlistlength: u32, startsid: Option<windows::Win32::Security::PSID>, restartscan: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(lengthneeded.is_aligned_logic())]
+        unsafe fn ZwQuerySecurityObject(handle: windows::Win32::Foundation::HANDLE, securityinformation: u32, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, length: u32, lengthneeded: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match returnlength { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn ZwQueryVirtualMemory(processhandle: windows::Win32::Foundation::HANDLE, baseaddress: Option<*const core::ffi::c_void>, memoryinformationclass: MEMORY_INFORMATION_CLASS, memoryinformation: *mut core::ffi::c_void, memoryinformationlength: usize, returnlength: Option<*mut usize>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        unsafe fn ZwQueryVolumeInformationFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fsinformation: *mut core::ffi::c_void, length: u32, fsinformationclass: FS_INFORMATION_CLASS) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        unsafe fn ZwSetEaFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, buffer: *const core::ffi::c_void, length: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        unsafe fn ZwSetQuotaInformationFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, buffer: *const core::ffi::c_void, length: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        unsafe fn ZwSetVolumeInformationFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, fsinformation: *const core::ffi::c_void, length: u32, fsinformationclass: FS_INFORMATION_CLASS) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(byteoffset.is_aligned_logic())]
+        #[requires(length.is_aligned_logic())]
+        unsafe fn ZwUnlockFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, byteoffset: *const i64, length: *const i64, key: u32) -> windows::Win32::Foundation::NTSTATUS;
     }
 }
 win32_spec! {
     mod windows.Wdk.Storage.FileSystem {
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(wait@ <= 1)]
+        #[requires(iostatus.is_aligned_logic())]
+        #[requires(asyncreadcontext.is_aligned_logic())]
+        unsafe fn CcAsyncCopyRead(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, length: u32, wait: u8, buffer: *mut core::ffi::c_void, iostatus: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, ioissuerthread: windows::Wdk::Foundation::PETHREAD, asyncreadcontext: *const CC_ASYNC_READ_CONTEXT) -> u8;
+        #[requires(match fileobject { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(wait@ <= 1)]
+        #[requires(retrying@ <= 1)]
+        unsafe fn CcCanIWrite(fileobject: Option<*const windows::Wdk::Foundation::FILE_OBJECT>, bytestowrite: u32, wait: u8, retrying: u8) -> u8;
+        #[requires(sectionobjectpointer.is_aligned_logic())]
+        #[requires(match fileoffset { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(iostatus.is_aligned_logic())]
+        unsafe fn CcCoherencyFlushAndPurgeCache(sectionobjectpointer: *const windows::Wdk::Foundation::SECTION_OBJECT_POINTERS, fileoffset: Option<*const i64>, length: u32, iostatus: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, flags: Option<u32>);
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(wait@ <= 1)]
+        #[requires(iostatus.is_aligned_logic())]
+        unsafe fn CcCopyRead(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, length: u32, wait: u8, buffer: *mut core::ffi::c_void, iostatus: *mut windows::Win32::System::IO::IO_STATUS_BLOCK) -> u8;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(wait@ <= 1)]
+        #[requires(iostatus.is_aligned_logic())]
+        unsafe fn CcCopyReadEx(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, length: u32, wait: u8, buffer: *mut core::ffi::c_void, iostatus: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, ioissuerthread: windows::Wdk::Foundation::PETHREAD) -> u8;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(wait@ <= 1)]
+        unsafe fn CcCopyWrite(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, length: u32, wait: u8, buffer: *const core::ffi::c_void) -> u8;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(wait@ <= 1)]
+        unsafe fn CcCopyWriteEx(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, length: u32, wait: u8, buffer: *const core::ffi::c_void, ioissuerthread: windows::Wdk::Foundation::PETHREAD) -> u8;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(match fileoffset { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn CcCopyWriteWontFlush(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: Option<*const i64>, length: u32) -> u8;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(retrying@ <= 1)]
+        unsafe fn CcDeferWrite(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, postroutine: PCC_POST_DEFERRED_WRITE, context1: *const core::ffi::c_void, context2: *const core::ffi::c_void, bytestowrite: u32, retrying: u8);
+        #[requires(context.is_aligned_logic())]
+        unsafe fn CcErrorCallbackRoutine(context: *const CC_ERROR_CALLBACK_CONTEXT) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(iostatus.is_aligned_logic())]
+        unsafe fn CcFastCopyRead(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: u32, length: u32, pagecount: u32, buffer: *mut core::ffi::c_void, iostatus: *mut windows::Win32::System::IO::IO_STATUS_BLOCK);
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn CcFastCopyWrite(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: u32, length: u32, buffer: *const core::ffi::c_void);
+        #[requires(sectionobjectpointer.is_aligned_logic())]
+        #[requires(match fileoffset { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match iostatus { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn CcFlushCache(sectionobjectpointer: *const windows::Wdk::Foundation::SECTION_OBJECT_POINTERS, fileoffset: Option<*const i64>, length: u32, iostatus: Option<*mut windows::Win32::System::IO::IO_STATUS_BLOCK>);
+        #[requires(sectionobjectpointer.is_aligned_logic())]
+        unsafe fn CcGetFileObjectFromSectionPtrs(sectionobjectpointer: *const windows::Wdk::Foundation::SECTION_OBJECT_POINTERS) -> *mut windows::Wdk::Foundation::FILE_OBJECT;
+        #[requires(sectionobjectpointer.is_aligned_logic())]
+        unsafe fn CcGetFileObjectFromSectionPtrsRef(sectionobjectpointer: *const windows::Wdk::Foundation::SECTION_OBJECT_POINTERS) -> *mut windows::Wdk::Foundation::FILE_OBJECT;
+        #[requires(sectionobjectpointer.is_aligned_logic())]
+        #[requires(bcblistheld@ <= 1)]
+        unsafe fn CcGetFlushedValidData(sectionobjectpointer: *const windows::Wdk::Foundation::SECTION_OBJECT_POINTERS, bcblistheld: u8) -> i64;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(filesizes.is_aligned_logic())]
+        #[requires(pinaccess@ <= 1)]
+        #[requires(callbacks.is_aligned_logic())]
+        unsafe fn CcInitializeCacheMap(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, filesizes: *const CC_FILE_SIZES, pinaccess: u8, callbacks: *const CACHE_MANAGER_CALLBACKS, lazywritecontext: *const core::ffi::c_void);
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(filesizes.is_aligned_logic())]
+        #[requires(pinaccess@ <= 1)]
+        #[requires(callbacks.is_aligned_logic())]
+        unsafe fn CcInitializeCacheMapEx(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, filesizes: *const CC_FILE_SIZES, pinaccess: u8, callbacks: *const CACHE_MANAGER_CALLBACKS, lazywritecontext: *const core::ffi::c_void, flags: u32);
+        #[requires(vpb.is_aligned_logic())]
+        unsafe fn CcIsThereDirtyData(vpb: *const windows::Wdk::Foundation::VPB) -> u8;
+        #[requires(vpb.is_aligned_logic())]
+        #[requires(match numberofdirtypages { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn CcIsThereDirtyDataEx(vpb: *const windows::Wdk::Foundation::VPB, numberofdirtypages: Option<*const u32>) -> u8;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(bcb.is_aligned_logic())]
+        #[requires(buffer.is_aligned_logic())]
+        unsafe fn CcMapData(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, length: u32, flags: u32, bcb: *mut *mut core::ffi::c_void, buffer: *mut *mut core::ffi::c_void) -> u8;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(mdlchain.is_aligned_logic())]
+        #[requires(iostatus.is_aligned_logic())]
+        unsafe fn CcMdlRead(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, length: u32, mdlchain: *mut *mut windows::Wdk::Foundation::MDL, iostatus: *mut windows::Win32::System::IO::IO_STATUS_BLOCK);
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(mdlchain.is_aligned_logic())]
+        unsafe fn CcMdlReadComplete(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, mdlchain: *const windows::Wdk::Foundation::MDL);
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(mdlchain.is_aligned_logic())]
+        unsafe fn CcMdlWriteAbort(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, mdlchain: *const windows::Wdk::Foundation::MDL);
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(mdlchain.is_aligned_logic())]
+        unsafe fn CcMdlWriteComplete(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, mdlchain: *const windows::Wdk::Foundation::MDL);
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(bcb.is_aligned_logic())]
+        unsafe fn CcPinMappedData(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, length: u32, flags: u32, bcb: *mut *mut core::ffi::c_void) -> u8;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(bcb.is_aligned_logic())]
+        #[requires(buffer.is_aligned_logic())]
+        unsafe fn CcPinRead(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, length: u32, flags: u32, bcb: *mut *mut core::ffi::c_void, buffer: *mut *mut core::ffi::c_void) -> u8;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(mdlchain.is_aligned_logic())]
+        #[requires(iostatus.is_aligned_logic())]
+        unsafe fn CcPrepareMdlWrite(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, length: u32, mdlchain: *mut *mut windows::Wdk::Foundation::MDL, iostatus: *mut windows::Win32::System::IO::IO_STATUS_BLOCK);
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(zero@ <= 1)]
+        #[requires(bcb.is_aligned_logic())]
+        #[requires(buffer.is_aligned_logic())]
+        unsafe fn CcPreparePinWrite(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, length: u32, zero: u8, flags: u32, bcb: *mut *mut core::ffi::c_void, buffer: *mut *mut core::ffi::c_void) -> u8;
+        #[requires(sectionobjectpointer.is_aligned_logic())]
+        #[requires(match fileoffset { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn CcPurgeCacheSection(sectionobjectpointer: *const windows::Wdk::Foundation::SECTION_OBJECT_POINTERS, fileoffset: Option<*const i64>, length: u32, flags: u32) -> u8;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        unsafe fn CcScheduleReadAhead(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, length: u32);
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        unsafe fn CcScheduleReadAheadEx(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, length: u32, ioissuerthread: windows::Wdk::Foundation::PETHREAD);
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(disablereadahead@ <= 1)]
+        #[requires(disablewritebehind@ <= 1)]
+        unsafe fn CcSetAdditionalCacheAttributes(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, disablereadahead: u8, disablewritebehind: u8);
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn CcSetAdditionalCacheAttributesEx(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, flags: u32);
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn CcSetDirtyPageThreshold(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, dirtypagethreshold: u32);
+        #[requires(match lsn { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn CcSetDirtyPinnedData(bcbvoid: *const core::ffi::c_void, lsn: Option<*const i64>);
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(filesizes.is_aligned_logic())]
+        unsafe fn CcSetFileSizes(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, filesizes: *const CC_FILE_SIZES);
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(filesizes.is_aligned_logic())]
+        unsafe fn CcSetFileSizesEx(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, filesizes: *const CC_FILE_SIZES) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn CcSetLogHandleForFile(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, loghandle: *const core::ffi::c_void, flushtolsnroutine: PFLUSH_TO_LSN);
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(enableparallelflush@ <= 1)]
+        unsafe fn CcSetParallelFlushFile(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, enableparallelflush: u8);
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn CcSetReadAheadGranularity(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, granularity: u32);
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(match truncatesize { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match uninitializeevent { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn CcUninitializeCacheMap(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, truncatesize: Option<*const i64>, uninitializeevent: Option<*const CACHE_UNINITIALIZE_EVENT>) -> u8;
+        #[requires(writethrough@ <= 1)]
+        unsafe fn CcUnpinRepinnedBcb(bcb: *const core::ffi::c_void, writethrough: u8) -> windows::Win32::System::IO::IO_STATUS_BLOCK;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(startoffset.is_aligned_logic())]
+        #[requires(endoffset.is_aligned_logic())]
+        #[requires(wait@ <= 1)]
+        unsafe fn CcZeroData(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, startoffset: *const i64, endoffset: *const i64, wait: u8) -> u8;
+        #[requires(!resource.is_null_logic() && resource.is_aligned_logic())]
+        unsafe fn ExDisableResourceBoostLite(resource: *const windows::Wdk::Foundation::ERESOURCE);
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FsRtlAcquireFileExclusive(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT);
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        unsafe fn FsRtlAddBaseMcbEntry(mcb: *mut BASE_MCB, vbn: i64, lbn: i64, sectorcount: i64) -> u8;
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        unsafe fn FsRtlAddBaseMcbEntryEx(mcb: *mut BASE_MCB, vbn: i64, lbn: i64, sectorcount: i64) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        unsafe fn FsRtlAddLargeMcbEntry(mcb: *mut LARGE_MCB, vbn: i64, lbn: i64, sectorcount: i64) -> u8;
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        unsafe fn FsRtlAddMcbEntry(mcb: *mut MCB, vbn: u32, lbn: u32, sectorcount: u32) -> u8;
+        #[requires(cache.is_aligned_logic())]
+        #[requires(shortname.is_aligned_logic())]
+        #[requires(longname.is_aligned_logic())]
+        #[requires(keybyshortname@ <= 1)]
+        unsafe fn FsRtlAddToTunnelCache(cache: *mut TUNNEL, directorykey: u64, shortname: *const windows::Win32::Foundation::UNICODE_STRING, longname: *const windows::Win32::Foundation::UNICODE_STRING, keybyshortname: u8, datalength: u32, data: *const core::ffi::c_void);
+        #[requires(cache.is_aligned_logic())]
+        #[requires(shortname.is_aligned_logic())]
+        #[requires(longname.is_aligned_logic())]
+        unsafe fn FsRtlAddToTunnelCacheEx(cache: *mut TUNNEL, directorykey: u64, shortname: *const windows::Win32::Foundation::UNICODE_STRING, longname: *const windows::Win32::Foundation::UNICODE_STRING, flags: u32, datalength: u32, data: *const core::ffi::c_void);
+        #[requires(ecptype.is_aligned_logic())]
+        #[requires(ecpcontext.is_aligned_logic())]
+        unsafe fn FsRtlAllocateExtraCreateParameter(ecptype: *const windows_core::GUID, sizeofcontext: u32, flags: u32, cleanupcallback: PFSRTL_EXTRA_CREATE_PARAMETER_CLEANUP_CALLBACK, pooltag: u32, ecpcontext: *mut *mut core::ffi::c_void) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(ecptype.is_aligned_logic())]
+        #[requires(ecpcontext.is_aligned_logic())]
+        unsafe fn FsRtlAllocateExtraCreateParameterFromLookasideList(ecptype: *const windows_core::GUID, sizeofcontext: u32, flags: u32, cleanupcallback: PFSRTL_EXTRA_CREATE_PARAMETER_CLEANUP_CALLBACK, lookasidelist: *mut core::ffi::c_void, ecpcontext: *mut *mut core::ffi::c_void) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(ecplist.is_aligned_logic())]
+        unsafe fn FsRtlAllocateExtraCreateParameterList(flags: u32, ecplist: *mut *mut windows::Wdk::Foundation::ECP_LIST) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(!filelock.is_null_logic() && filelock.is_aligned_logic())]
+        unsafe fn FsRtlAreThereCurrentOrInProgressFileLocks(filelock: *const FILE_LOCK) -> u8;
+        #[requires(!filelock.is_null_logic() && filelock.is_aligned_logic())]
+        unsafe fn FsRtlAreThereWaitingFileLocks(filelock: *const FILE_LOCK) -> u8;
+        #[requires(targetdevice.is_aligned_logic())]
+        unsafe fn FsRtlBalanceReads(targetdevice: *const windows::Wdk::Foundation::DEVICE_OBJECT) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match timeout { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match irp { None => true, Some(p) => p.is_aligned_logic() })]
         #[requires((*objectarray)@.len() <= u32::MAX@)]
         unsafe fn FsRtlCancellableWaitForMultipleObjects(objectarray: &[*const core::ffi::c_void], waittype: windows::Win32::System::Kernel::WAIT_TYPE, timeout: Option<*const i64>, waitblockarray: Option<*const windows::Wdk::Foundation::KWAIT_BLOCK>, irp: Option<*const windows::Wdk::Foundation::IRP>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match timeout { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match irp { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FsRtlCancellableWaitForSingleObject(object: *const core::ffi::c_void, timeout: Option<*const i64>, irp: Option<*const windows::Wdk::Foundation::IRP>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match currentfileobject { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(newfileobject.is_aligned_logic())]
+        unsafe fn FsRtlChangeBackingFileObject(currentfileobject: Option<*const windows::Wdk::Foundation::FILE_OBJECT>, newfileobject: *const windows::Wdk::Foundation::FILE_OBJECT, changebackingtype: FSRTL_CHANGE_BACKING_TYPE, flags: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(!filelock.is_null_logic() && filelock.is_aligned_logic())]
+        #[requires(allocationsize.is_aligned_logic())]
+        unsafe fn FsRtlCheckLockForOplockRequest(filelock: *const FILE_LOCK, allocationsize: *const i64) -> u8;
+        #[requires(!filelock.is_null_logic() && filelock.is_aligned_logic())]
+        #[requires(irp.is_aligned_logic())]
+        unsafe fn FsRtlCheckLockForReadAccess(filelock: *const FILE_LOCK, irp: *const windows::Wdk::Foundation::IRP) -> u8;
+        #[requires(!filelock.is_null_logic() && filelock.is_aligned_logic())]
+        #[requires(irp.is_aligned_logic())]
+        unsafe fn FsRtlCheckLockForWriteAccess(filelock: *const FILE_LOCK, irp: *const windows::Wdk::Foundation::IRP) -> u8;
+        #[requires(oplock.is_aligned_logic())]
+        #[requires(irp.is_aligned_logic())]
+        unsafe fn FsRtlCheckOplock(oplock: *const *const core::ffi::c_void, irp: *const windows::Wdk::Foundation::IRP, context: Option<*const core::ffi::c_void>, completionroutine: POPLOCK_WAIT_COMPLETE_ROUTINE, postirproutine: POPLOCK_FS_PREPOST_IRP) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(oplock.is_aligned_logic())]
+        #[requires(irp.is_aligned_logic())]
+        unsafe fn FsRtlCheckOplockEx(oplock: *const *const core::ffi::c_void, irp: *const windows::Wdk::Foundation::IRP, flags: u32, context: Option<*const core::ffi::c_void>, completionroutine: POPLOCK_WAIT_COMPLETE_ROUTINE, postirproutine: POPLOCK_FS_PREPOST_IRP) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(oplock.is_aligned_logic())]
+        #[requires(irp.is_aligned_logic())]
+        unsafe fn FsRtlCheckOplockEx2(oplock: *const *const core::ffi::c_void, irp: *const windows::Wdk::Foundation::IRP, flags: u32, flagsex2: u32, completionroutinecontext: Option<*const core::ffi::c_void>, completionroutine: POPLOCK_WAIT_COMPLETE_ROUTINE, postirproutine: POPLOCK_FS_PREPOST_IRP, timeout: u64, notifycontext: Option<*const core::ffi::c_void>, notifyroutine: POPLOCK_NOTIFY_ROUTINE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(oplock.is_aligned_logic())]
+        unsafe fn FsRtlCheckUpperOplock(oplock: *const *const core::ffi::c_void, newloweroplockstate: u32, completionroutinecontext: Option<*const core::ffi::c_void>, completionroutine: POPLOCK_WAIT_COMPLETE_ROUTINE, prependroutine: POPLOCK_FS_PREPOST_IRP, flags: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(wait@ <= 1)]
+        #[requires(iostatus.is_aligned_logic())]
+        #[requires(deviceobject.is_aligned_logic())]
+        unsafe fn FsRtlCopyRead(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, length: u32, wait: u8, lockkey: u32, buffer: *mut core::ffi::c_void, iostatus: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, deviceobject: *const windows::Wdk::Foundation::DEVICE_OBJECT) -> u8;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(wait@ <= 1)]
+        #[requires(iostatus.is_aligned_logic())]
+        #[requires(deviceobject.is_aligned_logic())]
+        unsafe fn FsRtlCopyWrite(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, length: u32, wait: u8, lockkey: u32, buffer: *const core::ffi::c_void, iostatus: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, deviceobject: *const windows::Wdk::Foundation::DEVICE_OBJECT) -> u8;
+        #[requires(sectionhandle.is_aligned_logic())]
+        #[requires(sectionobject.is_aligned_logic())]
+        #[requires(match sectionfilesize { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(match objectattributes { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match maximumsize { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FsRtlCreateSectionForDataScan(sectionhandle: *mut windows::Win32::Foundation::HANDLE, sectionobject: *mut *mut core::ffi::c_void, sectionfilesize: Option<*mut i64>, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, desiredaccess: u32, objectattributes: Option<*const windows::Wdk::Foundation::OBJECT_ATTRIBUTES>, maximumsize: Option<*const i64>, sectionpageprotection: u32, allocationattributes: u32, flags: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(oplock.is_aligned_logic())]
+        unsafe fn FsRtlCurrentBatchOplock(oplock: *const *const core::ffi::c_void) -> u8;
+        #[requires(oplock.is_aligned_logic())]
+        unsafe fn FsRtlCurrentOplock(oplock: *const *const core::ffi::c_void) -> u8;
+        #[requires(oplock.is_aligned_logic())]
+        unsafe fn FsRtlCurrentOplockH(oplock: *const *const core::ffi::c_void) -> u8;
+        #[requires(cache.is_aligned_logic())]
+        unsafe fn FsRtlDeleteKeyFromTunnelCache(cache: *mut TUNNEL, directorykey: u64);
+        #[requires(cache.is_aligned_logic())]
+        unsafe fn FsRtlDeleteTunnelCache(cache: *mut TUNNEL);
+        #[requires(deviceobject.is_aligned_logic())]
+        #[requires(((dismountstatus.0@ + 2147483648) / 268435456) % 2 == 0)]
+        unsafe fn FsRtlDismountComplete(deviceobject: *const windows::Wdk::Foundation::DEVICE_OBJECT, dismountstatus: windows::Win32::Foundation::NTSTATUS);
+        #[requires(firstname.is_aligned_logic())]
+        #[requires(remainingname.is_aligned_logic())]
+        unsafe fn FsRtlDissectDbcs(path: windows::Win32::System::Kernel::STRING, firstname: *mut windows::Win32::System::Kernel::STRING, remainingname: *mut windows::Win32::System::Kernel::STRING);
+        #[requires(firstname.is_aligned_logic())]
+        #[requires(remainingname.is_aligned_logic())]
+        unsafe fn FsRtlDissectName(path: windows::Win32::Foundation::UNICODE_STRING, firstname: *mut windows::Win32::Foundation::UNICODE_STRING, remainingname: *mut windows::Win32::Foundation::UNICODE_STRING);
+        #[requires(name.is_aligned_logic())]
+        unsafe fn FsRtlDoesDbcsContainWildCards(name: *const windows::Win32::System::Kernel::STRING) -> u8;
+        #[requires(name.is_aligned_logic())]
+        unsafe fn FsRtlDoesNameContainWildCards(name: *const windows::Win32::Foundation::UNICODE_STRING) -> u8;
+        #[requires(!filelock.is_null_logic() && filelock.is_aligned_logic())]
+        #[requires(startingbyte.is_aligned_logic())]
+        #[requires(length.is_aligned_logic())]
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FsRtlFastCheckLockForRead(filelock: *const FILE_LOCK, startingbyte: *const i64, length: *const i64, key: u32, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, processid: *const core::ffi::c_void) -> u8;
+        #[requires(!filelock.is_null_logic() && filelock.is_aligned_logic())]
+        #[requires(startingbyte.is_aligned_logic())]
+        #[requires(length.is_aligned_logic())]
+        unsafe fn FsRtlFastCheckLockForWrite(filelock: *const FILE_LOCK, startingbyte: *const i64, length: *const i64, key: u32, fileobject: *const core::ffi::c_void, processid: *const core::ffi::c_void) -> u8;
+        #[requires(!filelock.is_null_logic() && filelock.is_aligned_logic())]
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FsRtlFastUnlockAll(filelock: *const FILE_LOCK, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, processid: windows::Wdk::Foundation::PEPROCESS, context: Option<*const core::ffi::c_void>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(!filelock.is_null_logic() && filelock.is_aligned_logic())]
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FsRtlFastUnlockAllByKey(filelock: *const FILE_LOCK, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, processid: windows::Wdk::Foundation::PEPROCESS, key: u32, context: Option<*const core::ffi::c_void>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(!filelock.is_null_logic() && filelock.is_aligned_logic())]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(length.is_aligned_logic())]
+        #[requires(alreadysynchronized@ <= 1)]
+        unsafe fn FsRtlFastUnlockSingle(filelock: *const FILE_LOCK, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, length: *const i64, processid: windows::Wdk::Foundation::PEPROCESS, key: u32, context: Option<*const core::ffi::c_void>, alreadysynchronized: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(ecplist.is_aligned_logic())]
+        #[requires(ecptype.is_aligned_logic())]
+        #[requires(match ecpcontext { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match ecpcontextsize { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FsRtlFindExtraCreateParameter(ecplist: *const windows::Wdk::Foundation::ECP_LIST, ecptype: *const windows_core::GUID, ecpcontext: Option<*mut *mut core::ffi::c_void>, ecpcontextsize: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(cache.is_aligned_logic())]
+        #[requires(name.is_aligned_logic())]
+        #[requires(shortname.is_aligned_logic())]
+        #[requires(longname.is_aligned_logic())]
+        #[requires(datalength.is_aligned_logic())]
+        unsafe fn FsRtlFindInTunnelCache(cache: *const TUNNEL, directorykey: u64, name: *const windows::Win32::Foundation::UNICODE_STRING, shortname: *mut windows::Win32::Foundation::UNICODE_STRING, longname: *mut windows::Win32::Foundation::UNICODE_STRING, datalength: *mut u32, data: *mut core::ffi::c_void) -> u8;
+        #[requires(cache.is_aligned_logic())]
+        #[requires(name.is_aligned_logic())]
+        #[requires(shortname.is_aligned_logic())]
+        #[requires(longname.is_aligned_logic())]
+        #[requires(datalength.is_aligned_logic())]
+        unsafe fn FsRtlFindInTunnelCacheEx(cache: *const TUNNEL, directorykey: u64, name: *const windows::Win32::Foundation::UNICODE_STRING, shortname: *mut windows::Win32::Foundation::UNICODE_STRING, longname: *mut windows::Win32::Foundation::UNICODE_STRING, flags: u32, datalength: *mut u32, data: *mut core::ffi::c_void) -> u8;
+        #[requires(ecplist.is_aligned_logic())]
+        unsafe fn FsRtlFreeExtraCreateParameterList(ecplist: *const windows::Wdk::Foundation::ECP_LIST);
+        #[requires(!filelock.is_null_logic() && filelock.is_aligned_logic())]
+        unsafe fn FsRtlFreeFileLock(filelock: *const FILE_LOCK);
+        #[requires(irp.is_aligned_logic())]
+        #[requires(ecplist.is_aligned_logic())]
+        unsafe fn FsRtlGetEcpListFromIrp(irp: *const windows::Wdk::Foundation::IRP, ecplist: *mut *mut windows::Wdk::Foundation::ECP_LIST) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(filesize.is_aligned_logic())]
+        unsafe fn FsRtlGetFileSize(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, filesize: *mut i64) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        #[requires(vbn.is_aligned_logic())]
+        #[requires(lbn.is_aligned_logic())]
+        #[requires(sectorcount.is_aligned_logic())]
+        unsafe fn FsRtlGetNextBaseMcbEntry(mcb: *const BASE_MCB, runindex: u32, vbn: *mut i64, lbn: *mut i64, sectorcount: *mut i64) -> u8;
+        #[requires(ecplist.is_aligned_logic())]
+        #[requires(match nextecptype { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match nextecpcontext { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match nextecpcontextsize { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FsRtlGetNextExtraCreateParameter(ecplist: *const windows::Wdk::Foundation::ECP_LIST, currentecpcontext: Option<*const core::ffi::c_void>, nextecptype: Option<*mut windows_core::GUID>, nextecpcontext: Option<*mut *mut core::ffi::c_void>, nextecpcontextsize: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(!filelock.is_null_logic() && filelock.is_aligned_logic())]
+        #[requires(restart@ <= 1)]
+        unsafe fn FsRtlGetNextFileLock(filelock: *const FILE_LOCK, restart: u8) -> *mut FILE_LOCK_INFO;
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        #[requires(vbn.is_aligned_logic())]
+        #[requires(lbn.is_aligned_logic())]
+        #[requires(sectorcount.is_aligned_logic())]
+        unsafe fn FsRtlGetNextLargeMcbEntry(mcb: *const LARGE_MCB, runindex: u32, vbn: *mut i64, lbn: *mut i64, sectorcount: *mut i64) -> u8;
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        #[requires(vbn.is_aligned_logic())]
+        #[requires(lbn.is_aligned_logic())]
+        #[requires(sectorcount.is_aligned_logic())]
+        unsafe fn FsRtlGetNextMcbEntry(mcb: *const MCB, runindex: u32, vbn: *mut u32, lbn: *mut u32, sectorcount: *mut u32) -> u8;
+        #[requires(deviceobject.is_aligned_logic())]
+        #[requires(sectorsizeinfo.is_aligned_logic())]
+        unsafe fn FsRtlGetSectorSizeInformation(deviceobject: *const windows::Wdk::Foundation::DEVICE_OBJECT, sectorsizeinfo: *mut FILE_FS_SECTOR_SIZE_INFORMATION) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(deviceobject.is_aligned_logic())]
+        #[requires(supportedfeatures.is_aligned_logic())]
+        unsafe fn FsRtlGetSupportedFeatures(deviceobject: *const windows::Wdk::Foundation::DEVICE_OBJECT, supportedfeatures: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(deviceobject.is_aligned_logic())]
+        #[requires(nestinglevel.is_aligned_logic())]
+        #[requires(match nestingflags { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FsRtlGetVirtualDiskNestingLevel(deviceobject: *const windows::Wdk::Foundation::DEVICE_OBJECT, nestinglevel: *mut u32, nestingflags: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        unsafe fn FsRtlInitializeBaseMcb(mcb: *mut BASE_MCB, pooltype: windows::Wdk::Foundation::POOL_TYPE);
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        unsafe fn FsRtlInitializeBaseMcbEx(mcb: *mut BASE_MCB, pooltype: windows::Wdk::Foundation::POOL_TYPE, flags: u16) -> u8;
+        #[requires(ecp.is_aligned_logic())]
+        #[requires(ecptype.is_aligned_logic())]
+        unsafe fn FsRtlInitializeExtraCreateParameter(ecp: *mut windows::Wdk::Foundation::ECP_HEADER, ecpflags: u32, cleanupcallback: PFSRTL_EXTRA_CREATE_PARAMETER_CLEANUP_CALLBACK, totalsize: u32, ecptype: *const windows_core::GUID, listallocatedfrom: Option<*const core::ffi::c_void>);
+        #[requires(ecplist.is_aligned_logic())]
+        unsafe fn FsRtlInitializeExtraCreateParameterList(ecplist: *mut windows::Wdk::Foundation::ECP_LIST) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(!filelock.is_null_logic() && filelock.is_aligned_logic())]
+        unsafe fn FsRtlInitializeFileLock(filelock: *mut FILE_LOCK, completelockirproutine: PCOMPLETE_LOCK_IRP_ROUTINE, unlockroutine: PUNLOCK_ROUTINE);
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        unsafe fn FsRtlInitializeLargeMcb(mcb: *mut LARGE_MCB, pooltype: windows::Wdk::Foundation::POOL_TYPE);
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        unsafe fn FsRtlInitializeMcb(mcb: *mut MCB, pooltype: windows::Wdk::Foundation::POOL_TYPE);
+        #[requires(oplock.is_aligned_logic())]
+        unsafe fn FsRtlInitializeOplock(oplock: *mut *mut core::ffi::c_void);
+        #[requires(cache.is_aligned_logic())]
+        unsafe fn FsRtlInitializeTunnelCache(cache: *mut TUNNEL);
+        #[requires(ecplist.is_aligned_logic())]
+        unsafe fn FsRtlInsertExtraCreateParameter(ecplist: *mut windows::Wdk::Foundation::ECP_LIST, ecpcontext: *mut core::ffi::c_void) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(perfilecontextpointer.is_aligned_logic())]
+        #[requires(ptr.is_aligned_logic())]
+        unsafe fn FsRtlInsertPerFileContext(perfilecontextpointer: *const *const core::ffi::c_void, ptr: *const FSRTL_PER_FILE_CONTEXT) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(ptr.is_aligned_logic())]
+        unsafe fn FsRtlInsertPerFileObjectContext(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, ptr: *const FSRTL_PER_FILEOBJECT_CONTEXT) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(perstreamcontext.is_aligned_logic())]
+        #[requires(ptr.is_aligned_logic())]
+        unsafe fn FsRtlInsertPerStreamContext(perstreamcontext: *const FSRTL_ADVANCED_FCB_HEADER, ptr: *const FSRTL_PER_STREAM_CONTEXT) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FsRtlIsDaxVolume(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT) -> u8;
+        #[requires(expression.is_aligned_logic())]
+        #[requires(name.is_aligned_logic())]
+        unsafe fn FsRtlIsDbcsInExpression(expression: *const windows::Win32::System::Kernel::STRING, name: *const windows::Win32::System::Kernel::STRING) -> u8;
+        #[requires(wildcardspermissible@ <= 1)]
+        #[requires(pathnamepermissible@ <= 1)]
+        #[requires(leadingbackslashpermissible@ <= 1)]
+        unsafe fn FsRtlIsFatDbcsLegal(dbcsname: windows::Win32::System::Kernel::STRING, wildcardspermissible: u8, pathnamepermissible: u8, leadingbackslashpermissible: u8) -> u8;
+        #[requires(wildcardspermissible@ <= 1)]
+        #[requires(pathnamepermissible@ <= 1)]
+        #[requires(leadingbackslashpermissible@ <= 1)]
+        unsafe fn FsRtlIsHpfsDbcsLegal(dbcsname: windows::Win32::System::Kernel::STRING, wildcardspermissible: u8, pathnamepermissible: u8, leadingbackslashpermissible: u8) -> u8;
+        #[requires(expression.is_aligned_logic())]
+        #[requires(name.is_aligned_logic())]
+        #[requires(ignorecase@ <= 1)]
+        unsafe fn FsRtlIsNameInExpression<P3: windows_core::Param<windows_core::PCWSTR>>(expression: *const windows::Win32::Foundation::UNICODE_STRING, name: *const windows::Win32::Foundation::UNICODE_STRING, ignorecase: u8, upcasetable: P3) -> u8;
+        #[requires(expression.is_aligned_logic())]
+        #[requires(name.is_aligned_logic())]
+        #[requires(ignorecase@ <= 1)]
+        unsafe fn FsRtlIsNameInUnUpcasedExpression<P3: windows_core::Param<windows_core::PCWSTR>>(expression: *const windows::Win32::Foundation::UNICODE_STRING, name: *const windows::Win32::Foundation::UNICODE_STRING, ignorecase: u8, upcasetable: P3) -> u8;
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FsRtlIsPagingFile(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT) -> u32;
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FsRtlIsSystemPagingFile(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT) -> u32;
+        #[requires(deviceobject.is_aligned_logic())]
+        #[requires(match iosbinformation { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FsRtlIssueDeviceIoControl(deviceobject: *const windows::Wdk::Foundation::DEVICE_OBJECT, ioctl: u32, flags: u8, inputbuffer: Option<*const core::ffi::c_void>, inputbufferlength: u32, outputbuffer: Option<*const core::ffi::c_void>, outputbufferlength: u32, iosbinformation: Option<*mut usize>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(retoutputbuffersize.is_aligned_logic())]
+        unsafe fn FsRtlKernelFsControlFile(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fscontrolcode: u32, inputbuffer: *const core::ffi::c_void, inputbufferlength: u32, outputbuffer: *mut core::ffi::c_void, outputbufferlength: u32, retoutputbuffersize: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filename.is_aligned_logic())]
+        #[requires(deviceobject.is_aligned_logic())]
+        #[requires(sectionobjectpointer.is_aligned_logic())]
+        #[requires(((flusherror.0@ + 2147483648) / 268435456) % 2 == 0)]
+        unsafe fn FsRtlLogCcFlushError(filename: *const windows::Win32::Foundation::UNICODE_STRING, deviceobject: *const windows::Wdk::Foundation::DEVICE_OBJECT, sectionobjectpointer: *const windows::Wdk::Foundation::SECTION_OBJECT_POINTERS, flusherror: windows::Win32::Foundation::NTSTATUS, flags: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        #[requires(match lbn { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match sectorcountfromlbn { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match startinglbn { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match sectorcountfromstartinglbn { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match index { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FsRtlLookupBaseMcbEntry(mcb: *const BASE_MCB, vbn: i64, lbn: Option<*mut i64>, sectorcountfromlbn: Option<*mut i64>, startinglbn: Option<*mut i64>, sectorcountfromstartinglbn: Option<*mut i64>, index: Option<*mut u32>) -> u8;
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        #[requires(match lbn { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match sectorcountfromlbn { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match startinglbn { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match sectorcountfromstartinglbn { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match index { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FsRtlLookupLargeMcbEntry(mcb: *const LARGE_MCB, vbn: i64, lbn: Option<*mut i64>, sectorcountfromlbn: Option<*mut i64>, startinglbn: Option<*mut i64>, sectorcountfromstartinglbn: Option<*mut i64>, index: Option<*mut u32>) -> u8;
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        #[requires(vbn.is_aligned_logic())]
+        #[requires(lbn.is_aligned_logic())]
+        unsafe fn FsRtlLookupLastBaseMcbEntry(mcb: *const BASE_MCB, vbn: *mut i64, lbn: *mut i64) -> u8;
+        #[requires(!opaquemcb.is_null_logic() && opaquemcb.is_aligned_logic())]
+        #[requires(largevbn.is_aligned_logic())]
+        #[requires(largelbn.is_aligned_logic())]
+        #[requires(index.is_aligned_logic())]
+        unsafe fn FsRtlLookupLastBaseMcbEntryAndIndex(opaquemcb: *const BASE_MCB, largevbn: *mut i64, largelbn: *mut i64, index: *mut u32) -> u8;
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        #[requires(vbn.is_aligned_logic())]
+        #[requires(lbn.is_aligned_logic())]
+        unsafe fn FsRtlLookupLastLargeMcbEntry(mcb: *const LARGE_MCB, vbn: *mut i64, lbn: *mut i64) -> u8;
+        #[requires(!opaquemcb.is_null_logic() && opaquemcb.is_aligned_logic())]
+        #[requires(largevbn.is_aligned_logic())]
+        #[requires(largelbn.is_aligned_logic())]
+        #[requires(index.is_aligned_logic())]
+        unsafe fn FsRtlLookupLastLargeMcbEntryAndIndex(opaquemcb: *const LARGE_MCB, largevbn: *mut i64, largelbn: *mut i64, index: *mut u32) -> u8;
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        #[requires(vbn.is_aligned_logic())]
+        #[requires(lbn.is_aligned_logic())]
+        unsafe fn FsRtlLookupLastMcbEntry(mcb: *const MCB, vbn: *mut u32, lbn: *mut u32) -> u8;
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        #[requires(lbn.is_aligned_logic())]
+        #[requires(match sectorcount { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(index.is_aligned_logic())]
+        unsafe fn FsRtlLookupMcbEntry(mcb: *const MCB, vbn: u32, lbn: *mut u32, sectorcount: Option<*mut u32>, index: *mut u32) -> u8;
+        #[requires(perfilecontextpointer.is_aligned_logic())]
+        unsafe fn FsRtlLookupPerFileContext(perfilecontextpointer: *const *const core::ffi::c_void, ownerid: Option<*const core::ffi::c_void>, instanceid: Option<*const core::ffi::c_void>) -> *mut FSRTL_PER_FILE_CONTEXT;
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FsRtlLookupPerFileObjectContext(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, ownerid: Option<*const core::ffi::c_void>, instanceid: Option<*const core::ffi::c_void>) -> *mut FSRTL_PER_FILEOBJECT_CONTEXT;
+        #[requires(streamcontext.is_aligned_logic())]
+        unsafe fn FsRtlLookupPerStreamContextInternal(streamcontext: *const FSRTL_ADVANCED_FCB_HEADER, ownerid: Option<*const core::ffi::c_void>, instanceid: Option<*const core::ffi::c_void>) -> *mut FSRTL_PER_STREAM_CONTEXT;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(mdlchain.is_aligned_logic())]
+        #[requires(match deviceobject { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FsRtlMdlReadCompleteDev(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, mdlchain: *const windows::Wdk::Foundation::MDL, deviceobject: Option<*const windows::Wdk::Foundation::DEVICE_OBJECT>) -> u8;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(mdlchain.is_aligned_logic())]
+        #[requires(iostatus.is_aligned_logic())]
+        #[requires(match deviceobject { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FsRtlMdlReadDev(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, length: u32, lockkey: u32, mdlchain: *mut *mut windows::Wdk::Foundation::MDL, iostatus: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, deviceobject: Option<*const windows::Wdk::Foundation::DEVICE_OBJECT>) -> u8;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(mdlchain.is_aligned_logic())]
+        #[requires(iostatus.is_aligned_logic())]
+        unsafe fn FsRtlMdlReadEx(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, length: u32, lockkey: u32, mdlchain: *mut *mut windows::Wdk::Foundation::MDL, iostatus: *mut windows::Win32::System::IO::IO_STATUS_BLOCK) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(mdlchain.is_aligned_logic())]
+        #[requires(match deviceobject { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FsRtlMdlWriteCompleteDev(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, mdlchain: *const windows::Wdk::Foundation::MDL, deviceobject: Option<*const windows::Wdk::Foundation::DEVICE_OBJECT>) -> u8;
+        #[requires(pprovidername.is_aligned_logic())]
+        #[requires(pproviderid.is_aligned_logic())]
+        unsafe fn FsRtlMupGetProviderIdFromName(pprovidername: *const windows::Win32::Foundation::UNICODE_STRING, pproviderid: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(pfileobject.is_aligned_logic())]
+        #[requires(pbuffersize.is_aligned_logic())]
+        unsafe fn FsRtlMupGetProviderInfoFromFileObject(pfileobject: *const windows::Wdk::Foundation::FILE_OBJECT, level: u32, pbuffer: *mut core::ffi::c_void, pbuffersize: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(notifylist.is_aligned_logic())]
+        unsafe fn FsRtlNotifyCleanup(notifysync: windows::Wdk::Foundation::PNOTIFY_SYNC, notifylist: *const windows::Win32::System::Kernel::LIST_ENTRY, fscontext: *const core::ffi::c_void);
+        #[requires(notifylist.is_aligned_logic())]
+        unsafe fn FsRtlNotifyCleanupAll(notifysync: windows::Wdk::Foundation::PNOTIFY_SYNC, notifylist: *const windows::Win32::System::Kernel::LIST_ENTRY);
+        #[requires(notifylist.is_aligned_logic())]
+        #[requires(fulldirectoryname.is_aligned_logic())]
+        #[requires(watchtree@ <= 1)]
+        #[requires(ignorebuffer@ <= 1)]
+        #[requires(match notifyirp { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match subjectcontext { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FsRtlNotifyFilterChangeDirectory(notifysync: windows::Wdk::Foundation::PNOTIFY_SYNC, notifylist: *const windows::Win32::System::Kernel::LIST_ENTRY, fscontext: *const core::ffi::c_void, fulldirectoryname: *const windows::Win32::System::Kernel::STRING, watchtree: u8, ignorebuffer: u8, completionfilter: u32, notifyirp: Option<*const windows::Wdk::Foundation::IRP>, traversecallback: PCHECK_FOR_TRAVERSE_ACCESS, subjectcontext: Option<*const windows::Wdk::Foundation::SECURITY_SUBJECT_CONTEXT>, filtercallback: PFILTER_REPORT_CHANGE);
+        #[requires(notifylist.is_aligned_logic())]
+        #[requires(fulltargetname.is_aligned_logic())]
+        #[requires(match streamname { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match normalizedparentname { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FsRtlNotifyFilterReportChange(notifysync: windows::Wdk::Foundation::PNOTIFY_SYNC, notifylist: *const windows::Win32::System::Kernel::LIST_ENTRY, fulltargetname: *const windows::Win32::System::Kernel::STRING, targetnameoffset: u16, streamname: Option<*const windows::Win32::System::Kernel::STRING>, normalizedparentname: Option<*const windows::Win32::System::Kernel::STRING>, filtermatch: u32, action: u32, targetcontext: Option<*const core::ffi::c_void>, filtercontext: Option<*const core::ffi::c_void>);
+        #[requires(notifylist.is_aligned_logic())]
+        #[requires(fulldirectoryname.is_aligned_logic())]
+        #[requires(watchtree@ <= 1)]
+        #[requires(ignorebuffer@ <= 1)]
+        #[requires(match notifyirp { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match subjectcontext { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FsRtlNotifyFullChangeDirectory(notifysync: windows::Wdk::Foundation::PNOTIFY_SYNC, notifylist: *const windows::Win32::System::Kernel::LIST_ENTRY, fscontext: *const core::ffi::c_void, fulldirectoryname: *mut windows::Win32::System::Kernel::STRING, watchtree: u8, ignorebuffer: u8, completionfilter: u32, notifyirp: Option<*const windows::Wdk::Foundation::IRP>, traversecallback: PCHECK_FOR_TRAVERSE_ACCESS, subjectcontext: Option<*const windows::Wdk::Foundation::SECURITY_SUBJECT_CONTEXT>);
+        #[requires(notifylist.is_aligned_logic())]
+        #[requires(fulltargetname.is_aligned_logic())]
+        #[requires(match streamname { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match normalizedparentname { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FsRtlNotifyFullReportChange(notifysync: windows::Wdk::Foundation::PNOTIFY_SYNC, notifylist: *const windows::Win32::System::Kernel::LIST_ENTRY, fulltargetname: *const windows::Win32::System::Kernel::STRING, targetnameoffset: u16, streamname: Option<*const windows::Win32::System::Kernel::STRING>, normalizedparentname: Option<*const windows::Win32::System::Kernel::STRING>, filtermatch: u32, action: u32, targetcontext: Option<*const core::ffi::c_void>);
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FsRtlNotifyVolumeEvent(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, eventcode: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FsRtlNotifyVolumeEventEx(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, eventcode: u32, event: *const windows::Wdk::Foundation::TARGET_DEVICE_CUSTOM_NOTIFICATION) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        unsafe fn FsRtlNumberOfRunsInBaseMcb(mcb: *const BASE_MCB) -> u32;
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        unsafe fn FsRtlNumberOfRunsInLargeMcb(mcb: *const LARGE_MCB) -> u32;
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        unsafe fn FsRtlNumberOfRunsInMcb(mcb: *const MCB) -> u32;
+        #[requires(oplock.is_aligned_logic())]
+        #[requires(irp.is_aligned_logic())]
+        unsafe fn FsRtlOplockBreakH(oplock: *const *const core::ffi::c_void, irp: *const windows::Wdk::Foundation::IRP, flags: u32, context: Option<*const core::ffi::c_void>, completionroutine: POPLOCK_WAIT_COMPLETE_ROUTINE, postirproutine: POPLOCK_FS_PREPOST_IRP) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(oplock.is_aligned_logic())]
+        #[requires(irp.is_aligned_logic())]
+        #[requires(match grantedaccess { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match shareaccess { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FsRtlOplockBreakH2(oplock: *const *const core::ffi::c_void, irp: *const windows::Wdk::Foundation::IRP, flags: u32, context: Option<*const core::ffi::c_void>, completionroutine: POPLOCK_WAIT_COMPLETE_ROUTINE, postirproutine: POPLOCK_FS_PREPOST_IRP, grantedaccess: Option<*const u32>, shareaccess: Option<*const u16>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(oplock.is_aligned_logic())]
+        #[requires(match irpsp { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(irp.is_aligned_logic())]
+        unsafe fn FsRtlOplockBreakToNone(oplock: *mut *mut core::ffi::c_void, irpsp: Option<*const windows::Wdk::Foundation::IO_STACK_LOCATION>, irp: *const windows::Wdk::Foundation::IRP, context: Option<*const core::ffi::c_void>, completionroutine: POPLOCK_WAIT_COMPLETE_ROUTINE, postirproutine: POPLOCK_FS_PREPOST_IRP) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(oplock.is_aligned_logic())]
+        #[requires(irp.is_aligned_logic())]
+        unsafe fn FsRtlOplockBreakToNoneEx(oplock: *mut *mut core::ffi::c_void, irp: *const windows::Wdk::Foundation::IRP, flags: u32, context: Option<*const core::ffi::c_void>, completionroutine: POPLOCK_WAIT_COMPLETE_ROUTINE, postirproutine: POPLOCK_FS_PREPOST_IRP) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(oplock.is_aligned_logic())]
+        #[requires(irp.is_aligned_logic())]
+        unsafe fn FsRtlOplockFsctrl(oplock: *const *const core::ffi::c_void, irp: *const windows::Wdk::Foundation::IRP, opencount: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(oplock.is_aligned_logic())]
+        #[requires(irp.is_aligned_logic())]
+        unsafe fn FsRtlOplockFsctrlEx(oplock: *const *const core::ffi::c_void, irp: *const windows::Wdk::Foundation::IRP, opencount: u32, flags: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(oplock.is_aligned_logic())]
+        unsafe fn FsRtlOplockGetAnyBreakOwnerProcess(oplock: *const *const core::ffi::c_void) -> windows::Wdk::Foundation::PEPROCESS;
+        #[requires(oplock.is_aligned_logic())]
+        unsafe fn FsRtlOplockIsFastIoPossible(oplock: *const *const core::ffi::c_void) -> u8;
+        #[requires(irp.is_aligned_logic())]
+        unsafe fn FsRtlOplockIsSharedRequest(irp: *const windows::Wdk::Foundation::IRP) -> u8;
+        #[requires(match fo1 { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match fo2 { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FsRtlOplockKeysEqual(fo1: Option<*const windows::Wdk::Foundation::FILE_OBJECT>, fo2: Option<*const windows::Wdk::Foundation::FILE_OBJECT>) -> u8;
+        #[requires(event.is_aligned_logic())]
+        unsafe fn FsRtlPostPagingFileStackOverflow(context: *const core::ffi::c_void, event: *const windows::Wdk::Foundation::KEVENT, stackoverflowroutine: PFSRTL_STACK_OVERFLOW_ROUTINE);
+        #[requires(event.is_aligned_logic())]
+        unsafe fn FsRtlPostStackOverflow(context: *const core::ffi::c_void, event: *const windows::Wdk::Foundation::KEVENT, stackoverflowroutine: PFSRTL_STACK_OVERFLOW_ROUTINE);
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(mdlchain.is_aligned_logic())]
+        #[requires(iostatus.is_aligned_logic())]
+        #[requires(deviceobject.is_aligned_logic())]
+        unsafe fn FsRtlPrepareMdlWriteDev(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, length: u32, lockkey: u32, mdlchain: *mut *mut windows::Wdk::Foundation::MDL, iostatus: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, deviceobject: *const windows::Wdk::Foundation::DEVICE_OBJECT) -> u8;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(mdlchain.is_aligned_logic())]
+        #[requires(iostatus.is_aligned_logic())]
+        unsafe fn FsRtlPrepareMdlWriteEx(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, length: u32, lockkey: u32, mdlchain: *mut *mut windows::Wdk::Foundation::MDL, iostatus: *mut windows::Win32::System::IO::IO_STATUS_BLOCK) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(!filelock.is_null_logic() && filelock.is_aligned_logic())]
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(fileoffset.is_aligned_logic())]
+        #[requires(length.is_aligned_logic())]
+        #[requires(failimmediately@ <= 1)]
+        #[requires(exclusivelock@ <= 1)]
+        #[requires(iosb.is_aligned_logic())]
+        #[requires(match irp { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(alreadysynchronized@ <= 1)]
+        unsafe fn FsRtlPrivateLock(filelock: *const FILE_LOCK, fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileoffset: *const i64, length: *const i64, processid: windows::Wdk::Foundation::PEPROCESS, key: u32, failimmediately: u8, exclusivelock: u8, iosb: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, irp: Option<*const windows::Wdk::Foundation::IRP>, context: Option<*const core::ffi::c_void>, alreadysynchronized: u8) -> u8;
+        #[requires(!filelock.is_null_logic() && filelock.is_aligned_logic())]
+        #[requires(irp.is_aligned_logic())]
+        unsafe fn FsRtlProcessFileLock(filelock: *const FILE_LOCK, irp: *const windows::Wdk::Foundation::IRP, context: Option<*const core::ffi::c_void>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(vdl.is_aligned_logic())]
+        unsafe fn FsRtlQueryCachedVdl(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, vdl: *mut i64) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(retfileinformationsize.is_aligned_logic())]
+        unsafe fn FsRtlQueryInformationFile(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileinformation: *mut core::ffi::c_void, length: u32, fileinformationclass: FILE_INFORMATION_CLASS, retfileinformationsize: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(returnsingleentry@ <= 1)]
+        #[requires(match eaindex { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(restartscan@ <= 1)]
+        #[requires(match lengthreturned { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FsRtlQueryKernelEaFile(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, returnedeadata: *mut core::ffi::c_void, length: u32, returnsingleentry: u8, ealist: Option<*const core::ffi::c_void>, ealistlength: u32, eaindex: Option<*const u32>, restartscan: u8, lengthreturned: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(filterdriverobject.is_aligned_logic())]
+        #[requires(callbacks.is_aligned_logic())]
+        unsafe fn FsRtlRegisterFileSystemFilterCallbacks(filterdriverobject: *const windows::Wdk::Foundation::DRIVER_OBJECT, callbacks: *const FS_FILTER_CALLBACKS) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(muphandle.is_aligned_logic())]
+        #[requires(redirectordevicename.is_aligned_logic())]
+        #[requires(mailslotssupported@ <= 1)]
+        unsafe fn FsRtlRegisterUncProvider(muphandle: *mut windows::Win32::Foundation::HANDLE, redirectordevicename: *const windows::Win32::Foundation::UNICODE_STRING, mailslotssupported: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(muphandle.is_aligned_logic())]
+        #[requires(redirdevname.is_aligned_logic())]
+        #[requires(deviceobject.is_aligned_logic())]
+        unsafe fn FsRtlRegisterUncProviderEx(muphandle: *mut windows::Win32::Foundation::HANDLE, redirdevname: *const windows::Win32::Foundation::UNICODE_STRING, deviceobject: *const windows::Wdk::Foundation::DEVICE_OBJECT, flags: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(redirdevname.is_aligned_logic())]
+        #[requires(deviceobject.is_aligned_logic())]
+        #[requires(muphandle.is_aligned_logic())]
+        unsafe fn FsRtlRegisterUncProviderEx2(redirdevname: *const windows::Win32::Foundation::UNICODE_STRING, deviceobject: *const windows::Wdk::Foundation::DEVICE_OBJECT, registration: *const FSRTL_UNC_PROVIDER_REGISTRATION, muphandle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FsRtlReleaseFile(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT);
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        unsafe fn FsRtlRemoveBaseMcbEntry(mcb: *mut BASE_MCB, vbn: i64, sectorcount: i64) -> u8;
+        #[requires(newlength.is_aligned_logic())]
+        unsafe fn FsRtlRemoveDotsFromPath(originalstring: windows_core::PWSTR, pathlength: u16, newlength: *mut u16) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(ecplist.is_aligned_logic())]
+        #[requires(ecptype.is_aligned_logic())]
+        #[requires(ecpcontext.is_aligned_logic())]
+        #[requires(match ecpcontextsize { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn FsRtlRemoveExtraCreateParameter(ecplist: *mut windows::Wdk::Foundation::ECP_LIST, ecptype: *const windows_core::GUID, ecpcontext: *mut *mut core::ffi::c_void, ecpcontextsize: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        unsafe fn FsRtlRemoveLargeMcbEntry(mcb: *mut LARGE_MCB, vbn: i64, sectorcount: i64);
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        unsafe fn FsRtlRemoveMcbEntry(mcb: *mut MCB, vbn: u32, sectorcount: u32);
+        #[requires(perfilecontextpointer.is_aligned_logic())]
+        unsafe fn FsRtlRemovePerFileContext(perfilecontextpointer: *const *const core::ffi::c_void, ownerid: Option<*const core::ffi::c_void>, instanceid: Option<*const core::ffi::c_void>) -> *mut FSRTL_PER_FILE_CONTEXT;
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FsRtlRemovePerFileObjectContext(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, ownerid: Option<*const core::ffi::c_void>, instanceid: Option<*const core::ffi::c_void>) -> *mut FSRTL_PER_FILEOBJECT_CONTEXT;
+        #[requires(streamcontext.is_aligned_logic())]
+        unsafe fn FsRtlRemovePerStreamContext(streamcontext: *const FSRTL_ADVANCED_FCB_HEADER, ownerid: Option<*const core::ffi::c_void>, instanceid: Option<*const core::ffi::c_void>) -> *mut FSRTL_PER_STREAM_CONTEXT;
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        #[requires(selfsynchronized@ <= 1)]
+        unsafe fn FsRtlResetLargeMcb(mcb: *mut LARGE_MCB, selfsynchronized: u8);
+        #[requires(driverobj.is_aligned_logic())]
+        unsafe fn FsRtlSetDriverBacking(driverobj: *const windows::Wdk::Foundation::DRIVER_OBJECT, flags: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(irp.is_aligned_logic())]
+        #[requires(ecplist.is_aligned_logic())]
+        unsafe fn FsRtlSetEcpListIntoIrp(irp: *mut windows::Wdk::Foundation::IRP, ecplist: *const windows::Wdk::Foundation::ECP_LIST) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn FsRtlSetKernelEaFile(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, eabuffer: *const core::ffi::c_void, length: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        unsafe fn FsRtlSplitBaseMcb(mcb: *mut BASE_MCB, vbn: i64, amount: i64) -> u8;
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        unsafe fn FsRtlSplitLargeMcb(mcb: *mut LARGE_MCB, vbn: i64, amount: i64) -> u8;
+        #[requires(perfilecontextpointer.is_aligned_logic())]
+        unsafe fn FsRtlTeardownPerFileContexts(perfilecontextpointer: *const *const core::ffi::c_void);
+        #[requires(advancedheader.is_aligned_logic())]
+        unsafe fn FsRtlTeardownPerStreamContexts(advancedheader: *const FSRTL_ADVANCED_FCB_HEADER);
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        unsafe fn FsRtlTruncateBaseMcb(mcb: *mut BASE_MCB, vbn: i64);
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        unsafe fn FsRtlTruncateLargeMcb(mcb: *mut LARGE_MCB, vbn: i64);
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        unsafe fn FsRtlTruncateMcb(mcb: *mut MCB, vbn: u32);
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        unsafe fn FsRtlUninitializeBaseMcb(mcb: *const BASE_MCB);
+        #[requires(!filelock.is_null_logic() && filelock.is_aligned_logic())]
+        unsafe fn FsRtlUninitializeFileLock(filelock: *mut FILE_LOCK);
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        unsafe fn FsRtlUninitializeLargeMcb(mcb: *mut LARGE_MCB);
+        #[requires(!mcb.is_null_logic() && mcb.is_aligned_logic())]
+        unsafe fn FsRtlUninitializeMcb(mcb: *mut MCB);
+        #[requires(oplock.is_aligned_logic())]
+        unsafe fn FsRtlUninitializeOplock(oplock: *mut *mut core::ffi::c_void);
+        #[requires(oplock.is_aligned_logic())]
+        #[requires(irp.is_aligned_logic())]
+        unsafe fn FsRtlUpperOplockFsctrl(oplock: *const *const core::ffi::c_void, irp: *const windows::Wdk::Foundation::IRP, opencount: u32, loweroplockstate: u32, flags: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(volumedeviceobject.is_aligned_logic())]
+        #[requires(guid.is_aligned_logic())]
+        unsafe fn FsRtlVolumeDeviceToCorrelationId(volumedeviceobject: *const windows::Wdk::Foundation::DEVICE_OBJECT, guid: *mut windows_core::GUID) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(inputpriorityinfo.is_aligned_logic())]
+        #[requires(match outputpriorityinfo { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn IoApplyPriorityInfoThread(inputpriorityinfo: *const IO_PRIORITY_INFO, outputpriorityinfo: Option<*mut IO_PRIORITY_INFO>, thread: windows::Wdk::Foundation::PETHREAD) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(desiredaccess.is_aligned_logic())]
+        unsafe fn IoCheckDesiredAccess(desiredaccess: *mut u32, grantedaccess: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(erroroffset.is_aligned_logic())]
+        unsafe fn IoCheckEaBufferValidity(eabuffer: *const FILE_FULL_EA_INFORMATION, ealength: u32, erroroffset: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(setoperation@ <= 1)]
+        unsafe fn IoCheckQuerySetFileInformation(fileinformationclass: FILE_INFORMATION_CLASS, length: u32, setoperation: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(setoperation@ <= 1)]
+        unsafe fn IoCheckQuerySetVolumeInformation(fsinformationclass: FS_INFORMATION_CLASS, length: u32, setoperation: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(erroroffset.is_aligned_logic())]
+        unsafe fn IoCheckQuotaBufferValidity(quotabuffer: *const FILE_QUOTA_INFORMATION, quotalength: u32, erroroffset: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(irp.is_aligned_logic())]
+        unsafe fn IoClearFsTrackOffsetState(irp: *mut windows::Wdk::Foundation::IRP) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match fileobject { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match deviceobject { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn IoCreateStreamFileObject(fileobject: Option<*const windows::Wdk::Foundation::FILE_OBJECT>, deviceobject: Option<*const windows::Wdk::Foundation::DEVICE_OBJECT>) -> *mut windows::Wdk::Foundation::FILE_OBJECT;
+        #[requires(match fileobject { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match deviceobject { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match filehandle { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn IoCreateStreamFileObjectEx(fileobject: Option<*const windows::Wdk::Foundation::FILE_OBJECT>, deviceobject: Option<*const windows::Wdk::Foundation::DEVICE_OBJECT>, filehandle: Option<*mut windows::Win32::Foundation::HANDLE>) -> *mut windows::Wdk::Foundation::FILE_OBJECT;
+        #[requires(createoptions.is_aligned_logic())]
+        #[requires(match fileobject { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match deviceobject { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(streamfileobject.is_aligned_logic())]
+        #[requires(match filehandle { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn IoCreateStreamFileObjectEx2(createoptions: *const IO_CREATE_STREAM_FILE_OPTIONS, fileobject: Option<*const windows::Wdk::Foundation::FILE_OBJECT>, deviceobject: Option<*const windows::Wdk::Foundation::DEVICE_OBJECT>, streamfileobject: *mut *mut windows::Wdk::Foundation::FILE_OBJECT, filehandle: Option<*mut windows::Win32::Foundation::HANDLE>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match fileobject { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match deviceobject { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn IoCreateStreamFileObjectLite(fileobject: Option<*const windows::Wdk::Foundation::FILE_OBJECT>, deviceobject: Option<*const windows::Wdk::Foundation::DEVICE_OBJECT>) -> *mut windows::Wdk::Foundation::FILE_OBJECT;
+        #[requires(driverobject.is_aligned_logic())]
+        #[requires(match deviceobjectlist { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(actualnumberdeviceobjects.is_aligned_logic())]
+        unsafe fn IoEnumerateDeviceObjectList(driverobject: *const windows::Wdk::Foundation::DRIVER_OBJECT, deviceobjectlist: Option<*mut *mut windows::Wdk::Foundation::DEVICE_OBJECT>, deviceobjectlistsize: u32, actualnumberdeviceobjects: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match driverobjectlist { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(actualnumberdriverobjects.is_aligned_logic())]
+        unsafe fn IoEnumerateRegisteredFiltersList(driverobjectlist: Option<*mut *mut windows::Wdk::Foundation::DRIVER_OBJECT>, driverobjectlistsize: u32, actualnumberdriverobjects: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(objectattributes.is_aligned_logic())]
+        #[requires(iostatus.is_aligned_logic())]
+        #[requires(buffer.is_aligned_logic())]
+        unsafe fn IoFastQueryNetworkAttributes(objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES, desiredaccess: u32, openoptions: u32, iostatus: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, buffer: *mut FILE_NETWORK_OPEN_INFORMATION) -> u8;
+        #[requires(deviceobject.is_aligned_logic())]
+        unsafe fn IoGetAttachedDevice(deviceobject: *const windows::Wdk::Foundation::DEVICE_OBJECT) -> *mut windows::Wdk::Foundation::DEVICE_OBJECT;
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn IoGetBaseFileSystemDeviceObject(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT) -> *mut windows::Wdk::Foundation::DEVICE_OBJECT;
+        #[requires(deviceobject.is_aligned_logic())]
+        unsafe fn IoGetDeviceAttachmentBaseRef(deviceobject: *const windows::Wdk::Foundation::DEVICE_OBJECT) -> *mut windows::Wdk::Foundation::DEVICE_OBJECT;
+        #[requires(filesystemdeviceobject.is_aligned_logic())]
+        #[requires(diskdeviceobject.is_aligned_logic())]
+        unsafe fn IoGetDiskDeviceObject(filesystemdeviceobject: *const windows::Wdk::Foundation::DEVICE_OBJECT, diskdeviceobject: *mut *mut windows::Wdk::Foundation::DEVICE_OBJECT) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(irp.is_aligned_logic())]
+        #[requires(retfstrackoffsetblob.is_aligned_logic())]
+        #[requires(rettrackedoffset.is_aligned_logic())]
+        unsafe fn IoGetFsTrackOffsetState(irp: *const windows::Wdk::Foundation::IRP, retfstrackoffsetblob: *mut *mut windows::Win32::System::Ioctl::IO_IRP_EXT_TRACK_OFFSET_HEADER, rettrackedoffset: *mut i64) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(deviceobject.is_aligned_logic())]
+        unsafe fn IoGetLowerDeviceObject(deviceobject: *const windows::Wdk::Foundation::DEVICE_OBJECT) -> *mut windows::Wdk::Foundation::DEVICE_OBJECT;
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn IoGetOplockKeyContext(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT) -> *mut OPLOCK_KEY_ECP_CONTEXT;
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn IoGetOplockKeyContextEx(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT) -> *mut OPLOCK_KEY_CONTEXT;
+        #[requires(irp.is_aligned_logic())]
+        unsafe fn IoGetRequestorProcess(irp: *const windows::Wdk::Foundation::IRP) -> windows::Wdk::Foundation::PEPROCESS;
+        #[requires(irp.is_aligned_logic())]
+        unsafe fn IoGetRequestorProcessId(irp: *const windows::Wdk::Foundation::IRP) -> u32;
+        #[requires(irp.is_aligned_logic())]
+        #[requires(psessionid.is_aligned_logic())]
+        unsafe fn IoGetRequestorSessionId(irp: *const windows::Wdk::Foundation::IRP, psessionid: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(irp.is_aligned_logic())]
+        unsafe fn IoIrpHasFsTrackOffsetExtensionType(irp: *const windows::Wdk::Foundation::IRP) -> u8;
+        #[requires(irp.is_aligned_logic())]
+        unsafe fn IoIsOperationSynchronous(irp: *const windows::Wdk::Foundation::IRP) -> u8;
+        #[requires(irp.is_aligned_logic())]
+        unsafe fn IoIsValidNameGraftingBuffer(irp: *const windows::Wdk::Foundation::IRP, reparsebuffer: *const REPARSE_DATA_BUFFER) -> u8;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(memorydescriptorlist.is_aligned_logic())]
+        #[requires(startingoffset.is_aligned_logic())]
+        #[requires(event.is_aligned_logic())]
+        #[requires(iostatusblock.is_aligned_logic())]
+        unsafe fn IoPageRead(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, memorydescriptorlist: *const windows::Wdk::Foundation::MDL, startingoffset: *const i64, event: *const windows::Wdk::Foundation::KEVENT, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(objectnameinformation.is_aligned_logic())]
+        unsafe fn IoQueryFileDosDeviceName(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, objectnameinformation: *mut *mut windows::Wdk::Foundation::OBJECT_NAME_INFORMATION) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(returnedlength.is_aligned_logic())]
+        unsafe fn IoQueryFileInformation(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileinformationclass: FILE_INFORMATION_CLASS, length: u32, fileinformation: *mut core::ffi::c_void, returnedlength: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(returnedlength.is_aligned_logic())]
+        unsafe fn IoQueryVolumeInformation(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fsinformationclass: FS_INFORMATION_CLASS, length: u32, fsinformation: *mut core::ffi::c_void, returnedlength: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(irp.is_aligned_logic())]
+        unsafe fn IoQueueThreadIrp(irp: *const windows::Wdk::Foundation::IRP);
+        #[requires(deviceobject.is_aligned_logic())]
+        unsafe fn IoRegisterFileSystem(deviceobject: *const windows::Wdk::Foundation::DEVICE_OBJECT);
+        #[requires(driverobject.is_aligned_logic())]
+        unsafe fn IoRegisterFsRegistrationChange(driverobject: *const windows::Wdk::Foundation::DRIVER_OBJECT, drivernotificationroutine: windows::Wdk::Foundation::DRIVER_FS_NOTIFICATION) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(driverobject.is_aligned_logic())]
+        #[requires(synchronizewithmounts@ <= 1)]
+        unsafe fn IoRegisterFsRegistrationChangeMountAware(driverobject: *const windows::Wdk::Foundation::DRIVER_OBJECT, drivernotificationroutine: windows::Wdk::Foundation::DRIVER_FS_NOTIFICATION, synchronizewithmounts: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(irql@ <= 31)]
+        unsafe fn IoReleaseVpbSpinLock(irql: u8);
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn IoReplaceFileObjectName<P1: windows_core::Param<windows_core::PCWSTR>>(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, newfilename: P1, filenamelength: u16) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(physicaldeviceobject.is_aligned_logic())]
+        unsafe fn IoRequestDeviceRemovalForReset(physicaldeviceobject: *const windows::Wdk::Foundation::DEVICE_OBJECT, flags: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match irp { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match fileobject { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(priorityinfo.is_aligned_logic())]
+        unsafe fn IoRetrievePriorityInfo(irp: Option<*const windows::Wdk::Foundation::IRP>, fileobject: Option<*const windows::Wdk::Foundation::FILE_OBJECT>, thread: Option<windows::Wdk::Foundation::PETHREAD>, priorityinfo: *mut IO_PRIORITY_INFO) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match deviceobject { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn IoSetDeviceToVerify(thread: windows::Wdk::Foundation::PETHREAD, deviceobject: Option<*const windows::Wdk::Foundation::DEVICE_OBJECT>);
+        #[requires(irp.is_aligned_logic())]
+        unsafe fn IoSetFsTrackOffsetState(irp: *mut windows::Wdk::Foundation::IRP, fstrackoffsetblob: *const windows::Win32::System::Ioctl::IO_IRP_EXT_TRACK_OFFSET_HEADER, trackedoffset: i64) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fileobject.is_aligned_logic())]
+        unsafe fn IoSetInformation(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, fileinformationclass: FILE_INFORMATION_CLASS, length: u32, fileinformation: *const core::ffi::c_void) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(fileobject.is_aligned_logic())]
+        #[requires(memorydescriptorlist.is_aligned_logic())]
+        #[requires(startingoffset.is_aligned_logic())]
+        #[requires(event.is_aligned_logic())]
+        #[requires(iostatusblock.is_aligned_logic())]
+        unsafe fn IoSynchronousPageWrite(fileobject: *const windows::Wdk::Foundation::FILE_OBJECT, memorydescriptorlist: *const windows::Wdk::Foundation::MDL, startingoffset: *const i64, event: *const windows::Wdk::Foundation::KEVENT, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(deviceobject.is_aligned_logic())]
+        unsafe fn IoUnregisterFileSystem(deviceobject: *const windows::Wdk::Foundation::DEVICE_OBJECT);
+        #[requires(driverobject.is_aligned_logic())]
+        unsafe fn IoUnregisterFsRegistrationChange(driverobject: *const windows::Wdk::Foundation::DRIVER_OBJECT, drivernotificationroutine: windows::Wdk::Foundation::DRIVER_FS_NOTIFICATION);
+        #[requires(deviceobject.is_aligned_logic())]
+        #[requires(allowrawmount@ <= 1)]
+        unsafe fn IoVerifyVolume(deviceobject: *const windows::Wdk::Foundation::DEVICE_OBJECT, allowrawmount: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(spinlock.is_aligned_logic())]
+        unsafe fn KeAcquireSpinLockRaiseToSynch(spinlock: *mut usize) -> u8;
+        #[requires(!mutant.is_null_logic() && mutant.is_aligned_logic())]
+        #[requires(initialowner@ <= 1)]
+        unsafe fn KeInitializeMutant(mutant: *mut windows::Wdk::Foundation::KMUTANT, initialowner: u8);
+        #[requires(!queue.is_null_logic() && queue.is_aligned_logic())]
+        unsafe fn KeInitializeQueue(queue: *mut windows::Wdk::Foundation::KQUEUE, count: u32);
+        #[requires(!queue.is_null_logic() && queue.is_aligned_logic())]
+        #[requires(entry.is_aligned_logic())]
+        unsafe fn KeInsertHeadQueue(queue: *mut windows::Wdk::Foundation::KQUEUE, entry: *mut windows::Win32::System::Kernel::LIST_ENTRY) -> i32;
+        #[requires(!queue.is_null_logic() && queue.is_aligned_logic())]
+        #[requires(entry.is_aligned_logic())]
+        unsafe fn KeInsertQueue(queue: *mut windows::Wdk::Foundation::KQUEUE, entry: *mut windows::Win32::System::Kernel::LIST_ENTRY) -> i32;
+        #[requires(!mutant.is_null_logic() && mutant.is_aligned_logic())]
+        unsafe fn KeReadStateMutant(mutant: *const windows::Wdk::Foundation::KMUTANT) -> i32;
+        #[requires(!queue.is_null_logic() && queue.is_aligned_logic())]
+        unsafe fn KeReadStateQueue(queue: *const windows::Wdk::Foundation::KQUEUE) -> i32;
+        #[requires(!mutant.is_null_logic() && mutant.is_aligned_logic())]
+        #[requires(abandoned@ <= 1)]
+        #[requires(wait@ <= 1)]
+        unsafe fn KeReleaseMutant(mutant: *mut windows::Wdk::Foundation::KMUTANT, increment: i32, abandoned: u8, wait: u8) -> i32;
+        #[requires(oldirql@ <= 31)]
+        unsafe fn KeReleaseQueuedSpinLock(number: windows::Wdk::Foundation::KSPIN_LOCK_QUEUE_NUMBER, oldirql: u8);
+        #[requires(!queue.is_null_logic() && queue.is_aligned_logic())]
+        #[requires(waitmode@ == 0 || waitmode@ == 1)]
+        #[requires(match timeout { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn KeRemoveQueue(queue: *mut windows::Wdk::Foundation::KQUEUE, waitmode: i8, timeout: Option<*const i64>) -> *mut windows::Win32::System::Kernel::LIST_ENTRY;
+        #[requires(!queue.is_null_logic() && queue.is_aligned_logic())]
+        #[requires(waitmode@ == 0 || waitmode@ == 1)]
+        #[requires(match timeout { None => true, Some(p) => p.is_aligned_logic() })]
         #[requires((*entryarray)@.len() <= u32::MAX@)]
         unsafe fn KeRemoveQueueEx(queue: *mut windows::Wdk::Foundation::KQUEUE, waitmode: i8, alertable: u8, timeout: Option<*const i64>, entryarray: &mut [*mut windows::Win32::System::Kernel::LIST_ENTRY]) -> u32;
+        #[requires(!queue.is_null_logic() && queue.is_aligned_logic())]
+        unsafe fn KeRundownQueue(queue: *mut windows::Wdk::Foundation::KQUEUE) -> *mut windows::Win32::System::Kernel::LIST_ENTRY;
+        #[requires(enable@ <= 1)]
+        unsafe fn KeSetKernelStackSwapEnable(enable: u8) -> u8;
+        #[requires(apcstate.is_aligned_logic())]
+        unsafe fn KeStackAttachProcess(process: windows::Wdk::Foundation::PRKPROCESS, apcstate: *mut KAPC_STATE);
+        #[requires(apcstate.is_aligned_logic())]
+        unsafe fn KeUnstackDetachProcess(apcstate: *const KAPC_STATE);
+        #[requires(sectionpointer.is_aligned_logic())]
+        #[requires(match newfilesize { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn MmCanFileBeTruncated(sectionpointer: *const windows::Wdk::Foundation::SECTION_OBJECT_POINTERS, newfilesize: Option<*const i64>) -> u8;
+        #[requires(sectionpointer.is_aligned_logic())]
+        unsafe fn MmDoesFileHaveUserWritableReferences(sectionpointer: *const windows::Wdk::Foundation::SECTION_OBJECT_POINTERS) -> u32;
+        #[requires(sectionobjectpointer.is_aligned_logic())]
+        unsafe fn MmFlushImageSection(sectionobjectpointer: *const windows::Wdk::Foundation::SECTION_OBJECT_POINTERS, flushtype: MMFLUSH_TYPE) -> u8;
+        #[requires(sectionobjectpointer.is_aligned_logic())]
+        #[requires(delayclose@ <= 1)]
+        unsafe fn MmForceSectionClosed(sectionobjectpointer: *const windows::Wdk::Foundation::SECTION_OBJECT_POINTERS, delayclose: u8) -> u8;
+        #[requires(sectionobjectpointer.is_aligned_logic())]
+        unsafe fn MmForceSectionClosedEx(sectionobjectpointer: *const windows::Wdk::Foundation::SECTION_OBJECT_POINTERS, forcecloseflags: u32) -> u8;
+        #[requires(fssectionpointer.is_aligned_logic())]
+        #[requires(sectionisactive.is_aligned_logic())]
+        unsafe fn MmIsFileSectionActive(fssectionpointer: *const windows::Wdk::Foundation::SECTION_OBJECT_POINTERS, flags: u32, sectionisactive: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(mdl.is_aligned_logic())]
+        unsafe fn MmMdlPagesAreZero(mdl: *const windows::Wdk::Foundation::MDL) -> u32;
         #[requires((*readlists)@.len() <= u32::MAX@)]
         unsafe fn MmPrefetchPages(readlists: &[*const READ_LIST]) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(disableallprivileges@ <= 1)]
+        #[requires(match newstate { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match previousstate { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match returnlength { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn NtAdjustPrivilegesToken(tokenhandle: windows::Win32::Foundation::HANDLE, disableallprivileges: u8, newstate: Option<*const windows::Win32::Security::TOKEN_PRIVILEGES>, bufferlength: u32, previousstate: Option<*mut windows::Win32::Security::TOKEN_PRIVILEGES>, returnlength: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(baseaddress.is_aligned_logic())]
+        #[requires(regionsize.is_aligned_logic())]
         #[requires(match extendedparameters { Some(s) => (*s)@.len() <= u32::MAX@, None => true })]
         unsafe fn NtAllocateVirtualMemoryEx(processhandle: windows::Win32::Foundation::HANDLE, baseaddress: *mut *mut core::ffi::c_void, regionsize: *mut usize, allocationtype: u32, pageprotection: u32, extendedparameters: Option<&mut [windows::Win32::System::Memory::MEM_EXTENDED_PARAMETER]>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match iorequesttocancel { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(iostatusblock.is_aligned_logic())]
+        unsafe fn NtCancelIoFileEx(filehandle: windows::Win32::Foundation::HANDLE, iorequesttocancel: Option<*const windows::Win32::System::IO::IO_STATUS_BLOCK>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(directoryhandle.is_aligned_logic())]
+        #[requires(objectattributes.is_aligned_logic())]
+        unsafe fn NtCreateDirectoryObject(directoryhandle: *mut windows::Win32::Foundation::HANDLE, desiredaccess: u32, objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(eventhandle.is_aligned_logic())]
+        #[requires(match objectattributes { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(initialstate@ <= 1)]
+        unsafe fn NtCreateEvent(eventhandle: *mut windows::Win32::Foundation::HANDLE, desiredaccess: u32, objectattributes: Option<*const windows::Wdk::Foundation::OBJECT_ATTRIBUTES>, eventtype: windows::Win32::System::Kernel::EVENT_TYPE, initialstate: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(sectionhandle.is_aligned_logic())]
+        #[requires(match objectattributes { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match maximumsize { None => true, Some(p) => p.is_aligned_logic() })]
         #[requires(match extendedparameters { Some(s) => (*s)@.len() <= u32::MAX@, None => true })]
         unsafe fn NtCreateSectionEx(sectionhandle: *mut windows::Win32::Foundation::HANDLE, desiredaccess: u32, objectattributes: Option<*const windows::Wdk::Foundation::OBJECT_ATTRIBUTES>, maximumsize: Option<*const i64>, sectionpageprotection: u32, allocationattributes: u32, filehandle: Option<windows::Win32::Foundation::HANDLE>, extendedparameters: Option<&mut [windows::Win32::System::Memory::MEM_EXTENDED_PARAMETER]>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(objectattributes.is_aligned_logic())]
+        unsafe fn NtDeleteFile(objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match targethandle { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn NtDuplicateObject(sourceprocesshandle: windows::Win32::Foundation::HANDLE, sourcehandle: windows::Win32::Foundation::HANDLE, targetprocesshandle: Option<windows::Win32::Foundation::HANDLE>, targethandle: Option<*mut windows::Win32::Foundation::HANDLE>, desiredaccess: u32, handleattributes: u32, options: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        unsafe fn NtFlushBuffersFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(baseaddress.is_aligned_logic())]
+        #[requires(regionsize.is_aligned_logic())]
+        #[requires(iostatus.is_aligned_logic())]
+        unsafe fn NtFlushVirtualMemory(processhandle: windows::Win32::Foundation::HANDLE, baseaddress: *mut *mut core::ffi::c_void, regionsize: *mut usize, iostatus: *mut windows::Win32::System::IO::IO_STATUS_BLOCK) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(watchtree@ <= 1)]
+        #[requires(asynchronous@ <= 1)]
+        unsafe fn NtNotifyChangeKey(keyhandle: windows::Win32::Foundation::HANDLE, event: Option<windows::Win32::Foundation::HANDLE>, apcroutine: windows::Win32::System::IO::PIO_APC_ROUTINE, apccontext: Option<*const core::ffi::c_void>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, completionfilter: u32, watchtree: u8, buffer: Option<*mut core::ffi::c_void>, buffersize: u32, asynchronous: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(directoryhandle.is_aligned_logic())]
+        #[requires(objectattributes.is_aligned_logic())]
+        unsafe fn NtOpenDirectoryObject(directoryhandle: *mut windows::Win32::Foundation::HANDLE, desiredaccess: u32, objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(linkhandle.is_aligned_logic())]
+        #[requires(objectattributes.is_aligned_logic())]
+        unsafe fn NtOpenSymbolicLinkObject(linkhandle: *mut windows::Win32::Foundation::HANDLE, desiredaccess: u32, objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(returnsingleentry@ <= 1)]
+        #[requires(restartscan@ <= 1)]
+        #[requires(context.is_aligned_logic())]
+        #[requires(match returnlength { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn NtQueryDirectoryObject(directoryhandle: windows::Win32::Foundation::HANDLE, buffer: Option<*mut core::ffi::c_void>, length: u32, returnsingleentry: u8, restartscan: u8, context: *mut u32, returnlength: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        #[requires(returnsingleentry@ <= 1)]
+        #[requires(match eaindex { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(restartscan@ <= 1)]
+        unsafe fn NtQueryEaFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, buffer: *mut core::ffi::c_void, length: u32, returnsingleentry: u8, ealist: Option<*const core::ffi::c_void>, ealistlength: u32, eaindex: Option<*const u32>, restartscan: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(objectattributes.is_aligned_logic())]
+        #[requires(fileinformation.is_aligned_logic())]
+        unsafe fn NtQueryFullAttributesFile(objectattributes: *const windows::Wdk::Foundation::OBJECT_ATTRIBUTES, fileinformation: *mut FILE_NETWORK_OPEN_INFORMATION) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(returnlength.is_aligned_logic())]
+        unsafe fn NtQueryInformationToken(tokenhandle: windows::Win32::Foundation::HANDLE, tokeninformationclass: windows::Win32::Security::TOKEN_INFORMATION_CLASS, tokeninformation: Option<*mut core::ffi::c_void>, tokeninformationlength: u32, returnlength: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(linktarget.is_aligned_logic())]
+        #[requires(match returnedlength { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn NtQuerySymbolicLinkObject(linkhandle: windows::Win32::Foundation::HANDLE, linktarget: *mut windows::Win32::Foundation::UNICODE_STRING, returnedlength: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(iostatusblock.is_aligned_logic())]
+        unsafe fn NtSetEaFile(filehandle: windows::Win32::Foundation::HANDLE, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK, buffer: *const core::ffi::c_void, length: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match previousstate { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn NtSetEvent(eventhandle: windows::Win32::Foundation::HANDLE, previousstate: Option<*mut i32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match passedaccessstate { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match newobject { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match handle { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn ObInsertObject(object: *const core::ffi::c_void, passedaccessstate: Option<*mut windows::Wdk::Foundation::ACCESS_STATE>, desiredaccess: Option<u32>, objectpointerbias: u32, newobject: Option<*mut *mut core::ffi::c_void>, handle: Option<*mut windows::Win32::Foundation::HANDLE>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match passedaccessstate { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(accessmode@ == 0 || accessmode@ == 1)]
+        #[requires(handle.is_aligned_logic())]
+        unsafe fn ObOpenObjectByPointer(object: *const core::ffi::c_void, handleattributes: u32, passedaccessstate: Option<*const windows::Wdk::Foundation::ACCESS_STATE>, desiredaccess: u32, objecttype: Option<windows::Wdk::Foundation::POBJECT_TYPE>, accessmode: i8, handle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match passedaccessstate { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(accessmode@ == 0 || accessmode@ == 1)]
+        #[requires(handle.is_aligned_logic())]
+        unsafe fn ObOpenObjectByPointerWithTag(object: *const core::ffi::c_void, handleattributes: u32, passedaccessstate: Option<*const windows::Wdk::Foundation::ACCESS_STATE>, desiredaccess: u32, objecttype: Option<windows::Wdk::Foundation::POBJECT_TYPE>, accessmode: i8, tag: u32, handle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(returnlength.is_aligned_logic())]
+        unsafe fn ObQueryNameString(object: *const core::ffi::c_void, objectnameinfo: Option<*mut windows::Wdk::Foundation::OBJECT_NAME_INFORMATION>, length: u32, returnlength: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(workitem.is_aligned_logic())]
+        unsafe fn PoQueueShutdownWorkItem(workitem: *mut windows::Wdk::Foundation::WORK_QUEUE_ITEM) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(copyonopen@ <= 1)]
+        #[requires(effectiveonly@ <= 1)]
+        unsafe fn PsImpersonateClient(thread: windows::Wdk::Foundation::PETHREAD, token: Option<*const core::ffi::c_void>, copyonopen: u8, effectiveonly: u8, impersonationlevel: windows::Win32::Security::SECURITY_IMPERSONATION_LEVEL) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(process.is_aligned_logic())]
+        unsafe fn PsLookupProcessByProcessId(processid: windows::Win32::Foundation::HANDLE, process: *mut windows::Wdk::Foundation::PEPROCESS) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(thread.is_aligned_logic())]
+        unsafe fn PsLookupThreadByThreadId(threadid: windows::Win32::Foundation::HANDLE, thread: *mut windows::Wdk::Foundation::PETHREAD) -> windows::Win32::Foundation::NTSTATUS;
         #[requires((*uncompressedbuffer)@.len() <= u32::MAX@)]
         #[requires((*compressedbuffer)@.len() <= u32::MAX@)]
         unsafe fn RtlCompressChunks(uncompressedbuffer: &[u8], compressedbuffer: &mut [u8], compresseddatainfo: *mut COMPRESSED_DATA_INFO, compresseddatainfolength: u32, workspace: *const core::ffi::c_void) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match parameters { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn RtlCreateHeap(flags: u32, heapbase: Option<*const core::ffi::c_void>, reservesize: Option<usize>, commitsize: Option<usize>, lock: Option<*const core::ffi::c_void>, parameters: Option<*const RTL_HEAP_PARAMETERS>) -> *mut core::ffi::c_void;
+        #[requires(finaluncompressedsize.is_aligned_logic())]
         #[requires((*uncompressedbuffer)@.len() <= u32::MAX@)]
         #[requires((*compressedbuffer)@.len() <= u32::MAX@)]
         unsafe fn RtlDecompressBufferEx2(compressionformat: u16, uncompressedbuffer: &mut [u8], compressedbuffer: &[u8], uncompressedchunksize: u32, finaluncompressedsize: *mut u32, workspace: Option<*const core::ffi::c_void>) -> windows::Win32::Foundation::NTSTATUS;
@@ -764,17 +2285,249 @@ win32_spec! {
         #[requires((*compressedbuffer)@.len() <= u32::MAX@)]
         #[requires((*compressedtail)@.len() <= u32::MAX@)]
         unsafe fn RtlDecompressChunks(uncompressedbuffer: &mut [u8], compressedbuffer: &[u8], compressedtail: &[u8], compresseddatainfo: *const COMPRESSED_DATA_INFO) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(finaluncompressedsize.is_aligned_logic())]
         #[requires((*uncompressedfragment)@.len() <= u32::MAX@)]
         #[requires((*compressedbuffer)@.len() <= u32::MAX@)]
         unsafe fn RtlDecompressFragmentEx(compressionformat: u16, uncompressedfragment: &mut [u8], compressedbuffer: &[u8], fragmentoffset: u32, uncompressedchunksize: u32, finaluncompressedsize: *mut u32, workspace: *const core::ffi::c_void) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(compressedbuffer.is_aligned_logic())]
+        #[requires(chunkbuffer.is_aligned_logic())]
+        #[requires(chunksize.is_aligned_logic())]
+        #[ensures(((result.0@ + 2147483648) / 268435456) % 2 == 0)]
+        unsafe fn RtlDescribeChunk(compressionformat: u16, compressedbuffer: *mut *mut u8, endofcompressedbufferplus1: *const u8, chunkbuffer: *mut *mut u8, chunksize: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(ntfilename.is_aligned_logic())]
+        #[requires(match filepart { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn RtlDosPathNameToNtPathName_U_WithStatus<P0: windows_core::Param<windows_core::PCWSTR>>(dosfilename: P0, ntfilename: *mut windows::Win32::Foundation::UNICODE_STRING, filepart: Option<*mut windows_core::PWSTR>, reserved: Option<*const core::ffi::c_void>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(prefixtable.is_aligned_logic())]
+        #[requires(fullname.is_aligned_logic())]
+        unsafe fn RtlFindUnicodePrefix(prefixtable: *const UNICODE_PREFIX_TABLE, fullname: *const windows::Win32::Foundation::UNICODE_STRING, caseinsensitiveindex: u32) -> *mut UNICODE_PREFIX_TABLE_ENTRY;
+        #[requires(prefixtable.is_aligned_logic())]
+        #[requires(prefix.is_aligned_logic())]
+        #[requires(prefixtableentry.is_aligned_logic())]
+        unsafe fn RtlInsertUnicodePrefix(prefixtable: *const UNICODE_PREFIX_TABLE, prefix: *const windows::Win32::Foundation::UNICODE_STRING, prefixtableentry: *mut UNICODE_PREFIX_TABLE_ENTRY) -> u8;
+        #[requires(match context { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(previousmode@ == 0 || previousmode@ == 1)]
+        unsafe fn RtlIsSandboxedToken(context: Option<*const windows::Wdk::Foundation::SECURITY_SUBJECT_CONTEXT>, previousmode: i8) -> u8;
+        #[requires(match bytesinunicodestring { None => true, Some(p) => p.is_aligned_logic() })]
         #[requires((*multibytestring)@.len() <= u32::MAX@)]
         unsafe fn RtlMultiByteToUnicodeN(unicodestring: windows_core::PWSTR, maxbytesinunicodestring: u32, bytesinunicodestring: Option<*mut u32>, multibytestring: &[u8]) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(prefixtable.is_aligned_logic())]
+        #[requires(restart@ <= 1)]
+        unsafe fn RtlNextUnicodePrefix(prefixtable: *const UNICODE_PREFIX_TABLE, restart: u8) -> *mut UNICODE_PREFIX_TABLE_ENTRY;
+        #[requires(destinationstring.is_aligned_logic())]
+        #[requires(sourcestring.is_aligned_logic())]
+        #[requires(allocatedestinationstring@ <= 1)]
+        #[ensures(((result.0@ + 2147483648) / 268435456) % 2 == 0)]
+        unsafe fn RtlOemStringToCountedUnicodeString(destinationstring: *mut windows::Win32::Foundation::UNICODE_STRING, sourcestring: *const windows::Win32::System::Kernel::STRING, allocatedestinationstring: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match bytesinunicodestring { None => true, Some(p) => p.is_aligned_logic() })]
         #[requires((*oemstring)@.len() <= u32::MAX@)]
         unsafe fn RtlOemToUnicodeN(unicodestring: windows_core::PWSTR, maxbytesinunicodestring: u32, bytesinunicodestring: Option<*mut u32>, oemstring: &[u8]) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(prefixtable.is_aligned_logic())]
+        #[requires(prefixtableentry.is_aligned_logic())]
+        unsafe fn RtlRemoveUnicodePrefix(prefixtable: *const UNICODE_PREFIX_TABLE, prefixtableentry: *const UNICODE_PREFIX_TABLE_ENTRY);
+        #[requires(compressedbuffer.is_aligned_logic())]
+        #[requires(chunkbuffer.is_aligned_logic())]
+        #[ensures(((result.0@ + 2147483648) / 268435456) % 2 == 0)]
+        unsafe fn RtlReserveChunk(compressionformat: u16, compressedbuffer: *mut *mut u8, endofcompressedbufferplus1: *const u8, chunkbuffer: *mut *mut u8, chunksize: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match privileges { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(accessmode@ == 0 || accessmode@ == 1)]
+        #[requires(grantedaccess.is_aligned_logic())]
+        #[requires(accessstatus.is_aligned_logic())]
+        unsafe fn SeAccessCheckFromState(securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, primarytokeninformation: *const windows::Win32::Security::TOKEN_ACCESS_INFORMATION, clienttokeninformation: Option<*const windows::Win32::Security::TOKEN_ACCESS_INFORMATION>, desiredaccess: u32, previouslygrantedaccess: u32, privileges: Option<*mut *mut windows::Win32::Security::PRIVILEGE_SET>, genericmapping: *const windows::Win32::Security::GENERIC_MAPPING, accessmode: i8, grantedaccess: *mut u32, accessstatus: *mut i32) -> u8;
+        #[requires(match privileges { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(accessmode@ == 0 || accessmode@ == 1)]
+        #[requires(grantedaccess.is_aligned_logic())]
+        #[requires(accessstatus.is_aligned_logic())]
+        unsafe fn SeAccessCheckFromStateEx(securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, primarytoken: *const core::ffi::c_void, clienttoken: Option<*const core::ffi::c_void>, desiredaccess: u32, previouslygrantedaccess: u32, privileges: Option<*mut *mut windows::Win32::Security::PRIVILEGE_SET>, genericmapping: *const windows::Win32::Security::GENERIC_MAPPING, accessmode: i8, grantedaccess: *mut u32, accessstatus: *mut i32) -> u8;
+        #[requires(accessstate.is_aligned_logic())]
+        unsafe fn SeAdjustAccessStateForAccessConstraints(objecttype: *const core::ffi::c_void, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, accessstate: *mut windows::Wdk::Foundation::ACCESS_STATE);
+        #[requires(accessstate.is_aligned_logic())]
+        unsafe fn SeAdjustAccessStateForTrustLabel(objecttype: *const core::ffi::c_void, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, accessstate: *mut windows::Wdk::Foundation::ACCESS_STATE);
+        #[requires(objectname.is_aligned_logic())]
+        #[requires(subjectsecuritycontext.is_aligned_logic())]
+        #[requires(adjusteddescriptor.is_aligned_logic())]
+        unsafe fn SeAdjustObjectSecurity(objectname: *const windows::Win32::Foundation::UNICODE_STRING, originaldescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, proposeddescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, subjectsecuritycontext: *const windows::Wdk::Foundation::SECURITY_SUBJECT_CONTEXT, adjusteddescriptor: *mut windows::Win32::Security::PSECURITY_DESCRIPTOR, applyadjusteddescriptor: *mut u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(accessstate.is_aligned_logic())]
+        #[requires(privileges.is_aligned_logic())]
+        unsafe fn SeAppendPrivileges(accessstate: *mut windows::Wdk::Foundation::ACCESS_STATE, privileges: *const windows::Win32::Security::PRIVILEGE_SET) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(bsuccess@ <= 1)]
+        unsafe fn SeAuditFipsCryptoSelftests(bsuccess: u8, selftestcode: u32);
+        #[requires(filename.is_aligned_logic())]
+        #[requires(linkname.is_aligned_logic())]
+        #[requires(bsuccess@ <= 1)]
+        unsafe fn SeAuditHardLinkCreation(filename: *const windows::Win32::Foundation::UNICODE_STRING, linkname: *const windows::Win32::Foundation::UNICODE_STRING, bsuccess: u8);
+        #[requires(filename.is_aligned_logic())]
+        #[requires(linkname.is_aligned_logic())]
+        #[requires(bsuccess@ <= 1)]
+        #[requires(match transactionid { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn SeAuditHardLinkCreationWithTransaction(filename: *const windows::Win32::Foundation::UNICODE_STRING, linkname: *const windows::Win32::Foundation::UNICODE_STRING, bsuccess: u8, transactionid: Option<*const windows_core::GUID>);
+        #[requires(transactionid.is_aligned_logic())]
+        #[requires(resourcemanagerid.is_aligned_logic())]
+        unsafe fn SeAuditTransactionStateChange(transactionid: *const windows_core::GUID, resourcemanagerid: *const windows_core::GUID, newtransactionstate: u32);
+        #[requires(match subjectsecuritycontext { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn SeAuditingAnyFileEventsWithContext(securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, subjectsecuritycontext: Option<*const windows::Wdk::Foundation::SECURITY_SUBJECT_CONTEXT>) -> u8;
+        #[requires(match subjectsecuritycontext { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn SeAuditingAnyFileEventsWithContextEx(securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, subjectsecuritycontext: Option<*const windows::Wdk::Foundation::SECURITY_SUBJECT_CONTEXT>, stagingenabled: Option<*mut u8>) -> u8;
+        #[requires(accessgranted@ <= 1)]
+        unsafe fn SeAuditingFileEvents(accessgranted: u8, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR) -> u8;
+        #[requires(accessgranted@ <= 1)]
+        #[requires(match subjectsecuritycontext { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn SeAuditingFileEventsWithContext(accessgranted: u8, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, subjectsecuritycontext: Option<*const windows::Wdk::Foundation::SECURITY_SUBJECT_CONTEXT>) -> u8;
+        #[requires(accessgranted@ <= 1)]
+        #[requires(match subjectsecuritycontext { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn SeAuditingFileEventsWithContextEx(accessgranted: u8, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, subjectsecuritycontext: Option<*const windows::Wdk::Foundation::SECURITY_SUBJECT_CONTEXT>, stagingenabled: Option<*mut u8>) -> u8;
+        #[requires(accessgranted@ <= 1)]
+        #[requires(subjectsecuritycontext.is_aligned_logic())]
+        unsafe fn SeAuditingFileOrGlobalEvents(accessgranted: u8, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, subjectsecuritycontext: *const windows::Wdk::Foundation::SECURITY_SUBJECT_CONTEXT) -> u8;
+        #[requires(accessgranted@ <= 1)]
+        unsafe fn SeAuditingHardLinkEvents(accessgranted: u8, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR) -> u8;
+        #[requires(accessgranted@ <= 1)]
+        #[requires(match subjectsecuritycontext { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn SeAuditingHardLinkEventsWithContext(accessgranted: u8, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, subjectsecuritycontext: Option<*const windows::Wdk::Foundation::SECURITY_SUBJECT_CONTEXT>) -> u8;
+        #[requires(subjectsecuritycontext.is_aligned_logic())]
+        unsafe fn SeCheckForCriticalAceRemoval(currentdescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, newdescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, subjectsecuritycontext: *const windows::Wdk::Foundation::SECURITY_SUBJECT_CONTEXT) -> u8;
+        #[requires(clientsecurityqos.is_aligned_logic())]
+        #[requires(remotesession@ <= 1)]
+        #[requires(clientcontext.is_aligned_logic())]
+        unsafe fn SeCreateClientSecurity(clientthread: windows::Wdk::Foundation::PETHREAD, clientsecurityqos: *const windows::Win32::Security::SECURITY_QUALITY_OF_SERVICE, remotesession: u8, clientcontext: *mut SECURITY_CLIENT_CONTEXT) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subjectcontext.is_aligned_logic())]
+        #[requires(clientsecurityqos.is_aligned_logic())]
+        #[requires(serverisremote@ <= 1)]
+        #[requires(clientcontext.is_aligned_logic())]
+        unsafe fn SeCreateClientSecurityFromSubjectContext(subjectcontext: *const windows::Wdk::Foundation::SECURITY_SUBJECT_CONTEXT, clientsecurityqos: *const windows::Win32::Security::SECURITY_QUALITY_OF_SERVICE, serverisremote: u8, clientcontext: *mut SECURITY_CLIENT_CONTEXT) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(clientcontext.is_aligned_logic())]
+        unsafe fn SeDeleteClientSecurity(clientcontext: *mut SECURITY_CLIENT_CONTEXT);
+        #[requires(match transactionid { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn SeDeleteObjectAuditAlarmWithTransaction(object: *const core::ffi::c_void, handle: windows::Win32::Foundation::HANDLE, transactionid: Option<*const windows_core::GUID>);
+        #[requires(sacl.is_aligned_logic())]
+        #[requires(resourcesacl.is_aligned_logic())]
+        #[requires(accessgranted@ <= 1)]
+        unsafe fn SeExamineSacl(sacl: *const windows::Win32::Security::ACL, resourcesacl: *const windows::Win32::Security::ACL, token: *const core::ffi::c_void, desiredaccess: u32, accessgranted: u8, generateaudit: *mut u8, generatealarm: *mut u8);
+        #[requires(match sidstodisable { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match privilegestodelete { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match restrictedsids { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(filteredtoken.is_aligned_logic())]
+        unsafe fn SeFilterToken(existingtoken: *const core::ffi::c_void, flags: u32, sidstodisable: Option<*const windows::Win32::Security::TOKEN_GROUPS>, privilegestodelete: Option<*const windows::Win32::Security::TOKEN_PRIVILEGES>, restrictedsids: Option<*const windows::Win32::Security::TOKEN_GROUPS>, filteredtoken: *mut *mut core::ffi::c_void) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(privileges.is_aligned_logic())]
+        unsafe fn SeFreePrivileges(privileges: *const windows::Win32::Security::PRIVILEGE_SET);
+        #[requires(clientcontext.is_aligned_logic())]
+        unsafe fn SeImpersonateClient(clientcontext: *const SECURITY_CLIENT_CONTEXT, serverthread: Option<windows::Wdk::Foundation::PETHREAD>);
+        #[requires(clientcontext.is_aligned_logic())]
+        unsafe fn SeImpersonateClientEx(clientcontext: *const SECURITY_CLIENT_CONTEXT, serverthread: Option<windows::Wdk::Foundation::PETHREAD>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(pimagefilename.is_aligned_logic())]
+        unsafe fn SeLocateProcessImageName(process: windows::Wdk::Foundation::PEPROCESS, pimagefilename: *mut *mut windows::Win32::Foundation::UNICODE_STRING) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(logonid.is_aligned_logic())]
+        unsafe fn SeMarkLogonSessionForTerminationNotification(logonid: *const windows::Win32::Foundation::LUID) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(logonid.is_aligned_logic())]
+        unsafe fn SeMarkLogonSessionForTerminationNotificationEx(logonid: *const windows::Win32::Foundation::LUID, pserversilo: windows::Wdk::Foundation::PESILO) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(objecttypename.is_aligned_logic())]
+        #[requires(match absoluteobjectname { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(accessstate.is_aligned_logic())]
+        #[requires(objectcreated@ <= 1)]
+        #[requires(accessgranted@ <= 1)]
+        #[requires(accessmode@ == 0 || accessmode@ == 1)]
+        unsafe fn SeOpenObjectAuditAlarm(objecttypename: *const windows::Win32::Foundation::UNICODE_STRING, object: Option<*const core::ffi::c_void>, absoluteobjectname: Option<*const windows::Win32::Foundation::UNICODE_STRING>, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, accessstate: *const windows::Wdk::Foundation::ACCESS_STATE, objectcreated: u8, accessgranted: u8, accessmode: i8) -> u8;
+        #[requires(objecttypename.is_aligned_logic())]
+        #[requires(match absoluteobjectname { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(accessstate.is_aligned_logic())]
+        #[requires(objectcreated@ <= 1)]
+        #[requires(accessgranted@ <= 1)]
+        #[requires(accessmode@ == 0 || accessmode@ == 1)]
+        #[requires(match transactionid { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn SeOpenObjectAuditAlarmWithTransaction(objecttypename: *const windows::Win32::Foundation::UNICODE_STRING, object: Option<*const core::ffi::c_void>, absoluteobjectname: Option<*const windows::Win32::Foundation::UNICODE_STRING>, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, accessstate: *const windows::Wdk::Foundation::ACCESS_STATE, objectcreated: u8, accessgranted: u8, accessmode: i8, transactionid: Option<*const windows_core::GUID>) -> u8;
+        #[requires(objecttypename.is_aligned_logic())]
+        #[requires(match absoluteobjectname { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(accessstate.is_aligned_logic())]
+        #[requires(objectcreated@ <= 1)]
+        #[requires(accessgranted@ <= 1)]
+        #[requires(accessmode@ == 0 || accessmode@ == 1)]
+        unsafe fn SeOpenObjectForDeleteAuditAlarm(objecttypename: *const windows::Win32::Foundation::UNICODE_STRING, object: Option<*const core::ffi::c_void>, absoluteobjectname: Option<*const windows::Win32::Foundation::UNICODE_STRING>, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, accessstate: *const windows::Wdk::Foundation::ACCESS_STATE, objectcreated: u8, accessgranted: u8, accessmode: i8) -> u8;
+        #[requires(objecttypename.is_aligned_logic())]
+        #[requires(match absoluteobjectname { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(accessstate.is_aligned_logic())]
+        #[requires(objectcreated@ <= 1)]
+        #[requires(accessgranted@ <= 1)]
+        #[requires(accessmode@ == 0 || accessmode@ == 1)]
+        #[requires(match transactionid { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn SeOpenObjectForDeleteAuditAlarmWithTransaction(objecttypename: *const windows::Win32::Foundation::UNICODE_STRING, object: Option<*const core::ffi::c_void>, absoluteobjectname: Option<*const windows::Win32::Foundation::UNICODE_STRING>, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, accessstate: *const windows::Wdk::Foundation::ACCESS_STATE, objectcreated: u8, accessgranted: u8, accessmode: i8, transactionid: Option<*const windows_core::GUID>) -> u8;
+        #[requires(requiredprivileges.is_aligned_logic())]
+        #[requires(subjectsecuritycontext.is_aligned_logic())]
+        #[requires(accessmode@ == 0 || accessmode@ == 1)]
+        unsafe fn SePrivilegeCheck(requiredprivileges: *mut windows::Win32::Security::PRIVILEGE_SET, subjectsecuritycontext: *const windows::Wdk::Foundation::SECURITY_SUBJECT_CONTEXT, accessmode: i8) -> u8;
+        #[requires(authenticationid.is_aligned_logic())]
+        unsafe fn SeQueryAuthenticationIdToken(token: *const core::ffi::c_void, authenticationid: *mut windows::Win32::Foundation::LUID) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(tokeninformation.is_aligned_logic())]
+        unsafe fn SeQueryInformationToken(token: *const core::ffi::c_void, tokeninformationclass: windows::Win32::Security::TOKEN_INFORMATION_CLASS, tokeninformation: *mut *mut core::ffi::c_void) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(securityinformation.is_aligned_logic())]
+        #[requires(length.is_aligned_logic())]
+        #[requires(objectssecuritydescriptor.is_aligned_logic())]
+        unsafe fn SeQuerySecurityDescriptorInfo(securityinformation: *const u32, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, length: *mut u32, objectssecuritydescriptor: *mut windows::Win32::Security::PSECURITY_DESCRIPTOR) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(sessionid.is_aligned_logic())]
+        unsafe fn SeQuerySessionIdToken(token: *const core::ffi::c_void, sessionid: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(sessionid.is_aligned_logic())]
+        unsafe fn SeQuerySessionIdTokenEx(token: *const core::ffi::c_void, sessionid: *mut u32, isservicesession: *mut u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(sourcename.is_aligned_logic())]
+        unsafe fn SeReportSecurityEventWithSubCategory(flags: u32, sourcename: *const windows::Win32::Foundation::UNICODE_STRING, usersid: Option<windows::Win32::Security::PSID>, auditparameters: *const windows::Win32::Security::Authentication::Identity::SE_ADT_PARAMETER_ARRAY, auditsubcategoryid: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(accessstate.is_aligned_logic())]
+        unsafe fn SeSetAccessStateGenericMapping(accessstate: *mut windows::Wdk::Foundation::ACCESS_STATE, genericmapping: *const windows::Win32::Security::GENERIC_MAPPING);
+        #[requires(securityinformation.is_aligned_logic())]
+        #[requires(objectssecuritydescriptor.is_aligned_logic())]
+        unsafe fn SeSetSecurityDescriptorInfo(object: Option<*const core::ffi::c_void>, securityinformation: *const u32, modificationdescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, objectssecuritydescriptor: *mut windows::Win32::Security::PSECURITY_DESCRIPTOR, pooltype: windows::Wdk::Foundation::POOL_TYPE, genericmapping: *const windows::Win32::Security::GENERIC_MAPPING) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(securityinformation.is_aligned_logic())]
+        #[requires(objectssecuritydescriptor.is_aligned_logic())]
+        unsafe fn SeSetSecurityDescriptorInfoEx(object: Option<*const core::ffi::c_void>, securityinformation: *const u32, modificationdescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, objectssecuritydescriptor: *mut windows::Win32::Security::PSECURITY_DESCRIPTOR, autoinheritflags: u32, pooltype: windows::Wdk::Foundation::POOL_TYPE, genericmapping: *const windows::Win32::Security::GENERIC_MAPPING) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(accessstate.is_aligned_logic())]
+        unsafe fn SeShouldCheckForAccessRightsFromParent(objecttype: *const core::ffi::c_void, childdescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, accessstate: *const windows::Wdk::Foundation::ACCESS_STATE) -> u8;
+        #[requires(requiredlength.is_aligned_logic())]
+        unsafe fn SeTokenFromAccessInformation(accessinformation: Option<*const windows::Win32::Security::TOKEN_ACCESS_INFORMATION>, token: Option<*mut core::ffi::c_void>, length: u32, requiredlength: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(name.is_aligned_logic())]
+        #[requires(sidsize.is_aligned_logic())]
+        #[requires(domainsize.is_aligned_logic())]
+        #[requires(match referenceddomain { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn SecLookupAccountName(name: *const windows::Win32::Foundation::UNICODE_STRING, sidsize: *mut u32, sid: windows::Win32::Security::PSID, nameuse: *mut windows::Win32::Security::SID_NAME_USE, domainsize: *mut u32, referenceddomain: Option<*mut windows::Win32::Foundation::UNICODE_STRING>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(namesize.is_aligned_logic())]
+        #[requires(namebuffer.is_aligned_logic())]
+        #[requires(domainsize.is_aligned_logic())]
+        #[requires(match domainbuffer { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn SecLookupAccountSid(sid: windows::Win32::Security::PSID, namesize: *mut u32, namebuffer: *mut windows::Win32::Foundation::UNICODE_STRING, domainsize: *mut u32, domainbuffer: Option<*mut windows::Win32::Foundation::UNICODE_STRING>, nameuse: *mut windows::Win32::Security::SID_NAME_USE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match sidsize { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn SecLookupWellKnownSid(sidtype: windows::Win32::Security::WELL_KNOWN_SID_TYPE, sid: windows::Win32::Security::PSID, sidbuffersize: u32, sidsize: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(serviceclass.is_aligned_logic())]
+        #[requires(servicename.is_aligned_logic())]
+        #[requires(instancename.is_aligned_logic())]
+        #[requires(referrer.is_aligned_logic())]
+        #[requires(spn.is_aligned_logic())]
+        #[requires(length.is_aligned_logic())]
+        #[requires(allocate@ <= 1)]
+        unsafe fn SecMakeSPN(serviceclass: *mut windows::Win32::Foundation::UNICODE_STRING, servicename: *mut windows::Win32::Foundation::UNICODE_STRING, instancename: *mut windows::Win32::Foundation::UNICODE_STRING, instanceport: u16, referrer: *mut windows::Win32::Foundation::UNICODE_STRING, spn: *mut windows::Win32::Foundation::UNICODE_STRING, length: *mut u32, allocate: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(serviceclass.is_aligned_logic())]
+        #[requires(servicename.is_aligned_logic())]
+        #[requires(instancename.is_aligned_logic())]
+        #[requires(referrer.is_aligned_logic())]
+        #[requires(targetinfo.is_aligned_logic())]
+        #[requires(spn.is_aligned_logic())]
+        #[requires(length.is_aligned_logic())]
+        #[requires(allocate@ <= 1)]
+        unsafe fn SecMakeSPNEx(serviceclass: *mut windows::Win32::Foundation::UNICODE_STRING, servicename: *mut windows::Win32::Foundation::UNICODE_STRING, instancename: *mut windows::Win32::Foundation::UNICODE_STRING, instanceport: u16, referrer: *mut windows::Win32::Foundation::UNICODE_STRING, targetinfo: *mut windows::Win32::Foundation::UNICODE_STRING, spn: *mut windows::Win32::Foundation::UNICODE_STRING, length: *mut u32, allocate: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(serviceclass.is_aligned_logic())]
+        #[requires(servicename.is_aligned_logic())]
+        #[requires(instancename.is_aligned_logic())]
+        #[requires(referrer.is_aligned_logic())]
+        #[requires(intargetinfo.is_aligned_logic())]
+        #[requires(spn.is_aligned_logic())]
+        #[requires(totalsize.is_aligned_logic())]
+        #[requires(allocate@ <= 1)]
+        #[requires(istargetinfomarshaled@ <= 1)]
+        unsafe fn SecMakeSPNEx2(serviceclass: *mut windows::Win32::Foundation::UNICODE_STRING, servicename: *mut windows::Win32::Foundation::UNICODE_STRING, instancename: *mut windows::Win32::Foundation::UNICODE_STRING, instanceport: u16, referrer: *mut windows::Win32::Foundation::UNICODE_STRING, intargetinfo: *mut windows::Win32::Foundation::UNICODE_STRING, spn: *mut windows::Win32::Foundation::UNICODE_STRING, totalsize: *mut u32, allocate: u8, istargetinfomarshaled: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(pfcontextattr.is_aligned_logic())]
+        #[requires(match ptsexpiry { None => true, Some(p) => p.is_aligned_logic() })]
         #[ensures(crate::projection::hresult(result))]
         unsafe fn SspiAcceptSecurityContextAsync(asynccontext: *mut windows::Wdk::Foundation::SspiAsyncContext, phcredential: Option<*const SecHandle>, phcontext: Option<*const SecHandle>, pinput: Option<*const SecBufferDesc>, fcontextreq: u32, targetdatarep: u32, phnewcontext: Option<*const SecHandle>, poutput: Option<*const SecBufferDesc>, pfcontextattr: *const u32, ptsexpiry: Option<*const i64>) -> windows_core::Result<()>;
+        #[requires(match ptsexpiry { None => true, Some(p) => p.is_aligned_logic() })]
         #[ensures(crate::projection::hresult(result))]
         unsafe fn SspiAcquireCredentialsHandleAsyncA<P1: windows_core::Param<windows_core::PCSTR>, P2: windows_core::Param<windows_core::PCSTR>>(asynccontext: *mut windows::Wdk::Foundation::SspiAsyncContext, pszprincipal: P1, pszpackage: P2, fcredentialuse: u32, pvlogonid: Option<*const core::ffi::c_void>, pauthdata: Option<*const core::ffi::c_void>, pgetkeyfn: windows::Win32::Security::Authentication::Identity::SEC_GET_KEY_FN, pvgetkeyargument: Option<*const core::ffi::c_void>, phcredential: *const SecHandle, ptsexpiry: Option<*const i64>) -> windows_core::Result<()>;
+        #[requires(match pszprincipal { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(pszpackage.is_aligned_logic())]
+        #[requires(match ptsexpiry { None => true, Some(p) => p.is_aligned_logic() })]
         #[ensures(crate::projection::hresult(result))]
         unsafe fn SspiAcquireCredentialsHandleAsyncW(asynccontext: *mut windows::Wdk::Foundation::SspiAsyncContext, pszprincipal: Option<*const windows::Win32::Foundation::UNICODE_STRING>, pszpackage: *const windows::Win32::Foundation::UNICODE_STRING, fcredentialuse: u32, pvlogonid: Option<*const core::ffi::c_void>, pauthdata: Option<*const core::ffi::c_void>, pgetkeyfn: windows::Win32::Security::Authentication::Identity::SEC_GET_KEY_FN, pvgetkeyargument: Option<*const core::ffi::c_void>, phcredential: *const SecHandle, ptsexpiry: Option<*const i64>) -> windows_core::Result<()>;
         #[ensures(crate::projection::hresult(result))]
@@ -783,17 +2536,114 @@ win32_spec! {
         unsafe fn SspiFreeCredentialsHandleAsync(asynccontext: *mut windows::Wdk::Foundation::SspiAsyncContext, phcredential: *const SecHandle) -> windows_core::Result<()>;
         #[ensures(crate::projection::hresult(result))]
         unsafe fn SspiGetAsyncCallStatus(handle: *const windows::Wdk::Foundation::SspiAsyncContext) -> windows_core::Result<()>;
+        #[requires(pfcontextattr.is_aligned_logic())]
+        #[requires(match ptsexpiry { None => true, Some(p) => p.is_aligned_logic() })]
         #[ensures(crate::projection::hresult(result))]
         unsafe fn SspiInitializeSecurityContextAsyncA<P3: windows_core::Param<windows_core::PCSTR>>(asynccontext: *mut windows::Wdk::Foundation::SspiAsyncContext, phcredential: Option<*const SecHandle>, phcontext: Option<*const SecHandle>, psztargetname: P3, fcontextreq: u32, reserved1: u32, targetdatarep: u32, pinput: Option<*const SecBufferDesc>, reserved2: u32, phnewcontext: Option<*const SecHandle>, poutput: Option<*const SecBufferDesc>, pfcontextattr: *const u32, ptsexpiry: Option<*const i64>) -> windows_core::Result<()>;
+        #[requires(match psztargetname { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(pfcontextattr.is_aligned_logic())]
+        #[requires(match ptsexpiry { None => true, Some(p) => p.is_aligned_logic() })]
         #[ensures(crate::projection::hresult(result))]
         unsafe fn SspiInitializeSecurityContextAsyncW(asynccontext: *mut windows::Wdk::Foundation::SspiAsyncContext, phcredential: Option<*const SecHandle>, phcontext: Option<*const SecHandle>, psztargetname: Option<*const windows::Win32::Foundation::UNICODE_STRING>, fcontextreq: u32, reserved1: u32, targetdatarep: u32, pinput: Option<*const SecBufferDesc>, reserved2: u32, phnewcontext: Option<*const SecHandle>, poutput: Option<*const SecBufferDesc>, pfcontextattr: *const u32, ptsexpiry: Option<*const i64>) -> windows_core::Result<()>;
         #[ensures(crate::projection::hresult(result))]
         unsafe fn SspiSetAsyncNotifyCallback(context: *const windows::Wdk::Foundation::SspiAsyncContext, callback: SspiAsyncNotifyCallback, callbackdata: Option<*const core::ffi::c_void>) -> windows_core::Result<()>;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(objecttypename.is_aligned_logic())]
+        #[requires(objectname.is_aligned_logic())]
+        #[requires(objectcreation@ <= 1)]
+        #[requires(grantedaccess.is_aligned_logic())]
+        #[requires(accessstatus.is_aligned_logic())]
+        unsafe fn ZwAccessCheckAndAuditAlarm(subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, objecttypename: *const windows::Win32::Foundation::UNICODE_STRING, objectname: *const windows::Win32::Foundation::UNICODE_STRING, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, desiredaccess: u32, genericmapping: *const windows::Win32::Security::GENERIC_MAPPING, objectcreation: u8, grantedaccess: *mut u32, accessstatus: *mut i32, generateonclose: *mut u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(objecttypename.is_aligned_logic())]
+        #[requires(objectname.is_aligned_logic())]
+        #[requires(objectcreation@ <= 1)]
+        #[requires(grantedaccess.is_aligned_logic())]
+        #[requires(accessstatus.is_aligned_logic())]
         #[requires(match objecttypelist { Some(s) => (*s)@.len() <= u32::MAX@, None => true })]
         unsafe fn ZwAccessCheckByTypeAndAuditAlarm( subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, objecttypename: *const windows::Win32::Foundation::UNICODE_STRING, objectname: *const windows::Win32::Foundation::UNICODE_STRING, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, principalselfsid: Option<windows::Win32::Security::PSID>, desiredaccess: u32, audittype: windows::Win32::Security::AUDIT_EVENT_TYPE, flags: u32, objecttypelist: Option<&[windows::Win32::Security::OBJECT_TYPE_LIST]>, genericmapping: *const windows::Win32::Security::GENERIC_MAPPING, objectcreation: u8, grantedaccess: *mut u32, accessstatus: *mut i32, generateonclose: *mut u8, ) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(objecttypename.is_aligned_logic())]
+        #[requires(objectname.is_aligned_logic())]
+        #[requires(objectcreation@ <= 1)]
+        #[requires(grantedaccess.is_aligned_logic())]
+        #[requires(accessstatus.is_aligned_logic())]
+        unsafe fn ZwAccessCheckByTypeResultListAndAuditAlarm( subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, objecttypename: *const windows::Win32::Foundation::UNICODE_STRING, objectname: *const windows::Win32::Foundation::UNICODE_STRING, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, principalselfsid: Option<windows::Win32::Security::PSID>, desiredaccess: u32, audittype: windows::Win32::Security::AUDIT_EVENT_TYPE, flags: u32, objecttypelist: Option<*const windows::Win32::Security::OBJECT_TYPE_LIST>, objecttypelistlength: u32, genericmapping: *const windows::Win32::Security::GENERIC_MAPPING, objectcreation: u8, grantedaccess: *mut u32, accessstatus: *mut i32, generateonclose: *mut u8, ) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(objecttypename.is_aligned_logic())]
+        #[requires(objectname.is_aligned_logic())]
+        #[requires(objectcreation@ <= 1)]
+        #[requires(grantedaccess.is_aligned_logic())]
+        #[requires(accessstatus.is_aligned_logic())]
+        unsafe fn ZwAccessCheckByTypeResultListAndAuditAlarmByHandle( subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, clienttoken: windows::Win32::Foundation::HANDLE, objecttypename: *const windows::Win32::Foundation::UNICODE_STRING, objectname: *const windows::Win32::Foundation::UNICODE_STRING, securitydescriptor: windows::Win32::Security::PSECURITY_DESCRIPTOR, principalselfsid: Option<windows::Win32::Security::PSID>, desiredaccess: u32, audittype: windows::Win32::Security::AUDIT_EVENT_TYPE, flags: u32, objecttypelist: Option<*const windows::Win32::Security::OBJECT_TYPE_LIST>, objecttypelistlength: u32, genericmapping: *const windows::Win32::Security::GENERIC_MAPPING, objectcreation: u8, grantedaccess: *mut u32, accessstatus: *mut i32, generateonclose: *mut u8, ) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(resettodefault@ <= 1)]
+        #[requires(match newstate { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match previousstate { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(returnlength.is_aligned_logic())]
+        unsafe fn ZwAdjustGroupsToken(tokenhandle: windows::Win32::Foundation::HANDLE, resettodefault: u8, newstate: Option<*const windows::Win32::Security::TOKEN_GROUPS>, bufferlength: u32, previousstate: Option<*mut windows::Win32::Security::TOKEN_GROUPS>, returnlength: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(disableallprivileges@ <= 1)]
+        #[requires(match newstate { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match previousstate { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match returnlength { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn ZwAdjustPrivilegesToken(tokenhandle: windows::Win32::Foundation::HANDLE, disableallprivileges: u8, newstate: Option<*const windows::Win32::Security::TOKEN_PRIVILEGES>, bufferlength: u32, previousstate: Option<*mut windows::Win32::Security::TOKEN_PRIVILEGES>, returnlength: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(baseaddress.is_aligned_logic())]
+        #[requires(regionsize.is_aligned_logic())]
         #[requires(match extendedparameters { Some(s) => (*s)@.len() <= u32::MAX@, None => true })]
         unsafe fn ZwAllocateVirtualMemoryEx(processhandle: windows::Win32::Foundation::HANDLE, baseaddress: *mut *mut core::ffi::c_void, regionsize: *mut usize, allocationtype: u32, pageprotection: u32, extendedparameters: Option<&mut [windows::Win32::System::Memory::MEM_EXTENDED_PARAMETER]>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match iorequesttocancel { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(iostatusblock.is_aligned_logic())]
+        unsafe fn ZwCancelIoFileEx(filehandle: windows::Win32::Foundation::HANDLE, iorequesttocancel: Option<*const windows::Win32::System::IO::IO_STATUS_BLOCK>, iostatusblock: *mut windows::Win32::System::IO::IO_STATUS_BLOCK) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(generateonclose@ <= 1)]
+        unsafe fn ZwCloseObjectAuditAlarm(subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, generateonclose: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(sectionhandle.is_aligned_logic())]
+        #[requires(match objectattributes { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match maximumsize { None => true, Some(p) => p.is_aligned_logic() })]
         #[requires(match extendedparameters { Some(s) => (*s)@.len() <= u32::MAX@, None => true })]
         unsafe fn ZwCreateSectionEx(sectionhandle: *mut windows::Win32::Foundation::HANDLE, desiredaccess: u32, objectattributes: Option<*const windows::Wdk::Foundation::OBJECT_ATTRIBUTES>, maximumsize: Option<*const i64>, sectionpageprotection: u32, allocationattributes: u32, filehandle: Option<windows::Win32::Foundation::HANDLE>, extendedparameters: Option<&mut [windows::Win32::System::Memory::MEM_EXTENDED_PARAMETER]>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(generateonclose@ <= 1)]
+        unsafe fn ZwDeleteObjectAuditAlarm(subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, generateonclose: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match targethandle { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn ZwDuplicateObject(sourceprocesshandle: windows::Win32::Foundation::HANDLE, sourcehandle: windows::Win32::Foundation::HANDLE, targetprocesshandle: Option<windows::Win32::Foundation::HANDLE>, targethandle: Option<*mut windows::Win32::Foundation::HANDLE>, desiredaccess: u32, handleattributes: u32, options: u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match sidstodisable { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match privilegestodelete { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match restrictedsids { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(newtokenhandle.is_aligned_logic())]
+        unsafe fn ZwFilterToken(existingtokenhandle: windows::Win32::Foundation::HANDLE, flags: u32, sidstodisable: Option<*const windows::Win32::Security::TOKEN_GROUPS>, privilegestodelete: Option<*const windows::Win32::Security::TOKEN_PRIVILEGES>, restrictedsids: Option<*const windows::Win32::Security::TOKEN_GROUPS>, newtokenhandle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(objecttypename.is_aligned_logic())]
+        #[requires(objectname.is_aligned_logic())]
+        #[requires(match privileges { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(objectcreation@ <= 1)]
+        #[requires(accessgranted@ <= 1)]
+        unsafe fn ZwOpenObjectAuditAlarm(subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, objecttypename: *const windows::Win32::Foundation::UNICODE_STRING, objectname: *const windows::Win32::Foundation::UNICODE_STRING, securitydescriptor: Option<windows::Win32::Security::PSECURITY_DESCRIPTOR>, clienttoken: windows::Win32::Foundation::HANDLE, desiredaccess: u32, grantedaccess: u32, privileges: Option<*const windows::Win32::Security::PRIVILEGE_SET>, objectcreation: u8, accessgranted: u8, generateonclose: *mut u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(tokenhandle.is_aligned_logic())]
+        unsafe fn ZwOpenProcessToken(processhandle: windows::Win32::Foundation::HANDLE, desiredaccess: u32, tokenhandle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(openasself@ <= 1)]
+        #[requires(tokenhandle.is_aligned_logic())]
+        unsafe fn ZwOpenThreadToken(threadhandle: windows::Win32::Foundation::HANDLE, desiredaccess: u32, openasself: u8, tokenhandle: *mut windows::Win32::Foundation::HANDLE) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(requiredprivileges.is_aligned_logic())]
+        unsafe fn ZwPrivilegeCheck(clienttoken: windows::Win32::Foundation::HANDLE, requiredprivileges: *mut windows::Win32::Security::PRIVILEGE_SET, arg_result: *mut u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(privileges.is_aligned_logic())]
+        #[requires(accessgranted@ <= 1)]
+        unsafe fn ZwPrivilegeObjectAuditAlarm(subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, handleid: Option<*const core::ffi::c_void>, clienttoken: windows::Win32::Foundation::HANDLE, desiredaccess: u32, privileges: *const windows::Win32::Security::PRIVILEGE_SET, accessgranted: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(subsystemname.is_aligned_logic())]
+        #[requires(servicename.is_aligned_logic())]
+        #[requires(privileges.is_aligned_logic())]
+        #[requires(accessgranted@ <= 1)]
+        unsafe fn ZwPrivilegedServiceAuditAlarm(subsystemname: *const windows::Win32::Foundation::UNICODE_STRING, servicename: *const windows::Win32::Foundation::UNICODE_STRING, clienttoken: windows::Win32::Foundation::HANDLE, privileges: *const windows::Win32::Security::PRIVILEGE_SET, accessgranted: u8) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(returnsingleentry@ <= 1)]
+        #[requires(restartscan@ <= 1)]
+        #[requires(context.is_aligned_logic())]
+        #[requires(match returnlength { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn ZwQueryDirectoryObject(directoryhandle: windows::Win32::Foundation::HANDLE, buffer: Option<*mut core::ffi::c_void>, length: u32, returnsingleentry: u8, restartscan: u8, context: *mut u32, returnlength: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(returnlength.is_aligned_logic())]
+        unsafe fn ZwQueryInformationToken(tokenhandle: windows::Win32::Foundation::HANDLE, tokeninformationclass: windows::Win32::Security::TOKEN_INFORMATION_CLASS, tokeninformation: Option<*mut core::ffi::c_void>, tokeninformationlength: u32, returnlength: *mut u32) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match returnlength { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn ZwQueryObject(handle: Option<windows::Win32::Foundation::HANDLE>, objectinformationclass: windows::Wdk::Foundation::OBJECT_INFORMATION_CLASS, objectinformation: Option<*mut core::ffi::c_void>, objectinformationlength: u32, returnlength: Option<*mut u32>) -> windows::Win32::Foundation::NTSTATUS;
+        #[requires(match previousstate { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn ZwSetEvent(eventhandle: windows::Win32::Foundation::HANDLE, previousstate: Option<*mut i32>) -> windows::Win32::Foundation::NTSTATUS;
     }
 }

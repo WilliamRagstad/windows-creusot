@@ -15,6 +15,12 @@ verify = ["unimported"]
 models = ["verify", "windows-creusot/all-models"]
 async-history = ["verify", "windows-creusot/winrt-async-models"]
 projection = ["verify", "windows-creusot/projection-Data_Json", "windows-creusot/projection-Foundation", "windows-creusot/projection-Win32_Foundation", "windows-creusot/projection-Wdk_Foundation"]
+call-domains = [
+    "verify", "windows-creusot/projection-Win32_Globalization",
+    "windows-creusot/projection-Win32_Graphics_OpenGL",
+    "windows-creusot/projection-Win32_Graphics_Direct3D11",
+]
+driver-domains = ["verify", "windows-creusot/projection-Wdk_NetworkManagement_Ndis"]
 surface = [
     "windows/Win32_Networking_WinSock", "windows/Win32_Globalization",
     "windows/Win32_Security", "windows/Win32_System_Threading", "windows/Win32_System_SystemServices",

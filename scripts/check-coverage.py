@@ -142,7 +142,7 @@ def projection_coverage(inventory, dedicated):
 
     by_feature = {r["feature"]: r for r in inventory.values()}
     totals = {k: Counter() for k in ("Win32", "WinRT", "Wdk", "Total")}
-    categories = ["dedicated", "hresult", "interface", "last_error", "nullable", "inputs", "constructors", "unmodeled"]
+    categories = ["dedicated", "hresult", "interface", "last_error", "nullable", "inputs", "constructors", "bounded", "unmodeled"]
     seen = set()
     for r in rows("projection"):
         gate, family = r.pop("feature"), r.pop("family")
@@ -152,12 +152,14 @@ def projection_coverage(inventory, dedicated):
         if (gate in seen or source["family"] != family or min(values.values()) < 0
                 or count != values["declared"] or count != sum(values[k] for k in categories)
                 or values["winmd_functions"] > values["winmd_requires"]
-                or values["inputs"] > values["abi_bounds"] + values["winmd_functions"]):
+                or values["inputs"] > values["abi_bounds"] + values["winmd_functions"] + values["domain_calls"]
+                or values["domain_calls"] > values["domain_clauses"]
+                or values["bounded"] > values["result_clauses"]):
             raise ValueError(f"{gate}: invalid projection partition")
         seen.add(gate)
         values["modules"] = 1
         values["conversions"] = sum(values[k] for k in categories[1:5])
-        values["active"] = int(values["trait_contracts"] + values["conversions"] + values["constructors"] + values["inputs"] > 0)
+        values["active"] = int(values["trait_contracts"] + values["conversions"] + values["constructors"] + values["inputs"] + values["bounded"] > 0)
         totals[family].update(values)
         totals["Total"].update(values)
     all_rows = totals["Total"]
@@ -182,22 +184,29 @@ def projection_coverage(inventory, dedicated):
 
     return f"""## All surveyed namespaces
 
-The five rightmost columns partition raw free functions and inherent methods on x64.
+The six rightmost columns partition raw free functions and inherent methods on x64.
 Dedicated entries have their own contracts, including mask and sentinel methods.
 Conversion entries restrict how a Rust binding propagates errors. Some also have
 preconditions. Input-only entries constrain callers without promising an outcome.
-Constructors preserve a captured closure or scoped implementation.
+Constructors preserve a captured closure or scoped implementation. Bounded
+results have a family-specific postcondition beyond error propagation and
+take precedence over conversion and input-only counts.
 No count here measures how many APIs have complete behavioral specifications.
 
-| Family | Modules | Declarations | Dedicated | Conversion | Input only | Constructors | No contract |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-{table(["modules", "declared", "dedicated", "conversions", "inputs", "constructors", "unmodeled"])}
+| Family | Modules | Declarations | Dedicated | Conversion | Input only | Constructors | Bounded results | No contract |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+{table(["modules", "declared", "dedicated", "conversions", "inputs", "constructors", "bounded", "unmodeled"])}
 The [module ledger](../metadata/projection.csv) records the source of each count.
 [Unmodeled declarations](../metadata/unmodeled.txt) remain explicit. On x64,
 {all_rows['winmd_functions']:,} projected functions have {all_rows['winmd_requires']:,}
 WinMD preconditions. Direct Win32 and WDK ABI checks contribute
 {all_rows['abi_bounds']:,} slice bounds. WinRT has {all_rows['bounds']:,} slice length requirements
 and {all_rows['get_many']:,} successful read bounds.
+
+Additional family rules add {all_rows['domain_clauses']:,} preconditions on
+{all_rows['domain_calls']:,} calls and {all_rows['result_clauses']:,} postconditions.
+See the [ICU](projection-icu.md), [OpenGL](projection-opengl.md),
+[Direct3D](projection-d3d.md) and [WDK](projection-wdk.md) call domains.
 
 ### Additional type facts
 

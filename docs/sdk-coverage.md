@@ -7,19 +7,21 @@ and its core types. This includes 1831 Windows free functions,
 
 ## All surveyed namespaces
 
-The five rightmost columns partition raw free functions and inherent methods on x64.
+The six rightmost columns partition raw free functions and inherent methods on x64.
 Dedicated entries have their own contracts, including mask and sentinel methods.
 Conversion entries restrict how a Rust binding propagates errors. Some also have
 preconditions. Input-only entries constrain callers without promising an outcome.
-Constructors preserve a captured closure or scoped implementation.
+Constructors preserve a captured closure or scoped implementation. Bounded
+results have a family-specific postcondition beyond error propagation and
+take precedence over conversion and input-only counts.
 No count here measures how many APIs have complete behavioral specifications.
 
-| Family | Modules | Declarations | Dedicated | Conversion | Input only | Constructors | No contract |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Win32 | 335 | 58,897 | 2,571 | 43,459 | 3,285 | 48 | 9,534 |
-| WinRT | 315 | 32,964 | 753 | 32,153 | 0 | 58 | 0 |
-| Wdk | 21 | 2,649 | 345 | 16 | 494 | 0 | 1,794 |
-| Total | 671 | 94,510 | 3,669 | 75,628 | 3,779 | 106 | 11,328 |
+| Family | Modules | Declarations | Dedicated | Conversion | Input only | Constructors | Bounded results | No contract |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Win32 | 335 | 58,897 | 2,571 | 43,459 | 4,196 | 48 | 10 | 8,613 |
+| WinRT | 315 | 32,964 | 753 | 32,153 | 0 | 58 | 0 | 0 |
+| Wdk | 21 | 2,649 | 345 | 16 | 1,739 | 0 | 27 | 522 |
+| Total | 671 | 94,510 | 3,669 | 75,628 | 5,935 | 106 | 37 | 9,135 |
 
 The [module ledger](../metadata/projection.csv) records the source of each count.
 [Unmodeled declarations](../metadata/unmodeled.txt) remain explicit. On x64,
@@ -27,6 +29,11 @@ The [module ledger](../metadata/projection.csv) records the source of each count
 WinMD preconditions. Direct Win32 and WDK ABI checks contribute
 3,690 slice bounds. WinRT has 372 slice length requirements
 and 44 successful read bounds.
+
+Additional family rules add 6,498 preconditions on
+2,530 calls and 51 postconditions.
+See the [ICU](projection-icu.md), [OpenGL](projection-opengl.md),
+[Direct3D](projection-d3d.md) and [WDK](projection-wdk.md) call domains.
 
 ### Additional type facts
 

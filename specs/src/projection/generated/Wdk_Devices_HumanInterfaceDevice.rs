@@ -4,3 +4,9 @@ use windows::core as windows_core;
 use creusot_std::{prelude::*, std::ptr::PointerExt};
 copy_value!(HID_XFER_PACKET);
 copy_value!(VHF_CONFIG);
+win32_spec! {
+    mod windows.Wdk.Devices.HumanInterfaceDevice {
+        #[requires(wait@ <= 1)]
+        unsafe fn VhfDelete(vhfhandle: *const core::ffi::c_void, wait: u8);
+    }
+}

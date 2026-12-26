@@ -63,3 +63,6 @@ pub mod projection;
 
 #[cfg(all(creusot, feature = "async-history"))]
 pub mod winrt_async;
+
+#[cfg(all(creusot, any(feature = "call-domains", feature = "driver-domains")))]
+pub mod domains;

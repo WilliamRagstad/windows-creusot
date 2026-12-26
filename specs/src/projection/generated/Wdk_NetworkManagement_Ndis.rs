@@ -218,3 +218,271 @@ copy_value!(TRANSPORT_HEADER_OFFSET);
 scalar!(TR_FILTER);
 scalar!(UDP_ENCAP_TYPE);
 copy_value!(VAR_STRING);
+win32_spec! {
+    mod windows.Wdk.NetworkManagement.Ndis {
+        #[requires(!lock.is_null_logic() && lock.is_aligned_logic())]
+        #[requires(fwrite@ <= 1)]
+        unsafe fn NdisAcquireReadWriteLock(lock: *mut NDIS_RW_LOCK, fwrite: u8, lockstate: *mut LOCK_STATE);
+        #[requires(virtualaddress.is_aligned_logic())]
+        unsafe fn NdisAllocateMemoryWithTag(virtualaddress: *mut *mut core::ffi::c_void, length: u32, tag: u32) -> i32;
+        #[requires(!timer.is_null_logic() && timer.is_aligned_logic())]
+        unsafe fn NdisCancelTimer(timer: *const NDIS_TIMER) -> u8;
+        #[requires(!ndisvchandle.is_null_logic())]
+        #[requires(callparameters.is_aligned_logic())]
+        #[requires(ndispartyhandle.is_aligned_logic())]
+        unsafe fn NdisClAddParty(ndisvchandle: *const core::ffi::c_void, protocolpartycontext: *const core::ffi::c_void, callparameters: *mut CO_CALL_PARAMETERS, ndispartyhandle: *mut *mut core::ffi::c_void) -> i32;
+        #[requires(!ndisafhandle.is_null_logic())]
+        unsafe fn NdisClCloseAddressFamily(ndisafhandle: *const core::ffi::c_void) -> i32;
+        #[requires(!ndisvchandle.is_null_logic())]
+        unsafe fn NdisClCloseCall(ndisvchandle: *const core::ffi::c_void, ndispartyhandle: Option<*const core::ffi::c_void>, buffer: Option<*const core::ffi::c_void>, size: u32) -> i32;
+        #[requires(!ndissaphandle.is_null_logic())]
+        unsafe fn NdisClDeregisterSap(ndissaphandle: *const core::ffi::c_void) -> i32;
+        #[requires(!ndispartyhandle.is_null_logic())]
+        unsafe fn NdisClDropParty(ndispartyhandle: *const core::ffi::c_void, buffer: Option<*const core::ffi::c_void>, size: Option<u32>) -> i32;
+        #[requires(protocolvccontext.is_aligned_logic())]
+        unsafe fn NdisClGetProtocolVcContextFromTapiCallId(tapicallid: windows::Win32::Foundation::UNICODE_STRING, protocolvccontext: *mut *mut core::ffi::c_void) -> i32;
+        #[requires(!ndisvchandle.is_null_logic())]
+        #[requires(callparameters.is_aligned_logic())]
+        unsafe fn NdisClIncomingCallComplete(status: i32, ndisvchandle: *const core::ffi::c_void, callparameters: *const CO_CALL_PARAMETERS);
+        #[requires(!ndisvchandle.is_null_logic())]
+        #[requires(callparameters.is_aligned_logic())]
+        #[requires(match ndispartyhandle { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn NdisClMakeCall(ndisvchandle: *const core::ffi::c_void, callparameters: *mut CO_CALL_PARAMETERS, protocolpartycontext: Option<*const core::ffi::c_void>, ndispartyhandle: Option<*mut *mut core::ffi::c_void>) -> i32;
+        #[requires(!ndisvchandle.is_null_logic())]
+        #[requires(callparameters.is_aligned_logic())]
+        unsafe fn NdisClModifyCallQoS(ndisvchandle: *const core::ffi::c_void, callparameters: *const CO_CALL_PARAMETERS) -> i32;
+        #[requires(!ndisafhandle.is_null_logic())]
+        #[requires(sap.is_aligned_logic())]
+        #[requires(ndissaphandle.is_aligned_logic())]
+        unsafe fn NdisClRegisterSap(ndisafhandle: *const core::ffi::c_void, protocolsapcontext: *const core::ffi::c_void, sap: *const CO_SAP, ndissaphandle: *mut *mut core::ffi::c_void) -> i32;
+        #[requires(!configurationhandle.is_null_logic())]
+        unsafe fn NdisCloseConfiguration(configurationhandle: *const core::ffi::c_void);
+        #[requires(!filehandle.is_null_logic())]
+        unsafe fn NdisCloseFile(filehandle: *const core::ffi::c_void);
+        #[requires(!ndisvchandle.is_null_logic())]
+        #[requires(callparameters.is_aligned_logic())]
+        unsafe fn NdisCmActivateVc(ndisvchandle: *const core::ffi::c_void, callparameters: *mut CO_CALL_PARAMETERS) -> i32;
+        #[requires(!ndispartyhandle.is_null_logic())]
+        #[requires(callparameters.is_aligned_logic())]
+        unsafe fn NdisCmAddPartyComplete(status: i32, ndispartyhandle: *const core::ffi::c_void, callmgrpartycontext: Option<*const core::ffi::c_void>, callparameters: *const CO_CALL_PARAMETERS);
+        #[requires(!ndisafhandle.is_null_logic())]
+        unsafe fn NdisCmCloseAddressFamilyComplete(status: i32, ndisafhandle: *const core::ffi::c_void);
+        #[requires(!ndisvchandle.is_null_logic())]
+        unsafe fn NdisCmCloseCallComplete(status: i32, ndisvchandle: *const core::ffi::c_void, ndispartyhandle: Option<*const core::ffi::c_void>);
+        #[requires(!ndisvchandle.is_null_logic())]
+        unsafe fn NdisCmDeactivateVc(ndisvchandle: *const core::ffi::c_void) -> i32;
+        #[requires(!ndissaphandle.is_null_logic())]
+        unsafe fn NdisCmDeregisterSapComplete(status: i32, ndissaphandle: *const core::ffi::c_void);
+        #[requires(!ndisvchandle.is_null_logic())]
+        unsafe fn NdisCmDispatchCallConnected(ndisvchandle: *const core::ffi::c_void);
+        #[requires(!ndissaphandle.is_null_logic())]
+        #[requires(!ndisvchandle.is_null_logic())]
+        #[requires(callparameters.is_aligned_logic())]
+        unsafe fn NdisCmDispatchIncomingCall(ndissaphandle: *const core::ffi::c_void, ndisvchandle: *const core::ffi::c_void, callparameters: *const CO_CALL_PARAMETERS) -> i32;
+        #[requires(!ndisvchandle.is_null_logic())]
+        #[requires(callparameters.is_aligned_logic())]
+        unsafe fn NdisCmDispatchIncomingCallQoSChange(ndisvchandle: *const core::ffi::c_void, callparameters: *const CO_CALL_PARAMETERS);
+        #[requires(!ndisvchandle.is_null_logic())]
+        unsafe fn NdisCmDispatchIncomingCloseCall(closestatus: i32, ndisvchandle: *const core::ffi::c_void, buffer: Option<*const core::ffi::c_void>, size: u32);
+        #[requires(!ndispartyhandle.is_null_logic())]
+        unsafe fn NdisCmDispatchIncomingDropParty(dropstatus: i32, ndispartyhandle: *const core::ffi::c_void, buffer: Option<*const core::ffi::c_void>, size: u32);
+        #[requires(!ndispartyhandle.is_null_logic())]
+        unsafe fn NdisCmDropPartyComplete(status: i32, ndispartyhandle: *const core::ffi::c_void);
+        #[requires(!ndisvchandle.is_null_logic())]
+        #[requires(callparameters.is_aligned_logic())]
+        unsafe fn NdisCmMakeCallComplete(status: i32, ndisvchandle: *const core::ffi::c_void, ndispartyhandle: Option<*const core::ffi::c_void>, callmgrpartycontext: Option<*const core::ffi::c_void>, callparameters: *const CO_CALL_PARAMETERS);
+        #[requires(!ndisvchandle.is_null_logic())]
+        #[requires(callparameters.is_aligned_logic())]
+        unsafe fn NdisCmModifyCallQoSComplete(status: i32, ndisvchandle: *const core::ffi::c_void, callparameters: *const CO_CALL_PARAMETERS);
+        #[requires(!ndisafhandle.is_null_logic())]
+        unsafe fn NdisCmOpenAddressFamilyComplete(status: i32, ndisafhandle: *const core::ffi::c_void, callmgrafcontext: *const core::ffi::c_void);
+        #[requires(!ndissaphandle.is_null_logic())]
+        unsafe fn NdisCmRegisterSapComplete(status: i32, ndissaphandle: *const core::ffi::c_void, callmgrsapcontext: *const core::ffi::c_void);
+        #[requires(!ndisvchandle.is_null_logic())]
+        #[requires(baseinstancename.is_aligned_logic())]
+        #[requires(match vcinstancename { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn NdisCoAssignInstanceName(ndisvchandle: *const core::ffi::c_void, baseinstancename: *const windows::Win32::Foundation::UNICODE_STRING, vcinstancename: Option<*mut windows::Win32::Foundation::UNICODE_STRING>) -> i32;
+        #[requires(!ndisbindinghandle.is_null_logic())]
+        #[requires(ndisvchandle.is_aligned_logic())]
+        unsafe fn NdisCoCreateVc(ndisbindinghandle: *const core::ffi::c_void, ndisafhandle: Option<*const core::ffi::c_void>, protocolvccontext: *const core::ffi::c_void, ndisvchandle: *mut *mut core::ffi::c_void) -> i32;
+        #[requires(!ndisvchandle.is_null_logic())]
+        unsafe fn NdisCoDeleteVc(ndisvchandle: *const core::ffi::c_void) -> i32;
+        #[requires(!ndisvchandle.is_null_logic())]
+        unsafe fn NdisCoGetTapiCallId(ndisvchandle: *const core::ffi::c_void, tapicallid: *mut VAR_STRING) -> i32;
+        #[requires(status.is_aligned_logic())]
+        #[requires(buffer.is_aligned_logic())]
+        #[requires(writetodevice@ <= 1)]
+        unsafe fn NdisCompleteDmaTransfer(status: *mut i32, ndisdmahandle: *mut core::ffi::c_void, buffer: *mut windows::Wdk::Foundation::MDL, offset: u32, length: u32, writetodevice: u8);
+        #[requires(status.is_aligned_logic())]
+        #[requires(buffer.is_aligned_logic())]
+        unsafe fn NdisCopyBuffer(status: *mut i32, buffer: *mut *mut windows::Wdk::Foundation::MDL, poolhandle: *const core::ffi::c_void, memorydescriptor: *const core::ffi::c_void, offset: u32, length: u32);
+        #[requires(pidlecount.is_aligned_logic())]
+        #[requires(pkernelanduser.is_aligned_logic())]
+        #[requires(pindex.is_aligned_logic())]
+        unsafe fn NdisGetCurrentProcessorCounts(pidlecount: *mut u32, pkernelanduser: *mut u32, pindex: *mut u32);
+        #[ensures(result@ <= 100)]
+        unsafe fn NdisGetCurrentProcessorCpuUsage() -> u32;
+        #[requires(ndisroutinename.is_aligned_logic())]
+        unsafe fn NdisGetRoutineAddress(ndisroutinename: *const windows::Win32::Foundation::UNICODE_STRING) -> *mut core::ffi::c_void;
+        #[requires(!protocolhandle.is_null_logic())]
+        unsafe fn NdisIMAssociateMiniport(driverhandle: *const core::ffi::c_void, protocolhandle: *const core::ffi::c_void);
+        #[requires(deviceinstance.is_aligned_logic())]
+        unsafe fn NdisIMCancelInitializeDeviceInstance(driverhandle: *const core::ffi::c_void, deviceinstance: *const windows::Win32::Foundation::UNICODE_STRING) -> i32;
+        #[requires(!ndisminiporthandle.is_null_logic())]
+        unsafe fn NdisIMDeInitializeDeviceInstance(ndisminiporthandle: *const core::ffi::c_void) -> i32;
+        #[requires(!ndisbindinghandle.is_null_logic())]
+        unsafe fn NdisIMGetBindingContext(ndisbindinghandle: *const core::ffi::c_void) -> *mut core::ffi::c_void;
+        #[requires(driverinstance.is_aligned_logic())]
+        unsafe fn NdisIMInitializeDeviceInstanceEx(driverhandle: *const core::ffi::c_void, driverinstance: *const windows::Win32::Foundation::UNICODE_STRING, devicecontext: Option<*const core::ffi::c_void>) -> i32;
+        #[requires(!event.is_null_logic() && event.is_aligned_logic())]
+        unsafe fn NdisInitializeEvent(event: *mut NDIS_EVENT);
+        #[requires(!lock.is_null_logic() && lock.is_aligned_logic())]
+        unsafe fn NdisInitializeReadWriteLock(lock: *mut NDIS_RW_LOCK);
+        #[requires(destination.is_aligned_logic())]
+        unsafe fn NdisInitializeString(destination: *mut windows::Win32::Foundation::UNICODE_STRING, source: *const u8);
+        #[requires(!timer.is_null_logic() && timer.is_aligned_logic())]
+        unsafe fn NdisInitializeTimer(timer: *mut NDIS_TIMER, timerfunction: PNDIS_TIMER_FUNCTION, functioncontext: Option<*const core::ffi::c_void>);
+        #[requires(!miniportadapterhandle.is_null_logic())]
+        #[requires(cached@ <= 1)]
+        #[requires(virtualaddress.is_aligned_logic())]
+        #[requires(physicaladdress.is_aligned_logic())]
+        unsafe fn NdisMAllocateSharedMemory(miniportadapterhandle: *const core::ffi::c_void, length: u32, cached: u8, virtualaddress: *mut *mut core::ffi::c_void, physicaladdress: *mut i64);
+        #[requires(!miniportadapterhandle.is_null_logic())]
+        #[requires(cached@ <= 1)]
+        unsafe fn NdisMAllocateSharedMemoryAsync(miniportadapterhandle: *const core::ffi::c_void, length: u32, cached: u8, context: *const core::ffi::c_void) -> i32;
+        #[requires(!timer.is_null_logic() && timer.is_aligned_logic())]
+        unsafe fn NdisMCancelTimer(timer: *const NDIS_MINIPORT_TIMER) -> u8;
+        #[requires(!loghandle.is_null_logic())]
+        unsafe fn NdisMCloseLog(loghandle: *const core::ffi::c_void);
+        #[requires(!ndisvchandle.is_null_logic())]
+        #[requires(callparameters.is_aligned_logic())]
+        unsafe fn NdisMCmActivateVc(ndisvchandle: *const core::ffi::c_void, callparameters: *const CO_CALL_PARAMETERS) -> i32;
+        #[requires(!miniportadapterhandle.is_null_logic())]
+        #[requires(!ndisafhandle.is_null_logic())]
+        #[requires(ndisvchandle.is_aligned_logic())]
+        unsafe fn NdisMCmCreateVc(miniportadapterhandle: *const core::ffi::c_void, ndisafhandle: *const core::ffi::c_void, miniportvccontext: *const core::ffi::c_void, ndisvchandle: *mut *mut core::ffi::c_void) -> i32;
+        #[requires(!ndisvchandle.is_null_logic())]
+        unsafe fn NdisMCmDeactivateVc(ndisvchandle: *const core::ffi::c_void) -> i32;
+        #[requires(!ndisvchandle.is_null_logic())]
+        unsafe fn NdisMCmDeleteVc(ndisvchandle: *const core::ffi::c_void) -> i32;
+        #[requires(addressfamily.is_aligned_logic())]
+        #[requires(cmcharacteristics.is_aligned_logic())]
+        unsafe fn NdisMCmRegisterAddressFamily(miniportadapterhandle: *mut core::ffi::c_void, addressfamily: *mut CO_ADDRESS_FAMILY, cmcharacteristics: *mut NDIS_CALL_MANAGER_CHARACTERISTICS, sizeofcmcharacteristics: u32) -> i32;
+        #[requires(!ndisvchandle.is_null_logic())]
+        #[requires(callparameters.is_aligned_logic())]
+        unsafe fn NdisMCoActivateVcComplete(status: i32, ndisvchandle: *const core::ffi::c_void, callparameters: *const CO_CALL_PARAMETERS);
+        #[requires(!ndisvchandle.is_null_logic())]
+        unsafe fn NdisMCoDeactivateVcComplete(status: i32, ndisvchandle: *const core::ffi::c_void);
+        #[requires(!miniportadapterhandle.is_null_logic())]
+        #[requires(loghandle.is_aligned_logic())]
+        unsafe fn NdisMCreateLog(miniportadapterhandle: *const core::ffi::c_void, size: u32, loghandle: *mut *mut core::ffi::c_void) -> i32;
+        #[requires(!miniportdmahandle.is_null_logic())]
+        unsafe fn NdisMDeregisterDmaChannel(miniportdmahandle: *const core::ffi::c_void);
+        #[requires(!miniportadapterhandle.is_null_logic())]
+        unsafe fn NdisMDeregisterIoPortRange(miniportadapterhandle: *const core::ffi::c_void, initialport: u32, numberofports: u32, portoffset: *const core::ffi::c_void);
+        #[requires(!loghandle.is_null_logic())]
+        unsafe fn NdisMFlushLog(loghandle: *const core::ffi::c_void);
+        #[requires(!miniportadapterhandle.is_null_logic())]
+        #[requires(cached@ <= 1)]
+        unsafe fn NdisMFreeSharedMemory(miniportadapterhandle: *const core::ffi::c_void, length: u32, cached: u8, virtualaddress: *const core::ffi::c_void, physicaladdress: i64);
+        #[requires(!miniportadapterhandle.is_null_logic())]
+        #[requires(match physicaldeviceobject { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match functionaldeviceobject { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match nextdeviceobject { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match allocatedresources { None => true, Some(p) => p.is_aligned_logic() })]
+        #[requires(match allocatedresourcestranslated { None => true, Some(p) => p.is_aligned_logic() })]
+        unsafe fn NdisMGetDeviceProperty(miniportadapterhandle: *const core::ffi::c_void, physicaldeviceobject: Option<*mut *mut windows::Wdk::Foundation::DEVICE_OBJECT>, functionaldeviceobject: Option<*mut *mut windows::Wdk::Foundation::DEVICE_OBJECT>, nextdeviceobject: Option<*mut *mut windows::Wdk::Foundation::DEVICE_OBJECT>, allocatedresources: Option<*mut *mut windows::Wdk::System::SystemServices::CM_RESOURCE_LIST>, allocatedresourcestranslated: Option<*mut *mut windows::Wdk::System::SystemServices::CM_RESOURCE_LIST>);
+        #[requires(!miniportadapterhandle.is_null_logic())]
+        unsafe fn NdisMGetDmaAlignment(miniportadapterhandle: *const core::ffi::c_void) -> u32;
+        #[requires(!timer.is_null_logic() && timer.is_aligned_logic())]
+        #[requires(!miniportadapterhandle.is_null_logic())]
+        unsafe fn NdisMInitializeTimer(timer: *const NDIS_MINIPORT_TIMER, miniportadapterhandle: *const core::ffi::c_void, timerfunction: PNDIS_TIMER_FUNCTION, functioncontext: *const core::ffi::c_void);
+        #[requires(virtualaddress.is_aligned_logic())]
+        #[requires(!miniportadapterhandle.is_null_logic())]
+        unsafe fn NdisMMapIoSpace(virtualaddress: *mut *mut core::ffi::c_void, miniportadapterhandle: *const core::ffi::c_void, physicaladdress: i64, length: u32) -> i32;
+        #[requires(padapterinstancename.is_aligned_logic())]
+        #[requires(!miniporthandle.is_null_logic())]
+        unsafe fn NdisMQueryAdapterInstanceName(padapterinstancename: *mut windows::Win32::Foundation::UNICODE_STRING, miniporthandle: *const core::ffi::c_void) -> i32;
+        #[requires(!miniportdmahandle.is_null_logic())]
+        unsafe fn NdisMReadDmaCounter(miniportdmahandle: *const core::ffi::c_void) -> u32;
+        #[requires(miniportdmahandle.is_aligned_logic())]
+        #[requires(!miniportadapterhandle.is_null_logic())]
+        #[requires(dma32bitaddresses@ <= 1)]
+        #[requires(dmadescription.is_aligned_logic())]
+        unsafe fn NdisMRegisterDmaChannel(miniportdmahandle: *mut *mut core::ffi::c_void, miniportadapterhandle: *const core::ffi::c_void, dmachannel: u32, dma32bitaddresses: u8, dmadescription: *const NDIS_DMA_DESCRIPTION, maximumlength: u32) -> i32;
+        #[requires(portoffset.is_aligned_logic())]
+        #[requires(!miniportadapterhandle.is_null_logic())]
+        unsafe fn NdisMRegisterIoPortRange(portoffset: *mut *mut core::ffi::c_void, miniportadapterhandle: *const core::ffi::c_void, initialport: u32, numberofports: u32) -> i32;
+        #[requires(!miniporthandle.is_null_logic())]
+        unsafe fn NdisMRemoveMiniport(miniporthandle: *const core::ffi::c_void) -> i32;
+        #[requires(!timer.is_null_logic() && timer.is_aligned_logic())]
+        unsafe fn NdisMSetPeriodicTimer(timer: *const NDIS_MINIPORT_TIMER, millisecondperiod: u32);
+        #[requires(!miniportadapterhandle.is_null_logic())]
+        unsafe fn NdisMUnmapIoSpace(miniportadapterhandle: *const core::ffi::c_void, virtualaddress: *const core::ffi::c_void, length: u32);
+        #[requires(!loghandle.is_null_logic())]
+        unsafe fn NdisMWriteLogData(loghandle: *const core::ffi::c_void, logbuffer: *const core::ffi::c_void, logbuffersize: u32) -> i32;
+        #[requires(status.is_aligned_logic())]
+        #[requires(mappedbuffer.is_aligned_logic())]
+        #[requires(!filehandle.is_null_logic())]
+        unsafe fn NdisMapFile(status: *mut i32, mappedbuffer: *mut *mut core::ffi::c_void, filehandle: *const core::ffi::c_void);
+        #[requires(status.is_aligned_logic())]
+        #[requires(!configurationhandle.is_null_logic())]
+        #[requires(keyname.is_aligned_logic())]
+        #[requires(keyhandle.is_aligned_logic())]
+        unsafe fn NdisOpenConfigurationKeyByIndex(status: *mut i32, configurationhandle: *const core::ffi::c_void, index: u32, keyname: *mut windows::Win32::Foundation::UNICODE_STRING, keyhandle: *mut *mut core::ffi::c_void);
+        #[requires(status.is_aligned_logic())]
+        #[requires(!configurationhandle.is_null_logic())]
+        #[requires(subkeyname.is_aligned_logic())]
+        #[requires(subkeyhandle.is_aligned_logic())]
+        unsafe fn NdisOpenConfigurationKeyByName(status: *mut i32, configurationhandle: *const core::ffi::c_void, subkeyname: *const windows::Win32::Foundation::UNICODE_STRING, subkeyhandle: *mut *mut core::ffi::c_void);
+        #[requires(status.is_aligned_logic())]
+        #[requires(filehandle.is_aligned_logic())]
+        #[requires(filelength.is_aligned_logic())]
+        #[requires(filename.is_aligned_logic())]
+        unsafe fn NdisOpenFile(status: *mut i32, filehandle: *mut *mut core::ffi::c_void, filelength: *mut u32, filename: *const windows::Win32::Foundation::UNICODE_STRING, highestacceptableaddress: i64);
+        #[requires(padapterinstancename.is_aligned_logic())]
+        #[requires(!ndisbindinghandle.is_null_logic())]
+        unsafe fn NdisQueryAdapterInstanceName(padapterinstancename: *mut windows::Win32::Foundation::UNICODE_STRING, ndisbindinghandle: *const core::ffi::c_void) -> i32;
+        #[requires(padapterinstancename.is_aligned_logic())]
+        unsafe fn NdisQueryBindInstanceName(padapterinstancename: *mut windows::Win32::Foundation::UNICODE_STRING, bindingcontext: *const core::ffi::c_void) -> i32;
+        #[requires(!ndisprotocolhandle.is_null_logic())]
+        unsafe fn NdisReEnumerateProtocolBindings(ndisprotocolhandle: *const core::ffi::c_void);
+        #[requires(status.is_aligned_logic())]
+        #[requires(parametervalue.is_aligned_logic())]
+        #[requires(!configurationhandle.is_null_logic())]
+        #[requires(keyword.is_aligned_logic())]
+        unsafe fn NdisReadConfiguration(status: *mut i32, parametervalue: *mut *mut NDIS_CONFIGURATION_PARAMETER, configurationhandle: *const core::ffi::c_void, keyword: *const windows::Win32::Foundation::UNICODE_STRING, parametertype: NDIS_PARAMETER_TYPE);
+        #[requires(status.is_aligned_logic())]
+        #[requires(networkaddress.is_aligned_logic())]
+        #[requires(networkaddresslength.is_aligned_logic())]
+        #[requires(!configurationhandle.is_null_logic())]
+        unsafe fn NdisReadNetworkAddress(status: *mut i32, networkaddress: *mut *mut core::ffi::c_void, networkaddresslength: *mut u32, configurationhandle: *const core::ffi::c_void);
+        #[requires(!lock.is_null_logic() && lock.is_aligned_logic())]
+        unsafe fn NdisReleaseReadWriteLock(lock: *mut NDIS_RW_LOCK, lockstate: *const LOCK_STATE);
+        #[requires(!event.is_null_logic() && event.is_aligned_logic())]
+        unsafe fn NdisResetEvent(event: *const NDIS_EVENT);
+        #[requires(!event.is_null_logic() && event.is_aligned_logic())]
+        unsafe fn NdisSetEvent(event: *const NDIS_EVENT);
+        #[requires(!ndistimer.is_null_logic() && ndistimer.is_aligned_logic())]
+        unsafe fn NdisSetPeriodicTimer(ndistimer: *const NDIS_TIMER, millisecondsperiod: u32);
+        #[requires(!timer.is_null_logic() && timer.is_aligned_logic())]
+        unsafe fn NdisSetTimer(timer: *const NDIS_TIMER, millisecondstodelay: u32);
+        #[requires(!ndistimer.is_null_logic() && ndistimer.is_aligned_logic())]
+        unsafe fn NdisSetTimerEx(ndistimer: *const NDIS_TIMER, millisecondstodelay: u32, functioncontext: *const core::ffi::c_void);
+        #[requires(status.is_aligned_logic())]
+        #[requires(buffer.is_aligned_logic())]
+        #[requires(writetodevice@ <= 1)]
+        unsafe fn NdisSetupDmaTransfer(status: *mut i32, ndisdmahandle: *mut core::ffi::c_void, buffer: *mut windows::Wdk::Foundation::MDL, offset: u32, length: u32, writetodevice: u8);
+        #[requires(!filehandle.is_null_logic())]
+        unsafe fn NdisUnmapFile(filehandle: *const core::ffi::c_void);
+        #[requires(!event.is_null_logic() && event.is_aligned_logic())]
+        unsafe fn NdisWaitEvent(event: *const NDIS_EVENT, mstowait: u32) -> u8;
+        #[requires(status.is_aligned_logic())]
+        #[requires(!configurationhandle.is_null_logic())]
+        #[requires(keyword.is_aligned_logic())]
+        #[requires(parametervalue.is_aligned_logic())]
+        unsafe fn NdisWriteConfiguration(status: *mut i32, configurationhandle: *const core::ffi::c_void, keyword: *const windows::Win32::Foundation::UNICODE_STRING, parametervalue: *const NDIS_CONFIGURATION_PARAMETER);
+        #[requires(!loghandle.is_null_logic())]
+        unsafe fn NdisWriteEventLogEntry(loghandle: *const core::ffi::c_void, eventcode: i32, uniqueeventvalue: u32, numstrings: u16, stringslist: Option<*const core::ffi::c_void>, datasize: u32, data: Option<*const core::ffi::c_void>) -> i32;
+    }
+}

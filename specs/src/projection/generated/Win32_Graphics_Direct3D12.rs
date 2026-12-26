@@ -626,7 +626,7 @@ extern_spec! {
         #[ensures(crate::projection::borrowed(result) == Some(*this))]
         fn new<'a, T: ID3D12FunctionParameterReflection_Impl>(this: &'a T) -> windows_core::ScopedInterface<'a, Self>;
         #[ensures(crate::projection::hresult(result))]
-        unsafe fn GetDesc(&self, pdesc: *mut D3D12_PARAMETER_DESC) -> windows_core::Result<()>;
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D12_PARAMETER_DESC) -> windows_core::Result<()>;
     }
 }
 extern_spec! {
@@ -634,7 +634,7 @@ extern_spec! {
         #[ensures(crate::projection::borrowed(result) == Some(*this))]
         fn new<'a, T: ID3D12FunctionReflection_Impl>(this: &'a T) -> windows_core::ScopedInterface<'a, Self>;
         #[ensures(crate::projection::hresult(result))]
-        unsafe fn GetDesc(&self, pdesc: *mut D3D12_FUNCTION_DESC) -> windows_core::Result<()>;
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D12_FUNCTION_DESC) -> windows_core::Result<()>;
         #[ensures(crate::projection::hresult(result))]
         unsafe fn GetResourceBindingDesc(&self, resourceindex: u32, pdesc: *mut D3D12_SHADER_INPUT_BIND_DESC) -> windows_core::Result<()>;
         #[ensures(crate::projection::hresult(result))]
@@ -643,12 +643,25 @@ extern_spec! {
 }
 extern_spec! {
     impl ID3D12GraphicsCommandList {
-        #[requires((*pviewports)@.len() <= u32::MAX@)] unsafe fn RSSetViewports(&self, pviewports: &[D3D12_VIEWPORT]);
-        #[requires((*prects)@.len() <= u32::MAX@)] unsafe fn RSSetScissorRects(&self, prects: &[windows::Win32::Foundation::RECT]);
+        #[requires((*pviewports)@.len() <= D3D12_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE@)] #[requires((*pviewports)@.len() <= u32::MAX@)] unsafe fn RSSetViewports(&self, pviewports: &[D3D12_VIEWPORT]);
+        #[requires((*prects)@.len() <= D3D12_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE@)] #[requires((*prects)@.len() <= u32::MAX@)] unsafe fn RSSetScissorRects(&self, prects: &[windows::Win32::Foundation::RECT]);
         #[requires((*pbarriers)@.len() <= u32::MAX@)] unsafe fn ResourceBarrier(&self, pbarriers: &[D3D12_RESOURCE_BARRIER]);
         #[requires((*ppdescriptorheaps)@.len() <= u32::MAX@)] unsafe fn SetDescriptorHeaps(&self, ppdescriptorheaps: &[Option<ID3D12DescriptorHeap>]);
-        #[requires(match pviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn IASetVertexBuffers(&self, startslot: u32, pviews: Option<&[D3D12_VERTEX_BUFFER_VIEW]>);
-        #[requires(match pviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn SOSetTargets(&self, startslot: u32, pviews: Option<&[D3D12_STREAM_OUTPUT_BUFFER_VIEW]>);
+        #[requires(rootparameterindex@ < D3D12_MAX_ROOT_COST@)] unsafe fn SetComputeRootDescriptorTable(&self, rootparameterindex: u32, basedescriptor: D3D12_GPU_DESCRIPTOR_HANDLE);
+        #[requires(rootparameterindex@ < D3D12_MAX_ROOT_COST@)] unsafe fn SetGraphicsRootDescriptorTable(&self, rootparameterindex: u32, basedescriptor: D3D12_GPU_DESCRIPTOR_HANDLE);
+        #[requires(rootparameterindex@ < D3D12_MAX_ROOT_COST@)] #[requires(rootparameterindex@ + destoffsetin32bitvalues@ < D3D12_MAX_ROOT_COST@)] unsafe fn SetComputeRoot32BitConstant(&self, rootparameterindex: u32, srcdata: u32, destoffsetin32bitvalues: u32);
+        #[requires(rootparameterindex@ < D3D12_MAX_ROOT_COST@)] #[requires(rootparameterindex@ + destoffsetin32bitvalues@ < D3D12_MAX_ROOT_COST@)] unsafe fn SetGraphicsRoot32BitConstant(&self, rootparameterindex: u32, srcdata: u32, destoffsetin32bitvalues: u32);
+        #[requires(rootparameterindex@ < D3D12_MAX_ROOT_COST@)] #[requires(rootparameterindex@ + destoffsetin32bitvalues@ + num32bitvaluestoset@ <= D3D12_MAX_ROOT_COST@)] #[requires(num32bitvaluestoset@ > 0 ==> (!psrcdata.is_null_logic() && psrcdata.addr_logic()@ + num32bitvaluestoset@ * 4 <= usize::MAX@ + 1))] unsafe fn SetComputeRoot32BitConstants(&self, rootparameterindex: u32, num32bitvaluestoset: u32, psrcdata: *const core::ffi::c_void, destoffsetin32bitvalues: u32);
+        #[requires(rootparameterindex@ < D3D12_MAX_ROOT_COST@)] #[requires(rootparameterindex@ + destoffsetin32bitvalues@ + num32bitvaluestoset@ <= D3D12_MAX_ROOT_COST@)] #[requires(num32bitvaluestoset@ > 0 ==> (!psrcdata.is_null_logic() && psrcdata.addr_logic()@ + num32bitvaluestoset@ * 4 <= usize::MAX@ + 1))] unsafe fn SetGraphicsRoot32BitConstants(&self, rootparameterindex: u32, num32bitvaluestoset: u32, psrcdata: *const core::ffi::c_void, destoffsetin32bitvalues: u32);
+        #[requires(rootparameterindex@ < D3D12_MAX_ROOT_COST@)] #[requires(bufferlocation@ % D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT@ == 0)] unsafe fn SetComputeRootConstantBufferView(&self, rootparameterindex: u32, bufferlocation: u64);
+        #[requires(rootparameterindex@ < D3D12_MAX_ROOT_COST@)] #[requires(bufferlocation@ % D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT@ == 0)] unsafe fn SetGraphicsRootConstantBufferView(&self, rootparameterindex: u32, bufferlocation: u64);
+        #[requires(rootparameterindex@ < D3D12_MAX_ROOT_COST@)] unsafe fn SetComputeRootShaderResourceView(&self, rootparameterindex: u32, bufferlocation: u64);
+        #[requires(rootparameterindex@ < D3D12_MAX_ROOT_COST@)] unsafe fn SetGraphicsRootShaderResourceView(&self, rootparameterindex: u32, bufferlocation: u64);
+        #[requires(rootparameterindex@ < D3D12_MAX_ROOT_COST@)] unsafe fn SetComputeRootUnorderedAccessView(&self, rootparameterindex: u32, bufferlocation: u64);
+        #[requires(rootparameterindex@ < D3D12_MAX_ROOT_COST@)] unsafe fn SetGraphicsRootUnorderedAccessView(&self, rootparameterindex: u32, bufferlocation: u64);
+        #[requires(startslot@ < D3D12_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT@)] #[requires(match pviews { Some(s) => startslot@ + (*s)@.len() <= D3D12_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT@, None => true })] #[requires(match pviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn IASetVertexBuffers(&self, startslot: u32, pviews: Option<&[D3D12_VERTEX_BUFFER_VIEW]>);
+        #[requires(startslot@ < D3D12_SO_BUFFER_SLOT_COUNT@)] #[requires(match pviews { Some(s) => startslot@ + (*s)@.len() <= D3D12_SO_BUFFER_SLOT_COUNT@, None => true })] #[requires(match pviews { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn SOSetTargets(&self, startslot: u32, pviews: Option<&[D3D12_STREAM_OUTPUT_BUFFER_VIEW]>);
+        #[requires(numrendertargetdescriptors@ <= D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT@)] unsafe fn OMSetRenderTargets(&self, numrendertargetdescriptors: u32, prendertargetdescriptors: Option<*const D3D12_CPU_DESCRIPTOR_HANDLE>, rtssinglehandletodescriptorrange: bool, pdepthstencildescriptor: Option<*const D3D12_CPU_DESCRIPTOR_HANDLE>);
         #[requires(match prects { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn ClearDepthStencilView(&self, depthstencilview: D3D12_CPU_DESCRIPTOR_HANDLE, clearflags: D3D12_CLEAR_FLAGS, depth: f32, stencil: u8, prects: Option<&[windows::Win32::Foundation::RECT]>);
         #[requires(match prects { Some(s) => (*s)@.len() <= u32::MAX@, None => true })] unsafe fn ClearRenderTargetView(&self, rendertargetview: D3D12_CPU_DESCRIPTOR_HANDLE, colorrgba: &[f32; 4], prects: Option<&[windows::Win32::Foundation::RECT]>);
         #[requires((*prects)@.len() <= u32::MAX@)] unsafe fn ClearUnorderedAccessViewUint<P2: windows_core::Param<ID3D12Resource>>(&self, viewgpuhandleincurrentheap: D3D12_GPU_DESCRIPTOR_HANDLE, viewcpuhandle: D3D12_CPU_DESCRIPTOR_HANDLE, presource: P2, values: &[u32; 4], prects: &[windows::Win32::Foundation::RECT]);
@@ -676,7 +689,7 @@ extern_spec! {
         #[ensures(crate::projection::borrowed(result) == Some(*this))]
         fn new<'a, T: ID3D12ShaderReflectionConstantBuffer_Impl>(this: &'a T) -> windows_core::ScopedInterface<'a, Self>;
         #[ensures(crate::projection::hresult(result))]
-        unsafe fn GetDesc(&self, pdesc: *mut D3D12_SHADER_BUFFER_DESC) -> windows_core::Result<()>;
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D12_SHADER_BUFFER_DESC) -> windows_core::Result<()>;
     }
 }
 extern_spec! {
@@ -684,7 +697,7 @@ extern_spec! {
         #[ensures(crate::projection::borrowed(result) == Some(*this))]
         fn new<'a, T: ID3D12ShaderReflectionType_Impl>(this: &'a T) -> windows_core::ScopedInterface<'a, Self>;
         #[ensures(crate::projection::hresult(result))]
-        unsafe fn GetDesc(&self, pdesc: *mut D3D12_SHADER_TYPE_DESC) -> windows_core::Result<()>;
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D12_SHADER_TYPE_DESC) -> windows_core::Result<()>;
         #[ensures(crate::projection::hresult(result))]
         unsafe fn IsEqual<P0: windows_core::Param<Self>>(&self, ptype: P0) -> windows_core::Result<()>;
         #[ensures(crate::projection::hresult(result))]
@@ -698,7 +711,7 @@ extern_spec! {
         #[ensures(crate::projection::borrowed(result) == Some(*this))]
         fn new<'a, T: ID3D12ShaderReflectionVariable_Impl>(this: &'a T) -> windows_core::ScopedInterface<'a, Self>;
         #[ensures(crate::projection::hresult(result))]
-        unsafe fn GetDesc(&self, pdesc: *mut D3D12_SHADER_VARIABLE_DESC) -> windows_core::Result<()>;
+        #[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D12_SHADER_VARIABLE_DESC) -> windows_core::Result<()>;
     }
 }
 members! { ID3D12CommandAllocator {
@@ -895,7 +908,7 @@ members! { ID3D12ShaderCacheSession {
     hresult [unsafe fn StoreValue(&self, pkey: *const core::ffi::c_void, keysize: u32, pvalue: *const core::ffi::c_void, valuesize: u32) -> windows_core::Result<()>]
 } }
 members! { ID3D12ShaderReflection {
-    hresult [unsafe fn GetDesc(&self, pdesc: *mut D3D12_SHADER_DESC) -> windows_core::Result<()>]
+    hresult [#[requires(!pdesc.is_null_logic())] #[requires(pdesc.is_aligned_logic())] unsafe fn GetDesc(&self, pdesc: *mut D3D12_SHADER_DESC) -> windows_core::Result<()>]
     hresult [unsafe fn GetResourceBindingDesc(&self, resourceindex: u32, pdesc: *mut D3D12_SHADER_INPUT_BIND_DESC) -> windows_core::Result<()>]
     hresult [unsafe fn GetInputParameterDesc(&self, parameterindex: u32, pdesc: *mut D3D12_SIGNATURE_PARAMETER_DESC) -> windows_core::Result<()>]
     hresult [unsafe fn GetOutputParameterDesc(&self, parameterindex: u32, pdesc: *mut D3D12_SIGNATURE_PARAMETER_DESC) -> windows_core::Result<()>]

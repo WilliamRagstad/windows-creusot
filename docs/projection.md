@@ -103,6 +103,21 @@ permissions](resource-models.md), [WDK operations](wdk-operations.md),
 [SAL evidence](sal.md) and [the scope of native checks](testability.md).
 No interpretation here authorizes arbitrary calls by the test runner.
 
+## Additional call domains
+
+The same projection features provide more specific facts for selected
+[ICU](projection-icu.md), [OpenGL](projection-opengl.md),
+[Direct3D](projection-d3d.md) and [driver](projection-wdk.md) APIs. For
+example, shader slots have a hardware budget beyond the integer width of
+the count argument, and a normalized string's writable UTF-16 span must
+remain disjoint from its status cell. These restrictions select modes
+that callers can reason about. A program outside the chosen domain needs a
+separate contract, even when Windows accepts it.
+
+The [independent consumer](../tests/consumer/src/domains.rs) checks that
+the compiler actually imports the clauses. No driver or GPU entry point
+executes in this test.
+
 ## Values and releases
 
 The [numeric ledger](../metadata/numeric-domains.csv) counts aliases and

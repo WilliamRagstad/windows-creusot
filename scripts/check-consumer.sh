@@ -99,3 +99,21 @@ grep -q 'expl:new ensures' "$out"/projection/verif/*/projection/capture_handler.
 grep -q 'expl:IsNumericScalar ensures' "$out"/projection/verif/*/projection/generic_getter.coma
 test -s "$out"/projection/verif/*/projection/spent.coma
 echo 'Imported delegate storage, generic interface and release history contracts'
+
+# Check the actual external clauses imported by each caller. Never invoke
+# either runtime or a driver from these probes.
+translate call-domains
+translate driver-domains
+for item in 'init_icu u_init requires 3' 'zero_texture glIsTexture ensures 2' \
+            'context_kind GetType ensures 1' 'empty_binding VSSetConstantBuffers requires 3' \
+            'cpu_usage NdisGetCurrentProcessorCpuUsage ensures 1'; do
+    read -r caller api kind count <<< "$item"
+    goal=$(find "$out/call-domains" "$out/driver-domains" -path "*/domains/$caller.coma" -print -quit)
+    test -s "$goal"
+    pattern="expl:$api $kind"
+    if ((count > 1)); then
+        pattern+=" #"
+    fi
+    test "$(grep -oF "$pattern" "$goal" | wc -l)" -eq "$count"
+done
+echo 'Imported ICU, OpenGL, Direct3D and NDIS call domains'
