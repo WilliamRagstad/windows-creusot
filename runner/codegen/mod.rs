@@ -211,7 +211,10 @@ fn reviewed(path: &[Ident], name: &Ident, kinds: &[Kind], result: Kind) -> bool 
                 | "u_toupper"
                 | "u_totitle"
                 | "u_charMirror"
-                | "u_getBidiPairedBracket",
+                | "u_getBidiPairedBracket"
+                | "ucol_primaryOrder"
+                | "ucol_secondaryOrder"
+                | "ucol_tertiaryOrder",
             [I32],
             I32
         ) | (

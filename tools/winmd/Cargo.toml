@@ -1,5 +1,6 @@
 [package]
 name = "winmd-check"
+default-run = "winmd-check"
 edition = "2024"
 version = "0.0.0"
 publish = false

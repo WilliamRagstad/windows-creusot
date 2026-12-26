@@ -26,11 +26,22 @@ macro_rules! win32_spec {
 #[cfg(feature = "codegen")]
 #[allow(unused_macros)]
 mod capture {
+    // The mask-method template interpolates #ty with quote!.
     macro_rules! tokens {
         ($($body:tt)*) => { quote::quote! { $($body)* } };
     }
+    macro_rules! declarations {
+        // Expanding quote! per token makes the generated capture code much
+        // larger than the declarations themselves. Re-lex each complete
+        // extern_spec! body once when the opt-in inventory is requested.
+        ($($body:tt)*) => {
+            stringify!($($body)*)
+                .parse::<proc_macro2::TokenStream>()
+                .expect(concat!("invalid external declaration tokens in ", file!()))
+        };
+    }
     #[allow(unused_imports)]
-    pub(super) use tokens;
+    pub(super) use {declarations, tokens};
 }
 
 /// One enabled group of declarations, captured before Creusot expands `extern_spec!`.
@@ -72,7 +83,7 @@ macro_rules! catalog {
                 {
                     // Bound debug stack frames by scope as the catalog grows.
                     fn append(out: &mut Vec<Source>) {
-                        use capture::tokens as extern_spec;
+                        use capture::declarations as extern_spec;
                         let imports = quote::quote! { $($imports)* };
                         $(
                             out.push(Source {
@@ -102,12 +113,90 @@ mod color_helper;
 #[path = "windows/Foundation/guid_helper.rs"]
 mod guid_helper;
 
+#[cfg(all(windows, creusot, feature = "winrt-string"))]
+#[path = "models/winrt_string.rs"]
+pub mod winrt_string;
+
+#[cfg(all(windows, creusot, feature = "winrt-error"))]
+#[path = "models/winrt_error.rs"]
+pub mod winrt_error;
+
+#[cfg(all(windows, creusot, feature = "winrt-ui"))]
+#[path = "windows/UI/colors.rs"]
+mod colors;
+
+#[cfg(all(windows, creusot, feature = "winrt-uiautomation"))]
+#[path = "models/uiautomation.rs"]
+pub mod uiautomation;
+
+#[cfg(all(windows, creusot, feature = "winrt-uiautomation"))]
+#[path = "windows/UI/UIAutomation/host.rs"]
+mod uiautomation_host;
+
+#[cfg(all(windows, creusot, feature = "winrt-uiautomation"))]
+#[path = "windows/UI/UIAutomation/Core/threading.rs"]
+mod uiautomation_threading;
+
+#[cfg(all(windows, creusot, feature = "winrt-ui-text"))]
+#[path = "windows/UI/Text/font_weights.rs"]
+mod font_weights;
+
+#[cfg(all(windows, creusot, feature = "winrt-globalization"))]
+#[path = "windows/Globalization/currency.rs"]
+pub mod currency;
+
+#[cfg(all(windows, creusot, feature = "winrt-bluetooth"))]
+#[path = "windows/Devices/Bluetooth/GenericAttributeProfile/gatt.rs"]
+mod gatt;
+
+#[cfg(all(windows, creusot, feature = "winrt-bluetooth"))]
+#[path = "windows/Devices/Bluetooth/Advertisement/data_types.rs"]
+mod data_types;
+
+#[cfg(all(windows, creusot, feature = "winrt-bluetooth"))]
+#[path = "windows/Devices/Bluetooth/appearance.rs"]
+pub mod appearance;
+
+#[cfg(all(windows, creusot, feature = "winrt-buffer"))]
+#[path = "windows/Storage/Streams/buffer.rs"]
+pub mod buffer;
+
+#[cfg(all(windows, creusot, feature = "winrt-networking"))]
+#[path = "windows/Networking/hostname.rs"]
+pub mod hostname;
+
+#[cfg(all(windows, creusot, feature = "winrt-bluetooth"))]
+#[path = "windows/Devices/Bluetooth/values.rs"]
+pub mod appearance_values;
+
+#[cfg(all(windows, creusot, feature = "winrt-bluetooth"))]
+#[path = "windows/Devices/Bluetooth/GenericAttributeProfile/presentation.rs"]
+pub mod presentation;
+
+#[cfg(all(windows, creusot, feature = "winrt-http"))]
+#[path = "windows/Web/Http/method.rs"]
+pub mod http_method;
+
+#[cfg(all(windows, creusot, feature = "winrt-ml"))]
+#[path = "windows/AI/MachineLearning/kinds.rs"]
+pub mod ml_kinds;
+
+#[cfg(all(windows, creusot, feature = "winrt-json"))]
+#[path = "windows/Data/Json/scalars.rs"]
+pub mod json;
+
 /// Verification-only projections and resource relations over the original bindings.
 #[cfg(all(
     windows,
     creusot,
     any(
         feature = "value-models",
+        feature = "proof-win32-gdiplus",
+        feature = "wdk-kernel",
+        feature = "wdk-native",
+        feature = "wdk-services",
+        feature = "wdk-files",
+        feature = "wdk-wfp",
         feature = "resource-models",
         any(
             feature = "globalization",
@@ -116,16 +205,21 @@ mod guid_helper;
             feature = "system-information",
             feature = "system-environment"
         ),
-        feature = "winrt-stream-models"
+        feature = "winrt-stream-models",
+        feature = "winrt-async-models"
     )
 ))]
 pub mod models {
     #[cfg(feature = "resource-models")]
     pub mod allocation;
+    #[cfg(feature = "proof-win32-gdiplus")]
+    pub mod gdiplus;
     #[cfg(feature = "value-models")]
     pub mod geometry;
     #[cfg(feature = "resource-models")]
     pub mod resource;
+    #[cfg(feature = "resource-models")]
+    pub mod snmp;
     #[cfg(feature = "winrt-stream-models")]
     pub mod streams;
     #[cfg(feature = "resource-models")]
@@ -135,6 +229,14 @@ pub mod models {
     #[cfg(feature = "value-models")]
     pub mod value;
     #[cfg(any(
+        feature = "wdk-kernel",
+        feature = "wdk-native",
+        feature = "wdk-services",
+        feature = "wdk-files",
+        feature = "wdk-wfp"
+    ))]
+    pub mod wdk;
+    #[cfg(any(
         feature = "globalization",
         feature = "proof-text",
         feature = "storage-filesystem",
@@ -142,6 +244,10 @@ pub mod models {
         feature = "system-environment"
     ))]
     pub mod wide;
+    #[cfg(feature = "resource-models")]
+    pub mod win32_lease;
+    #[cfg(feature = "winrt-async-models")]
+    pub mod winrt_async;
 }
 
 // Each catalog entry is enabled independently. Ordinary builds omit the entire module.
@@ -153,3 +259,7 @@ pub use flags::flag_declarations;
 
 #[cfg(all(windows, creusot))]
 mod handles;
+
+// Generated namespace modules only exist during verification.
+#[cfg(all(windows, creusot, feature = "projection"))]
+pub mod projection;

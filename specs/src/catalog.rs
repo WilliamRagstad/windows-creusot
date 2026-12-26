@@ -322,4 +322,416 @@ catalog! {
     } => [
         "windows/Wdk/System/SystemServices/bit_scan.rs",
     ],
+
+    handle_result_devices_alljoyn("proof-handles-devices") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation;
+    } => [
+        "windows/Win32/Devices/AllJoyn/handle_results.rs",
+    ],
+
+    handle_result_devices_bluetooth("proof-handles-devices") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Devices::Bluetooth::{
+            BLUETOOTH_DEVICE_INFO, BLUETOOTH_DEVICE_SEARCH_PARAMS, BLUETOOTH_FIND_RADIO_PARAMS,
+            HBLUETOOTH_DEVICE_FIND, HBLUETOOTH_RADIO_FIND,
+        };
+        use windows::Win32::Foundation;
+    } => [
+        "windows/Win32/Devices/Bluetooth/handle_results.rs",
+    ],
+
+    handle_result_devices_deviceanddriverinstallation("proof-handles-devices") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Devices::DeviceAndDriverInstallation::{
+            HDEVINFO, SETUP_DI_GET_CLASS_DEVS_FLAGS, SP_DEVICE_INTERFACE_DATA, SP_DEVINFO_DATA,
+        };
+        use windows::Win32::Foundation;
+        use windows::Win32::System;
+    } => [
+        "windows/Win32/Devices/DeviceAndDriverInstallation/handle_results.rs",
+    ],
+
+    handle_result_graphics_gdi("proof-handles-graphics") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation;
+        use windows::Win32::Graphics::Gdi::{BITMAPINFO, DIB_USAGE, HBITMAP, HDC};
+    } => [
+        "windows/Win32/Graphics/Gdi/handle_results.rs",
+    ],
+
+    handle_result_graphics_opengl("proof-handles-graphics") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Graphics::Gdi;
+        use windows::Win32::Graphics::OpenGL::HGLRC;
+    } => [
+        "windows/Win32/Graphics/OpenGL/handle_results.rs",
+    ],
+
+    handle_result_graphics_printing("proof-handles-graphics") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation;
+        use windows::Win32::Graphics::Printing::PRINTER_HANDLE;
+    } => [
+        "windows/Win32/Graphics/Printing/handle_results.rs",
+    ],
+
+    handle_result_networkmanagement_iphelper("proof-handles-network") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation;
+    } => [
+        "windows/Win32/NetworkManagement/IpHelper/handle_results.rs",
+    ],
+
+    handle_result_networking_clustering("proof-handles-network") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Networking::Clustering::{
+            HCLUSTER, HGROUP, HNETINTERFACE, HNETWORK, HNODE, HRESOURCE,
+        };
+        use windows::Win32::System;
+    } => [
+        "windows/Win32/Networking/Clustering/handle_results.rs",
+    ],
+
+    handle_result_networking_wininet("proof-handles-network") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation;
+        use windows::Win32::Networking::WinInet::{INTERNET_CACHE_ENTRY_INFOA, INTERNET_CACHE_ENTRY_INFOW};
+    } => [
+        "windows/Win32/Networking/WinInet/handle_results.rs",
+    ],
+
+    handle_result_networking_winsock("proof-handles-network") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation;
+        use windows::Win32::Networking::WinSock::{LPCONDITIONPROC, SOCKADDR, SOCKET};
+    } => [
+        "windows/Win32/Networking/WinSock/handle_results.rs",
+    ],
+
+    handle_result_security_authorization_ui("proof-handles-security") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Security::Authorization::UI::ISecurityInformation;
+        use windows::Win32::UI;
+    } => [
+        "windows/Win32/Security/Authorization/UI/handle_results.rs",
+    ],
+
+    handle_result_security_credentials("proof-handles-security") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation;
+    } => [
+        "windows/Win32/Security/Credentials/handle_results.rs",
+    ],
+
+    handle_result_security_cryptography("proof-handles-security") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Security::Cryptography::{
+            CERT_OPEN_STORE_FLAGS, CERT_QUERY_ENCODING_TYPE, CRYPT_INTEGER_BLOB, CRYPT_KEY_FLAGS,
+            HCERTSTORE, HCRYPTPROV_LEGACY,
+        };
+    } => [
+        "windows/Win32/Security/Cryptography/handle_results.rs",
+    ],
+
+    handle_result_storage_filesystem("proof-handles-storage") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation;
+        use windows::Win32::Security;
+        use windows::Win32::Storage::FileSystem::{
+            FILE_CREATION_DISPOSITION, FILE_FLAGS_AND_ATTRIBUTES, FILE_SHARE_MODE,
+        };
+    } => [
+        "windows/Win32/Storage/FileSystem/handle_results.rs",
+    ],
+
+    handle_result_system_applicationinstallationandservicing("proof-handles-system") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation;
+        use windows::Win32::System::ApplicationInstallationAndServicing::{ACTCTXA, ACTCTXW};
+    } => [
+        "windows/Win32/System/ApplicationInstallationAndServicing/handle_results.rs",
+    ],
+
+    handle_result_system_dataexchange("proof-handles-system") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation;
+    } => [
+        "windows/Win32/System/DataExchange/handle_results.rs",
+    ],
+
+    handle_result_system_diagnostics_debug("proof-handles-system") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation;
+        use windows::Win32::System::Diagnostics::Debug::{
+            PFIND_DEBUG_FILE_CALLBACK, PFIND_DEBUG_FILE_CALLBACKW, PFIND_EXE_FILE_CALLBACK,
+            PFIND_EXE_FILE_CALLBACKW,
+        };
+    } => [
+        "windows/Win32/System/Diagnostics/Debug/handle_results.rs",
+    ],
+
+    handle_result_system_diagnostics_toolhelp("proof-handles-system") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation;
+        use windows::Win32::System::Diagnostics::ToolHelp::CREATE_TOOLHELP_SNAPSHOT_FLAGS;
+    } => [
+        "windows/Win32/System/Diagnostics/ToolHelp/handle_results.rs",
+    ],
+
+    handle_result_system_eventlog("proof-handles-services") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation;
+        use windows::Win32::System::EventLog::{EVT_HANDLE, EVT_LOGIN_CLASS, EVT_SUBSCRIBE_CALLBACK};
+    } => [
+        "windows/Win32/System/EventLog/handle_results.rs",
+    ],
+
+    handle_result_system_grouppolicy("proof-handles-services") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation;
+    } => [
+        "windows/Win32/System/GroupPolicy/handle_results.rs",
+    ],
+
+    handle_result_system_jobobjects("proof-handles-system") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation;
+        use windows::Win32::Security;
+    } => [
+        "windows/Win32/System/JobObjects/handle_results.rs",
+    ],
+
+    handle_result_system_ole("proof-handles-system") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation;
+        use windows::Win32::UI;
+    } => [
+        "windows/Win32/System/Ole/handle_results.rs",
+    ],
+
+    handle_result_system_power("proof-handles-services") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation;
+        use windows::Win32::System::Power::HPOWERNOTIFY;
+        use windows::Win32::System::Threading;
+        use windows::Win32::UI;
+    } => [
+        "windows/Win32/System/Power/handle_results.rs",
+    ],
+
+    handle_result_system_remotedesktop("proof-handles-services") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation;
+    } => [
+        "windows/Win32/System/RemoteDesktop/handle_results.rs",
+    ],
+
+    handle_result_system_services("proof-handles-services") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::System::Services::{
+            ENUM_SERVICE_TYPE, LPHANDLER_FUNCTION, LPHANDLER_FUNCTION_EX, SC_HANDLE, SERVICE_ERROR,
+            SERVICE_START_TYPE, SERVICE_STATUS_HANDLE,
+        };
+    } => [
+        "windows/Win32/System/Services/handle_results.rs",
+    ],
+
+    handle_result_system_stationsanddesktops("proof-handles-services") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Graphics;
+        use windows::Win32::Security;
+        use windows::Win32::System::StationsAndDesktops::{
+            DESKTOP_ACCESS_FLAGS, DESKTOP_CONTROL_FLAGS, HDESK, HWINSTA,
+        };
+    } => [
+        "windows/Win32/System/StationsAndDesktops/handle_results.rs",
+    ],
+
+    handle_result_system_threading("proof-handles-system") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation;
+        use windows::Win32::Security;
+        use windows::Win32::System::Threading::{
+            LPPROC_THREAD_ATTRIBUTE_LIST, LPTHREAD_START_ROUTINE, PTP_CLEANUP_GROUP, PTP_IO,
+            PTP_POOL, PTP_TIMER, PTP_TIMER_CALLBACK, PTP_WAIT, PTP_WAIT_CALLBACK,
+            PTP_WIN32_IO_CALLBACK, PTP_WORK, PTP_WORK_CALLBACK, THREAD_CREATION_FLAGS,
+            TP_CALLBACK_ENVIRON_V3,
+        };
+    } => [
+        "windows/Win32/System/Threading/handle_results.rs",
+    ],
+
+    handle_result_ui_controls("proof-handles-ui") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation;
+        use windows::Win32::Graphics;
+        use windows::Win32::UI::Controls::{
+            COLORMAP, HSYNTHETICPOINTERDEVICE, POINTER_FEEDBACK_MODE, TBBUTTON,
+        };
+        use windows::Win32::UI::WindowsAndMessaging;
+    } => [
+        "windows/Win32/UI/Controls/handle_results.rs",
+    ],
+
+    handle_result_ui_input_keyboardandmouse("proof-handles-ui") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation;
+        use windows::Win32::UI::Input::KeyboardAndMouse::{ACTIVATE_KEYBOARD_LAYOUT_FLAGS, HKL};
+    } => [
+        "windows/Win32/UI/Input/KeyboardAndMouse/handle_results.rs",
+    ],
+
+    handle_result_ui_windowsandmessaging("proof-handles-ui") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation;
+        use windows::Win32::UI::WindowsAndMessaging::{
+            ACCEL, DLGPROC, DLGTEMPLATE, GDI_IMAGE_TYPE, GET_WINDOW_CMD, HACCEL, HCURSOR,
+            HDEVNOTIFY, HDWP, HHOOK, HICON, HMENU, HOOKPROC, ICONINFO, IMAGE_FLAGS,
+            REGISTER_NOTIFICATION_FLAGS, SET_WINDOW_POS_FLAGS, WINDOWS_HOOK_ID, WINDOW_EX_STYLE,
+            WINDOW_STYLE,
+        };
+    } => [
+        "windows/Win32/UI/WindowsAndMessaging/handle_results.rs",
+    ],
+
+    proof_win32_scalar_security("proof-win32-scalar") {
+        use creusot_std::prelude::*;
+    } => [
+        "windows/Win32/Security/granted.rs",
+    ],
+
+    proof_win32_scalar_system_addressbook("proof-win32-scalar") {
+        use creusot_std::prelude::*;
+        use windows::Win32::Foundation::FILETIME;
+    } => [
+        "windows/Win32/System/AddressBook/filetime_math.rs",
+    ],
+
+    proof_win32_scalar_system_ole("proof-win32-scalar") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation::VARIANT_BOOL;
+    } => [
+        "windows/Win32/System/Ole/scalar_inputs.rs",
+    ],
+
+    proof_win32_scalar_ui_controls("proof-win32-scalar") {
+        use creusot_std::prelude::*;
+    } => [
+        "windows/Win32/UI/Controls/characters.rs",
+    ],
+
+    proof_win32_scalar_ui_windowsandmessaging("proof-win32-scalar") {
+        use creusot_std::prelude::*;
+    } => [
+        "windows/Win32/UI/WindowsAndMessaging/characters.rs",
+    ],
+
+    proof_win32_scalar_devices_humaninterfacedevice("proof-win32-scalar") {
+        use creusot_std::prelude::*;
+    } => [
+        "windows/Win32/Devices/HumanInterfaceDevice/class_guid.rs",
+    ],
+
+    wdk_wfp("wdk-wfp") {
+        use creusot_std::{prelude::*, std::ptr::PointerExt};
+    } => [
+        "windows/Wdk/NetworkManagement/WindowsFilteringPlatform/operations.rs",
+    ],
+
+    wdk_services("wdk-services") {
+        use creusot_std::{prelude::*, std::ptr::PointerExt};
+    } => [
+        "windows/Wdk/System/SystemServices/operations.rs",
+    ],
+
+    wdk_files("wdk-files") {
+        use creusot_std::{prelude::*, std::ptr::PointerExt};
+    } => [
+        "windows/Wdk/Storage/FileSystem/operations.rs",
+    ],
+
+    wdk_native("wdk-native") {
+        use creusot_std::{prelude::*, std::ptr::PointerExt};
+    } => [
+        "windows/Wdk/Foundation/operations.rs",
+        "windows/Wdk/System/Memory/operations.rs",
+        "windows/Wdk/System/Registry/operations.rs",
+        "windows/Wdk/System/Threading/operations.rs",
+        "windows/Wdk/System/SystemInformation/operations.rs",
+        "windows/Wdk/Devices/HumanInterfaceDevice/operations.rs",
+    ],
+
+    gdiplus("proof-win32-gdiplus") {
+        use creusot_std::{prelude::*, std::ptr::PointerExt};
+        use windows::Win32::Graphics::GdiPlus as gp;
+    } => [
+        "windows/Win32/Graphics/GdiPlus/flat_01.rs",
+        "windows/Win32/Graphics/GdiPlus/flat_02.rs",
+        "windows/Win32/Graphics/GdiPlus/flat_03.rs",
+        "windows/Win32/Graphics/GdiPlus/flat_04.rs",
+        "windows/Win32/Graphics/GdiPlus/flat_05.rs",
+        "windows/Win32/Graphics/GdiPlus/flat_06.rs",
+        "windows/Win32/Graphics/GdiPlus/flat_07.rs",
+        "windows/Win32/Graphics/GdiPlus/flat_08.rs",
+        "windows/Win32/Graphics/GdiPlus/flat_09.rs",
+        "windows/Win32/Graphics/GdiPlus/flat_10.rs",
+    ],
+
+    snmp("proof-win32-snmp") {
+        use creusot_std::prelude::*;
+        use creusot_std::std::ptr::PointerExt;
+        use windows::Win32::Foundation;
+        use windows::Win32::NetworkManagement::Snmp::{AsnObjectIdentifier, AsnOctetString, SNMPAPI_CALLBACK, SNMP_API_TRANSLATE_MODE, SNMP_ERROR, SNMP_PDU_TYPE, SNMP_STATUS, smiOCTETS, smiOID, smiVALUE, smiVENDORINFO};
+    } => [
+        "windows/Win32/NetworkManagement/Snmp/winsnmp.rs",
+        "windows/Win32/NetworkManagement/Snmp/utility.rs",
+    ],
+
+    icu_text("proof-win32-icu") {
+        use creusot_std::{prelude::*, std::ptr::PointerExt};
+        use windows::Win32::Globalization as icu;
+    } => [
+        "windows/Win32/Globalization/icu_properties.rs",
+        "windows/Win32/Globalization/icu_strings.rs",
+        "windows/Win32/Globalization/icu_convert.rs",
+    ],
+
+    wdk_kernel("wdk-kernel") {
+        use creusot_std::{prelude::*, std::ptr::PointerExt};
+    } => [
+        "windows/Wdk/System/SystemServices/kernel.rs",
+        "windows/Wdk/Storage/FileSystem/kernel.rs",
+    ],
 }

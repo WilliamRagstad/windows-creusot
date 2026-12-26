@@ -78,7 +78,11 @@ fn main() {
         use creusot_std as _;
         use windows_creusot as _;
     };
+    let selected: Vec<_> = std::env::args().skip(1).collect();
     for (i, input) in windows_creusot::sources().into_iter().enumerate() {
+        if !selected.is_empty() && !selected.iter().any(|name| name == input.feature) {
+            continue;
+        }
         // Keep each declaration's type imports scoped as in the contracts crate.
         let module = format_ident!("source_{i}");
         let calls = callers(&mut apis, input);

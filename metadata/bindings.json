@@ -412,6 +412,30 @@
       "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L3295"
     },
     {
+      "id": "windows::Win32::Globalization::ucol_primaryOrder",
+      "feature": "proof-win32-icu",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn ucol_primaryOrder(i32) -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/icu_properties.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L3499"
+    },
+    {
+      "id": "windows::Win32::Globalization::ucol_secondaryOrder",
+      "feature": "proof-win32-icu",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn ucol_secondaryOrder(i32) -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/icu_properties.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L3514"
+    },
+    {
+      "id": "windows::Win32::Globalization::ucol_tertiaryOrder",
+      "feature": "proof-win32-icu",
+      "binding_feature": "Win32_Globalization",
+      "signature": "unsafe fn ucol_tertiaryOrder(i32) -> i32",
+      "contract": "specs/src/windows/Win32/Globalization/icu_properties.rs",
+      "source": "https://github.com/microsoft/windows-rs/blob/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32/Globalization/mod.rs#L3568"
+    },
+    {
       "id": "windows::Win32::Globalization::udat_countAvailable",
       "feature": "globalization",
       "binding_feature": "Win32_Globalization",

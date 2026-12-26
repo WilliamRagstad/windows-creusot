@@ -13,14 +13,16 @@ contracts = ["dep:creusot-std"]
 unimported = ["contracts", "dep:windows-creusot"]
 verify = ["unimported"]
 models = ["verify", "windows-creusot/all-models"]
+async-history = ["verify", "windows-creusot/winrt-async-models"]
+projection = ["verify", "windows-creusot/projection-Data_Json", "windows-creusot/projection-Foundation", "windows-creusot/projection-Win32_Foundation", "windows-creusot/projection-Wdk_Foundation"]
 surface = [
     "windows/Win32_Networking_WinSock", "windows/Win32_Globalization",
     "windows/Win32_Security", "windows/Win32_System_Threading", "windows/Win32_System_SystemServices",
     "windows/Win32_Storage_FileSystem", "windows/Win32_System_SystemInformation", "windows/Win32_System_Ole",
 ]
 complete = [
-    "windows/Foundation", "windows/UI", "windows-creusot/all-winrt-helpers",
-    "surface", "models", "windows-creusot/all-contracts", "windows-creusot/flags-foundation",
+    "windows/Foundation", "windows/UI", "windows-creusot/winrt-foundation", "windows-creusot/winrt-ui",
+    "surface", "models", "async-history", "windows-creusot/desktop-contracts", "windows-creusot/flags-foundation",
 ]
 
 [dependencies]

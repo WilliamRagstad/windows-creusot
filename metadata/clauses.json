@@ -487,6 +487,24 @@
     ],
     "requires": []
   },
+  "windows::Win32::Globalization::ucol_primaryOrder": {
+    "ensures": [
+      "result @ == ((order @ + 4294967296) / 65536) % 65536"
+    ],
+    "requires": []
+  },
+  "windows::Win32::Globalization::ucol_secondaryOrder": {
+    "ensures": [
+      "result @ == ((order @ + 4294967296) / 256) % 256"
+    ],
+    "requires": []
+  },
+  "windows::Win32::Globalization::ucol_tertiaryOrder": {
+    "ensures": [
+      "result @ == (order @ + 4294967296) % 256"
+    ],
+    "requires": []
+  },
   "windows::Win32::Globalization::udat_countAvailable": {
     "ensures": [
       "result @ >= 0"

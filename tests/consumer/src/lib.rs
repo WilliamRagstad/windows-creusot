@@ -57,3 +57,9 @@ pub mod histories;
 
 #[cfg(all(creusot, feature = "complete"))]
 pub mod winrt;
+
+#[cfg(all(creusot, feature = "projection"))]
+pub mod projection;
+
+#[cfg(all(creusot, feature = "async-history"))]
+pub mod winrt_async;

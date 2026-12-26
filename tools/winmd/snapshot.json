@@ -897,6 +897,54 @@
     },
     {
       "dll": "icuin.dll",
+      "entry": "ucol_primaryOrder",
+      "id": "windows::Win32::Globalization::ucol_primaryOrder",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "order",
+          "optional": false,
+          "type": "Windows.Win32.int32_t"
+        }
+      ],
+      "projection": "unsafe fn ucol_primaryOrder(i32) -> i32",
+      "return": "Windows.Win32.int32_t"
+    },
+    {
+      "dll": "icuin.dll",
+      "entry": "ucol_secondaryOrder",
+      "id": "windows::Win32::Globalization::ucol_secondaryOrder",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "order",
+          "optional": false,
+          "type": "Windows.Win32.int32_t"
+        }
+      ],
+      "projection": "unsafe fn ucol_secondaryOrder(i32) -> i32",
+      "return": "Windows.Win32.int32_t"
+    },
+    {
+      "dll": "icuin.dll",
+      "entry": "ucol_tertiaryOrder",
+      "id": "windows::Win32::Globalization::ucol_tertiaryOrder",
+      "parameters": [
+        {
+          "buffer": null,
+          "direction": "Unspecified",
+          "name": "order",
+          "optional": false,
+          "type": "Windows.Win32.int32_t"
+        }
+      ],
+      "projection": "unsafe fn ucol_tertiaryOrder(i32) -> i32",
+      "return": "Windows.Win32.int32_t"
+    },
+    {
+      "dll": "icuin.dll",
       "entry": "udat_countAvailable",
       "id": "windows::Win32::Globalization::udat_countAvailable",
       "parameters": [],

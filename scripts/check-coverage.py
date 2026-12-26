@@ -134,6 +134,84 @@ A blocked stage prevents the call and stops analysis of subsequent stages.
     return "".join(rows)
 
 
+def projection_coverage(inventory, dedicated):
+    """Count each raw declaration once, keeping trait contracts on separate rows."""
+    def rows(name):
+        with (ROOT / f"metadata/{name}.csv").open() as stream:
+            return list(csv.DictReader(stream))
+
+    by_feature = {r["feature"]: r for r in inventory.values()}
+    totals = {k: Counter() for k in ("Win32", "WinRT", "Wdk", "Total")}
+    categories = ["dedicated", "hresult", "interface", "last_error", "nullable", "inputs", "constructors", "unmodeled"]
+    seen = set()
+    for r in rows("projection"):
+        gate, family = r.pop("feature"), r.pop("family")
+        source = by_feature[gate]
+        values = Counter({k: int(v) for k, v in r.items()})
+        count = sum(int(source[k]) for k in ("free_functions", "instance_methods", "associated_functions"))
+        if (gate in seen or source["family"] != family or min(values.values()) < 0
+                or count != values["declared"] or count != sum(values[k] for k in categories)
+                or values["winmd_functions"] > values["winmd_requires"]
+                or values["inputs"] > values["abi_bounds"] + values["winmd_functions"]):
+            raise ValueError(f"{gate}: invalid projection partition")
+        seen.add(gate)
+        values["modules"] = 1
+        values["conversions"] = sum(values[k] for k in categories[1:5])
+        values["active"] = int(values["trait_contracts"] + values["conversions"] + values["constructors"] + values["inputs"] > 0)
+        totals[family].update(values)
+        totals["Total"].update(values)
+    all_rows = totals["Total"]
+    if (seen != by_feature.keys() or all_rows["dedicated"] != dedicated
+            or all_rows["unmodeled"] != len((ROOT / "metadata/unmodeled.txt").read_text().splitlines())):
+        raise ValueError("projection census mismatch")
+    seen.clear()
+    for r in rows("numeric-domains"):
+        gate, family = r.pop("feature"), r.pop("family")
+        if gate in seen or by_feature[gate]["family"] != family:
+            raise ValueError("numeric projection mismatch")
+        seen.add(gate)
+        values = {k: int(v) for k, v in r.items()}
+        totals[family].update(values)
+        totals["Total"].update(values)
+    if all_rows["releases"] != len(rows("releases")):
+        raise ValueError("release census mismatch")
+
+    def table(columns):
+        return "".join("| " + ns + " | " + " | ".join(f"{r[k]:,}" for k in columns) + " |\n"
+                       for ns, r in totals.items())
+
+    return f"""## All surveyed namespaces
+
+The five rightmost columns partition raw free functions and inherent methods on x64.
+Dedicated entries have their own contracts, including mask and sentinel methods.
+Conversion entries restrict how a Rust binding propagates errors. Some also have
+preconditions. Input-only entries constrain callers without promising an outcome.
+Constructors preserve a captured closure or scoped implementation.
+No count here measures how many APIs have complete behavioral specifications.
+
+| Family | Modules | Declarations | Dedicated | Conversion | Input only | Constructors | No contract |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+{table(["modules", "declared", "dedicated", "conversions", "inputs", "constructors", "unmodeled"])}
+The [module ledger](../metadata/projection.csv) records the source of each count.
+[Unmodeled declarations](../metadata/unmodeled.txt) remain explicit. On x64,
+{all_rows['winmd_functions']:,} projected functions have {all_rows['winmd_requires']:,}
+WinMD preconditions. Direct Win32 and WDK ABI checks contribute
+{all_rows['abi_bounds']:,} slice bounds. WinRT has {all_rows['bounds']:,} slice length requirements
+and {all_rows['get_many']:,} successful read bounds.
+
+### Additional type facts
+
+| Family | Projection features | Clone and Default | Free | Numeric domains | Named constants | Distinct type/value pairs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+{table(["active", "trait_contracts", "releases", "domains", "names", "distinct"])}
+Trait methods and [named value sets](../metadata/numeric-domains.csv) are separate
+from the declaration counts. A [release](../metadata/releases.csv) contract
+describes the Rust wrapper after a call. It cannot certify a successful OS release.
+See [projection guarantees and limitations](projection.md).
+
+"""
+
+
 def method_coverage(flags, handles, count_free, core):
     with (ROOT / "metadata/windows-inventory.csv").open(encoding="utf-8") as file:
         inventory = {row["namespace"]: row for row in csv.DictReader(file)}
@@ -164,21 +242,24 @@ def method_coverage(flags, handles, count_free, core):
         entry.update(inherent=int(row["instance_methods"]) + int(row["associated_functions"]),
                      masks=masks[ns], sentinels=sentinels[ns], helpers=helpers[ns])
     total = count_free + sum(masks.values()) * len(flags["methods"]) + sum(sentinels.values()) + core + sum(helpers.values())
+    summary = projection_coverage(inventory, count_free + sum(masks.values()) + sum(sentinels.values()) + sum(helpers.values()))
     lines = [f"""# Windows contract coverage
 
-**{total:,} external specifications** across the [locked projection](windows-inventory.md)
+**{total:,} dedicated external specifications** across the [locked projection](windows-inventory.md)
 and its core types. This includes {count_free} Windows free functions,
 {sum(masks.values()) * len(flags['methods']):,} flag operations, {sum(sentinels.values())} sentinel checks,
-{sum(helpers.values())} WinRT static helpers and {core} core status methods.
+{sum(helpers.values())} WinRT methods and {core} core status methods.
 
-## Method coverage by namespace root
+{summary}## Dedicated method coverage by namespace root
 
 The inherent column counts upstream instance and associated functions together.
 A mask contributes one inherent method and five trait operations. The two
 counts are separate so they can be compared with the correct denominator.
-The seven core methods are outside the generated Windows namespace tree.
+The seven core status methods are outside the generated Windows namespace tree.
+The generated binding contracts and companion string and error bridges are excluded
+from this table. See [the projection guide](projection.md) for their scope.
 
-| Root | Upstream inherent | Covered inherent | Flag trait operations | Masks | Sentinels | Static helpers |
+| Root | Upstream inherent | Covered inherent | Flag trait operations | Masks | Sentinels | WinRT methods |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 """]
     for root, values in sorted(per_root.items()):
@@ -188,7 +269,7 @@ The seven core methods are outside the generated Windows namespace tree.
     lines.append("""
 [WinRT and WDK priorities](beyond-win32.md) cover the remaining members and
 the WDK free functions. See the [WDK bit scans](testability.md#windowswdksystemsystemservices)
-for the first WDK free-function contracts.
+and [WDK operation contracts](wdk-operations.md) for details.
 
 """)
     return "".join(lines)

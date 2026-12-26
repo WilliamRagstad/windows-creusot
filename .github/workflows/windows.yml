@@ -43,6 +43,14 @@ jobs:
           python3 scripts/check-handles.py
           python3 scripts/check-external.py
           python3 scripts/check-constants.py
+          python3 scripts/check-evidence.py
+          python3 scripts/gdiplus_contracts.py
+          python3 scripts/gdiplus_checks.py
+          python3 scripts/wdk_checks.py
+          python3 scripts/win32_handle_results.py
+          python3 scripts/winrt_values.py --portable
+          python3 scripts/projection.py
+          python3 scripts/projection_values.py
           python3 scripts/survey-windows.py
           python3 scripts/check-coverage.py
           python3 scripts/check-bindings.py --inventory --runner
@@ -70,6 +78,8 @@ jobs:
       - name: Check standalone Windows specs without the test generator
         run: cargo check --locked -p windows-creusot --no-default-features
       - run: cargo test --locked --workspace --features automation-tests
+      - name: Exercise Windows Runtime value and object contracts
+        run: python scripts/winrt_values.py --native
       - name: Run every generated flag test in bounded Cargo builds
         shell: bash
         run: python scripts/test-flags.py
@@ -88,7 +98,7 @@ jobs:
 
   downstream:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -106,7 +116,7 @@ jobs:
           cargo fetch --locked
           python3 scripts/check-handles.py
       - name: Verify the isolated crate package on the Windows target
-        run: cargo package -p windows-creusot --locked --target x86_64-pc-windows-gnu --features all-contracts,all-models,flags-foundation,all-winrt-helpers,flags-runtime-storage,flags-wdk,handles-wdk
+        run: cargo package -p windows-creusot --locked --target x86_64-pc-windows-gnu --features desktop-contracts,all-models,flags-foundation,winrt-foundation,winrt-ui,flags-runtime-storage,flags-wdk,handles-wdk
       - name: Compare release code, relocations and dependencies
         run: bash scripts/check-erasure.sh
       - name: Fetch pinned Creusot 0.16.0
@@ -122,10 +132,14 @@ jobs:
           rustup toolchain install nightly-2026-10-26 --profile minimal --component rustc-dev,llvm-tools,rustfmt --target x86_64-pc-windows-gnu
           CARGO_PROFILE_DEV_DEBUG=0 cargo +nightly-2026-10-26 build --locked -p cargo-creusot -p creusot-rustc
           echo "$PWD/target/debug" >> "$GITHUB_PATH"
+      - name: Cross-check WinRT conformance fixture
+        run: python3 scripts/winrt_values.py --cross-check
       - name: Inspect all imported handle sentinels
         run: python3 scripts/check-handles.py --consumer
       - name: Check external specifications in an independent consumer
         run: bash scripts/check-consumer.sh
+      - name: Inspect imported Windows Runtime methods and bridge contracts
+        run: python3 scripts/winrt_values.py --consumer
       - name: Check 1000 synthetic contracts across 25 namespaces
         run: CARGO_TARGET_DIR="$PWD/tests/consumer/target/creusot" bash scripts/check-scale.sh
       - name: Check every free function and its clause origins in a strict consumer

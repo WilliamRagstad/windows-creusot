@@ -1,43 +1,82 @@
 # Windows contract coverage
 
-**6,636 external specifications** across the [locked projection](windows-inventory.md)
-and its core types. This includes 488 Windows free functions,
+**8,601 dedicated external specifications** across the [locked projection](windows-inventory.md)
+and its core types. This includes 1831 Windows free functions,
 5,910 flag operations, 228 sentinel checks,
-3 WinRT static helpers and 7 core status methods.
+625 WinRT methods and 7 core status methods.
 
-## Method coverage by namespace root
+## All surveyed namespaces
+
+The five rightmost columns partition raw free functions and inherent methods on x64.
+Dedicated entries have their own contracts, including mask and sentinel methods.
+Conversion entries restrict how a Rust binding propagates errors. Some also have
+preconditions. Input-only entries constrain callers without promising an outcome.
+Constructors preserve a captured closure or scoped implementation.
+No count here measures how many APIs have complete behavioral specifications.
+
+| Family | Modules | Declarations | Dedicated | Conversion | Input only | Constructors | No contract |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Win32 | 335 | 58,897 | 2,571 | 43,459 | 3,285 | 48 | 9,534 |
+| WinRT | 315 | 32,964 | 753 | 32,153 | 0 | 58 | 0 |
+| Wdk | 21 | 2,649 | 345 | 16 | 494 | 0 | 1,794 |
+| Total | 671 | 94,510 | 3,669 | 75,628 | 3,779 | 106 | 11,328 |
+
+The [module ledger](../metadata/projection.csv) records the source of each count.
+[Unmodeled declarations](../metadata/unmodeled.txt) remain explicit. On x64,
+5,076 projected functions have 7,261
+WinMD preconditions. Direct Win32 and WDK ABI checks contribute
+3,690 slice bounds. WinRT has 372 slice length requirements
+and 44 successful read bounds.
+
+### Additional type facts
+
+| Family | Projection features | Clone and Default | Free | Numeric domains | Named constants | Distinct type/value pairs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Win32 | 313 | 36,816 | 127 | 7,350 | 60,587 | 58,736 |
+| WinRT | 300 | 11,897 | 0 | 1,440 | 8,145 | 8,041 |
+| Wdk | 13 | 3,624 | 1 | 386 | 3,068 | 3,031 |
+| Total | 626 | 52,337 | 128 | 9,176 | 71,800 | 69,808 |
+
+Trait methods and [named value sets](../metadata/numeric-domains.csv) are separate
+from the declaration counts. A [release](../metadata/releases.csv) contract
+describes the Rust wrapper after a call. It cannot certify a successful OS release.
+See [projection guarantees and limitations](projection.md).
+
+## Dedicated method coverage by namespace root
 
 The inherent column counts upstream instance and associated functions together.
 A mask contributes one inherent method and five trait operations. The two
 counts are separate so they can be compared with the correct denominator.
-The seven core methods are outside the generated Windows namespace tree.
+The seven core status methods are outside the generated Windows namespace tree.
+The generated binding contracts and companion string and error bridges are excluded
+from this table. See [the projection guide](projection.md) for their scope.
 
-| Root | Upstream inherent | Covered inherent | Flag trait operations | Masks | Sentinels | Static helpers |
+| Root | Upstream inherent | Covered inherent | Flag trait operations | Masks | Sentinels | WinRT methods |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `AI` | 427 | 0 | 0 | 0 | 0 | 0 |
+| `AI` | 427 | 31 | 0 | 0 | 0 | 31 |
 | `ApplicationModel` | 4,601 | 15 | 75 | 15 | 0 | 0 |
-| `Data` | 773 | 1 | 5 | 1 | 0 | 0 |
-| `Devices` | 4,597 | 23 | 115 | 23 | 0 | 0 |
+| `Data` | 773 | 18 | 5 | 1 | 0 | 17 |
+| `Devices` | 4,597 | 264 | 115 | 23 | 0 | 241 |
 | `Foundation` | 481 | 4 | 10 | 2 | 0 | 2 |
 | `Gaming` | 389 | 7 | 35 | 7 | 0 | 0 |
-| `Globalization` | 640 | 0 | 0 | 0 | 0 | 0 |
+| `Globalization` | 640 | 162 | 0 | 0 | 0 | 162 |
 | `Graphics` | 1,358 | 5 | 25 | 5 | 0 | 0 |
 | `Management` | 502 | 6 | 30 | 6 | 0 | 0 |
 | `Media` | 4,559 | 4 | 20 | 4 | 0 | 0 |
-| `Networking` | 1,629 | 8 | 40 | 8 | 0 | 0 |
+| `Networking` | 1,629 | 11 | 40 | 8 | 0 | 3 |
 | `Perception` | 169 | 0 | 0 | 0 | 0 | 0 |
 | `Security` | 1,031 | 7 | 35 | 7 | 0 | 0 |
 | `Services` | 528 | 4 | 20 | 4 | 0 | 0 |
-| `Storage` | 1,462 | 11 | 55 | 11 | 0 | 0 |
+| `Storage` | 1,462 | 15 | 55 | 11 | 0 | 4 |
 | `System` | 816 | 6 | 30 | 6 | 0 | 0 |
-| `UI` | 7,685 | 30 | 145 | 29 | 0 | 1 |
+| `UI` | 7,685 | 185 | 145 | 29 | 0 | 156 |
 | `Wdk` | 8 | 8 | 5 | 1 | 7 | 0 |
-| `Web` | 1,317 | 0 | 0 | 0 | 0 | 0 |
+| `Web` | 1,317 | 9 | 0 | 0 | 0 | 9 |
 | `Win32` | 40,776 | 1077 | 4,280 | 856 | 221 | 0 |
 
 [WinRT and WDK priorities](beyond-win32.md) cover the remaining members and
 the WDK free functions. See the [WDK bit scans](testability.md#windowswdksystemsystemservices)
-for the first WDK free-function contracts.
+and [WDK operation contracts](wdk-operations.md) for details.
 
 ## Win32 coverage by namespace
 
@@ -45,11 +84,11 @@ Generated by [check-coverage.py](../scripts/check-coverage.py) against
 [windows 0.101.0](https://github.com/microsoft/windows-rs/tree/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows/Win32).
 The [coverage guide](coverage.md) explains the guarantees, tests and open work.
 
-The Win32 subtree has 486 specified free functions,
+The Win32 subtree has 1,494 specified free functions,
 5,136 flag methods and 221 handle methods.
-Free functions have 445 preconditions and 770 postconditions.
-They span 26 namespaces. Including mask and handle methods brings the count
-to 144 of 335 Win32 modules. The seven core status methods are outside the table.
+Free functions have 1,622 preconditions and 2,508 postconditions.
+They span 52 namespaces. Including mask and handle methods brings the count
+to 150 of 335 Win32 modules. The seven core status methods are outside the table.
 
 The raw column counts top-level public function declarations before conditional
 compilation in the Rust projection. It excludes methods. This denominator is
@@ -68,7 +107,7 @@ partial tests, if any.
 
 | Win32 namespace | Raw | CLI | OLE | Proof only | Masks | Handles |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Total** | 18,121 | 73 | 55 | 358 | 856 | 221 |
+| **Total** | 18,121 | 76 | 55 | 1363 | 856 | 221 |
 | `(root)` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `AI` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `AI::MachineLearning` | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -81,14 +120,14 @@ partial tests, if any.
 | `Data::Xml::MsXml` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `Data::Xml::XmlLite` | 6 | 0 | 0 | 0 | 0 | 0 |
 | `Devices` | 0 | 0 | 0 | 0 | 0 | 0 |
-| `Devices::AllJoyn` | 547 | 0 | 0 | 0 | 0 | 0 |
+| `Devices::AllJoyn` | 547 | 0 | 0 | 1 | 0 | 0 |
 | `Devices::Beep` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `Devices::BiometricFramework` | 54 | 0 | 0 | 0 | 0 | 0 |
-| `Devices::Bluetooth` | 47 | 0 | 0 | 0 | 0 | 3 |
+| `Devices::Bluetooth` | 47 | 0 | 0 | 2 | 0 | 3 |
 | `Devices::Cdrom` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `Devices::Communication` | 30 | 0 | 0 | 0 | 8 | 0 |
 | `Devices::DeviceAccess` | 1 | 0 | 0 | 0 | 0 | 0 |
-| `Devices::DeviceAndDriverInstallation` | 575 | 0 | 0 | 0 | 28 | 2 |
+| `Devices::DeviceAndDriverInstallation` | 575 | 0 | 0 | 16 | 28 | 2 |
 | `Devices::DeviceQuery` | 14 | 0 | 0 | 0 | 1 | 1 |
 | `Devices::Display` | 119 | 0 | 0 | 0 | 4 | 8 |
 | `Devices::Dvd` | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -97,7 +136,7 @@ partial tests, if any.
 | `Devices::Fax` | 59 | 0 | 0 | 0 | 0 | 0 |
 | `Devices::FunctionDiscovery` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `Devices::Geolocation` | 0 | 0 | 0 | 0 | 0 | 0 |
-| `Devices::HumanInterfaceDevice` | 47 | 0 | 0 | 0 | 0 | 0 |
+| `Devices::HumanInterfaceDevice` | 47 | 0 | 0 | 1 | 0 | 0 |
 | `Devices::ImageAcquisition` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `Devices::Nfc` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `Devices::Nfp` | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -111,7 +150,7 @@ partial tests, if any.
 | `Devices::WebServicesOnDevices` | 32 | 0 | 0 | 0 | 0 | 0 |
 | `Foundation` | 22 | 1 | 0 | 2 | 4 | 11 |
 | `Gaming` | 30 | 0 | 0 | 0 | 0 | 0 |
-| `Globalization` | 1220 | 53 | 0 | 46 | 5 | 1 |
+| `Globalization` | 1220 | 56 | 0 | 136 | 5 | 1 |
 | `Graphics` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `Graphics::CompositionSwapchain` | 1 | 0 | 0 | 0 | 0 | 0 |
 | `Graphics::DXCore` | 1 | 0 | 0 | 0 | 0 | 0 |
@@ -133,13 +172,13 @@ partial tests, if any.
 | `Graphics::Dwm` | 31 | 0 | 0 | 0 | 2 | 0 |
 | `Graphics::Dxgi` | 6 | 0 | 0 | 0 | 18 | 0 |
 | `Graphics::Dxgi::Common` | 0 | 0 | 0 | 0 | 0 | 0 |
-| `Graphics::Gdi` | 396 | 0 | 0 | 34 | 22 | 11 |
-| `Graphics::GdiPlus` | 629 | 0 | 0 | 0 | 0 | 0 |
+| `Graphics::Gdi` | 396 | 0 | 0 | 35 | 22 | 11 |
+| `Graphics::GdiPlus` | 629 | 0 | 0 | 624 | 0 | 0 |
 | `Graphics::Hlsl` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `Graphics::Imaging` | 9 | 0 | 0 | 0 | 0 | 0 |
 | `Graphics::Imaging::D2D` | 0 | 0 | 0 | 0 | 0 | 0 |
-| `Graphics::OpenGL` | 412 | 0 | 0 | 0 | 1 | 1 |
-| `Graphics::Printing` | 214 | 0 | 0 | 0 | 1 | 0 |
+| `Graphics::OpenGL` | 412 | 0 | 0 | 2 | 1 | 1 |
+| `Graphics::Printing` | 214 | 0 | 0 | 3 | 1 | 0 |
 | `Graphics::Printing::PrintTicket` | 11 | 0 | 0 | 0 | 0 | 1 |
 | `Management` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `Management::MobileDeviceManagementRegistration` | 18 | 0 | 0 | 0 | 0 | 0 |
@@ -168,7 +207,7 @@ partial tests, if any.
 | `NetworkManagement::Dhcp` | 210 | 0 | 0 | 0 | 0 | 0 |
 | `NetworkManagement::Dns` | 64 | 0 | 0 | 0 | 1 | 0 |
 | `NetworkManagement::InternetConnectionWizard` | 0 | 0 | 0 | 0 | 0 | 0 |
-| `NetworkManagement::IpHelper` | 201 | 1 | 0 | 6 | 1 | 1 |
+| `NetworkManagement::IpHelper` | 201 | 1 | 0 | 8 | 1 | 1 |
 | `NetworkManagement::MobileBroadband` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `NetworkManagement::Multicast` | 7 | 0 | 0 | 0 | 0 | 0 |
 | `NetworkManagement::Ndis` | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -180,7 +219,7 @@ partial tests, if any.
 | `NetworkManagement::P2P` | 200 | 0 | 0 | 0 | 0 | 0 |
 | `NetworkManagement::QoS` | 31 | 0 | 0 | 0 | 0 | 2 |
 | `NetworkManagement::Rras` | 277 | 0 | 0 | 0 | 1 | 1 |
-| `NetworkManagement::Snmp` | 84 | 0 | 0 | 0 | 0 | 0 |
+| `NetworkManagement::Snmp` | 84 | 0 | 0 | 51 | 0 | 0 |
 | `NetworkManagement::WNet` | 65 | 0 | 0 | 0 | 6 | 0 |
 | `NetworkManagement::WebDav` | 11 | 0 | 0 | 0 | 0 | 0 |
 | `NetworkManagement::WiFi` | 61 | 0 | 0 | 0 | 1 | 0 |
@@ -192,26 +231,26 @@ partial tests, if any.
 | `Networking` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `Networking::ActiveDirectory` | 158 | 0 | 0 | 0 | 0 | 1 |
 | `Networking::BackgroundIntelligentTransferService` | 0 | 0 | 0 | 0 | 0 | 0 |
-| `Networking::Clustering` | 405 | 0 | 0 | 0 | 0 | 0 |
+| `Networking::Clustering` | 405 | 0 | 0 | 7 | 0 | 0 |
 | `Networking::HttpServer` | 43 | 0 | 0 | 0 | 1 | 0 |
 | `Networking::Ldap` | 243 | 0 | 0 | 0 | 0 | 0 |
 | `Networking::NetworkListManager` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `Networking::RemoteDifferentialCompression` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `Networking::WebSocket` | 13 | 0 | 0 | 0 | 0 | 1 |
 | `Networking::WinHttp` | 56 | 0 | 0 | 1 | 1 | 0 |
-| `Networking::WinInet` | 296 | 0 | 0 | 2 | 3 | 1 |
-| `Networking::WinSock` | 203 | 4 | 0 | 75 | 2 | 2 |
+| `Networking::WinInet` | 296 | 0 | 0 | 9 | 3 | 1 |
+| `Networking::WinSock` | 203 | 4 | 0 | 82 | 2 | 2 |
 | `Networking::WindowsWebServices` | 206 | 0 | 0 | 0 | 0 | 0 |
-| `Security` | 133 | 1 | 0 | 1 | 9 | 5 |
+| `Security` | 133 | 1 | 0 | 3 | 9 | 5 |
 | `Security::AppLocker` | 10 | 0 | 0 | 0 | 1 | 0 |
 | `Security::Authentication` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `Security::Authentication::Identity` | 216 | 0 | 0 | 0 | 11 | 1 |
 | `Security::Authentication::Identity::Provider` | 0 | 0 | 0 | 0 | 1 | 0 |
 | `Security::Authorization` | 90 | 0 | 0 | 0 | 2 | 7 |
-| `Security::Authorization::UI` | 3 | 0 | 0 | 0 | 2 | 0 |
+| `Security::Authorization::UI` | 3 | 0 | 0 | 1 | 2 | 0 |
 | `Security::ConfigurationSnapin` | 0 | 0 | 0 | 0 | 0 | 0 |
-| `Security::Credentials` | 127 | 0 | 0 | 0 | 6 | 0 |
-| `Security::Cryptography` | 467 | 0 | 0 | 0 | 26 | 16 |
+| `Security::Credentials` | 127 | 0 | 0 | 1 | 6 | 0 |
+| `Security::Cryptography` | 467 | 0 | 0 | 5 | 26 | 16 |
 | `Security::Cryptography::Catalog` | 36 | 0 | 0 | 0 | 2 | 0 |
 | `Security::Cryptography::Certificates` | 26 | 0 | 0 | 0 | 2 | 0 |
 | `Security::Cryptography::Sip` | 12 | 0 | 0 | 0 | 0 | 0 |
@@ -235,7 +274,7 @@ partial tests, if any.
 | `Storage::EnhancedStorage` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `Storage::FileHistory` | 7 | 0 | 0 | 0 | 0 | 1 |
 | `Storage::FileServerResourceManager` | 0 | 0 | 0 | 0 | 0 | 0 |
-| `Storage::FileSystem` | 412 | 2 | 0 | 54 | 26 | 1 |
+| `Storage::FileSystem` | 412 | 2 | 0 | 64 | 26 | 1 |
 | `Storage::Imapi` | 6 | 0 | 0 | 0 | 0 | 0 |
 | `Storage::IndexServer` | 4 | 0 | 0 | 0 | 0 | 0 |
 | `Storage::InstallableFileSystems` | 28 | 0 | 0 | 0 | 0 | 2 |
@@ -255,9 +294,9 @@ partial tests, if any.
 | `Storage::Xps` | 12 | 0 | 0 | 0 | 3 | 0 |
 | `Storage::Xps::Printing` | 2 | 0 | 0 | 0 | 0 | 0 |
 | `System` | 0 | 0 | 0 | 0 | 0 | 0 |
-| `System::AddressBook` | 57 | 0 | 0 | 0 | 0 | 0 |
+| `System::AddressBook` | 57 | 0 | 0 | 5 | 0 | 0 |
 | `System::Antimalware` | 8 | 0 | 0 | 0 | 0 | 2 |
-| `System::ApplicationInstallationAndServicing` | 322 | 0 | 0 | 0 | 2 | 1 |
+| `System::ApplicationInstallationAndServicing` | 322 | 0 | 0 | 2 | 2 | 1 |
 | `System::ApplicationVerifier` | 1 | 0 | 0 | 0 | 1 | 0 |
 | `System::AssessmentTool` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `System::ClrHosting` | 27 | 0 | 0 | 0 | 0 | 0 |
@@ -273,27 +312,27 @@ partial tests, if any.
 | `System::Console` | 95 | 0 | 0 | 6 | 2 | 1 |
 | `System::Contacts` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `System::CorrelationVector` | 4 | 0 | 0 | 0 | 0 | 0 |
-| `System::DataExchange` | 77 | 0 | 0 | 6 | 2 | 4 |
+| `System::DataExchange` | 77 | 0 | 0 | 12 | 2 | 4 |
 | `System::DeploymentServices` | 94 | 0 | 0 | 0 | 0 | 0 |
 | `System::DesktopSharing` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `System::DeveloperLicensing` | 3 | 0 | 0 | 0 | 0 | 0 |
 | `System::Diagnostics` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `System::Diagnostics::Ceip` | 1 | 0 | 0 | 0 | 0 | 0 |
 | `System::Diagnostics::ClrProfiling` | 0 | 0 | 0 | 0 | 0 | 0 |
-| `System::Diagnostics::Debug` | 325 | 0 | 0 | 0 | 14 | 0 |
+| `System::Diagnostics::Debug` | 325 | 0 | 0 | 10 | 14 | 0 |
 | `System::Diagnostics::Debug::ActiveScript` | 0 | 0 | 0 | 0 | 5 | 0 |
 | `System::Diagnostics::Debug::Extensions` | 5 | 0 | 0 | 0 | 0 | 0 |
 | `System::Diagnostics::Etw` | 87 | 0 | 0 | 0 | 2 | 1 |
 | `System::Diagnostics::ProcessSnapshotting` | 10 | 0 | 0 | 0 | 5 | 2 |
-| `System::Diagnostics::ToolHelp` | 16 | 0 | 0 | 0 | 1 | 0 |
+| `System::Diagnostics::ToolHelp` | 16 | 0 | 0 | 1 | 1 | 0 |
 | `System::Diagnostics::TraceLogging` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `System::DistributedTransactionCoordinator` | 4 | 0 | 0 | 0 | 0 | 0 |
 | `System::Environment` | 37 | 1 | 0 | 0 | 0 | 0 |
 | `System::ErrorReporting` | 41 | 0 | 0 | 0 | 3 | 2 |
 | `System::EventCollector` | 15 | 0 | 0 | 0 | 0 | 0 |
-| `System::EventLog` | 55 | 0 | 0 | 0 | 0 | 1 |
+| `System::EventLog` | 55 | 0 | 0 | 18 | 0 | 1 |
 | `System::EventNotificationService` | 3 | 0 | 0 | 0 | 0 | 0 |
-| `System::GroupPolicy` | 32 | 0 | 0 | 0 | 1 | 0 |
+| `System::GroupPolicy` | 32 | 0 | 0 | 1 | 1 | 0 |
 | `System::HostCompute` | 0 | 0 | 0 | 0 | 0 | 1 |
 | `System::HostComputeNetwork` | 43 | 0 | 0 | 0 | 0 | 0 |
 | `System::HostComputeSystem` | 66 | 0 | 0 | 0 | 2 | 3 |
@@ -301,7 +340,7 @@ partial tests, if any.
 | `System::IO` | 11 | 0 | 0 | 1 | 0 | 0 |
 | `System::Iis` | 4 | 0 | 0 | 0 | 0 | 1 |
 | `System::Ioctl` | 0 | 0 | 0 | 0 | 9 | 0 |
-| `System::JobObjects` | 14 | 0 | 0 | 0 | 6 | 0 |
+| `System::JobObjects` | 14 | 0 | 0 | 4 | 6 | 0 |
 | `System::Js` | 87 | 0 | 0 | 0 | 0 | 0 |
 | `System::Kernel` | 7 | 0 | 0 | 0 | 0 | 0 |
 | `System::LibraryLoader` | 49 | 0 | 0 | 17 | 1 | 0 |
@@ -312,19 +351,19 @@ partial tests, if any.
 | `System::MessageQueuing` | 34 | 0 | 0 | 0 | 1 | 0 |
 | `System::MixedReality` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `System::Mmc` | 0 | 0 | 0 | 0 | 0 | 0 |
-| `System::Ole` | 448 | 0 | 55 | 0 | 19 | 1 |
+| `System::Ole` | 448 | 0 | 55 | 16 | 19 | 1 |
 | `System::ParentalControls` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `System::PasswordManagement` | 2 | 0 | 0 | 0 | 0 | 0 |
 | `System::Performance` | 135 | 0 | 0 | 2 | 0 | 3 |
 | `System::Performance::HardwareCounterProfiling` | 4 | 0 | 0 | 0 | 0 | 0 |
 | `System::Pipes` | 22 | 0 | 0 | 2 | 1 | 0 |
-| `System::Power` | 97 | 0 | 0 | 0 | 3 | 1 |
+| `System::Power` | 97 | 0 | 0 | 3 | 3 | 1 |
 | `System::ProcessStatus` | 54 | 0 | 0 | 16 | 0 | 0 |
 | `System::RealTimeCommunications` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `System::Recovery` | 8 | 0 | 0 | 0 | 1 | 0 |
 | `System::Registry` | 83 | 0 | 0 | 0 | 4 | 1 |
 | `System::RemoteAssistance` | 0 | 0 | 0 | 0 | 0 | 0 |
-| `System::RemoteDesktop` | 65 | 0 | 0 | 0 | 1 | 0 |
+| `System::RemoteDesktop` | 65 | 0 | 0 | 2 | 1 | 0 |
 | `System::RemoteManagement` | 33 | 0 | 0 | 0 | 0 | 0 |
 | `System::RestartManager` | 11 | 0 | 0 | 0 | 0 | 0 |
 | `System::Restore` | 3 | 0 | 0 | 0 | 0 | 0 |
@@ -333,17 +372,17 @@ partial tests, if any.
 | `System::Search::Common` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `System::SecurityCenter` | 6 | 0 | 0 | 0 | 0 | 0 |
 | `System::ServerBackup` | 0 | 0 | 0 | 0 | 0 | 0 |
-| `System::Services` | 58 | 0 | 0 | 0 | 2 | 2 |
+| `System::Services` | 58 | 0 | 0 | 10 | 2 | 2 |
 | `System::SettingsManagementInfrastructure` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `System::SetupAndMigration` | 3 | 0 | 0 | 0 | 0 | 0 |
 | `System::Shutdown` | 14 | 0 | 0 | 0 | 3 | 0 |
 | `System::SideShow` | 0 | 0 | 0 | 0 | 0 | 0 |
-| `System::StationsAndDesktops` | 31 | 0 | 0 | 0 | 2 | 2 |
+| `System::StationsAndDesktops` | 31 | 0 | 0 | 13 | 2 | 2 |
 | `System::SubsystemForLinux` | 7 | 0 | 0 | 0 | 1 | 0 |
 | `System::SystemInformation` | 63 | 4 | 0 | 5 | 1 | 0 |
 | `System::SystemServices` | 0 | 0 | 0 | 0 | 8 | 0 |
 | `System::TaskScheduler` | 0 | 0 | 0 | 0 | 0 | 0 |
-| `System::Threading` | 334 | 5 | 0 | 39 | 10 | 8 |
+| `System::Threading` | 334 | 5 | 0 | 50 | 10 | 8 |
 | `System::Time` | 15 | 0 | 0 | 2 | 0 | 0 |
 | `System::TpmBaseServices` | 14 | 0 | 0 | 0 | 0 | 0 |
 | `System::TransactionServer` | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -378,14 +417,14 @@ partial tests, if any.
 | `UI::Accessibility` | 123 | 0 | 0 | 0 | 8 | 5 |
 | `UI::Animation` | 0 | 0 | 0 | 0 | 1 | 0 |
 | `UI::ColorSystem` | 121 | 0 | 0 | 0 | 0 | 1 |
-| `UI::Controls` | 214 | 0 | 0 | 0 | 44 | 6 |
+| `UI::Controls` | 214 | 0 | 0 | 6 | 44 | 6 |
 | `UI::Controls::Dialogs` | 21 | 0 | 0 | 0 | 8 | 0 |
 | `UI::Controls::RichEdit` | 0 | 0 | 0 | 0 | 9 | 0 |
 | `UI::HiDpi` | 29 | 0 | 0 | 0 | 2 | 1 |
 | `UI::Input` | 10 | 0 | 0 | 0 | 1 | 1 |
 | `UI::Input::Ime` | 82 | 0 | 0 | 0 | 3 | 2 |
 | `UI::Input::Ink` | 0 | 0 | 0 | 0 | 0 | 0 |
-| `UI::Input::KeyboardAndMouse` | 52 | 0 | 0 | 0 | 4 | 1 |
+| `UI::Input::KeyboardAndMouse` | 52 | 0 | 0 | 5 | 4 | 1 |
 | `UI::Input::Pointer` | 28 | 0 | 0 | 0 | 1 | 0 |
 | `UI::Input::Radial` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `UI::Input::Touch` | 10 | 0 | 0 | 0 | 4 | 2 |
@@ -400,7 +439,7 @@ partial tests, if any.
 | `UI::Shell::PropertiesSystem` | 76 | 0 | 0 | 0 | 12 | 0 |
 | `UI::TabletPC` | 27 | 0 | 0 | 0 | 0 | 5 |
 | `UI::TextServices` | 3 | 0 | 0 | 0 | 5 | 0 |
-| `UI::WindowsAndMessaging` | 416 | 0 | 0 | 0 | 34 | 7 |
+| `UI::WindowsAndMessaging` | 416 | 0 | 0 | 59 | 34 | 7 |
 | `UI::Wpf` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `Web` | 0 | 0 | 0 | 0 | 0 | 0 |
 | `Web::InternetExplorer` | 57 | 0 | 0 | 0 | 0 | 0 |
