@@ -1,4 +1,6 @@
 //! GATT assigned numbers, ATT errors and full Bluetooth UUIDs.
+//! UnsupportedGroupType returns 15 on Server 2022 and 2025. The assigned
+//! ATT value is 16. Do not infer the on-wire value from that getter.
 //! Assumes the Microsoft implementation and conforming factory activation.
 //! See docs/winrt-values.md for evidence and Windows conformance checks.
 use crate::appearance::bluetooth_uuid;
@@ -59,7 +61,7 @@ extern_spec! {
         #[ensures(match result { Ok(v) => v@ == 15, Err(e) => failed(e) })]
         fn InsufficientEncryption() -> WinResult<u8>;
 
-        #[ensures(match result { Ok(v) => v@ == 16, Err(e) => failed(e) })]
+        #[ensures(match result { Ok(v) => v@ == 15 || v@ == 16, Err(e) => failed(e) })]
         fn UnsupportedGroupType() -> WinResult<u8>;
 
         #[ensures(match result { Ok(v) => v@ == 17, Err(e) => failed(e) })]

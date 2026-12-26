@@ -6,7 +6,7 @@ Rust methods into a separate crate. It checks the origin of each
 postcondition in Creusot's generated Coma. These are assumptions about
 the Microsoft implementations in the [locked projection][windows].
 
-## Exact static results
+## Static results
 
 | Feature | Methods | Meaning on success |
 | --- | ---: | --- |
@@ -35,7 +35,14 @@ or region-specific formatting. For Bluetooth, use the [SIG assigned
 numbers][sig], Microsoft's [characteristic identifiers][gatt],
 [protocol errors][errors] and [FromShortId][uuid]. The short ID occupies
 the first GUID field. The other 96 bits are `0000-1000-8000-00805f9b34fb`.
-The ATT error codes are also checked against the pinned Win32 constants.
+The pinned Win32 ATT constant for Unsupported Group Type is 16. The
+[Server 2022](https://github.com/WilliamRagstad/windows-creusot/actions/runs/51869571681/job/160363236013)
+and [Server 2025](https://github.com/WilliamRagstad/windows-creusot/actions/runs/51869571681/job/160363235838)
+WinRT getters both returned 15, the same byte as Insufficient Encryption.
+The cross-version contract allows exactly these two values. Windows CI
+separately requires 15 on builds 20348 and 26100 to detect any change in
+observed behavior. A protocol decoder must use the assigned ATT value.
+The other getters are checked against the pinned Win32 constants.
 
 ## Object relations
 

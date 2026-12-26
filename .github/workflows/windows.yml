@@ -78,8 +78,6 @@ jobs:
       - name: Check standalone Windows specs without the test generator
         run: cargo check --locked -p windows-creusot --no-default-features
       - run: cargo test --locked --workspace --features automation-tests
-      - name: Exercise Windows Runtime value and object contracts
-        run: python scripts/winrt_values.py --native
       - name: Run every generated flag test in bounded Cargo builds
         shell: bash
         run: python scripts/test-flags.py
@@ -87,6 +85,11 @@ jobs:
       - run: .\target\release\wincheck.exe --cases 10000 --seed 42 --out windows.json --expect-build ${{ matrix.build }}
       - name: Require complete active clause coverage and matching host
         run: python scripts/check-report.py windows.json --expect-build ${{ matrix.build }}
+      - name: Exercise Windows Runtime value and object contracts
+        if: success() || failure()
+        env:
+          WC_WINDOWS_BUILD: "${{ matrix.build }}"
+        run: python scripts/winrt_values.py --native
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

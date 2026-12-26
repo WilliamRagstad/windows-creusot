@@ -191,7 +191,11 @@ def check_projection(methods):
             require(predicate == f"currency_code(v, {codes})", m.target)
         if m.owner == "GattProtocolError":
             key = m.name.removesuffix("Error").lower()
-            require(predicate == "v@ == " + errors[key], m.target)
+            expected = "v@ == " + errors[key]
+            if m.name == "UnsupportedGroupType":
+                require(errors[key] == "16", "review the ATT protocol constant")
+                expected = "v@ == 15 || " + expected
+            require(predicate == expected, m.target)
         # Reject unsupported expressions even in audit-only mode.
         render_native(m)
 
@@ -215,6 +219,11 @@ def render_native(m):
         match = re.fullmatch(r"currency_code\(v, (\d+, \d+, \d+)\)", expr)
         require(match, m.target)
         check = f"&*v == &[{match[1]}]"
+    elif (m.owner, m.name, m.result) == ("GattProtocolError", "UnsupportedGroupType", "u8"):
+        require(expr == "v@ == 15 || v@ == 16", m.target)
+        check = expr.replace("@", "")
+        if os.environ.get("WC_WINDOWS_BUILD") in {"20348", "26100"}:
+            check = f"({check}) && v == 15"
     elif m.result in {"u8", "u16", "FontWeight", "Color"}:
         require(re.fullmatch(r"v(?:\.(?:[ARGB]|Weight))?@ == \d+(?: && v\.[ARGB]@ == \d+)*", expr),
                 m.target)
@@ -399,6 +408,7 @@ fn exercise_async() -> Result<()> {
 
 fn exercise() -> Result<()> {
     exercise_async()?;
+    let mut failures = 0usize;
     /* EXERCISE */
     /* BRIDGES */
     for cap in [1, 257, 4096] {
@@ -461,7 +471,8 @@ fn exercise() -> Result<()> {
     let mut object = Some(JsonObject::Parse(&HSTRING::from("{}"))?);
     assert!(!JsonArray::TryParse(&HSTRING::from("}"), &mut array)? && array.is_none());
     assert!(!JsonObject::TryParse(&HSTRING::from("]"), &mut object)? && object.is_none());
-    println!("Passed all exact value calls and local WinRT round trips");
+    assert_eq!(failures, 0, "WinRT static value checks failed");
+    println!("Passed all static value calls and local WinRT round trips");
     Ok(())
 }
 """
@@ -509,7 +520,12 @@ windows-creusot = {{ path = {json.dumps(str(ROOT / "specs"))}, features = ["all-
         if mode == "consumer":
             creusot(work, methods)
         else:
-            body = "\n".join(render_native(m) for m in methods if m.path in VALUES)
+            # Exercise the remaining independent getters after a mismatch.
+            # Every caught panic still fails the suite after all observations.
+            body = "\n".join(
+                "if std::panic::catch_unwind(|| {\n" + render_native(m) +
+                "\n}).is_err() { failures += 1; }"
+                for m in methods if m.path in VALUES)
             (work / "src/main.rs").write_text(NATIVE.replace("/* EXERCISE */", body)
                                               .replace("/* BRIDGES */", PORTABLE), encoding="utf-8")
             cmd = ["cargo", "check", "--locked", "--target", TARGET]
@@ -528,7 +544,7 @@ def main():
     methods = read_methods()
     check_projection(methods)
     print(f"Audited {len(methods)} WinRT methods, including "
-          f"{sum(m.path in VALUES for m in methods)} exact value adapters")
+          f"{sum(m.path in VALUES for m in methods)} static value adapters")
     if args.mode:
         run(methods, args.mode)
 

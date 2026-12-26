@@ -3,6 +3,7 @@ from pathlib import Path
 import runpy
 import tempfile
 import unittest
+from unittest.mock import patch
 
 api = runpy.run_path(str(Path(__file__).with_name("winrt_values.py")))
 read_methods = api["read_methods"]
@@ -62,6 +63,17 @@ class RuntimeValues(unittest.TestCase):
                 path.write_text(modified, encoding="utf-8")
                 with self.assertRaises(ValueError):
                     read_methods(Path(tmp))
+
+    def test_protocol_and_host_are_distinct(self):
+        m = self.by_name[("GattProtocolError", "UnsupportedGroupType")]
+        with patch.dict("os.environ", {"WC_WINDOWS_BUILD": ""}):
+            self.assertIn("assert!(v == 15 || v == 16,", render_native(m))
+        for build in ["20348", "26100"]:
+            with patch.dict("os.environ", {"WC_WINDOWS_BUILD": build}):
+                self.assertIn("assert!((v == 15 || v == 16) && v == 15,", render_native(m))
+        for wrong in ["v@ == 16", "v@ == 15", "v@ == 15 || v@ == 17"]:
+            with self.assertRaises(ValueError):
+                render_native(m._replace(clause=m.clause.replace("v@ == 15 || v@ == 16", wrong)))
 
     def test_assigned_uuid_and_dynamic_conversions(self):
         static = render_native(self.by_name["GattCharacteristicUuids", "HeartRateMeasurement"])
