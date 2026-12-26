@@ -1,4 +1,24 @@
 api,header,first,last,alias_line,sal_tokens,reactos_first,reactos_last,review
+windows::Win32::Devices::AllJoyn::AllJoynConnectToBus,um/MSAJTransport.h,25,28,,_In_opt_,,,location
+windows::Win32::Devices::Bluetooth::BluetoothFindFirstDevice,um/bluetoothapis.h,421,428,,_In_ _Inout_ _Must_inspect_result_ _Success_,,,location
+windows::Win32::Devices::Bluetooth::BluetoothFindFirstRadio,um/bluetoothapis.h,136,143,,_In_ _Must_inspect_result_ _Out_ _Success_,,,location
+windows::Win32::Devices::DeviceAndDriverInstallation::SetupDiCreateDevRegKeyA,um/SetupAPI.h,6199,6211,,_Check_return_ _In_ _In_opt_,,,location
+windows::Win32::Devices::DeviceAndDriverInstallation::SetupDiCreateDevRegKeyW,um/SetupAPI.h,6213,6225,,_Check_return_ _In_ _In_opt_,,,location
+windows::Win32::Devices::DeviceAndDriverInstallation::SetupDiCreateDeviceInfoList,um/SetupAPI.h,5082,5089,,_Check_return_ _In_opt_,,,location
+windows::Win32::Devices::DeviceAndDriverInstallation::SetupDiCreateDeviceInfoListExA,um/SetupAPI.h,5092,5101,,_Check_return_ _In_opt_ _Reserved_,,,location
+windows::Win32::Devices::DeviceAndDriverInstallation::SetupDiCreateDeviceInfoListExW,um/SetupAPI.h,5103,5112,,_Check_return_ _In_opt_ _Reserved_,,,location
+windows::Win32::Devices::DeviceAndDriverInstallation::SetupDiCreateDeviceInterfaceRegKeyA,um/SetupAPI.h,6115,6126,,_Check_return_ _In_ _In_opt_ _Reserved_,,,location
+windows::Win32::Devices::DeviceAndDriverInstallation::SetupDiCreateDeviceInterfaceRegKeyW,um/SetupAPI.h,6128,6139,,_Check_return_ _In_ _In_opt_ _Reserved_,,,location
+windows::Win32::Devices::DeviceAndDriverInstallation::SetupDiGetClassDevsA,um/SetupAPI.h,5689,5698,,_Check_return_ _In_ _In_opt_,,,location
+windows::Win32::Devices::DeviceAndDriverInstallation::SetupDiGetClassDevsExA,um/SetupAPI.h,5718,5730,,_Check_return_ _In_ _In_opt_ _Reserved_,,,location
+windows::Win32::Devices::DeviceAndDriverInstallation::SetupDiGetClassDevsExW,um/SetupAPI.h,5732,5744,,_Check_return_ _In_ _In_opt_ _Reserved_,,,location
+windows::Win32::Devices::DeviceAndDriverInstallation::SetupDiGetClassDevsW,um/SetupAPI.h,5700,5709,,_Check_return_ _In_ _In_opt_,,,location
+windows::Win32::Devices::DeviceAndDriverInstallation::SetupDiOpenClassRegKey,um/SetupAPI.h,6068,6075,,_Check_return_ _In_ _In_opt_,,,location
+windows::Win32::Devices::DeviceAndDriverInstallation::SetupDiOpenClassRegKeyExA,um/SetupAPI.h,6084,6094,,_Check_return_ _In_ _In_opt_ _Reserved_,,,location
+windows::Win32::Devices::DeviceAndDriverInstallation::SetupDiOpenClassRegKeyExW,um/SetupAPI.h,6096,6106,,_Check_return_ _In_ _In_opt_ _Reserved_,,,location
+windows::Win32::Devices::DeviceAndDriverInstallation::SetupDiOpenDevRegKey,um/SetupAPI.h,6234,6245,,_Check_return_ _In_,,,location
+windows::Win32::Devices::DeviceAndDriverInstallation::SetupDiOpenDeviceInterfaceRegKey,um/SetupAPI.h,6159,6168,,_Check_return_ _In_ _Reserved_,,,location
+windows::Win32::Devices::HumanInterfaceDevice::HidD_GetHidGuid,shared/hidsdi.h,74,77,,_Out_,,,location
 windows::Win32::Foundation::GlobalFree,um/WinBase.h,1171,1178,,_Frees_ptr_opt_ _Ret_maybenull_ _Success_,,,parameters
 windows::Win32::Foundation::LocalFree,um/WinBase.h,1330,1337,,_Frees_ptr_opt_ _Ret_maybenull_ _Success_,,,parameters
 windows::Win32::Foundation::RtlNtStatusToDosError,um/winternl.h,632,638,,_Out_range_ _When_,,,location
@@ -54,13 +74,22 @@ windows::Win32::Globalization::WideCharToMultiByte,um/stringapiset.h,132,146,,_I
 windows::Win32::Globalization::lstrcpynA,um/WinBase.h,2829,2840,,_Check_return_ _In_ _Out_writes_ _Post_satisfies_ _Ret_maybenull_ _Success_,,,parameters
 windows::Win32::Globalization::lstrcpynW,um/WinBase.h,2841,2852,,_Check_return_ _In_ _Out_writes_ _Post_satisfies_ _Ret_maybenull_ _Success_,,,parameters
 windows::Win32::Globalization::u_charDigitValue,um/icu.h,19094,19095,,,,,location
+windows::Win32::Globalization::u_charDirection,um/icu.h,18924,18925,,,,,location
 windows::Win32::Globalization::u_charMirror,um/icu.h,18964,18965,,,,,location
 windows::Win32::Globalization::u_charType,um/icu.h,18997,18998,,,,,location
+windows::Win32::Globalization::u_countChar32,um/icu.h,26008,26009,,,,,location
 windows::Win32::Globalization::u_digit,um/icu.h,19612,19613,,,,,location
+windows::Win32::Globalization::u_errorName,um/icu.h,5967,5968,,,,,location
 windows::Win32::Globalization::u_foldCase,um/icu.h,19571,19572,,,,,location
 windows::Win32::Globalization::u_forDigit,um/icu.h,19643,19644,,,,,location
 windows::Win32::Globalization::u_getBidiPairedBracket,um/icu.h,18983,18984,,,,,location
 windows::Win32::Globalization::u_getCombiningClass,um/icu.h,19066,19067,,,,,location
+windows::Win32::Globalization::u_getFC_NFKC_Closure,um/icu.h,19699,19700,,,,,location
+windows::Win32::Globalization::u_getIntPropertyMaxValue,um/icu.h,18448,18449,,,,,location
+windows::Win32::Globalization::u_getIntPropertyMinValue,um/icu.h,18419,18420,,,,,location
+windows::Win32::Globalization::u_getIntPropertyValue,um/icu.h,18398,18399,,,,,location
+windows::Win32::Globalization::u_getPropertyName,um/icu.h,19254,19256,,,,,location
+windows::Win32::Globalization::u_hasBinaryProperty,um/icu.h,18242,18243,,,,,location
 windows::Win32::Globalization::u_isIDIgnorable,um/icu.h,19431,19432,,,,,location
 windows::Win32::Globalization::u_isIDPart,um/icu.h,19408,19409,,,,,location
 windows::Win32::Globalization::u_isIDStart,um/icu.h,19384,19385,,,,,location
@@ -89,19 +118,104 @@ windows::Win32::Globalization::u_isspace,um/icu.h,18767,18768,,,,,location
 windows::Win32::Globalization::u_istitle,um/icu.h,18572,18573,,,,,location
 windows::Win32::Globalization::u_isupper,um/icu.h,18555,18556,,,,,location
 windows::Win32::Globalization::u_isxdigit,um/icu.h,18658,18659,,,,,location
+windows::Win32::Globalization::u_memcasecmp,um/icu.h,26545,26546,,,,,location
+windows::Win32::Globalization::u_memchr,um/icu.h,26719,26720,,,,,location
+windows::Win32::Globalization::u_memchr32,um/icu.h,26739,26740,,,,,location
+windows::Win32::Globalization::u_memcmp,um/icu.h,26683,26684,,,,,location
+windows::Win32::Globalization::u_memcmpCodePointOrder,um/icu.h,26699,26700,,,,,location
+windows::Win32::Globalization::u_memcpy,um/icu.h,26646,26647,,,,,location
+windows::Win32::Globalization::u_memmove,um/icu.h,26657,26658,,,,,location
+windows::Win32::Globalization::u_memrchr,um/icu.h,26759,26760,,,,,location
+windows::Win32::Globalization::u_memrchr32,um/icu.h,26779,26780,,,,,location
+windows::Win32::Globalization::u_memset,um/icu.h,26669,26670,,,,,location
+windows::Win32::Globalization::u_strCaseCompare,um/icu.h,26439,26443,,,,,location
+windows::Win32::Globalization::u_strCompare,um/icu.h,26371,26374,,,,,location
+windows::Win32::Globalization::u_strFindFirst,um/icu.h,26109,26110,,,,,location
+windows::Win32::Globalization::u_strFindLast,um/icu.h,26196,26197,,,,,location
+windows::Win32::Globalization::u_strFoldCase,um/icu.h,27073,27077,,,,,location
+windows::Win32::Globalization::u_strFromJavaModifiedUTF8WithSub,um/icu.h,27578,27586,,,,,location
+windows::Win32::Globalization::u_strFromUTF32,um/icu.h,27400,27406,,,,,location
+windows::Win32::Globalization::u_strFromUTF32WithSub,um/icu.h,27487,27494,,,,,location
+windows::Win32::Globalization::u_strFromUTF8,um/icu.h,27192,27198,,,,,location
+windows::Win32::Globalization::u_strFromUTF8Lenient,um/icu.h,27340,27346,,,,,location
+windows::Win32::Globalization::u_strFromUTF8WithSub,um/icu.h,27280,27287,,,,,location
+windows::Win32::Globalization::u_strFromWCS,um/icu.h,27131,27137,,,,,location
+windows::Win32::Globalization::u_strHasMoreChar32Than,um/icu.h,26029,26030,,,,,location
+windows::Win32::Globalization::u_strToLower,um/icu.h,26994,26998,,,,,location
+windows::Win32::Globalization::u_strToTitle,um/icu.h,27040,27045,,,,,location
+windows::Win32::Globalization::u_strToUTF32,um/icu.h,27370,27376,,,,,location
+windows::Win32::Globalization::u_strToUTF32WithSub,um/icu.h,27443,27450,,,,,location
+windows::Win32::Globalization::u_strToUpper,um/icu.h,26968,26972,,,,,location
+windows::Win32::Globalization::u_strcasecmp,um/icu.h,26497,26498,,,,,location
+windows::Win32::Globalization::u_strcat,um/icu.h,26042,26044,,,,,location
+windows::Win32::Globalization::u_strchr,um/icu.h,26129,26130,,,,,location
+windows::Win32::Globalization::u_strchr32,um/icu.h,26149,26150,,,,,location
+windows::Win32::Globalization::u_strcmp,um/icu.h,26326,26328,,,,,location
+windows::Win32::Globalization::u_strcmpCodePointOrder,um/icu.h,26341,26342,,,,,location
+windows::Win32::Globalization::u_strcpy,um/icu.h,26556,26558,,,,,location
+windows::Win32::Globalization::u_strcspn,um/icu.h,26267,26268,,,,,location
+windows::Win32::Globalization::u_strlen,um/icu.h,25991,25992,,,,,location
+windows::Win32::Globalization::u_strncasecmp,um/icu.h,26521,26522,,,,,location
+windows::Win32::Globalization::u_strncat,um/icu.h,26060,26063,,,,,location
+windows::Win32::Globalization::u_strncmp,um/icu.h,26457,26460,,,,,location
+windows::Win32::Globalization::u_strncmpCodePointOrder,um/icu.h,26475,26476,,,,,location
+windows::Win32::Globalization::u_strncpy,um/icu.h,26571,26574,,,,,location
+windows::Win32::Globalization::u_strpbrk,um/icu.h,26251,26252,,,,,location
+windows::Win32::Globalization::u_strrchr,um/icu.h,26216,26217,,,,,location
+windows::Win32::Globalization::u_strrchr32,um/icu.h,26236,26237,,,,,location
+windows::Win32::Globalization::u_strrstr,um/icu.h,26172,26173,,,,,location
+windows::Win32::Globalization::u_strspn,um/icu.h,26283,26284,,,,,location
+windows::Win32::Globalization::u_strstr,um/icu.h,26085,26086,,,,,location
 windows::Win32::Globalization::u_tolower,um/icu.h,19496,19497,,,,,location
 windows::Win32::Globalization::u_totitle,um/icu.h,19546,19547,,,,,location
 windows::Win32::Globalization::u_toupper,um/icu.h,19521,19522,,,,,location
+windows::Win32::Globalization::u_unescape,um/icu.h,26894,26896,,,,,location
+windows::Win32::Globalization::u_unescapeAt,um/icu.h,26942,26946,,,,,location
+windows::Win32::Globalization::ublock_getCode,um/icu.h,19106,19107,,,,,location
 windows::Win32::Globalization::ubrk_countAvailable,um/icu.h,29267,29268,,,,,location
+windows::Win32::Globalization::ubrk_current,um/icu.h,29172,29173,,,,,location
+windows::Win32::Globalization::ubrk_first,um/icu.h,29206,29207,,,,,location
+windows::Win32::Globalization::ubrk_following,um/icu.h,29243,29245,,,,,location
+windows::Win32::Globalization::ubrk_isBoundary,um/icu.h,29280,29281,,,,,location
+windows::Win32::Globalization::ubrk_last,um/icu.h,29218,29219,,,,,location
+windows::Win32::Globalization::ubrk_next,um/icu.h,29184,29185,,,,,location
+windows::Win32::Globalization::ubrk_preceding,um/icu.h,29230,29232,,,,,location
+windows::Win32::Globalization::ubrk_previous,um/icu.h,29196,29197,,,,,location
 windows::Win32::Globalization::ucal_countAvailable,um/icu.h,30636,30637,,,,,location
 windows::Win32::Globalization::ucal_equivalentTo,um/icu.h,30727,30729,,,,,location
 windows::Win32::Globalization::ucnv_countAvailable,um/icu.h,14801,14802,,,,,location
 windows::Win32::Globalization::ucol_countAvailable,um/icu.h,32026,32027,,,,,location
+windows::Win32::Globalization::ucol_primaryOrder,um/icu.h,32789,32790,,,,,location
+windows::Win32::Globalization::ucol_secondaryOrder,um/icu.h,32798,32799,,,,,location
+windows::Win32::Globalization::ucol_tertiaryOrder,um/icu.h,32807,32808,,,,,location
+windows::Win32::Globalization::ucpmap_getRange,um/icu.h,11824,11827,,,,,location
+windows::Win32::Globalization::ucptrie_getRange,um/icu.h,12124,12127,,,,,location
 windows::Win32::Globalization::udat_countAvailable,um/icu.h,38250,38251,,,,,location
 windows::Win32::Globalization::udat_toCalendarDateField,um/icu.h,37755,37756,,,,,location
 windows::Win32::Globalization::uloc_countAvailable,um/icu.h,9477,9477,,,,,location
+windows::Win32::Globalization::umutablecptrie_getRange,um/icu.h,12604,12607,,,,,location
 windows::Win32::Globalization::unum_countAvailable,um/icu.h,36479,36480,,,,,location
+windows::Win32::Globalization::uscript_breaksBetweenLetters,um/icu.h,7636,7637,,,,,location
+windows::Win32::Globalization::uscript_getName,um/icu.h,7491,7492,,,,,location
+windows::Win32::Globalization::uscript_getShortName,um/icu.h,7503,7504,,,,,location
+windows::Win32::Globalization::uscript_getUsage,um/icu.h,7613,7614,,,,,location
+windows::Win32::Globalization::uscript_hasScript,um/icu.h,7529,7530,,,,,location
+windows::Win32::Globalization::uscript_isCased,um/icu.h,7647,7648,,,,,location
+windows::Win32::Globalization::uscript_isRightToLeft,um/icu.h,7624,7625,,,,,location
+windows::Win32::Globalization::uset_charAt,um/icu.h,24572,24573,,,,,location
+windows::Win32::Globalization::uset_containsAll,um/icu.h,24640,24641,,,,,location
+windows::Win32::Globalization::uset_containsAllCodePoints,um/icu.h,24653,24654,,,,,location
+windows::Win32::Globalization::uset_equals,um/icu.h,24772,24773,,,,,location
+windows::Win32::Globalization::uset_getItemCount,um/icu.h,24606,24607,,,,,location
+windows::Win32::Globalization::uset_getSerializedRangeCount,um/icu.h,24872,24873,,,,,location
+windows::Win32::Globalization::uset_indexOf,um/icu.h,24559,24560,,,,,location
+windows::Win32::Globalization::uset_size,um/icu.h,24584,24585,,,,,location
+windows::Win32::Globalization::uset_span,um/icu.h,24697,24698,,,,,location
+windows::Win32::Globalization::uset_spanBack,um/icu.h,24718,24719,,,,,location
+windows::Win32::Globalization::uset_spanBackUTF8,um/icu.h,24761,24762,,,,,location
+windows::Win32::Globalization::uset_spanUTF8,um/icu.h,24740,24741,,,,,location
 windows::Win32::Graphics::Gdi::CombineRgn,um/wingdi.h,3869,3869,,_In_ _In_opt_,,,location
+windows::Win32::Graphics::Gdi::CreateDIBSection,um/wingdi.h,5044,5052,,_In_ _In_opt_ _Inexpressible_ _Outptr_result_bytebuffer_ _Success_ _When_,,,location
 windows::Win32::Graphics::Gdi::ExcludeClipRect,um/wingdi.h,4125,4125,,_In_,,,location
 windows::Win32::Graphics::Gdi::ExcludeUpdateRgn,um/WinUser.h,8784,8789,,_In_,,,location
 windows::Win32::Graphics::Gdi::ExtSelectClipRgn,um/wingdi.h,4661,4661,,_In_ _In_opt_,,,location
@@ -135,6 +249,635 @@ windows::Win32::Graphics::Gdi::SetPaletteEntries,um/wingdi.h,4695,4698,,_In_ _In
 windows::Win32::Graphics::Gdi::SetPolyFillMode,um/wingdi.h,4702,4702,,_In_,,,location
 windows::Win32::Graphics::Gdi::SetROP2,um/wingdi.h,4707,4707,,_In_,,,location
 windows::Win32::Graphics::Gdi::SetStretchBltMode,um/wingdi.h,4708,4708,,_In_,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathArc,um/gdiplusflat.h,104,106,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathArcI,um/gdiplusflat.h,171,173,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathBezier,um/gdiplusflat.h,108,110,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathBezierI,um/gdiplusflat.h,175,177,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathBeziers,um/gdiplusflat.h,112,113,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathBeziersI,um/gdiplusflat.h,179,180,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathClosedCurve,um/gdiplusflat.h,126,127,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathClosedCurve2,um/gdiplusflat.h,129,131,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathClosedCurve2I,um/gdiplusflat.h,196,198,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathClosedCurveI,um/gdiplusflat.h,193,194,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathCurve,um/gdiplusflat.h,115,116,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathCurve2,um/gdiplusflat.h,118,120,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathCurve2I,um/gdiplusflat.h,185,187,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathCurve3,um/gdiplusflat.h,122,124,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathCurve3I,um/gdiplusflat.h,189,191,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathCurveI,um/gdiplusflat.h,182,183,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathEllipse,um/gdiplusflat.h,139,141,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathEllipseI,um/gdiplusflat.h,206,207,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathLine,um/gdiplusflat.h,98,99,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathLine2,um/gdiplusflat.h,101,102,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathLine2I,um/gdiplusflat.h,168,169,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathLineI,um/gdiplusflat.h,165,166,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathPath,um/gdiplusflat.h,150,151,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathPie,um/gdiplusflat.h,143,145,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathPieI,um/gdiplusflat.h,209,211,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathPolygon,um/gdiplusflat.h,147,148,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathPolygonI,um/gdiplusflat.h,213,214,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathRectangle,um/gdiplusflat.h,133,134,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathRectangleI,um/gdiplusflat.h,200,201,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathRectangles,um/gdiplusflat.h,136,137,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathRectanglesI,um/gdiplusflat.h,203,204,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathString,um/gdiplusflat.h,153,157,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipAddPathStringI,um/gdiplusflat.h,159,163,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipBeginContainer,um/gdiplusflat.h,2195,2198,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipBeginContainer2,um/gdiplusflat.h,2205,2206,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipBeginContainerI,um/gdiplusflat.h,2200,2203,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipBitmapApplyEffect,um/gdiplusflat.h,1418,1426,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipBitmapConvertFormat,um/gdiplusflat.h,1399,1407,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipBitmapCreateApplyEffect,um/gdiplusflat.h,1428,1439,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipBitmapGetHistogram,um/gdiplusflat.h,1441,1450,,_Out_writes_bytes_,,,location
+windows::Win32::Graphics::GdiPlus::GdipBitmapGetHistogramSize,um/gdiplusflat.h,1452,1456,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipBitmapGetPixel,um/gdiplusflat.h,1382,1383,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipBitmapLockBits,um/gdiplusflat.h,1371,1376,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipBitmapSetPixel,um/gdiplusflat.h,1385,1386,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipBitmapSetResolution,um/gdiplusflat.h,1459,1460,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipBitmapUnlockBits,um/gdiplusflat.h,1378,1380,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipClearPathMarkers,um/gdiplusflat.h,89,90,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCloneBitmapArea,um/gdiplusflat.h,1356,1360,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCloneBitmapAreaI,um/gdiplusflat.h,1362,1369,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCloneBrush,um/gdiplusflat.h,523,524,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCloneCustomLineCap,um/gdiplusflat.h,1064,1066,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCloneFont,um/gdiplusflat.h,2474,2475,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCloneFontFamily,um/gdiplusflat.h,2385,2386,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCloneImage,um/gdiplusflat.h,1156,1157,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCloneImageAttributes,um/gdiplusflat.h,1469,1471,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCloneMatrix,um/gdiplusflat.h,343,344,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipClonePath,um/gdiplusflat.h,46,47,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipClonePen,um/gdiplusflat.h,914,915,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCloneRegion,um/gdiplusflat.h,425,426,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCloneStringFormat,um/gdiplusflat.h,2626,2628,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipClosePathFigure,um/gdiplusflat.h,80,81,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipClosePathFigures,um/gdiplusflat.h,83,84,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCombineRegionPath,um/gdiplusflat.h,445,446,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCombineRegionRect,um/gdiplusflat.h,437,439,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCombineRegionRectI,um/gdiplusflat.h,441,443,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCombineRegionRegion,um/gdiplusflat.h,448,450,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipComment,um/gdiplusflat.h,2370,2371,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipConvertToEmfPlus,um/gdiplusflat.h,2757,2765,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipConvertToEmfPlusToFile,um/gdiplusflat.h,2767,2776,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipConvertToEmfPlusToStream,um/gdiplusflat.h,2778,2787,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateAdjustableArrowCap,um/gdiplusflat.h,1110,1112,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateBitmapFromDirectDrawSurface,um/gdiplusflat.h,1324,1326,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateBitmapFromFile,um/gdiplusflat.h,1300,1301,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateBitmapFromFileICM,um/gdiplusflat.h,1306,1307,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateBitmapFromGdiDib,um/gdiplusflat.h,1328,1331,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateBitmapFromGraphics,um/gdiplusflat.h,1318,1322,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateBitmapFromHBITMAP,um/gdiplusflat.h,1333,1336,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateBitmapFromHICON,um/gdiplusflat.h,1343,1345,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateBitmapFromResource,um/gdiplusflat.h,1351,1354,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateBitmapFromScan0,um/gdiplusflat.h,1309,1316,,_In_reads_opt_ _Inexpressible_ _Outptr_,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateBitmapFromStream,um/gdiplusflat.h,1297,1298,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateBitmapFromStreamICM,um/gdiplusflat.h,1303,1304,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateCachedBitmap,um/gdiplusflat.h,2707,2712,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateCustomLineCap,um/gdiplusflat.h,1057,1059,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateEffect,um/gdipluseffects.h,168,169,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateFont,um/gdiplusflat.h,2465,2472,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateFontFamilyFromName,um/gdiplusflat.h,2377,2380,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateFontFromDC,um/gdiplusflat.h,2445,2449,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateFontFromLogfontA,um/gdiplusflat.h,2451,2456,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateFontFromLogfontW,um/gdiplusflat.h,2458,2463,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateFromHDC,um/gdiplusflat.h,1562,1563,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateFromHDC2,um/gdiplusflat.h,1565,1566,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateFromHWND,um/gdiplusflat.h,1568,1569,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateFromHWNDICM,um/gdiplusflat.h,1571,1572,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateHBITMAPFromBitmap,um/gdiplusflat.h,1338,1341,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateHICONFromBitmap,um/gdiplusflat.h,1347,1349,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateHatchBrush,um/gdiplusflat.h,536,538,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateImageAttributes,um/gdiplusflat.h,1466,1467,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateLineBrush,um/gdiplusflat.h,628,633,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateLineBrushFromRect,um/gdiplusflat.h,642,647,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateLineBrushFromRectI,um/gdiplusflat.h,649,654,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateLineBrushFromRectWithAngle,um/gdiplusflat.h,656,662,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateLineBrushFromRectWithAngleI,um/gdiplusflat.h,664,670,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateLineBrushI,um/gdiplusflat.h,635,640,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateMatrix,um/gdiplusflat.h,328,329,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateMatrix2,um/gdiplusflat.h,331,333,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateMatrix3,um/gdiplusflat.h,335,337,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateMatrix3I,um/gdiplusflat.h,339,341,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateMetafileFromEmf,um/gdiplusflat.h,2262,2264,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateMetafileFromFile,um/gdiplusflat.h,2266,2267,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateMetafileFromStream,um/gdiplusflat.h,2274,2275,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateMetafileFromWmf,um/gdiplusflat.h,2257,2260,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateMetafileFromWmfFile,um/gdiplusflat.h,2269,2272,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreatePath,um/gdiplusflat.h,35,36,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreatePath2,um/gdiplusflat.h,38,40,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreatePath2I,um/gdiplusflat.h,42,44,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreatePathGradient,um/gdiplusflat.h,753,757,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreatePathGradientFromPath,um/gdiplusflat.h,765,767,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreatePathGradientI,um/gdiplusflat.h,759,763,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreatePathIter,um/gdiplusflat.h,272,273,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreatePen1,um/gdiplusflat.h,907,908,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreatePen2,um/gdiplusflat.h,910,912,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateRegion,um/gdiplusflat.h,406,407,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateRegionHrgn,um/gdiplusflat.h,422,423,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateRegionPath,um/gdiplusflat.h,415,416,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateRegionRect,um/gdiplusflat.h,409,410,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateRegionRectI,um/gdiplusflat.h,412,413,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateRegionRgnData,um/gdiplusflat.h,418,420,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateSolidFill,um/gdiplusflat.h,615,616,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateStreamOnFile,um/gdiplusflat.h,2253,2255,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateStringFormat,um/gdiplusflat.h,2610,2615,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateTexture,um/gdiplusflat.h,553,555,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateTexture2,um/gdiplusflat.h,557,559,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateTexture2I,um/gdiplusflat.h,567,569,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateTextureIA,um/gdiplusflat.h,561,565,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipCreateTextureIAI,um/gdiplusflat.h,571,575,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDeleteBrush,um/gdiplusflat.h,526,527,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDeleteCachedBitmap,um/gdiplusflat.h,2714,2715,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDeleteCustomLineCap,um/gdiplusflat.h,1061,1062,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDeleteEffect,um/gdipluseffects.h,171,172,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDeleteFont,um/gdiplusflat.h,2477,2478,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDeleteFontFamily,um/gdiplusflat.h,2382,2383,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDeleteGraphics,um/gdiplusflat.h,1574,1575,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDeleteMatrix,um/gdiplusflat.h,346,347,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDeletePath,um/gdiplusflat.h,49,50,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDeletePathIter,um/gdiplusflat.h,275,276,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDeletePen,um/gdiplusflat.h,917,918,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDeletePrivateFontCollection,um/gdiplusflat.h,2511,2512,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDeleteRegion,um/gdiplusflat.h,428,429,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDeleteStringFormat,um/gdiplusflat.h,2623,2624,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDisposeImage,um/gdiplusflat.h,1159,1160,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDisposeImageAttributes,um/gdiplusflat.h,1473,1474,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawArc,um/gdiplusflat.h,1714,1716,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawArcI,um/gdiplusflat.h,1718,1720,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawBezier,um/gdiplusflat.h,1722,1724,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawBezierI,um/gdiplusflat.h,1726,1728,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawBeziers,um/gdiplusflat.h,1730,1732,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawBeziersI,um/gdiplusflat.h,1734,1736,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawCachedBitmap,um/gdiplusflat.h,2717,2723,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawClosedCurve,um/gdiplusflat.h,1806,1808,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawClosedCurve2,um/gdiplusflat.h,1814,1816,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawClosedCurve2I,um/gdiplusflat.h,1818,1820,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawClosedCurveI,um/gdiplusflat.h,1810,1812,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawCurve,um/gdiplusflat.h,1782,1784,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawCurve2,um/gdiplusflat.h,1790,1792,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawCurve2I,um/gdiplusflat.h,1794,1796,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawCurve3,um/gdiplusflat.h,1798,1800,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawCurve3I,um/gdiplusflat.h,1802,1804,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawCurveI,um/gdiplusflat.h,1786,1788,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawDriverString,um/gdiplusflat.h,2582,2592,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawEllipse,um/gdiplusflat.h,1754,1756,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawEllipseI,um/gdiplusflat.h,1758,1760,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawImage,um/gdiplusflat.h,1912,1913,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawImageFX,um/gdiplusflat.h,1899,1909,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawImageI,um/gdiplusflat.h,1915,1916,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawImagePointRect,um/gdiplusflat.h,1934,1937,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawImagePointRectI,um/gdiplusflat.h,1939,1942,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawImagePoints,um/gdiplusflat.h,1926,1928,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawImagePointsI,um/gdiplusflat.h,1930,1932,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawImagePointsRect,um/gdiplusflat.h,1960,1966,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawImagePointsRectI,um/gdiplusflat.h,1968,1974,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawImageRect,um/gdiplusflat.h,1918,1920,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawImageRectI,um/gdiplusflat.h,1922,1924,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawImageRectRect,um/gdiplusflat.h,1944,1950,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawImageRectRectI,um/gdiplusflat.h,1952,1958,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawLine,um/gdiplusflat.h,1698,1700,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawLineI,um/gdiplusflat.h,1702,1704,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawLines,um/gdiplusflat.h,1706,1708,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawLinesI,um/gdiplusflat.h,1710,1712,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawPath,um/gdiplusflat.h,1779,1780,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawPie,um/gdiplusflat.h,1762,1765,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawPieI,um/gdiplusflat.h,1767,1769,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawPolygon,um/gdiplusflat.h,1771,1773,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawPolygonI,um/gdiplusflat.h,1775,1777,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawRectangle,um/gdiplusflat.h,1738,1740,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawRectangleI,um/gdiplusflat.h,1742,1744,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawRectangles,um/gdiplusflat.h,1746,1748,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawRectanglesI,um/gdiplusflat.h,1750,1752,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipDrawString,um/gdiplusflat.h,2545,2554,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipEmfToWmfBits,um/gdiplusflat.h,2725,2732,,_Out_writes_to_opt_,,,location
+windows::Win32::Graphics::GdiPlus::GdipEndContainer,um/gdiplusflat.h,2208,2209,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipEnumerateMetafileDestPoint,um/gdiplusflat.h,1976,1984,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipEnumerateMetafileDestPointI,um/gdiplusflat.h,1986,1994,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipEnumerateMetafileDestPoints,um/gdiplusflat.h,2016,2025,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipEnumerateMetafileDestPointsI,um/gdiplusflat.h,2027,2036,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipEnumerateMetafileDestRect,um/gdiplusflat.h,1996,2004,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipEnumerateMetafileDestRectI,um/gdiplusflat.h,2006,2014,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipEnumerateMetafileSrcRectDestPoint,um/gdiplusflat.h,2038,2048,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipEnumerateMetafileSrcRectDestPointI,um/gdiplusflat.h,2050,2060,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipEnumerateMetafileSrcRectDestPoints,um/gdiplusflat.h,2086,2097,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipEnumerateMetafileSrcRectDestPointsI,um/gdiplusflat.h,2099,2110,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipEnumerateMetafileSrcRectDestRect,um/gdiplusflat.h,2062,2072,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipEnumerateMetafileSrcRectDestRectI,um/gdiplusflat.h,2074,2084,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipFillClosedCurve,um/gdiplusflat.h,1876,1878,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipFillClosedCurve2,um/gdiplusflat.h,1884,1887,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipFillClosedCurve2I,um/gdiplusflat.h,1889,1892,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipFillClosedCurveI,um/gdiplusflat.h,1880,1882,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipFillEllipse,um/gdiplusflat.h,1857,1859,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipFillEllipseI,um/gdiplusflat.h,1861,1863,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipFillPath,um/gdiplusflat.h,1873,1874,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipFillPie,um/gdiplusflat.h,1865,1867,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipFillPieI,um/gdiplusflat.h,1869,1871,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipFillPolygon,um/gdiplusflat.h,1841,1843,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipFillPolygon2,um/gdiplusflat.h,1849,1851,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipFillPolygon2I,um/gdiplusflat.h,1853,1855,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipFillPolygonI,um/gdiplusflat.h,1845,1847,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipFillRectangle,um/gdiplusflat.h,1825,1827,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipFillRectangleI,um/gdiplusflat.h,1829,1831,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipFillRectangles,um/gdiplusflat.h,1833,1835,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipFillRectanglesI,um/gdiplusflat.h,1837,1839,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipFillRegion,um/gdiplusflat.h,1894,1896,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipFindFirstImageItem,um/gdiplusflat.h,1280,1281,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipFindNextImageItem,um/gdiplusflat.h,1283,1284,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipFlattenPath,um/gdiplusflat.h,216,217,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipFlush,um/gdiplusflat.h,1559,1560,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetAdjustableArrowCapFillState,um/gdiplusflat.h,1137,1138,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetAdjustableArrowCapHeight,um/gdiplusflat.h,1117,1118,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetAdjustableArrowCapMiddleInset,um/gdiplusflat.h,1130,1132,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetAdjustableArrowCapWidth,um/gdiplusflat.h,1123,1124,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetAllPropertyItems,um/gdiplusflat.h,1269,1271,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetBrushType,um/gdiplusflat.h,529,530,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetCellAscent,um/gdiplusflat.h,2428,2430,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetCellDescent,um/gdiplusflat.h,2432,2434,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetClip,um/gdiplusflat.h,2152,2153,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetClipBounds,um/gdiplusflat.h,2155,2156,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetClipBoundsI,um/gdiplusflat.h,2158,2159,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetCompositingMode,um/gdiplusflat.h,1586,1587,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetCompositingQuality,um/gdiplusflat.h,1599,1601,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetCustomLineCapBaseCap,um/gdiplusflat.h,1091,1092,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetCustomLineCapBaseInset,um/gdiplusflat.h,1097,1098,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetCustomLineCapStrokeCaps,um/gdiplusflat.h,1076,1078,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetCustomLineCapStrokeJoin,um/gdiplusflat.h,1084,1086,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetCustomLineCapType,um/gdiplusflat.h,1068,1070,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetCustomLineCapWidthScale,um/gdiplusflat.h,1103,1104,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetDC,um/gdiplusflat.h,1577,1578,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetDpiX,um/gdiplusflat.h,1675,1676,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetDpiY,um/gdiplusflat.h,1678,1679,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetEffectParameterSize,um/gdipluseffects.h,174,175,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetEffectParameters,um/gdipluseffects.h,180,181,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetEmHeight,um/gdiplusflat.h,2424,2426,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetEncoderParameterList,um/gdiplusflat.h,1221,1223,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetEncoderParameterListSize,um/gdiplusflat.h,1217,1219,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetFamily,um/gdiplusflat.h,2480,2481,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetFamilyName,um/gdiplusflat.h,2398,2403,,_Out_writes_,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetFontCollectionFamilyCount,um/gdiplusflat.h,2514,2518,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetFontCollectionFamilyList,um/gdiplusflat.h,2520,2526,,_In_ _Out_ _Out_writes_to_,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetFontHeight,um/gdiplusflat.h,2492,2494,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetFontHeightGivenDPI,um/gdiplusflat.h,2496,2497,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetFontSize,um/gdiplusflat.h,2486,2487,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetFontStyle,um/gdiplusflat.h,2483,2484,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetFontUnit,um/gdiplusflat.h,2489,2490,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetGenericFontFamilyMonospace,um/gdiplusflat.h,2394,2395,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetGenericFontFamilySansSerif,um/gdiplusflat.h,2388,2389,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetGenericFontFamilySerif,um/gdiplusflat.h,2391,2392,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetHatchBackgroundColor,um/gdiplusflat.h,546,547,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetHatchForegroundColor,um/gdiplusflat.h,543,544,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetHatchStyle,um/gdiplusflat.h,540,541,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetHemfFromMetafile,um/gdiplusflat.h,2246,2251,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetImageAttributesAdjustedPalette,um/gdiplusflat.h,1548,1553,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetImageBounds,um/gdiplusflat.h,1182,1183,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetImageDecoders,um/gdiplusflat.h,2357,2360,,_In_ _Out_writes_bytes_,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetImageDecodersSize,um/gdiplusflat.h,2354,2355,,_Out_ _Out_range_,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetImageDimension,um/gdiplusflat.h,1185,1186,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetImageEncoders,um/gdiplusflat.h,2365,2368,,_In_ _Out_writes_bytes_,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetImageEncodersSize,um/gdiplusflat.h,2362,2363,,_Out_ _Out_range_,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetImageFlags,um/gdiplusflat.h,1203,1204,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetImageGraphicsContext,um/gdiplusflat.h,1179,1180,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetImageHeight,um/gdiplusflat.h,1194,1195,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetImageHorizontalResolution,um/gdiplusflat.h,1197,1198,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetImageItemData,um/gdiplusflat.h,1286,1287,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetImagePalette,um/gdiplusflat.h,1243,1244,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetImagePaletteSize,um/gdiplusflat.h,1249,1250,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetImagePixelFormat,um/gdiplusflat.h,1209,1210,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetImageRawFormat,um/gdiplusflat.h,1206,1207,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetImageThumbnail,um/gdiplusflat.h,1212,1215,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetImageType,um/gdiplusflat.h,1188,1189,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetImageVerticalResolution,um/gdiplusflat.h,1200,1201,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetImageWidth,um/gdiplusflat.h,1191,1192,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetInterpolationMode,um/gdiplusflat.h,1631,1633,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetLineBlend,um/gdiplusflat.h,693,695,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetLineBlendCount,um/gdiplusflat.h,690,691,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetLineColors,um/gdiplusflat.h,675,676,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetLineGammaCorrection,um/gdiplusflat.h,687,688,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetLinePresetBlend,um/gdiplusflat.h,704,706,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetLinePresetBlendCount,um/gdiplusflat.h,701,702,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetLineRect,um/gdiplusflat.h,678,679,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetLineRectI,um/gdiplusflat.h,681,682,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetLineSpacing,um/gdiplusflat.h,2436,2438,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetLineTransform,um/gdiplusflat.h,724,725,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetLineWrapMode,um/gdiplusflat.h,721,722,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetLogFontA,um/gdiplusflat.h,2499,2500,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetLogFontW,um/gdiplusflat.h,2502,2503,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetMatrixElements,um/gdiplusflat.h,389,390,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetMetafileDownLevelRasterizationLimit,um/gdiplusflat.h,2348,2352,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetMetafileHeaderFromEmf,um/gdiplusflat.h,2218,2223,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetMetafileHeaderFromFile,um/gdiplusflat.h,2225,2230,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetMetafileHeaderFromMetafile,um/gdiplusflat.h,2239,2244,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetMetafileHeaderFromStream,um/gdiplusflat.h,2232,2237,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetMetafileHeaderFromWmf,um/gdiplusflat.h,2211,2216,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetNearestColor,um/gdiplusflat.h,1691,1692,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPageScale,um/gdiplusflat.h,1666,1667,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPageUnit,um/gdiplusflat.h,1663,1664,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathData,um/gdiplusflat.h,74,75,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathFillMode,um/gdiplusflat.h,68,69,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathGradientBlend,um/gdiplusflat.h,834,836,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathGradientBlendCount,um/gdiplusflat.h,830,832,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathGradientCenterColor,um/gdiplusflat.h,769,771,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathGradientCenterPoint,um/gdiplusflat.h,794,796,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathGradientCenterPointI,um/gdiplusflat.h,798,800,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathGradientFocusScales,um/gdiplusflat.h,895,897,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathGradientGammaCorrection,um/gdiplusflat.h,826,828,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathGradientPath,um/gdiplusflat.h,788,789,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathGradientPointCount,um/gdiplusflat.h,816,817,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathGradientPresetBlend,um/gdiplusflat.h,845,847,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathGradientPresetBlendCount,um/gdiplusflat.h,842,843,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathGradientRect,um/gdiplusflat.h,810,811,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathGradientRectI,um/gdiplusflat.h,813,814,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathGradientSurroundColorCount,um/gdiplusflat.h,819,820,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathGradientSurroundColorsWithCount,um/gdiplusflat.h,777,781,,_In_ _Inout_ _Out_writes_to_,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathGradientTransform,um/gdiplusflat.h,867,869,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathGradientWrapMode,um/gdiplusflat.h,859,861,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathLastPoint,um/gdiplusflat.h,95,96,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathPoints,um/gdiplusflat.h,62,63,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathPointsI,um/gdiplusflat.h,65,66,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathTypes,um/gdiplusflat.h,58,60,,_In_ _Out_writes_bytes_,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathWorldBounds,um/gdiplusflat.h,243,245,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPathWorldBoundsI,um/gdiplusflat.h,247,249,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPenBrushFill,um/gdiplusflat.h,1017,1018,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPenColor,um/gdiplusflat.h,1011,1012,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPenCompoundArray,um/gdiplusflat.h,1050,1051,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPenCompoundCount,um/gdiplusflat.h,1044,1045,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPenCustomEndCap,um/gdiplusflat.h,969,970,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPenCustomStartCap,um/gdiplusflat.h,963,964,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPenDashArray,um/gdiplusflat.h,1041,1042,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPenDashCap197819,um/gdiplusflat.h,951,952,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPenDashCount,um/gdiplusflat.h,1035,1036,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPenDashOffset,um/gdiplusflat.h,1029,1030,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPenDashStyle,um/gdiplusflat.h,1023,1024,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPenEndCap,um/gdiplusflat.h,948,949,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPenFillType,um/gdiplusflat.h,1020,1021,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPenLineJoin,um/gdiplusflat.h,957,958,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPenMiterLimit,um/gdiplusflat.h,975,976,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPenMode,um/gdiplusflat.h,981,982,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPenStartCap,um/gdiplusflat.h,945,946,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPenTransform,um/gdiplusflat.h,987,988,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPenUnit,um/gdiplusflat.h,929,930,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPenWidth,um/gdiplusflat.h,923,924,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPixelOffsetMode,um/gdiplusflat.h,1612,1613,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPointCount,um/gdiplusflat.h,55,56,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPropertyCount,um/gdiplusflat.h,1252,1253,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPropertyIdList,um/gdiplusflat.h,1255,1256,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPropertyItem,um/gdiplusflat.h,1261,1263,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPropertyItemSize,um/gdiplusflat.h,1258,1259,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetPropertySize,um/gdiplusflat.h,1265,1267,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetRegionBounds,um/gdiplusflat.h,461,463,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetRegionBoundsI,um/gdiplusflat.h,465,467,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetRegionData,um/gdiplusflat.h,487,490,,_Out_opt_ _Out_writes_to_,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetRegionDataSize,um/gdiplusflat.h,484,485,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetRegionHRgn,um/gdiplusflat.h,469,470,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetRegionScans,um/gdiplusflat.h,511,513,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetRegionScansCount,um/gdiplusflat.h,508,509,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetRegionScansI,um/gdiplusflat.h,515,517,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetRenderingOrigin,um/gdiplusflat.h,1592,1593,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetSmoothingMode,um/gdiplusflat.h,1606,1607,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetSolidFillColor,um/gdiplusflat.h,621,622,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetStringFormatAlign,um/gdiplusflat.h,2639,2641,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetStringFormatDigitSubstitution,um/gdiplusflat.h,2685,2688,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetStringFormatFlags,um/gdiplusflat.h,2633,2634,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetStringFormatHotkeyPrefix,um/gdiplusflat.h,2666,2668,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetStringFormatLineAlign,um/gdiplusflat.h,2647,2649,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetStringFormatMeasurableCharacterRangeCount,um/gdiplusflat.h,2690,2694,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetStringFormatTabStopCount,um/gdiplusflat.h,2678,2679,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetStringFormatTabStops,um/gdiplusflat.h,2674,2676,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetStringFormatTrimming,um/gdiplusflat.h,2657,2661,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetTextContrast,um/gdiplusflat.h,1624,1625,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetTextRenderingHint,um/gdiplusflat.h,1618,1619,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetTextureImage,um/gdiplusflat.h,608,609,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetTextureTransform,um/gdiplusflat.h,578,579,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetTextureWrapMode,um/gdiplusflat.h,605,606,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetVisibleClipBounds,um/gdiplusflat.h,2164,2165,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetVisibleClipBoundsI,um/gdiplusflat.h,2167,2168,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGetWorldTransform,um/gdiplusflat.h,1657,1658,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGraphicsClear,um/gdiplusflat.h,1822,1823,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipGraphicsSetAbort,um/gdiplusflat.h,1394,1397,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipImageForceValidation,um/gdiplusflat.h,1290,1291,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipImageGetFrameCount,um/gdiplusflat.h,1232,1234,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipImageGetFrameDimensionsCount,um/gdiplusflat.h,1225,1226,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipImageGetFrameDimensionsList,um/gdiplusflat.h,1228,1230,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipImageRotateFlip,um/gdiplusflat.h,1240,1241,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipImageSelectActiveFrame,um/gdiplusflat.h,1236,1238,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipImageSetAbort,um/gdiplusflat.h,1389,1392,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipInitializePalette,um/gdiplusflat.h,1409,1416,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipInvertMatrix,um/gdiplusflat.h,372,373,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipIsClipEmpty,um/gdiplusflat.h,2161,2162,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipIsEmptyRegion,um/gdiplusflat.h,472,474,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipIsEqualRegion,um/gdiplusflat.h,480,482,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipIsInfiniteRegion,um/gdiplusflat.h,476,478,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipIsMatrixEqual,um/gdiplusflat.h,398,400,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipIsMatrixIdentity,um/gdiplusflat.h,395,396,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipIsMatrixInvertible,um/gdiplusflat.h,392,393,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipIsOutlineVisiblePathPoint,um/gdiplusflat.h,259,261,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipIsOutlineVisiblePathPointI,um/gdiplusflat.h,263,265,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipIsStyleAvailable,um/gdiplusflat.h,2405,2407,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipIsVisibleClipEmpty,um/gdiplusflat.h,2170,2171,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipIsVisiblePathPoint,um/gdiplusflat.h,251,253,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipIsVisiblePathPointI,um/gdiplusflat.h,255,257,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipIsVisiblePoint,um/gdiplusflat.h,2173,2175,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipIsVisiblePointI,um/gdiplusflat.h,2177,2179,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipIsVisibleRect,um/gdiplusflat.h,2181,2183,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipIsVisibleRectI,um/gdiplusflat.h,2185,2187,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipIsVisibleRegionPoint,um/gdiplusflat.h,492,494,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipIsVisibleRegionPointI,um/gdiplusflat.h,496,498,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipIsVisibleRegionRect,um/gdiplusflat.h,500,502,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipIsVisibleRegionRectI,um/gdiplusflat.h,504,506,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipLoadImageFromFile,um/gdiplusflat.h,1147,1148,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipLoadImageFromFileICM,um/gdiplusflat.h,1153,1154,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipLoadImageFromStream,um/gdiplusflat.h,1144,1145,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipLoadImageFromStreamICM,um/gdiplusflat.h,1150,1151,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipMeasureCharacterRanges,um/gdiplusflat.h,2569,2580,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipMeasureDriverString,um/gdiplusflat.h,2594,2604,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipMeasureString,um/gdiplusflat.h,2556,2567,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipMultiplyLineTransform,um/gdiplusflat.h,733,735,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipMultiplyMatrix,um/gdiplusflat.h,353,355,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipMultiplyPathGradientTransform,um/gdiplusflat.h,878,881,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipMultiplyPenTransform,um/gdiplusflat.h,993,995,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipMultiplyTextureTransform,um/gdiplusflat.h,587,589,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipMultiplyWorldTransform,um/gdiplusflat.h,1641,1643,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipNewInstalledFontCollection,um/gdiplusflat.h,2505,2506,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipNewPrivateFontCollection,um/gdiplusflat.h,2508,2509,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipPathIterCopyData,um/gdiplusflat.h,318,322,,_Out_ _Out_writes_to_,,,location
+windows::Win32::Graphics::GdiPlus::GdipPathIterEnumerate,um/gdiplusflat.h,313,316,,_Out_ _Out_writes_to_,,,location
+windows::Win32::Graphics::GdiPlus::GdipPathIterGetCount,um/gdiplusflat.h,298,299,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipPathIterGetSubpathCount,um/gdiplusflat.h,301,302,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipPathIterHasCurve,um/gdiplusflat.h,307,308,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipPathIterIsValid,um/gdiplusflat.h,304,305,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipPathIterNextMarker,um/gdiplusflat.h,290,292,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipPathIterNextMarkerPath,um/gdiplusflat.h,294,296,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipPathIterNextPathType,um/gdiplusflat.h,286,288,,_Out_,,,location
+windows::Win32::Graphics::GdiPlus::GdipPathIterNextSubpath,um/gdiplusflat.h,278,280,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipPathIterNextSubpathPath,um/gdiplusflat.h,282,284,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipPathIterRewind,um/gdiplusflat.h,310,311,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipPlayMetafileRecord,um/gdiplusflat.h,2112,2119,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipPrivateAddFontFile,um/gdiplusflat.h,2528,2532,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipPrivateAddMemoryFont,um/gdiplusflat.h,2534,2539,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipRecordMetafile,um/gdiplusflat.h,2278,2286,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipRecordMetafileFileName,um/gdiplusflat.h,2298,2307,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipRecordMetafileFileNameI,um/gdiplusflat.h,2309,2318,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipRecordMetafileI,um/gdiplusflat.h,2288,2296,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipRecordMetafileStream,um/gdiplusflat.h,2320,2329,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipRecordMetafileStreamI,um/gdiplusflat.h,2331,2340,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipReleaseDC,um/gdiplusflat.h,1580,1581,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipRemovePropertyItem,um/gdiplusflat.h,1273,1274,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipResetClip,um/gdiplusflat.h,2143,2144,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipResetImageAttributes,um/gdiplusflat.h,1479,1481,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipResetLineTransform,um/gdiplusflat.h,730,731,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipResetPageTransform,um/gdiplusflat.h,1660,1661,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipResetPath,um/gdiplusflat.h,52,53,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipResetPathGradientTransform,um/gdiplusflat.h,875,876,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipResetPenTransform,um/gdiplusflat.h,990,991,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipResetTextureTransform,um/gdiplusflat.h,584,585,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipResetWorldTransform,um/gdiplusflat.h,1638,1639,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipRestoreGraphics,um/gdiplusflat.h,2192,2193,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipReversePath,um/gdiplusflat.h,92,93,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipRotateLineTransform,um/gdiplusflat.h,745,747,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipRotateMatrix,um/gdiplusflat.h,365,366,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipRotatePathGradientTransform,um/gdiplusflat.h,891,893,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipRotatePenTransform,um/gdiplusflat.h,1005,1006,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipRotateTextureTransform,um/gdiplusflat.h,599,600,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipRotateWorldTransform,um/gdiplusflat.h,1653,1655,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSaveAdd,um/gdiplusflat.h,1172,1173,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSaveAddImage,um/gdiplusflat.h,1175,1177,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSaveGraphics,um/gdiplusflat.h,2189,2190,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSaveImageToFile,um/gdiplusflat.h,1162,1165,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSaveImageToStream,um/gdiplusflat.h,1167,1170,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipScaleLineTransform,um/gdiplusflat.h,741,743,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipScaleMatrix,um/gdiplusflat.h,361,363,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipScalePathGradientTransform,um/gdiplusflat.h,887,889,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipScalePenTransform,um/gdiplusflat.h,1001,1003,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipScaleTextureTransform,um/gdiplusflat.h,595,597,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipScaleWorldTransform,um/gdiplusflat.h,1649,1651,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetAdjustableArrowCapFillState,um/gdiplusflat.h,1134,1135,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetAdjustableArrowCapHeight,um/gdiplusflat.h,1114,1115,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetAdjustableArrowCapMiddleInset,um/gdiplusflat.h,1126,1128,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetAdjustableArrowCapWidth,um/gdiplusflat.h,1120,1121,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetClipGraphics,um/gdiplusflat.h,2121,2123,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetClipHrgn,um/gdiplusflat.h,2140,2141,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetClipPath,um/gdiplusflat.h,2133,2134,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetClipRect,um/gdiplusflat.h,2125,2127,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetClipRectI,um/gdiplusflat.h,2129,2131,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetClipRegion,um/gdiplusflat.h,2136,2138,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetCompositingMode,um/gdiplusflat.h,1583,1584,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetCompositingQuality,um/gdiplusflat.h,1595,1597,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetCustomLineCapBaseCap,um/gdiplusflat.h,1088,1089,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetCustomLineCapBaseInset,um/gdiplusflat.h,1094,1095,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetCustomLineCapStrokeCaps,um/gdiplusflat.h,1072,1074,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetCustomLineCapStrokeJoin,um/gdiplusflat.h,1080,1082,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetCustomLineCapWidthScale,um/gdiplusflat.h,1100,1101,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetEffectParameters,um/gdipluseffects.h,177,178,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetEmpty,um/gdiplusflat.h,434,435,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetImageAttributesCachedBackground,um/gdiplusflat.h,2734,2738,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetImageAttributesColorKeys,um/gdiplusflat.h,1508,1513,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetImageAttributesColorMatrix,um/gdiplusflat.h,1483,1489,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetImageAttributesGamma,um/gdiplusflat.h,1497,1501,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetImageAttributesNoOp,um/gdiplusflat.h,1503,1506,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetImageAttributesOutputChannel,um/gdiplusflat.h,1515,1519,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetImageAttributesOutputChannelColorProfile,um/gdiplusflat.h,1521,1526,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetImageAttributesRemapTable,um/gdiplusflat.h,1528,1533,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetImageAttributesThreshold,um/gdiplusflat.h,1491,1495,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetImageAttributesToIdentity,um/gdiplusflat.h,1476,1478,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetImageAttributesWrapMode,um/gdiplusflat.h,1534,1540,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetImagePalette,um/gdiplusflat.h,1246,1247,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetInfinite,um/gdiplusflat.h,431,432,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetInterpolationMode,um/gdiplusflat.h,1627,1629,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetLineBlend,um/gdiplusflat.h,697,699,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetLineColors,um/gdiplusflat.h,672,673,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetLineGammaCorrection,um/gdiplusflat.h,684,685,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetLineLinearBlend,um/gdiplusflat.h,715,716,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetLinePresetBlend,um/gdiplusflat.h,708,710,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetLineSigmaBlend,um/gdiplusflat.h,712,713,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetLineTransform,um/gdiplusflat.h,727,728,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetLineWrapMode,um/gdiplusflat.h,718,719,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetMatrixElements,um/gdiplusflat.h,349,351,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetMetafileDownLevelRasterizationLimit,um/gdiplusflat.h,2342,2346,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPageScale,um/gdiplusflat.h,1672,1673,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPageUnit,um/gdiplusflat.h,1669,1670,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPathFillMode,um/gdiplusflat.h,71,72,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPathGradientBlend,um/gdiplusflat.h,838,840,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPathGradientCenterColor,um/gdiplusflat.h,773,775,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPathGradientCenterPoint,um/gdiplusflat.h,802,804,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPathGradientCenterPointI,um/gdiplusflat.h,806,808,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPathGradientFocusScales,um/gdiplusflat.h,899,901,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPathGradientGammaCorrection,um/gdiplusflat.h,822,824,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPathGradientLinearBlend,um/gdiplusflat.h,856,857,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPathGradientPath,um/gdiplusflat.h,791,792,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPathGradientPresetBlend,um/gdiplusflat.h,849,851,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPathGradientSigmaBlend,um/gdiplusflat.h,853,854,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPathGradientSurroundColorsWithCount,um/gdiplusflat.h,783,786,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPathGradientTransform,um/gdiplusflat.h,871,873,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPathGradientWrapMode,um/gdiplusflat.h,863,865,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPathMarker,um/gdiplusflat.h,86,87,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPenBrushFill,um/gdiplusflat.h,1014,1015,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPenColor,um/gdiplusflat.h,1008,1009,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPenCompoundArray,um/gdiplusflat.h,1047,1048,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPenCustomEndCap,um/gdiplusflat.h,966,967,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPenCustomStartCap,um/gdiplusflat.h,960,961,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPenDashArray,um/gdiplusflat.h,1038,1039,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPenDashCap197819,um/gdiplusflat.h,942,943,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPenDashOffset,um/gdiplusflat.h,1032,1033,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPenDashStyle,um/gdiplusflat.h,1026,1027,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPenEndCap,um/gdiplusflat.h,939,940,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPenLineCap197819,um/gdiplusflat.h,932,934,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPenLineJoin,um/gdiplusflat.h,954,955,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPenMiterLimit,um/gdiplusflat.h,972,973,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPenMode,um/gdiplusflat.h,978,979,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPenStartCap,um/gdiplusflat.h,936,937,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPenTransform,um/gdiplusflat.h,984,985,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPenUnit,um/gdiplusflat.h,926,927,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPenWidth,um/gdiplusflat.h,920,921,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPixelOffsetMode,um/gdiplusflat.h,1609,1610,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetPropertyItem,um/gdiplusflat.h,1276,1277,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetRenderingOrigin,um/gdiplusflat.h,1589,1590,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetSmoothingMode,um/gdiplusflat.h,1603,1604,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetSolidFillColor,um/gdiplusflat.h,618,619,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetStringFormatAlign,um/gdiplusflat.h,2636,2637,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetStringFormatDigitSubstitution,um/gdiplusflat.h,2681,2683,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetStringFormatFlags,um/gdiplusflat.h,2630,2631,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetStringFormatHotkeyPrefix,um/gdiplusflat.h,2663,2664,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetStringFormatLineAlign,um/gdiplusflat.h,2643,2645,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetStringFormatMeasurableCharacterRanges,um/gdiplusflat.h,2696,2701,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetStringFormatTabStops,um/gdiplusflat.h,2670,2672,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetStringFormatTrimming,um/gdiplusflat.h,2651,2655,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetTextContrast,um/gdiplusflat.h,1621,1622,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetTextRenderingHint,um/gdiplusflat.h,1615,1616,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetTextureTransform,um/gdiplusflat.h,581,582,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetTextureWrapMode,um/gdiplusflat.h,602,603,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipSetWorldTransform,um/gdiplusflat.h,1635,1636,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipShearMatrix,um/gdiplusflat.h,368,370,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipStartPathFigure,um/gdiplusflat.h,77,78,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipStringFormatGetGenericDefault,um/gdiplusflat.h,2617,2618,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipStringFormatGetGenericTypographic,um/gdiplusflat.h,2620,2621,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipTestControl,um/gdiplusflat.h,2740,2744,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipTransformMatrixPoints,um/gdiplusflat.h,375,376,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipTransformMatrixPointsI,um/gdiplusflat.h,378,379,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipTransformPath,um/gdiplusflat.h,240,241,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipTransformPoints,um/gdiplusflat.h,1681,1684,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipTransformPointsI,um/gdiplusflat.h,1686,1689,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipTransformRegion,um/gdiplusflat.h,458,459,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipTranslateClip,um/gdiplusflat.h,2146,2147,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipTranslateClipI,um/gdiplusflat.h,2149,2150,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipTranslateLineTransform,um/gdiplusflat.h,737,739,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipTranslateMatrix,um/gdiplusflat.h,357,359,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipTranslatePathGradientTransform,um/gdiplusflat.h,883,885,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipTranslatePenTransform,um/gdiplusflat.h,997,999,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipTranslateRegion,um/gdiplusflat.h,452,453,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipTranslateRegionI,um/gdiplusflat.h,455,456,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipTranslateTextureTransform,um/gdiplusflat.h,591,593,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipTranslateWorldTransform,um/gdiplusflat.h,1645,1647,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipVectorTransformMatrixPoints,um/gdiplusflat.h,381,383,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipVectorTransformMatrixPointsI,um/gdiplusflat.h,385,387,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipWarpPath,um/gdiplusflat.h,234,238,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipWidenPath,um/gdiplusflat.h,226,232,,,,,location
+windows::Win32::Graphics::GdiPlus::GdipWindingModeOutline,um/gdiplusflat.h,219,224,,,,,location
+windows::Win32::Graphics::GdiPlus::GdiplusNotificationHook,um/gdiplusflat.h,2746,2749,,,,,location
+windows::Win32::Graphics::GdiPlus::GdiplusStartup,um/gdiplusinit.h,147,150,,,,,location
+windows::Win32::Graphics::OpenGL::wglCreateContext,um/wingdi.h,6331,6331,,,,,location
+windows::Win32::Graphics::OpenGL::wglCreateLayerContext,um/wingdi.h,6332,6332,,,,,location
+windows::Win32::Graphics::Printing::AddPrinterA,um/winspool.h,1469,1478,,_In_opt_ _In_range_ _In_reads_bytes_ _When_,,,location
+windows::Win32::Graphics::Printing::AddPrinterW,um/winspool.h,1479,1488,,_In_opt_ _In_range_ _In_reads_bytes_ _When_,,,location
+windows::Win32::Graphics::Printing::GetSpoolFileHandle,um/winspool.h,1316,1320,,_In_,,,location
 windows::Win32::Media::timeBeginPeriod,um/timeapi.h,74,79,,_In_,,,location
 windows::Win32::Media::timeEndPeriod,um/timeapi.h,81,86,,_In_,,,location
 windows::Win32::NetworkManagement::IpHelper::ConvertInterfaceLuidToAlias,shared/netioapi.h,2675,2683,,_IRQL_requires_max_ _In_ _NETIOAPI_SUCCESS_ _Out_writes_,,,location
@@ -143,10 +886,77 @@ windows::Win32::NetworkManagement::IpHelper::ConvertInterfaceLuidToNameW,shared/
 windows::Win32::NetworkManagement::IpHelper::ConvertIpv4MaskToLength,shared/netioapi.h,3181,3186,,_In_ _Out_,,,location
 windows::Win32::NetworkManagement::IpHelper::ConvertLengthToIpv4Mask,shared/netioapi.h,3155,3160,,_In_ _Out_,,,location
 windows::Win32::NetworkManagement::IpHelper::GetFriendlyIfIndex,um/iphlpapi.h,1198,1203,,_In_,,,location
+windows::Win32::NetworkManagement::IpHelper::Icmp6CreateFile,um/IcmpAPI.h,107,112,,,,,location
+windows::Win32::NetworkManagement::IpHelper::IcmpCreateFile,um/IcmpAPI.h,78,83,,,,,location
 windows::Win32::NetworkManagement::IpHelper::if_indextoname,shared/netioapi.h,2815,2822,,_IRQL_requires_max_ _In_ _Out_writes_,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpCancelMsg,um/WinSnmp.h,360,362,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpCleanup,um/WinSnmp.h,312,313,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpCleanupEx,um/WinSnmp.h,376,377,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpClose,um/WinSnmp.h,319,320,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpContextToStr,um/WinSnmp.h,397,399,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpCountVbl,um/WinSnmp.h,454,455,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpCreatePdu,um/WinSnmp.h,410,416,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpCreateSession,um/WinSnmp.h,345,349,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpCreateVbl,um/WinSnmp.h,442,445,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpDecodeMsg,um/WinSnmp.h,504,510,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpDeleteVb,um/WinSnmp.h,469,471,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpDuplicatePdu,um/WinSnmp.h,434,436,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpDuplicateVbl,um/WinSnmp.h,447,449,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpEncodeMsg,um/WinSnmp.h,496,502,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpEntityToStr,um/WinSnmp.h,385,388,,_In_ _Out_writes_,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpFreeContext,um/WinSnmp.h,401,402,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpFreeDescriptor,um/WinSnmp.h,512,514,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpFreeEntity,um/WinSnmp.h,390,391,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpFreePdu,um/WinSnmp.h,438,439,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpFreeVbl,um/WinSnmp.h,451,452,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpGetPduData,um/WinSnmp.h,418,424,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpGetRetransmitMode,um/WinSnmp.h,276,277,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpGetRetry,um/WinSnmp.h,291,294,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpGetTimeout,um/WinSnmp.h,282,285,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpGetTranslateMode,um/WinSnmp.h,270,271,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpGetVb,um/WinSnmp.h,457,461,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpGetVendorInfo,um/WinSnmp.h,301,302,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpListen,um/WinSnmp.h,351,353,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpOidCompare,um/WinSnmp.h,490,494,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpOidCopy,um/WinSnmp.h,486,488,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpOidToStr,um/WinSnmp.h,481,484,,_In_ _Out_writes_,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpOpen,um/WinSnmp.h,315,317,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpRecvMsg,um/WinSnmp.h,329,334,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpRegister,um/WinSnmp.h,336,342,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpSendMsg,um/WinSnmp.h,322,327,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpSetPduData,um/WinSnmp.h,426,432,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpSetPort,um/WinSnmp.h,405,407,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpSetRetransmitMode,um/WinSnmp.h,279,280,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpSetRetry,um/WinSnmp.h,296,298,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpSetTimeout,um/WinSnmp.h,287,289,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpSetTranslateMode,um/WinSnmp.h,273,274,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpSetVb,um/WinSnmp.h,463,467,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpStartup,um/WinSnmp.h,305,310,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpStartupEx,um/WinSnmp.h,365,370,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpStrToContext,um/WinSnmp.h,393,395,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpStrToEntity,um/WinSnmp.h,381,383,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpStrToOid,um/WinSnmp.h,477,479,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpUtilOctetsCmp,um/Snmp.h,413,418,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpUtilOctetsNCmp,um/Snmp.h,420,426,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpUtilOidCmp,um/Snmp.h,400,405,,,,,location
+windows::Win32::NetworkManagement::Snmp::SnmpUtilOidNCmp,um/Snmp.h,392,398,,,,,location
+windows::Win32::Networking::Clustering::GetClusterGroupKey,um/ClusApi.h,7531,7536,,_In_,,,location
+windows::Win32::Networking::Clustering::GetClusterKey,um/ClusApi.h,7518,7523,,_In_,,,location
+windows::Win32::Networking::Clustering::GetClusterNetInterfaceKey,um/ClusApi.h,7583,7588,,_In_,,,location
+windows::Win32::Networking::Clustering::GetClusterNetworkKey,um/ClusApi.h,7570,7575,,_In_,,,location
+windows::Win32::Networking::Clustering::GetClusterNodeKey,um/ClusApi.h,7557,7562,,_In_,,,location
+windows::Win32::Networking::Clustering::GetClusterResourceKey,um/ClusApi.h,7544,7549,,_In_,,,location
+windows::Win32::Networking::Clustering::GetClusterResourceTypeKey,um/ClusApi.h,2698,2704,,_In_,,,location
 windows::Win32::Networking::WinHttp::WinHttpTimeFromSystemTime,um/winhttp.h,1598,1605,,_In_ _Out_writes_bytes_,,,location
+windows::Win32::Networking::WinInet::FindFirstUrlCacheEntryA,um/WinInet.h,3662,3667,,_In_opt_ _Inout_ _Inout_updates_bytes_opt_,,,location
+windows::Win32::Networking::WinInet::FindFirstUrlCacheEntryExA,um/WinInet.h,3608,3619,,_In_ _In_opt_ _Inout_ _Inout_updates_bytes_opt_ _Reserved_,,,location
+windows::Win32::Networking::WinInet::FindFirstUrlCacheEntryExW,um/WinInet.h,3620,3631,,_In_ _In_opt_ _Inout_ _Inout_updates_bytes_opt_ _Reserved_,,,location
+windows::Win32::Networking::WinInet::FindFirstUrlCacheEntryW,um/WinInet.h,3668,3673,,_In_opt_ _Inout_ _Inout_updates_bytes_opt_,,,location
+windows::Win32::Networking::WinInet::FindFirstUrlCacheGroup,um/WinInet.h,3442,3449,,_In_ _Out_ _Reserved_,,,location
 windows::Win32::Networking::WinInet::InternetTimeFromSystemTime,um/WinInet.h,753,758,,_In_ _Out_writes_bytes_,,,location
 windows::Win32::Networking::WinInet::InternetTimeFromSystemTimeA,um/WinInet.h,733,738,,_In_ _Out_writes_bytes_,,,location
+windows::Win32::Networking::WinInet::RetrieveUrlCacheEntryStreamA,um/WinInet.h,3377,3384,,_In_ _Inout_ _Inout_updates_bytes_opt_ _Reserved_,,,location
+windows::Win32::Networking::WinInet::RetrieveUrlCacheEntryStreamW,um/WinInet.h,3385,3392,,_In_ _Inout_ _Inout_updates_bytes_opt_ _Reserved_,,,location
 windows::Win32::Networking::WinSock::GetHostNameW,um/WinSock2.h,2261,2267,,_In_ _Out_writes_,,,parameters
 windows::Win32::Networking::WinSock::GetNameInfoW,um/WS2tcpip.h,512,523,,_In_ _In_reads_bytes_ _Out_writes_opt_,,,location
 windows::Win32::Networking::WinSock::InetNtopW,um/WS2tcpip.h,600,607,,_In_ _Out_writes_,,,location
@@ -171,8 +981,15 @@ windows::Win32::Networking::WinSock::RtlIpv6StringToAddressA,shared/ip2string.h,
 windows::Win32::Networking::WinSock::RtlIpv6StringToAddressExA,shared/ip2string.h,185,194,,_In_ _Must_inspect_result_ _Out_,,,location
 windows::Win32::Networking::WinSock::RtlIpv6StringToAddressExW,shared/ip2string.h,238,247,,_In_ _Must_inspect_result_ _Out_,,,location
 windows::Win32::Networking::WinSock::RtlIpv6StringToAddressW,shared/ip2string.h,207,215,,_In_ _Must_inspect_result_ _Out_,,,location
+windows::Win32::Networking::WinSock::WSAAccept,um/WinSock2.h,2713,2723,,_In_ _In_opt_ _Inout_opt_ _Must_inspect_result_ _Out_writes_bytes_to_opt_,,,location
 windows::Win32::Networking::WinSock::WSAAddressToStringA,um/WinSock2.h,3511,3521,,_In_ _In_opt_ _In_reads_bytes_ _Inout_ _Out_writes_to_,,,location
 windows::Win32::Networking::WinSock::WSAAddressToStringW,um/WinSock2.h,3523,3532,,_In_ _In_opt_ _In_reads_bytes_ _Inout_ _Out_writes_to_,,,location
+windows::Win32::Networking::WinSock::WSAAsyncGetHostByAddr,um/WinSock2.h,2636,2648,,_In_ _In_reads_bytes_ _Out_writes_bytes_,,,location
+windows::Win32::Networking::WinSock::WSAAsyncGetHostByName,um/WinSock2.h,2610,2620,,_In_ _In_z_ _Out_writes_bytes_,,,location
+windows::Win32::Networking::WinSock::WSAAsyncGetProtoByName,um/WinSock2.h,2558,2568,,_In_ _In_z_ _Out_writes_bytes_,,,location
+windows::Win32::Networking::WinSock::WSAAsyncGetProtoByNumber,um/WinSock2.h,2584,2594,,_In_ _Out_writes_bytes_,,,location
+windows::Win32::Networking::WinSock::WSAAsyncGetServByName,um/WinSock2.h,2502,2513,,_In_ _In_z_ _Out_writes_bytes_,,,location
+windows::Win32::Networking::WinSock::WSAAsyncGetServByPort,um/WinSock2.h,2530,2541,,_In_ _Out_writes_bytes_,,,location
 windows::Win32::Networking::WinSock::WSAAsyncSelect,um/WinSock2.h,2684,2693,,_In_,,,parameters
 windows::Win32::Networking::WinSock::WSACancelAsyncRequest,um/WinSock2.h,2666,2672,,_In_,,,parameters
 windows::Win32::Networking::WinSock::WSACleanup,um/WinSock2.h,2376,2381,,,,,location
@@ -226,14 +1043,28 @@ windows::Win32::Networking::WinSock::sendto,um/WinSock2.h,2105,2115,,_In_ _In_re
 windows::Win32::Networking::WinSock::setsockopt,um/WinSock2.h,2132,2141,,_In_ _In_reads_bytes_opt_,,,parameters
 windows::Win32::Networking::WinSock::shutdown,um/WinSock2.h,2157,2163,,_In_,,,parameters
 windows::Win32::Networking::WinSock::socket,um/WinSock2.h,2176,2184,,_In_ _Must_inspect_result_,,,parameters
+windows::Win32::Security::AreAllAccessesGranted,um/securitybaseapi.h,451,457,,_In_,,,location
+windows::Win32::Security::AreAnyAccessesGranted,um/securitybaseapi.h,459,465,,_In_,,,location
+windows::Win32::Security::Authorization::UI::CreateSecurityPage,um/AclUI.h,422,422,,_In_,,,location
+windows::Win32::Security::Credentials::SCardAccessStartedEvent,um/winscard.h,489,490,,,,,location
+windows::Win32::Security::Cryptography::CertOpenStore,um/wincrypt.h,10586,10596,,_In_ _In_opt_ _Must_inspect_result_,,,location
+windows::Win32::Security::Cryptography::CertOpenSystemStoreA,um/wincrypt.h,16839,16845,,_In_ _In_opt_,,,location
+windows::Win32::Security::Cryptography::CertOpenSystemStoreW,um/wincrypt.h,16846,16852,,_In_ _In_opt_,,,location
+windows::Win32::Security::Cryptography::CryptGetMessageCertificates,um/wincrypt.h,16513,16522,,_In_ _In_opt_ _In_reads_bytes_,,,location
+windows::Win32::Security::Cryptography::PFXImportCertStore,um/wincrypt.h,21070,21076,,_In_,,,location
 windows::Win32::Security::GetLengthSid,um/securitybaseapi.h,801,808,,_In_ _Post_readable_byte_size_ _Post_satisfies_ _Success_,,,location
 windows::Win32::Security::GetSidLengthRequired,um/securitybaseapi.h,903,908,,_In_,,,location
 windows::Win32::Storage::FileSystem::CompareFileTime,um/fileapi.h,41,47,,_In_,,,location
+windows::Win32::Storage::FileSystem::CreateEnlistment,um/ktmw32.h,221,230,,,,,location
 windows::Win32::Storage::FileSystem::CreateFile2,um/fileapi.h,1257,1266,,_In_ _In_opt_,,,location
 windows::Win32::Storage::FileSystem::CreateFileA,um/fileapi.h,77,88,,_In_ _In_opt_,,,location
 windows::Win32::Storage::FileSystem::CreateFileTransactedA,um/WinBase.h,5429,5443,,_In_ _In_opt_ _Reserved_,,,parameters
 windows::Win32::Storage::FileSystem::CreateFileTransactedW,um/WinBase.h,5444,5458,,_In_ _In_opt_ _Reserved_,,,parameters
 windows::Win32::Storage::FileSystem::CreateFileW,um/fileapi.h,90,101,,_In_ _In_opt_,,,location
+windows::Win32::Storage::FileSystem::CreateLogFile,um/clfsw32.h,165,172,,,,,location
+windows::Win32::Storage::FileSystem::CreateResourceManager,um/ktmw32.h,169,177,,_In_opt_,,,location
+windows::Win32::Storage::FileSystem::CreateTransaction,um/ktmw32.h,39,49,,_In_opt_,,,location
+windows::Win32::Storage::FileSystem::CreateTransactionManager,um/ktmw32.h,112,119,,_In_,,,location
 windows::Win32::Storage::FileSystem::FindFirstChangeNotificationA,um/fileapi.h,211,218,,_In_,,,location
 windows::Win32::Storage::FileSystem::FindFirstChangeNotificationW,um/fileapi.h,220,227,,_In_,,,location
 windows::Win32::Storage::FileSystem::FindFirstFileA,um/fileapi.h,241,247,,_In_ _Out_,,,location
@@ -278,12 +1109,24 @@ windows::Win32::Storage::FileSystem::GetVolumeNameForVolumeMountPointA,um/WinBas
 windows::Win32::Storage::FileSystem::GetVolumeNameForVolumeMountPointW,um/fileapi.h,1203,1210,,_In_ _Out_writes_,,,location
 windows::Win32::Storage::FileSystem::GetVolumePathNameA,um/WinBase.h,8511,8518,,_In_ _Out_writes_,,,parameters
 windows::Win32::Storage::FileSystem::GetVolumePathNameW,um/fileapi.h,920,927,,_In_ _Out_writes_,,,location
+windows::Win32::Storage::FileSystem::OpenEnlistment,um/ktmw32.h,232,238,,,,,location
 windows::Win32::Storage::FileSystem::OpenFileById,um/WinBase.h,9468,9478,,_In_ _In_opt_,,,parameters
+windows::Win32::Storage::FileSystem::OpenResourceManager,um/ktmw32.h,179,185,,,,,location
+windows::Win32::Storage::FileSystem::OpenTransaction,um/ktmw32.h,51,56,,,,,location
+windows::Win32::Storage::FileSystem::OpenTransactionManager,um/ktmw32.h,121,127,,_In_,,,location
+windows::Win32::Storage::FileSystem::OpenTransactionManagerById,um/ktmw32.h,129,135,,_In_,,,location
 windows::Win32::Storage::FileSystem::QueryDosDeviceA,um/WinBase.h,5407,5414,,_In_ _In_opt_ _Out_writes_to_opt_,,,parameters
 windows::Win32::Storage::FileSystem::QueryDosDeviceW,um/fileapi.h,970,977,,_In_ _In_opt_ _Out_writes_to_opt_,,,location
 windows::Win32::Storage::FileSystem::ReOpenFile,um/WinBase.h,5475,5483,,_In_,,,parameters
 windows::Win32::Storage::FileSystem::SearchPathA,um/processenv.h,283,293,,_In_ _In_opt_ _Out_opt_ _Out_writes_to_opt_,,,location
 windows::Win32::Storage::FileSystem::SearchPathW,um/processenv.h,265,275,,_In_ _In_opt_ _Out_opt_ _Out_writes_to_opt_,,,location
+windows::Win32::System::AddressBook::FtAddFt,um/WabUtil.h,751,751,,,,,location
+windows::Win32::System::AddressBook::FtMulDw,um/WabUtil.h,753,753,,,,,location
+windows::Win32::System::AddressBook::FtMulDwDw,um/WabUtil.h,752,752,,,,,location
+windows::Win32::System::AddressBook::FtNegFt,um/WabUtil.h,755,755,,,,,location
+windows::Win32::System::AddressBook::FtSubFt,um/WabUtil.h,754,754,,,,,location
+windows::Win32::System::ApplicationInstallationAndServicing::CreateActCtxA,um/WinBase.h,8600,8605,,_In_,,,location
+windows::Win32::System::ApplicationInstallationAndServicing::CreateActCtxW,um/WinBase.h,8606,8611,,_In_,,,location
 windows::Win32::System::Com::CoInitialize,um/objbase.h,80,80,,_Check_return_ _In_opt_,,,location
 windows::Win32::System::Com::CoInitializeEx,um/combaseapi.h,436,441,,_Check_return_ _In_ _In_opt_,,,location
 windows::Win32::System::Console::CreateConsoleScreenBuffer,um/consoleapi2.h,100,109,,_In_ _In_opt_ _Reserved_,,,location
@@ -295,11 +1138,51 @@ windows::Win32::System::Console::GetStdHandle,um/processenv.h,45,50,,_In_,,,loca
 windows::Win32::System::DataExchange::DeleteAtom,um/WinBase.h,2022,2027,,_In_,,,parameters
 windows::Win32::System::DataExchange::GetAtomNameA,um/WinBase.h,4591,4598,,_In_ _Out_writes_to_,,,parameters
 windows::Win32::System::DataExchange::GetAtomNameW,um/WinBase.h,4599,4606,,_In_ _Out_writes_to_,,,parameters
+windows::Win32::System::DataExchange::GetClipboardData,um/WinUser.h,5477,5481,,_In_,,,location
+windows::Win32::System::DataExchange::GetClipboardOwner,um/WinUser.h,5445,5449,,,,,location
+windows::Win32::System::DataExchange::GetClipboardViewer,um/WinUser.h,5457,5461,,,,,location
+windows::Win32::System::DataExchange::GetOpenClipboardWindow,um/WinUser.h,5565,5569,,,,,location
 windows::Win32::System::DataExchange::GlobalDeleteAtom,um/WinBase.h,2008,2013,,_In_,,,parameters
 windows::Win32::System::DataExchange::GlobalGetAtomNameA,um/WinBase.h,4533,4540,,_In_ _Out_writes_to_,,,parameters
 windows::Win32::System::DataExchange::GlobalGetAtomNameW,um/WinBase.h,4541,4548,,_In_ _Out_writes_to_,,,parameters
+windows::Win32::System::DataExchange::SetClipboardData,um/WinUser.h,5470,5475,,_In_ _In_opt_,,,location
+windows::Win32::System::DataExchange::SetClipboardViewer,um/WinUser.h,5451,5455,,_In_,,,location
+windows::Win32::System::Diagnostics::Debug::FindDebugInfoFile,um/DbgHelp.h,168,174,,_In_ _Out_writes_,,,location
+windows::Win32::System::Diagnostics::Debug::FindDebugInfoFileEx,um/DbgHelp.h,176,184,,_In_ _In_opt_ _Out_writes_,,,location
+windows::Win32::System::Diagnostics::Debug::FindDebugInfoFileExW,um/DbgHelp.h,186,194,,_In_ _In_opt_ _Out_writes_,,,location
+windows::Win32::System::Diagnostics::Debug::FindExecutableImage,um/DbgHelp.h,272,278,,_In_ _Out_writes_,,,location
+windows::Win32::System::Diagnostics::Debug::FindExecutableImageEx,um/DbgHelp.h,280,288,,_In_ _In_opt_ _Out_writes_,,,location
+windows::Win32::System::Diagnostics::Debug::FindExecutableImageExW,um/DbgHelp.h,290,298,,_In_ _In_opt_ _Out_writes_,,,location
+windows::Win32::System::Diagnostics::Debug::SymFindDebugInfoFile,um/DbgHelp.h,141,149,,_In_ _In_opt_ _Out_writes_,,,location
+windows::Win32::System::Diagnostics::Debug::SymFindDebugInfoFileW,um/DbgHelp.h,158,166,,_In_ _In_opt_ _Out_writes_,,,location
+windows::Win32::System::Diagnostics::Debug::SymFindExecutableImage,um/DbgHelp.h,245,253,,_In_ _Out_writes_,,,location
+windows::Win32::System::Diagnostics::Debug::SymFindExecutableImageW,um/DbgHelp.h,262,270,,_In_ _Out_writes_,,,location
+windows::Win32::System::Diagnostics::ToolHelp::CreateToolhelp32Snapshot,um/TlHelp32.h,32,37,,,,,location
 windows::Win32::System::Environment::GetCurrentDirectoryW,um/processenv.h,244,251,,_In_ _Out_writes_to_opt_ _Success_,,,location
+windows::Win32::System::EventLog::EvtCreateBookmark,um/winevt.h,819,823,,_In_opt_z_,,,location
+windows::Win32::System::EventLog::EvtCreateRenderContext,um/winevt.h,348,354,,_In_reads_opt_,,,location
+windows::Win32::System::EventLog::EvtNextEventMetadata,um/winevt.h,725,730,,_In_,,,location
+windows::Win32::System::EventLog::EvtOpenChannelConfig,um/winevt.h,566,572,,_In_opt_ _In_z_,,,location
+windows::Win32::System::EventLog::EvtOpenChannelEnum,um/winevt.h,549,554,,_In_opt_,,,location
+windows::Win32::System::EventLog::EvtOpenEventMetadataEnum,um/winevt.h,718,723,,_In_,,,location
+windows::Win32::System::EventLog::EvtOpenLog,um/winevt.h,426,432,,_In_opt_ _In_z_,,,location
+windows::Win32::System::EventLog::EvtOpenPublisherEnum,um/winevt.h,657,662,,_In_opt_,,,location
+windows::Win32::System::EventLog::EvtOpenPublisherMetadata,um/winevt.h,674,682,,_In_opt_ _In_opt_z_ _In_z_,,,location
+windows::Win32::System::EventLog::EvtOpenSession,um/winevt.h,157,164,,_In_reads_bytes_ _Reserved_ _When_,,,location
+windows::Win32::System::EventLog::EvtQuery,um/winevt.h,226,233,,_In_opt_ _In_opt_z_,,,location
+windows::Win32::System::EventLog::EvtSubscribe,um/winevt.h,289,300,,_In_opt_ _In_opt_z_ _Maybenull_,,,location
+windows::Win32::System::EventLog::OpenBackupEventLogA,um/WinBase.h,6769,6776,,_In_ _In_opt_ _Success_,,,location
+windows::Win32::System::EventLog::OpenBackupEventLogW,um/WinBase.h,6777,6784,,_In_ _In_opt_ _Success_,,,location
+windows::Win32::System::EventLog::OpenEventLogA,um/WinBase.h,6713,6720,,_In_ _In_opt_ _Success_,,,location
+windows::Win32::System::EventLog::OpenEventLogW,um/WinBase.h,6721,6728,,_In_ _In_opt_ _Success_,,,location
+windows::Win32::System::EventLog::RegisterEventSourceA,um/WinBase.h,6741,6748,,_In_ _In_opt_ _Success_,,,location
+windows::Win32::System::EventLog::RegisterEventSourceW,um/WinBase.h,6749,6756,,_In_ _In_opt_ _Success_,,,location
+windows::Win32::System::GroupPolicy::EnterCriticalPolicySection,um/UserEnv.h,563,567,,_In_,,,location
 windows::Win32::System::IO::CreateIoCompletionPort,um/ioapiset.h,28,37,,_In_ _In_opt_ _Ret_maybenull_,,,location
+windows::Win32::System::JobObjects::CreateJobObjectA,um/WinBase.h,8319,8326,,_In_opt_ _Ret_maybenull_,,,location
+windows::Win32::System::JobObjects::CreateJobObjectW,um/jobapi2.h,35,41,,_In_opt_,,,location
+windows::Win32::System::JobObjects::OpenJobObjectA,um/WinBase.h,8334,8342,,_In_ _Ret_maybenull_,,,location
+windows::Win32::System::JobObjects::OpenJobObjectW,um/jobapi2.h,50,57,,_In_,,,location
 windows::Win32::System::LibraryLoader::BeginUpdateResourceA,um/WinBase.h,4407,4413,,_In_,,,parameters
 windows::Win32::System::LibraryLoader::BeginUpdateResourceW,um/WinBase.h,4414,4420,,_In_,,,parameters
 windows::Win32::System::LibraryLoader::FindResourceA,um/WinBase.h,4332,4340,,_In_ _In_opt_ _Ret_maybenull_,,,parameters
@@ -343,6 +1226,7 @@ windows::Win32::System::Memory::OpenFileMappingW,um/memoryapi.h,189,197,,_In_ _R
 windows::Win32::System::Memory::RtlCompareMemory,um/winnt.h,23543,23551,,_Check_return_ _In_,,,location
 windows::Win32::System::Memory::VirtualQuery,um/memoryapi.h,98,105,,_In_ _In_opt_ _Out_writes_bytes_to_,,,location
 windows::Win32::System::Memory::VirtualQueryEx,um/memoryapi.h,138,146,,_In_ _In_opt_ _Out_writes_bytes_to_,,,location
+windows::Win32::System::Ole::OleMetafilePictFromIconAndLabel,um/Ole2.h,270,271,,_In_,,,location
 windows::Win32::System::Ole::VarBoolFromI1,um/OleAuto.h,450,450,,_Out_,4226,4232,location
 windows::Win32::System::Ole::VarBoolFromI2,um/OleAuto.h,441,441,,_Check_return_ _In_ _Out_,4242,4248,location
 windows::Win32::System::Ole::VarBoolFromI4,um/OleAuto.h,442,442,,_Out_,4258,4267,location
@@ -351,6 +1235,15 @@ windows::Win32::System::Ole::VarBoolFromUI1,um/OleAuto.h,440,440,,_Out_,4234,424
 windows::Win32::System::Ole::VarBoolFromUI2,um/OleAuto.h,451,451,,_Out_,4250,4256,location
 windows::Win32::System::Ole::VarBoolFromUI4,um/OleAuto.h,452,452,,_Out_,,,location
 windows::Win32::System::Ole::VarBoolFromUI8,um/OleAuto.h,453,453,,_Out_,4332,4338,location
+windows::Win32::System::Ole::VarI1FromBool,um/OleAuto.h,519,523,,_In_ _Out_,484,493,location
+windows::Win32::System::Ole::VarI1FromI2,um/OleAuto.h,462,466,,_In_ _Out_,418,426,location
+windows::Win32::System::Ole::VarI1FromI4,um/OleAuto.h,468,472,,_In_ _Out_,428,436,location
+windows::Win32::System::Ole::VarI1FromI8,um/OleAuto.h,474,478,,_In_ _Out_,438,446,location
+windows::Win32::System::Ole::VarI1FromUI1,um/OleAuto.h,456,460,,_In_ _Out_,448,455,location
+windows::Win32::System::Ole::VarI1FromUI2,um/OleAuto.h,525,529,,_In_ _Out_,457,464,location
+windows::Win32::System::Ole::VarI1FromUI4,um/OleAuto.h,531,535,,_In_ _Out_,466,473,location
+windows::Win32::System::Ole::VarI1FromUI8,um/OleAuto.h,537,541,,_In_ _Out_,475,482,location
+windows::Win32::System::Ole::VarI2FromBool,um/OleAuto.h,316,316,,_Out_,1015,1021,location
 windows::Win32::System::Ole::VarI2FromI1,um/OleAuto.h,317,317,,_Out_,952,958,location
 windows::Win32::System::Ole::VarI2FromI4,um/OleAuto.h,308,308,,_Out_,960,968,location
 windows::Win32::System::Ole::VarI2FromI8,um/OleAuto.h,309,309,,_Out_,970,978,location
@@ -358,6 +1251,7 @@ windows::Win32::System::Ole::VarI2FromUI1,um/OleAuto.h,307,307,,_Out_,980,986,lo
 windows::Win32::System::Ole::VarI2FromUI2,um/OleAuto.h,318,318,,_Out_,988,995,location
 windows::Win32::System::Ole::VarI2FromUI4,um/OleAuto.h,319,319,,_Out_,997,1004,location
 windows::Win32::System::Ole::VarI2FromUI8,um/OleAuto.h,320,320,,_Out_,1006,1013,location
+windows::Win32::System::Ole::VarI4FromBool,um/OleAuto.h,332,332,,_Out_,1491,1497,location
 windows::Win32::System::Ole::VarI4FromI1,um/OleAuto.h,333,333,,_Out_,1425,1431,location
 windows::Win32::System::Ole::VarI4FromI2,um/OleAuto.h,324,324,,_Out_,1433,1439,location
 windows::Win32::System::Ole::VarI4FromI8,um/OleAuto.h,325,325,,_Out_,1441,1453,location
@@ -365,12 +1259,14 @@ windows::Win32::System::Ole::VarI4FromUI1,um/OleAuto.h,323,323,,_Out_,1455,1461,
 windows::Win32::System::Ole::VarI4FromUI2,um/OleAuto.h,334,334,,_Out_,1463,1469,location
 windows::Win32::System::Ole::VarI4FromUI4,um/OleAuto.h,335,335,,_Out_,1471,1479,location
 windows::Win32::System::Ole::VarI4FromUI8,um/OleAuto.h,336,336,,_Out_,1481,1489,location
+windows::Win32::System::Ole::VarI8FromBool,um/OleAuto.h,349,349,,_Out_,1985,1991,location
 windows::Win32::System::Ole::VarI8FromI1,um/OleAuto.h,350,350,,_Out_,1884,1890,location
 windows::Win32::System::Ole::VarI8FromI2,um/OleAuto.h,342,342,,_Out_,1900,1906,location
 windows::Win32::System::Ole::VarI8FromUI1,um/OleAuto.h,341,341,,_Out_,1892,1898,location
 windows::Win32::System::Ole::VarI8FromUI2,um/OleAuto.h,351,351,,_Out_,1908,1914,location
 windows::Win32::System::Ole::VarI8FromUI4,um/OleAuto.h,352,352,,_Out_,1916,1923,location
 windows::Win32::System::Ole::VarI8FromUI8,um/OleAuto.h,353,353,,_Out_,1993,2001,location
+windows::Win32::System::Ole::VarUI1FromBool,um/OleAuto.h,300,300,,_Out_,722,731,location
 windows::Win32::System::Ole::VarUI1FromI1,um/OleAuto.h,301,301,,_Out_,656,663,location
 windows::Win32::System::Ole::VarUI1FromI2,um/OleAuto.h,291,291,,_Out_,665,673,location
 windows::Win32::System::Ole::VarUI1FromI4,um/OleAuto.h,292,292,,_Out_,675,683,location
@@ -378,6 +1274,7 @@ windows::Win32::System::Ole::VarUI1FromI8,um/OleAuto.h,293,293,,_Out_,685,693,lo
 windows::Win32::System::Ole::VarUI1FromUI2,um/OleAuto.h,302,302,,_Out_,695,702,location
 windows::Win32::System::Ole::VarUI1FromUI4,um/OleAuto.h,303,303,,_Out_,704,711,location
 windows::Win32::System::Ole::VarUI1FromUI8,um/OleAuto.h,304,304,,_Out_,713,720,location
+windows::Win32::System::Ole::VarUI2FromBool,um/OleAuto.h,559,559,,_Out_,1256,1263,location
 windows::Win32::System::Ole::VarUI2FromI1,um/OleAuto.h,560,560,,_Out_,1190,1197,location
 windows::Win32::System::Ole::VarUI2FromI2,um/OleAuto.h,550,550,,_Out_,1199,1206,location
 windows::Win32::System::Ole::VarUI2FromI4,um/OleAuto.h,551,551,,_Out_,1208,1217,location
@@ -385,6 +1282,7 @@ windows::Win32::System::Ole::VarUI2FromI8,um/OleAuto.h,552,552,,_Out_,1219,1228,
 windows::Win32::System::Ole::VarUI2FromUI1,um/OleAuto.h,549,549,,_Out_,1230,1236,location
 windows::Win32::System::Ole::VarUI2FromUI4,um/OleAuto.h,561,561,,_Out_,1238,1245,location
 windows::Win32::System::Ole::VarUI2FromUI8,um/OleAuto.h,562,562,,_Out_,1247,1254,location
+windows::Win32::System::Ole::VarUI4FromBool,um/OleAuto.h,575,575,,_Out_,1723,1729,location
 windows::Win32::System::Ole::VarUI4FromI1,um/OleAuto.h,576,576,,_Out_,1658,1665,location
 windows::Win32::System::Ole::VarUI4FromI2,um/OleAuto.h,566,566,,_In_ _Out_,1667,1674,location
 windows::Win32::System::Ole::VarUI4FromI4,um/OleAuto.h,567,567,,_Out_,1703,1711,location
@@ -392,6 +1290,7 @@ windows::Win32::System::Ole::VarUI4FromI8,um/OleAuto.h,568,568,,_Out_,1684,1693,
 windows::Win32::System::Ole::VarUI4FromUI1,um/OleAuto.h,565,565,,_Out_,1695,1701,location
 windows::Win32::System::Ole::VarUI4FromUI2,um/OleAuto.h,577,577,,_Out_,1676,1682,location
 windows::Win32::System::Ole::VarUI4FromUI8,um/OleAuto.h,578,578,,_Out_,1713,1721,location
+windows::Win32::System::Ole::VarUI8FromBool,um/OleAuto.h,607,607,,_Out_,2195,2201,location
 windows::Win32::System::Ole::VarUI8FromI1,um/OleAuto.h,608,608,,_Out_,2096,2103,location
 windows::Win32::System::Ole::VarUI8FromI2,um/OleAuto.h,584,584,,_Out_,2113,2120,location
 windows::Win32::System::Ole::VarUI8FromI8,um/OleAuto.h,600,600,,_Out_,2203,2210,location
@@ -402,6 +1301,9 @@ windows::Win32::System::Performance::QueryPerformanceCounter,um/profileapi.h,31,
 windows::Win32::System::Performance::QueryPerformanceFrequency,um/profileapi.h,38,43,,_Out_,,,location
 windows::Win32::System::Pipes::CreateNamedPipeA,um/WinBase.h,6408,6420,,_In_ _In_opt_,,,parameters
 windows::Win32::System::Pipes::CreateNamedPipeW,um/namedpipeapi.h,95,107,,_In_ _In_opt_,,,location
+windows::Win32::System::Power::PowerCreateRequest,um/WinBase.h,1847,1852,,_In_,,,location
+windows::Win32::System::Power::RegisterPowerSettingNotification,um/WinUser.h,3994,4001,,,,,location
+windows::Win32::System::Power::RegisterSuspendResumeNotification,um/WinUser.h,4010,4016,,,,,location
 windows::Win32::System::ProcessStatus::GetMappedFileNameA,um/Psapi.h,301,308,,_In_ _Out_writes_,,,location
 windows::Win32::System::ProcessStatus::GetMappedFileNameW,um/Psapi.h,292,299,,_In_ _Out_writes_,,,location
 windows::Win32::System::ProcessStatus::GetModuleBaseNameA,um/Psapi.h,170,177,,_In_ _In_opt_ _Out_writes_,,,location
@@ -418,6 +1320,31 @@ windows::Win32::System::ProcessStatus::K32GetModuleFileNameExA,um/Psapi.h,194,20
 windows::Win32::System::ProcessStatus::K32GetModuleFileNameExW,um/Psapi.h,207,218,125,_In_ _In_opt_ _Out_writes_all_ _Out_writes_to_ _Ret_range_ _Success_ _When_,,,location
 windows::Win32::System::ProcessStatus::K32GetProcessImageFileNameA,um/Psapi.h,604,610,75,_In_ _Out_writes_,,,location
 windows::Win32::System::ProcessStatus::K32GetProcessImageFileNameW,um/Psapi.h,612,618,76,_In_ _Out_writes_,,,location
+windows::Win32::System::RemoteDesktop::WTSVirtualChannelOpen,um/WtsApi32.h,1172,1178,,_In_,,,location
+windows::Win32::System::RemoteDesktop::WTSVirtualChannelOpenEx,um/WtsApi32.h,1187,1193,,_In_,,,location
+windows::Win32::System::Services::CreateServiceA,um/winsvc.h,1098,1116,,_In_ _In_opt_ _Must_inspect_result_ _Out_opt_,,,location
+windows::Win32::System::Services::CreateServiceW,um/winsvc.h,1117,1135,,_In_ _In_opt_ _Must_inspect_result_ _Out_opt_,,,location
+windows::Win32::System::Services::OpenSCManagerA,um/winsvc.h,1351,1359,,_In_ _In_opt_ _Must_inspect_result_,,,location
+windows::Win32::System::Services::OpenSCManagerW,um/winsvc.h,1360,1368,,_In_ _In_opt_ _Must_inspect_result_,,,location
+windows::Win32::System::Services::OpenServiceA,um/winsvc.h,1375,1383,,_In_ _Must_inspect_result_,,,location
+windows::Win32::System::Services::OpenServiceW,um/winsvc.h,1384,1392,,_In_ _Must_inspect_result_,,,location
+windows::Win32::System::Services::RegisterServiceCtrlHandlerA,um/winsvc.h,1546,1554,,_In_ _Must_inspect_result_,,,location
+windows::Win32::System::Services::RegisterServiceCtrlHandlerExA,um/winsvc.h,1570,1579,,_In_ _In_opt_ _Must_inspect_result_,,,location
+windows::Win32::System::Services::RegisterServiceCtrlHandlerExW,um/winsvc.h,1580,1589,,_In_ _In_opt_ _Must_inspect_result_,,,location
+windows::Win32::System::Services::RegisterServiceCtrlHandlerW,um/winsvc.h,1555,1563,,_In_ _Must_inspect_result_,,,location
+windows::Win32::System::StationsAndDesktops::CreateDesktopA,um/WinUser.h,1392,1401,,_In_ _In_opt_ _Reserved_,,,location
+windows::Win32::System::StationsAndDesktops::CreateDesktopExA,um/WinUser.h,1418,1429,,_In_ _In_opt_ _Reserved_,,,location
+windows::Win32::System::StationsAndDesktops::CreateDesktopExW,um/WinUser.h,1430,1441,,_In_ _In_opt_ _Reserved_,,,location
+windows::Win32::System::StationsAndDesktops::CreateDesktopW,um/WinUser.h,1402,1411,,_In_ _In_opt_ _Reserved_,,,location
+windows::Win32::System::StationsAndDesktops::CreateWindowStationA,um/WinUser.h,1580,1587,,_In_ _In_opt_,,,location
+windows::Win32::System::StationsAndDesktops::CreateWindowStationW,um/WinUser.h,1588,1595,,_In_ _In_opt_,,,location
+windows::Win32::System::StationsAndDesktops::GetProcessWindowStation,um/WinUser.h,1652,1656,,,,,location
+windows::Win32::System::StationsAndDesktops::GetThreadDesktop,um/WinUser.h,1536,1540,,_In_,,,location
+windows::Win32::System::StationsAndDesktops::OpenDesktopA,um/WinUser.h,1457,1464,,_In_,,,location
+windows::Win32::System::StationsAndDesktops::OpenDesktopW,um/WinUser.h,1465,1472,,_In_,,,location
+windows::Win32::System::StationsAndDesktops::OpenInputDesktop,um/WinUser.h,1479,1485,,_In_,,,location
+windows::Win32::System::StationsAndDesktops::OpenWindowStationA,um/WinUser.h,1602,1608,,_In_,,,location
+windows::Win32::System::StationsAndDesktops::OpenWindowStationW,um/WinUser.h,1609,1615,,_In_,,,location
 windows::Win32::System::SystemInformation::GetLocalTime,um/sysinfoapi.h,111,116,,_Out_,,,location
 windows::Win32::System::SystemInformation::GetSystemDEPPolicy,um/WinBase.h,2434,2439,,,,,location
 windows::Win32::System::SystemInformation::GetSystemDirectoryW,um/sysinfoapi.h,241,248,,_In_ _Out_writes_to_opt_ _Success_,,,location
@@ -431,6 +1358,7 @@ windows::Win32::System::Threading::AvSetMmMaxThreadCharacteristicsA,um/avrt.h,76
 windows::Win32::System::Threading::AvSetMmMaxThreadCharacteristicsW,um/avrt.h,85,93,,_In_ _Inout_ _Success_,,,location
 windows::Win32::System::Threading::AvSetMmThreadCharacteristicsA,um/avrt.h,54,61,,_In_ _Inout_ _Success_,,,location
 windows::Win32::System::Threading::AvSetMmThreadCharacteristicsW,um/avrt.h,62,69,,_In_ _Inout_ _Success_,,,location
+windows::Win32::System::Threading::CreateBoundaryDescriptorA,um/WinBase.h,8094,8101,,_In_ _Ret_maybenull_,,,location
 windows::Win32::System::Threading::CreateEventA,um/synchapi.h,432,441,,_In_ _In_opt_ _Ret_maybenull_,,,location
 windows::Win32::System::Threading::CreateEventExA,um/synchapi.h,594,603,,_In_ _In_opt_ _Ret_maybenull_,,,location
 windows::Win32::System::Threading::CreateEventExW,um/synchapi.h,605,614,,_In_ _In_opt_ _Ret_maybenull_,,,location
@@ -439,10 +1367,20 @@ windows::Win32::System::Threading::CreateMutexA,um/synchapi.h,392,400,,_In_ _In_
 windows::Win32::System::Threading::CreateMutexExA,um/synchapi.h,563,572,,_In_ _In_opt_ _Ret_maybenull_,,,location
 windows::Win32::System::Threading::CreateMutexExW,um/synchapi.h,574,583,,_In_ _In_opt_ _Ret_maybenull_,,,location
 windows::Win32::System::Threading::CreateMutexW,um/synchapi.h,402,410,,_In_ _In_opt_ _Ret_maybenull_,,,location
+windows::Win32::System::Threading::CreatePrivateNamespaceA,um/WinBase.h,8058,8066,,_In_ _In_opt_ _Ret_maybenull_,,,location
+windows::Win32::System::Threading::CreateRemoteThread,um/processthreadsapi.h,208,220,,_In_ _In_opt_ _Out_opt_ _Ret_maybenull_,,,location
+windows::Win32::System::Threading::CreateRemoteThreadEx,um/processthreadsapi.h,755,768,,_In_ _In_opt_ _Out_opt_ _Ret_maybenull_,,,location
 windows::Win32::System::Threading::CreateSemaphoreA,um/WinBase.h,3211,3220,,_In_ _In_opt_ _Ret_maybenull_,,,parameters
 windows::Win32::System::Threading::CreateSemaphoreExA,um/WinBase.h,3280,3291,,_In_ _In_opt_ _Reserved_ _Ret_maybenull_,,,parameters
 windows::Win32::System::Threading::CreateSemaphoreExW,um/synchapi.h,622,633,,_In_ _In_opt_ _Reserved_ _Ret_maybenull_,,,location
 windows::Win32::System::Threading::CreateSemaphoreW,um/synchapi.h,756,764,,_In_ _In_opt_,,,location
+windows::Win32::System::Threading::CreateThread,um/processthreadsapi.h,190,201,,_In_ _In_opt_ _Out_opt_ _Ret_maybenull_,,,location
+windows::Win32::System::Threading::CreateThreadpool,um/threadpoolapiset.h,45,51,,_Must_inspect_result_ _Reserved_,,,location
+windows::Win32::System::Threading::CreateThreadpoolCleanupGroup,um/threadpoolapiset.h,92,98,,_Must_inspect_result_,,,location
+windows::Win32::System::Threading::CreateThreadpoolIo,um/threadpoolapiset.h,289,298,,_In_ _In_opt_ _Inout_opt_ _Must_inspect_result_,,,location
+windows::Win32::System::Threading::CreateThreadpoolTimer,um/threadpoolapiset.h,213,221,,_In_ _In_opt_ _Inout_opt_ _Must_inspect_result_,,,location
+windows::Win32::System::Threading::CreateThreadpoolWait,um/threadpoolapiset.h,255,263,,_In_ _In_opt_ _Inout_opt_ _Must_inspect_result_,,,location
+windows::Win32::System::Threading::CreateThreadpoolWork,um/threadpoolapiset.h,181,189,,_In_ _In_opt_ _Inout_opt_ _Must_inspect_result_,,,location
 windows::Win32::System::Threading::CreateTimerQueue,um/threadpoollegacyapiset.h,56,62,,_Ret_maybenull_,,,location
 windows::Win32::System::Threading::CreateWaitableTimerExW,um/synchapi.h,644,653,,_In_ _In_opt_ _Ret_maybenull_,,,location
 windows::Win32::System::Threading::CreateWaitableTimerW,um/synchapi.h,770,778,,_In_ _In_opt_ _Ret_maybenull_,,,location
@@ -485,3 +1423,73 @@ windows::Win32::System::WindowsProgramming::GetProfileStringA,um/WinBase.h,4641,
 windows::Win32::System::WindowsProgramming::GetProfileStringW,um/WinBase.h,4651,4660,,_In_ _In_opt_ _Out_writes_to_opt_,,,parameters
 windows::Win32::System::WindowsProgramming::MulDiv,um/WinBase.h,2409,2416,,_In_,,,parameters
 windows::Win32::System::WindowsProgramming::QueryAuxiliaryCounterFrequency,um/realtimeapiset.h,106,111,,_Out_,,,location
+windows::Win32::UI::Controls::CreateMappedBitmap,um/CommCtrl.h,1229,1231,,_In_opt_,,,location
+windows::Win32::UI::Controls::CreateStatusWindowA,um/CommCtrl.h,2522,2522,,,,,location
+windows::Win32::UI::Controls::CreateStatusWindowW,um/CommCtrl.h,2523,2523,,,,,location
+windows::Win32::UI::Controls::CreateSyntheticPointerDevice,um/WinUser.h,6713,6719,,_In_,,,location
+windows::Win32::UI::Controls::CreateToolbarEx,um/CommCtrl.h,1224,1227,,,,,location
+windows::Win32::UI::Controls::IsCharLowerW,um/WinUser.h,5882,5886,,_In_,,,location
+windows::Win32::UI::Input::KeyboardAndMouse::ActivateKeyboardLayout,um/WinUser.h,1257,1262,,_In_,,,location
+windows::Win32::UI::Input::KeyboardAndMouse::LoadKeyboardLayoutA,um/WinUser.h,1237,1242,,_In_,,,location
+windows::Win32::UI::Input::KeyboardAndMouse::LoadKeyboardLayoutW,um/WinUser.h,1243,1248,,_In_,,,location
+windows::Win32::UI::Input::KeyboardAndMouse::SetActiveWindow,um/WinUser.h,8610,8614,,_In_,,,location
+windows::Win32::UI::Input::KeyboardAndMouse::SetFocus,um/WinUser.h,5901,5905,,_In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::BeginDeferWindowPos,um/WinUser.h,4813,4817,,_In_,,,location
+windows::Win32::UI::WindowsAndMessaging::CopyIcon,um/WinUser.h,11078,11082,,_In_,,,location
+windows::Win32::UI::WindowsAndMessaging::CopyImage,um/WinUser.h,11034,11042,,_In_,,,location
+windows::Win32::UI::WindowsAndMessaging::CreateAcceleratorTableA,um/WinUser.h,7276,7281,,_In_ _In_reads_,,,location
+windows::Win32::UI::WindowsAndMessaging::CreateAcceleratorTableW,um/WinUser.h,7282,7287,,_In_ _In_reads_,,,location
+windows::Win32::UI::WindowsAndMessaging::CreateCursor,um/WinUser.h,10761,10771,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::CreateDialogIndirectParamA,um/WinUser.h,5036,5044,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::CreateDialogIndirectParamW,um/WinUser.h,5045,5053,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::CreateDialogParamA,um/WinUser.h,5012,5020,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::CreateDialogParamW,um/WinUser.h,5021,5029,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::CreateIcon,um/WinUser.h,10895,10905,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::CreateIconFromResource,um/WinUser.h,10932,10939,,_In_ _In_reads_bytes_,,,location
+windows::Win32::UI::WindowsAndMessaging::CreateIconFromResourceEx,um/WinUser.h,10942,10952,,_In_ _In_reads_bytes_,,,location
+windows::Win32::UI::WindowsAndMessaging::CreateIconIndirect,um/WinUser.h,11072,11076,,_In_,,,location
+windows::Win32::UI::WindowsAndMessaging::CreateMDIWindowA,um/WinUser.h,12307,12320,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::CreateMDIWindowW,um/WinUser.h,12321,12334,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::CreateMenu,um/WinUser.h,7706,7710,,,,,location
+windows::Win32::UI::WindowsAndMessaging::CreatePopupMenu,um/WinUser.h,7712,7716,,,,,location
+windows::Win32::UI::WindowsAndMessaging::CreateWindowExA,um/WinUser.h,4427,4442,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::CreateWindowExW,um/WinUser.h,4443,4458,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::DeferWindowPos,um/WinUser.h,4819,4830,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::FindWindowA,um/WinUser.h,10230,10235,,_In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::FindWindowExA,um/WinUser.h,10249,10256,,_In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::FindWindowExW,um/WinUser.h,10257,10264,,_In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::FindWindowW,um/WinUser.h,10236,10241,,_In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::GetDlgItem,um/WinUser.h,5155,5160,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::GetNextDlgGroupItem,um/WinUser.h,5272,5278,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::GetNextDlgTabItem,um/WinUser.h,5280,5286,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::GetParent,um/WinUser.h,10208,10212,,_In_,,,location
+windows::Win32::UI::WindowsAndMessaging::GetTopWindow,um/WinUser.h,10366,10370,,_In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::GetWindow,um/WinUser.h,10419,10424,,_In_,,,location
+windows::Win32::UI::WindowsAndMessaging::IsCharAlphaA,um/WinUser.h,5829,5833,,_In_,,,location
+windows::Win32::UI::WindowsAndMessaging::IsCharAlphaNumericA,um/WinUser.h,5845,5849,,_In_,,,location
+windows::Win32::UI::WindowsAndMessaging::IsCharAlphaNumericW,um/WinUser.h,5850,5854,,_In_,,,location
+windows::Win32::UI::WindowsAndMessaging::IsCharAlphaW,um/WinUser.h,5834,5838,,_In_,,,location
+windows::Win32::UI::WindowsAndMessaging::IsCharLowerA,um/WinUser.h,5877,5881,,_In_,,,location
+windows::Win32::UI::WindowsAndMessaging::IsCharUpperA,um/WinUser.h,5861,5865,,_In_,,,location
+windows::Win32::UI::WindowsAndMessaging::IsCharUpperW,um/WinUser.h,5866,5870,,_In_,,,location
+windows::Win32::UI::WindowsAndMessaging::LoadAcceleratorsA,um/WinUser.h,7258,7263,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::LoadAcceleratorsW,um/WinUser.h,7264,7269,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::LoadCursorA,um/WinUser.h,10715,10720,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::LoadCursorFromFileA,um/WinUser.h,10739,10743,,_In_,,,location
+windows::Win32::UI::WindowsAndMessaging::LoadCursorFromFileW,um/WinUser.h,10744,10748,,_In_,,,location
+windows::Win32::UI::WindowsAndMessaging::LoadCursorW,um/WinUser.h,10721,10726,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::LoadIconA,um/WinUser.h,10846,10851,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::LoadIconW,um/WinUser.h,10852,10857,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::LoadImageA,um/WinUser.h,11008,11017,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::LoadImageW,um/WinUser.h,11018,11027,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::LoadMenuA,um/WinUser.h,7574,7579,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::LoadMenuIndirectA,um/WinUser.h,7592,7596,,_In_,,,location
+windows::Win32::UI::WindowsAndMessaging::LoadMenuIndirectW,um/WinUser.h,7597,7601,,_In_,,,location
+windows::Win32::UI::WindowsAndMessaging::LoadMenuW,um/WinUser.h,7580,7585,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::RegisterDeviceNotificationA,um/WinUser.h,3956,3962,,_In_,,,location
+windows::Win32::UI::WindowsAndMessaging::RegisterDeviceNotificationW,um/WinUser.h,3963,3969,,_In_,,,location
+windows::Win32::UI::WindowsAndMessaging::RemovePropA,um/WinUser.h,9027,9032,,_In_,,,location
+windows::Win32::UI::WindowsAndMessaging::RemovePropW,um/WinUser.h,9033,9038,,_In_,,,location
+windows::Win32::UI::WindowsAndMessaging::SetParent,um/WinUser.h,10214,10219,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::SetWindowsHookExA,um/WinUser.h,10478,10485,,_In_ _In_opt_,,,location
+windows::Win32::UI::WindowsAndMessaging::SetWindowsHookExW,um/WinUser.h,10486,10493,,_In_ _In_opt_,,,location

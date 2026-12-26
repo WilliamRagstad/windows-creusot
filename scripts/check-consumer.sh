@@ -43,10 +43,12 @@ for mode in unimported contracts; do
 done
 
 translate complete
-for goal in success truth both_ok any_error safe_end cancel_then_reuse nested_unlock semaphore_round_trip; do
+for goal in ceip_for_policy success truth both_ok any_error safe_end cancel_then_reuse nested_unlock semaphore_round_trip \
+            cancel_can_lose single_delivery callback_once failed_operation history_preserves_identity; do
     test -s "$(find "$out/complete" -name "$goal.coma" -print -quit)"
 done
 grep -q 'is_ok ensures' "$(find "$out/complete" -name success.coma -print -quit)"
+grep -q 'CeipIsOptedIn ensures' "$(find "$out/complete" -name ceip_for_policy.coma -print -quit)"
 echo 'Downstream model projections and all seven status methods translated'
 
 # Exercise representative free functions through an unwrapped downstream binding. Check
@@ -77,3 +79,42 @@ for item in 'guid_reflexive Equals' 'empty_guid Empty' 'rgba_channels FromArgb';
     test "$(grep -oc "expl:$api ensures" "$goal")" = 1
 done
 echo 'Imported all three WinRT helper postconditions into independent callers'
+
+translate projection
+for item in 'default_tag default' 'default_object_class default' 'copy_time clone' \
+            'duplicate_bits clone' 'tag ValueType' 'array GetArray' 'get_many GetMany' 'release_bits free'; do
+    read -r caller api <<< "$item"
+    goal=$(find "$out/projection" -path "*/projection/$caller.coma" -print -quit)
+    test -s "$goal"
+    grep -q "expl:$api ensures" "$goal"
+done
+test "$(grep -oc 'expl:GetMany ensures #' "$out"/projection/verif/*/projection/get_many.coma)" = 2
+grep -q 'expl:GetMany requires' "$out"/projection/verif/*/projection/get_many.coma
+echo 'Imported namespace projection, length, trait and release clauses'
+grep -q 'expl:GetHandleInformation requires' "$out"/projection/verif/*/projection/handle_flags.coma
+grep -q 'expl:GetHandleInformation ensures' "$out"/projection/verif/*/projection/handle_flags.coma
+grep -q 'expl:SysAllocStringLen requires' "$out"/projection/verif/*/projection/alloc_string.coma
+grep -q 'named_JsonValueType' "$out"/projection/verif/*/projection/named_default.coma
+echo 'Imported x64 WinMD call requirements and numeric domain predicates'
+grep -q 'expl:new ensures' "$out"/projection/verif/*/projection/capture_handler.coma
+grep -q 'expl:IsNumericScalar ensures' "$out"/projection/verif/*/projection/generic_getter.coma
+test -s "$out"/projection/verif/*/projection/spent.coma
+echo 'Imported delegate storage, generic interface and release history contracts'
+
+# Check the actual external clauses imported by each caller. Never invoke
+# either runtime or a driver from these probes.
+translate call-domains
+translate driver-domains
+for item in 'init_icu u_init requires 3' 'zero_texture glIsTexture ensures 2' \
+            'context_kind GetType ensures 1' 'empty_binding VSSetConstantBuffers requires 3' \
+            'cpu_usage NdisGetCurrentProcessorCpuUsage ensures 1'; do
+    read -r caller api kind count <<< "$item"
+    goal=$(find "$out/call-domains" "$out/driver-domains" -path "*/domains/$caller.coma" -print -quit)
+    test -s "$goal"
+    pattern="expl:$api $kind"
+    if ((count > 1)); then
+        pattern+=" #"
+    fi
+    test "$(grep -oF "$pattern" "$goal" | wc -l)" -eq "$count"
+done
+echo 'Imported ICU, OpenGL, Direct3D and NDIS call domains'

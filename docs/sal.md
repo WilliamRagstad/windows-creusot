@@ -3,8 +3,9 @@
 [metadata/sal.json](../metadata/sal.json) records **143 Win32 declarations**
 from the [pinned SDK snapshot](https://github.com/microsoft/win32metadata/tree/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders/um).
 The records describe the C declarations. They are outside the Rust build,
-Creusot specifications and native property checks. No review candidate becomes
-an assumption automatically.
+Creusot specifications and native property checks. No record from this JSON file becomes
+an assumption automatically. The [native WinMD export](bindings.md#native-parameters-on-x64)
+provides a separate input to [generated projection contracts](projection.md).
 
 | Pinned header | Prototypes | Examples |
 | --- | ---: | --- |
@@ -15,7 +16,7 @@ an assumption automatically.
 
 The `windows-creusot/sal/2` inventory retains the original seven records.
 Every reviewed C name corresponds to one projected function in the
-[Win32 catalog](../metadata/contracts.json). The records
+[dedicated Win32 catalog](../metadata/contracts.json). The records
 are supporting evidence for those functions and add no functions to their
 total. The unit test checks this link by name. Signature and clause
 attachment checks run separately.
@@ -100,13 +101,16 @@ signature before proposing any change to a native specification.
 See the separate [native WinMD snapshot](winmd.md) and
 [ReactOS evidence index](reactos.md) for complementary checks.
 
-## Full native declaration cross-reference
+## Native declaration cross-reference
 
-[The CSV](../metadata/native-evidence.csv) maps all 486 specified Win32 free
-functions to declaration ranges in 40 pinned headers. The two WDK routines
-are outside this SDK source tree. There are 424 rows with recognized SAL
-tokens. A missing token records no evidence from this scanner. It does not
-imply that the operation has no preconditions.
+[The CSV](../metadata/native-evidence.csv) links the dedicated Win32
+free-function catalog to declaration ranges in pinned SDK headers.
+Run `python3 scripts/check-evidence.py` for current totals by function,
+header, recognized SAL tokens and matching ReactOS samples. These rows
+exclude WDK and WinRT declarations, generated projection contracts and
+standalone models. See the [SDK ledger](sdk-coverage.md) for the scope
+of the dedicated contracts. An empty annotation field means the scanner
+found no recognized tokens. The API may still have preconditions.
 
 Each row contains the exact projected path, header relative to
 [RecompiledIdlHeaders](https://github.com/microsoft/win32metadata/tree/d6d7983138d82991cdaf76f855dc0ab3b70bb8a5/generation/WinSDK/RecompiledIdlHeaders),
@@ -120,12 +124,12 @@ validation of a mathematical postcondition.
 
 The final source columns point into the pinned
 [Automation tests](https://github.com/reactos/reactos/blob/2f40c31e5e7cbee91ebfa69e0c4394455198c664/modules/rostests/winetests/oleaut32/vartype.c).
-54 of the 55 scalar functions have matching blocks. A name match alone is
-insufficient. The block named `test_VarBoolFromUI4` calls `VarBoolFromI4`,
+For a matching block the scanner also checks that the body invokes the
+intended conversion. A name match alone is insufficient. The block named `test_VarBoolFromUI4` calls `VarBoolFromI4`,
 so its columns are empty. Even matching blocks can mix operations.
 For instance `test_VarUI4FromUI8` exercises the signed variant in two cases.
-Only the [generated Windows tests](extended-com-network.md) execute the
-actual Rust bindings. No upstream C source is compiled or vendored.
+The separate [generated Windows tests](extended-com-network.md) exercise
+the subset with a reviewed Automation adapter. No upstream C source is compiled or vendored.
 
 The [source pins](../metadata/evidence-sources.json) include both revisions
 and SHA-256 digests with CRLF normalized to LF. CI checks the table against
@@ -143,3 +147,28 @@ Append `--write` to the second command to regenerate after reviewing source
 and catalog changes. Digests are checked even in write mode. A new header
 requires a reviewed pin. Re-run both the [parameter extraction](#reproduce-the-report)
 and the [case audit](reactos.md) when their inputs change.
+
+## From native extents to Rust inputs
+
+Three kinds of evidence play distinct roles. The header CSV locates
+declarations. The detailed SAL records preserve selected terms and
+skipped annotations for human review. The [x64 WinMD matcher](../scripts/projection_inputs.py)
+supplies input clauses for narrowly matched Rust bindings.
+
+For example, WinMD marks the `ReadFile` buffer optional and expresses its
+count in bytes. This flag alone cannot authorize a null destination for
+an arbitrary read. The `GetModuleFileNameW` count is in elements. If a Rust slice
+replaces a count argument, inspect how its length is converted before
+placing a bound on the caller. A `try_into().unwrap()` conversion needs
+a representable length. It supplies no initialized-output guarantee.
+A size passed by address, such as the one in `GetComputerNameW`, needs
+independent analysis of the input and output states.
+
+The [WinMD exporter](../tools/winmd/src/bin/obligations.rs) records
+direct count relationships and explicit reserved arguments. A
+`required_pointer` candidate needs an explicit direction, a raw data
+pointer or recognized pointer typedef and neither Optional nor Reserved.
+A zero count, opaque context, sentinel, callback or conditional annotation
+can change the legal domain. A non-null address with a representable
+extent can still be invalid. Check the original API, allocation lifetime,
+permissions and aliasing before using the import.

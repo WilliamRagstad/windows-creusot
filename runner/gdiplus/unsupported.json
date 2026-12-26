@@ -1,0 +1,25 @@
+{
+  "Needs a separate GDI+ 1.1 activation context and version checks": [
+    "GdipBitmapApplyEffect", "GdipBitmapConvertFormat", "GdipBitmapCreateApplyEffect",
+    "GdipBitmapGetHistogram", "GdipBitmapGetHistogramSize", "GdipConvertToEmfPlus",
+    "GdipConvertToEmfPlusToFile", "GdipConvertToEmfPlusToStream", "GdipCreateEffect",
+    "GdipDeleteEffect", "GdipDrawImageFX", "GdipFindFirstImageItem", "GdipFindNextImageItem",
+    "GdipGetEffectParameterSize", "GdipGetEffectParameters", "GdipGetImageItemData",
+    "GdipInitializePalette", "GdipSetEffectParameters"
+  ],
+  "No owned DirectDraw surface or HWND": [
+    "GdipCreateBitmapFromDirectDrawSurface", "GdipCreateFromHWND", "GdipCreateFromHWNDICM"
+  ],
+  "No legacy WMF fixture or matching non-Status byte-count wrapper": [
+    "GdipCreateMetafileFromWmf", "GdipCreateMetafileFromWmfFile",
+    "GdipEmfToWmfBits", "GdipGetMetafileHeaderFromWmf"
+  ],
+  "The projected opaque PathData does not supply a native backing record": ["GdipGetPathData"],
+  "No abort sink with a managed lifetime": ["GdipGraphicsSetAbort", "GdipImageSetAbort"],
+  "No disposable installed font collection or redistributable font fixture": [
+    "GdipNewInstalledFontCollection", "GdipPrivateAddFontFile", "GdipPrivateAddMemoryFont"
+  ],
+  "Separate process-wide control or suppressed background thread scenario required": [
+    "GdipTestControl", "GdiplusNotificationHook"
+  ]
+}

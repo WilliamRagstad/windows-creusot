@@ -207,6 +207,7 @@ impl Adapter {
                 });
                 #error_check
                 assert!(successes.get() > 0, "{} never exercised its Ok branch", #name);
+                crate::support::observed(concat!("windows::Win32::System::Ole::", #name), successes.get() + errors.get());
             }
         }
     }

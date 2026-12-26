@@ -5,26 +5,32 @@ Verify code that calls Microsoft's `windows` crate directly. The
 binding types, signatures and call sites stay unchanged. No wrappers,
 assertions or resource tracking run in your application.
 
-The [coverage ledger](docs/coverage.md) tracks **6,636 contracts** for
-`windows = 0.101.0` and Creusot 0.16.0. These cover 486 Win32 free functions,
-two WDK free functions and 6,148 methods and associated functions. The
-[testability ledger](docs/testability.md) explains the split among free
-functions. The generator selects 73 for `wincheck`, 55 for separate OLE
-Automation tests and 360 for verification only.
+The [survey](docs/windows-inventory.md) inventories all 671 modules of
+`windows = 0.101.0` across Win32, the Windows Runtime (WinRT) and the
+Windows Driver Kit (WDK). Creusot 0.16.0 loads the contracts you select.
+Every module with a free function or inherent method now has at least one
+API contract. The [coverage table](docs/sdk-coverage.md#all-surveyed-namespaces)
+separates input checks and result conversions from dedicated specifications.
+Many operations still lack a behavioral contract.
 
-[Explore beyond Win32](docs/beyond-win32.md) for Windows Runtime (WinRT)
-and Windows Driver Kit (WDK) coverage and the next opportunities. The
-[projection inventory](docs/windows-inventory.md) surveys all 671 upstream
-modules. The [Win32 namespace table](docs/sdk-coverage.md) shows where
-contracts already exist.
+| Question | Where to look |
+| --- | --- |
+| What does this operation guarantee? | [Dedicated contracts](docs/sdk-coverage.md) cover individual APIs and families such as conversions, flag operations, handle checks and WinRT object methods. Inspect their preconditions and assumptions in the [coverage guide](docs/coverage.md). |
+| How does the binding shape native results and arguments? | [Projection contracts](docs/projection.md) describe selected error paths, argument bounds, value representations and release methods. The [namespace ledger](metadata/projection.csv) and [unmodeled declarations](metadata/unmodeled.txt) track the remaining gaps. |
+| What actually ran on Windows? | The [native runner](docs/native-runner.md) reports observed calls, independent scenarios and gaps per declaration on each tested build. |
+| Which calls can wincheck generate? | The [testability ledger](docs/testability.md) explains the CLI and Automation compilers’ decisions. |
+
+The survey counts declarations. A contract may establish just an input
+bound or an error-code constraint. [Beyond Win32](docs/beyond-win32.md)
+describes the activation, lifetime and driver assumptions that still apply.
 
 | Component | Used by | Purpose |
 | --- | --- | --- |
 | [windows-creusot](specs) | Verification builds | Native `extern_spec!` declarations and T1–T4 models |
-| [windows-creusot-test](runner) | Developers and CI | Generate the `wincheck` CLI and separate Automation and flag property tests |
-| [WinMD checker](tools/winmd) | Maintainers | Compare native metadata against reviewed projected signatures in a separate workspace |
+| [windows-creusot-test](runner) | Developers and CI | Generate property tests, exercise Windows resources and report native coverage |
+| [WinMD checker](tools/winmd) | Maintainers | Check reviewed CLI imports and export x64 parameter annotations for the projection generator |
 
-Creusot assumes external contracts when proving callers. The runner uses
+Creusot assumes external contracts when proving callers. For supported calls the runner uses
 the same `requires` and `ensures` to look for counterexamples on Windows.
 A passing campaign cannot prove the OS implements a contract or establish
 whether preconditions exclude legitimate calls.
@@ -94,38 +100,52 @@ before resolving verification features.
 | `foundation-status`, `security` | NTSTATUS translation and SID sizing |
 | `network-management-iphelper` | Legacy interface index |
 | `system-threading`, `system-environment`, `system-information`, `storage-filesystem` | Processor groups, system and directory queries |
-| `wdk-bit-scan` | [Least and most significant set bit](specs/src/windows/Wdk/System/SystemServices/bit_scan.rs), verification only |
-| `all-contracts` | All 488 [Win32 and WDK free functions](metadata/contracts.json) |
+| `wdk-bit-scan`, `wdk-services`, `wdk-files`, `wdk-native`, `wdk-kernel`, `wdk-wfp` | [WDK routines and models](docs/wdk-operations.md) for bit indices, bitmaps, SIDs, memory, registry, wait, kernel log offsets, HID and filtering operations. Verification only |
+| `desktop-contracts`, `all-contracts` | The smaller consumer set including bit scans, or the complete [dedicated free-function catalog](metadata/contracts.json) |
 | `proof-foundation`, `proof-text` | [Status, resources and modules](docs/extended-foundation.md), [text conversions and locale queries](docs/extended-text.md) |
 | `proof-time`, `proof-geometry` | [Clocks and date formats](docs/extended-time.md), [GDI and regions](docs/extended-geometry.md) |
 | `proof-memory`, `proof-storage`, `proof-threading`, `proof-io` | [Heaps, files and synchronization](docs/extended-resources.md), [I/O, pipes and console](docs/extended-io.md) |
 | `proof-network`, `proof-internet`, `proof-com` | [Winsock and COM](docs/extended-com-network.md), [IP Helper and Internet APIs](docs/extended-internet.md) |
-| `all-external` | Compatibility group enabling the `proof-*` features and their dependencies |
-| `value-models`, `resource-models`, `all-models` | [T1 and T2 values](docs/value-models.md), [geometry](docs/extended-geometry.md) and [T3 and T4 resources](docs/resource-models.md) |
-| `winrt-stream-models` | [Buffer, DataReader and shared storage](docs/streams.md), included in `all-models` |
-| `winrt-foundation`, `winrt-ui`, `all-winrt-helpers` | [GUID equality and empty GUID](specs/src/windows/Foundation/guid_helper.rs), [ARGB color construction](specs/src/windows/UI/color_helper.rs) |
-| `flags-*`, `all-flags` | [48 groups and 985 flag types](docs/flags-consumer.md), six methods per type across Win32, WinRT and WDK |
-| `handles-*`, `all-handles` | [14 groups and 228 handle types](docs/handles.md), one sentinel test per type across Win32 and WDK |
-| `codegen` | Development tools can capture tokens for selected domains |
-| `codegen-all` | Capture the full free-function catalog for tooling without enabling all upstream binding features |
+| `proof-handles-*`, `proof-handle-results` | [Handle-returning functions](docs/win32-results.md) grouped by devices, graphics, network, security, services, storage, system and UI, or all eight groups |
+| `proof-win32-scalar`, `proof-win32-gdiplus`, `proof-win32-icu`, `proof-win32-snmp` | [Scalar behavior](docs/win32-results.md), [GDI+](docs/gdiplus-contracts.md), [ICU](docs/win32-icu.md) and [WinSNMP](docs/win32-snmp.md) |
+| `desktop-external`, `all-external` | The original `proof-*` groups or those groups plus the handle-result, scalar, GDI+, ICU and SNMP groups |
+| `value-models`, `resource-models`, `all-models` | [T1 and T2 values](docs/value-models.md), [geometry](docs/extended-geometry.md) and [T3 and T4 resources](docs/resource-models.md). The aggregate also includes the two WinRT histories below |
+| `winrt-stream-models`, `winrt-async-models` | [Shared buffers and reader cursors](docs/streams.md), [async cancellation, completion, callbacks and close](docs/winrt-async.md) |
+| `winrt-foundation`, `winrt-ui`, `winrt-ui-text`, `winrt-globalization`, `winrt-bluetooth` | [Static and object methods](docs/winrt-values.md) for GUIDs, colors, weights, currency identifiers, Bluetooth and GATT |
+| `winrt-uiautomation` | [UI Automation](docs/winrt-values.md#ui-automation-getters) provider host and COM threading requirements under stable observations |
+| `winrt-buffer`, `winrt-http`, `winrt-networking`, `winrt-json`, `winrt-ml` | [Concrete WinRT classes](docs/winrt-values.md) including Buffer, HttpMethod, HostName, JsonValue and ML descriptors |
+| `winrt-string`, `winrt-error`, `all-winrt-helpers` | [HSTRING and Error](docs/winrt-values.md#error-and-string-bridges), or all the dedicated WinRT helpers including their dependencies |
+| `flags-*`, `all-flags` | [Flag methods](docs/flags-consumer.md) across Win32, WinRT and WDK |
+| `handles-*`, `all-handles` | [Handle sentinel methods](docs/handles.md) across Win32 and WDK |
+| `projection-<upstream_feature>` | [Generated contracts](docs/projection.md) for one namespace. Use the exact casing in [Cargo.toml](specs/Cargo.toml) |
+| `codegen`, `codegen-all` | Development tools capture tokens for selected domains or the dedicated free-function catalog independently of upstream feature selection |
 
 Features are additive. For example, combine `networking-winsock` and
 `flags-networking` for the four byte-order functions and socket flag methods.
 Use `value-models` for expressions such as
 `windows_creusot::models::value::succeeded(hr)`. The models are visible
-under `cfg(creusot)` on Windows targets. The `all-contracts` feature now
-includes `all-external`. If you previously used `all-contracts` for the
-73 CLI functions, you can select their individual domains to keep the
-smaller dependency set. Enabling every flag and handle group in the same
-build loads much of the SDK and can exhaust compiler memory.
+under `cfg(creusot)` on Windows targets. `all-contracts` includes
+`all-external`. Select individual domains for smaller builds.
 
-For WinRT, pair the binding's `Foundation` or `UI` feature with
-`winrt-foundation` or `winrt-ui` on the spec crate. The
-[WinRT consumer](tests/consumer/src/winrt.rs) proves properties of
-`GuidHelper::Equals`, `GuidHelper::Empty` and `ColorHelper::FromArgb` on
-`Ok`. The contracts leave activation errors unconstrained. These calls
-are verification-only. Choose `flags-runtime-storage` for WinRT file
-attributes, or `flags-wdk` and `handles-wdk` for the WDK value methods.
+### Choosing a namespace
+
+Take the upstream feature from the [survey CSV](metadata/windows-inventory.csv).
+For example, the generated contracts for `windows::Data::Json` use
+`projection-Data_Json`. Pair it with `winrt-json` for the dedicated scalar
+and parsing contracts. Likewise, combine `projection-Win32_Storage_FileSystem`
+with `proof-storage` for file APIs, or `projection-Wdk_System_Threading`
+with `wdk-native` for selected driver routines.
+
+A generated constructor can record a captured delegate or a borrowed
+implementation. A [release history](specs/src/projection/ownership.rs)
+separates the attempt to free a resource from confirmation of success.
+The generator reserves dedicated declarations even when their features
+are disabled. Each namespace feature enables the Windows dependencies its
+generated items need. Enabling a parent namespace does not select its
+children. The bare `projection` feature loads shared predicates. Check
+[the manifest](specs/Cargo.toml) for available namespace features and
+[the projection guide](docs/projection.md) for scope and architecture limits.
+Large combinations can exhaust compiler memory. Use the batches below.
 
 The [standalone consumer](tests/consumer) checks direct calls, including
 [buffer queries and byte-order round trips](tests/consumer/src/surface.rs).
@@ -162,7 +182,9 @@ For stateful calls, supply a consistent history in verification code.
 [allocation and file sharing](docs/extended-io.md) and
 [synchronization](docs/synchronization.md). The separate
 [WinRT stream model](docs/streams.md) tracks aliases, initialized prefixes
-and reader cursors. For example, a successful cancellation request still
+and reader cursors. The [WinRT async model](docs/winrt-async.md) allows a
+cancellation request to race with successful completion. In the separate
+overlapped I/O model, a successful cancellation request still
 leaves both the control record and the data buffer reserved. An observed
 completion retires those reservations. A client must establish the actual
 events and permissions. These predicates never create ownership or issue calls.
@@ -174,7 +196,7 @@ revokes access, and how an uncontended wait and release restore a semaphore.
 
 Follow the original binding namespace under [windows](specs/src/windows).
 A WinRT static method uses a native `extern_spec!` block with an `impl`
-for its declaring type. For Win32 and WDK free functions, use the dotted helper.
+for its declaring type. For dedicated Win32 and WDK free functions, use the dotted helper.
 For example, [arithmetic.rs](specs/src/windows/Win32/System/WindowsProgramming/arithmetic.rs)
 contains the full declaration for `windows::Win32::System::WindowsProgramming`.
 Use one `win32_spec!` block per free-function file. The helper expands the dotted path to
@@ -205,15 +227,16 @@ type limit, use a projection such as `u32::MAX@`. In the overflow guards
 in the [full declaration](specs/src/windows/Win32/System/WindowsProgramming/arithmetic.rs), the projection precedes arithmetic on mathematical integers.
 For portable tests, use [fully qualified SDK projections](docs/bindings.md#named-constants).
 
-Register each new free-function file once in [the catalog](specs/src/catalog.rs), in a
+Register each new dedicated free-function file once in [the catalog](specs/src/catalog.rs), in a
 scope with the required Cargo feature and Rust imports. Keep generic and
 stateful functions in their original namespaces too. A single file can
 contain functions with different testability. Cargo tracks changes to
-the included declarations.
+the included declarations. Refresh the [generated projections](docs/projection.md)
+when adding a dedicated contract so the same item has a single specification.
 
 ## How the generator decides what to test
 
-The [test compiler](runner/codegen/mod.rs) classifies each function from
+The [test compiler](runner/codegen/mod.rs) classifies each dedicated free function from
 its qualified binding, signature and Pearlite clauses. The source path and
 Cargo feature determine where the declaration lives and when it is loaded.
 Neither selects a test backend. For example, in `Win32::Security`,
@@ -236,31 +259,47 @@ Classification records what can run. Check [Windows campaign reports](#windows-v
 for what ran.
 
 After changing a declaration or adapter, refresh the [inventory](docs/bindings.md)
-and [coverage ledger](docs/testability.md). Review the generated diff, especially
+and [coverage ledger](docs/testability.md). Fetch the two locked workspaces
+as described [below](#run-locally) first. If you add a dedicated Win32
+function, also [refresh its SDK evidence](docs/sal.md#native-declaration-cross-reference). Review the generated diff, especially
 changes to executable clauses. Run the same commands without `--write` to
 check for drift.
 
 ```sh
 python3 scripts/check-external.py --write
 python3 scripts/check-constants.py --write
+python3 scripts/projection.py --write
+python3 scripts/projection_values.py --write
 python3 scripts/check-coverage.py --write
 python3 scripts/check-bindings.py --write --runner
 ```
 
 ## Run locally
 
-Use stable Rust and Python 3.11+. With a populated Cargo cache, the workspace tests run offline.
+Use stable Rust and Python 3.11+. Fetch the main workspace and the
+separate WinMD tool before switching Cargo to offline mode.
 
 ```sh
 cargo fetch --locked
-cargo test --locked --offline --workspace --features automation-tests
+cargo fetch --locked --manifest-path tools/winmd/Cargo.toml
+export CARGO_NET_OFFLINE=true
+cargo test --locked --workspace --features flag-tests,automation-tests
+cargo test --locked --manifest-path tools/winmd/Cargo.toml
+cargo run --locked --manifest-path tools/winmd/Cargo.toml
 python3 scripts/survey-windows.py
 python3 scripts/check-flags.py
 python3 scripts/check-handles.py
 python3 scripts/check-external.py
 python3 scripts/check-constants.py
 python3 scripts/check-evidence.py
-python3 scripts/survey-windows.py
+python3 scripts/reactos-evidence.py --check
+python3 scripts/wdk_checks.py
+python3 scripts/win32_handle_results.py
+python3 scripts/gdiplus_contracts.py
+python3 scripts/gdiplus_checks.py
+python3 scripts/winrt_values.py --portable
+python3 scripts/projection.py
+python3 scripts/projection_values.py
 python3 scripts/check-coverage.py
 python3 scripts/check-bindings.py --inventory --runner
 python3 -B -m unittest discover -s scripts -p 'test_*.py'
@@ -279,22 +318,26 @@ With Creusot 0.16.0 and the Windows GNU target installed for its pinned
 nightly, run the translation step on a Linux host.
 
 ```sh
-cargo +nightly-2026-10-26 creusot --only coma -p windows-creusot -- --target x86_64-pc-windows-gnu --locked --features all-contracts,all-models,all-winrt-helpers
+cargo +nightly-2026-10-26 creusot --only coma -p windows-creusot -- --target x86_64-pc-windows-gnu --locked --features desktop-contracts,all-models
+python3 scripts/check-external.py --group proof-handles-storage
+python3 scripts/check-projection.py --list
+python3 scripts/check-projection.py --batch 0
 ```
 
-The explicit target activates the Windows declarations. This exercises the
-real Creusot macro and generates verification metadata. It does not run
-Why3 or prove the behavior of the Windows implementation.
-Run `python3 scripts/check-external.py --consumer` to check attachment of
-all clauses from a fresh consumer for every free function.
+The first command translates the selected contracts and models. The
+second checks a dedicated group in a fresh downstream consumer. Use
+`python3 scripts/check-external.py --consumer` for every dedicated group.
+For generated projections, `--list` shows zero-based batch IDs and
+`--shard 1/2` and `--shard 2/2` divide them between two jobs. Run
+`python3 scripts/check-projection.py` without arguments for all batches.
+Give parallel jobs separate `CARGO_TARGET_DIR` paths.
 
-With a full Creusot installation including Why3find and the provers,
-run `bash scripts/prove.sh`. The [proof workflow](.github/workflows/proofs.yml)
-checks 25 downstream Rust functions and 46 model lemmas. Separately,
-`python3 scripts/check-flags-consumer.py` inspects every imported flag
-method's postcondition in the generated Coma. The corresponding handle
-check is `python3 scripts/check-handles.py --consumer`. See [the verification
-checklist](docs/coverage.md#how-to-verify-a-change) for the other checks.
+Translation produces Coma and verification metadata. To run the
+[proof workflow](.github/workflows/proofs.yml) locally, install Why3find
+and the provers and run `bash scripts/prove.sh`. This checks the selected
+consumer goals and model lemmas under the imported assumptions. The
+[verification checklist](docs/coverage.md#how-to-verify-a-change)
+also covers attachment tests for flags, handles and WinRT methods.
 
 ## Run on a Windows VM
 
@@ -343,6 +386,10 @@ additional test cases in the property campaign.
 
 ### Windows versions and evidence
 
+For the full set of campaigns, [run the native suite](docs/native-runner.md).
+Its coverage report keeps observations on the surveyed APIs separate from
+trait and core methods. Each row identifies the check or the gap.
+
 [CI](.github/workflows/windows.yml) runs the same seed and 10,000 cases per
 `wincheck` API on Windows Server 2022 and 2025 x64. The jobs use `--expect-build 20348`
 and `--expect-build 26100` respectively. A host mismatch is an error before
@@ -359,6 +406,11 @@ also runs [generated flag tests](docs/flags-consumer.md) with shrinking,
 including pre-state and final-state checks for assignment. They run in a
 separate test binary and add no assertions to applications or `wincheck.exe`.
 
+On a provisioned Windows client, `python scripts/winrt_values.py --native`
+exercises [selected activated classes and local fixtures](docs/winrt-values.md).
+Use `--cross-check` with the Windows GNU target for a compile-only check.
+The archived Server reports cover the campaigns identified in each report.
+
 Each report includes the detected Windows version, build, revision, server
 flag, architecture, seed, API path, signature and predicates. `coverage[i]` corresponds to
 `ensures[i]`. A false top-level implication guard is counted as inactive.
@@ -374,7 +426,7 @@ compatibility or behavior across all Windows revisions.
    builds skip these modules.
 2. The runner enables `codegen-all` on its build and test dependencies.
    On any host, `windows_creusot::sources()` returns the source paths,
-   feature names, imports and captured tokens for every free function.
+   feature names, imports and captured tokens for every dedicated free function.
    With `codegen` alone, capture follows the enabled domain features.
    [build.rs](runner/build.rs) passes the tokens to the compiler,
    which uses Syn for modules and signatures and Creusot's
@@ -441,14 +493,12 @@ boundary. [Implementations can diverge](https://list.winehq.org/hyperkitty/list/
 on the most negative operand. The [mutation tests](runner/src/runtime.rs)
 exercise both signs and reject incorrect tie direction and spurious errors.
 
-The [source cross-reference](metadata/native-evidence.csv) maps all 486 Win32
-free functions to pinned headers. See [reproduction and limits](docs/sal.md)
-when adding another API.
-
 The [binding inventory](docs/bindings.md) tracks paths, features and signatures
-for each CLI call. The [SAL extractor](docs/sal.md) records review candidates
-from pinned SDK headers. The [WinMD audit](docs/winmd.md) checks native
-parameter metadata. The [ReactOS index](docs/reactos.md) separates direct
+for dedicated calls. The [source cross-reference](metadata/native-evidence.csv)
+maps dedicated Win32 functions to pinned headers and the [SAL extractor](docs/sal.md)
+records detailed review candidates for a subset. The [WinMD audit](docs/winmd.md) checks
+CLI metadata. The [x64 exporter](docs/bindings.md#native-parameters-on-x64)
+supplies parameter facts for generated projection contracts. The [ReactOS index](docs/reactos.md) separates direct
 cases from indirect evidence. The [synthetic capacity check](docs/scale.md) checks
 cross-crate transport independently of real Windows coverage.
 

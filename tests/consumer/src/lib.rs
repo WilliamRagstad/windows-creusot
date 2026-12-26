@@ -57,3 +57,20 @@ pub mod histories;
 
 #[cfg(all(creusot, feature = "complete"))]
 pub mod winrt;
+
+#[cfg(all(creusot, feature = "projection"))]
+pub mod projection;
+
+#[cfg(all(creusot, feature = "async-history"))]
+pub mod winrt_async;
+
+#[cfg(all(creusot, any(feature = "call-domains", feature = "driver-domains")))]
+pub mod domains;
+
+/// Environment evidence is explicit. No fixed policy is assumed globally.
+#[cfg(all(creusot, feature = "complete"))]
+#[requires(windows_creusot::projection::fixed_ceip_environment() == Some((consent, available)))]
+#[ensures((result.0@ != 0) == (consent && available))]
+pub fn ceip_for_policy(consent: bool, available: bool) -> windows::core::BOOL {
+    unsafe { windows::Win32::System::Diagnostics::Ceip::CeipIsOptedIn() }
+}

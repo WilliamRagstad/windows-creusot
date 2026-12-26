@@ -1,5 +1,7 @@
 //! The native campaign is independent of the standalone wincheck CLI.
 #![cfg(all(windows, feature = "automation-tests"))]
+mod support;
+
 use proptest::{
     prelude::*,
     test_runner::{Config, RngSeed, TestCaseResult, TestRunner},

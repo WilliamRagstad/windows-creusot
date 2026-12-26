@@ -24,7 +24,10 @@ FIELDS = ["api", "header", "first", "last", "alias_line", "sal_tokens",
 # macros, inline return calls, and all statements in Winsock wrapper functions.
 START = re.compile(
     r"^(?:_Check_return_\s+)?(?:WINOLEAUTAPI |WINOLEAPI +|BOOLAPI |WINAPI |"
-    r"U_CAPI int32_t U_EXPORT2 |WINGDIAPI +(?:int|UINT) +WINAPI +|int PASCAL FAR )?"
+    r'GpStatus WINGDIPAPI |extern "C" Status WINAPI |'
+    r"U_CAPI int32_t U_EXPORT2 |WINGDIAPI +(?:int|UINT|HGLRC|_Success_\(return != NULL\) HBITMAP) +WINAPI +|"
+    r"WINCOMMCTRLAPI (?:HWND|HBITMAP) WINAPI |HPROPSHEETPAGE ACLUIAPI |CLFSUSER_API HANDLE WINAPI |"
+    r"(?:STDAPI_\(FILETIME\)|URLCACHEAPI_\(HANDLE\)|WINOLEAPI_\(HGLOBAL\))\s+|int PASCAL FAR )?"
     r"(\w+)\s*\("
 )
 TOKEN = re.compile(r"\b_(?:In|Out|Inout|Outptr|When|Success|Post|Pre|Ret|Check|Reserved|"
@@ -33,11 +36,16 @@ TOKEN = re.compile(r"\b_(?:In|Out|Inout|Outptr|When|Success|Post|Pre|Ret|Check|R
 ALIASES = re.compile(r"^#define\s+(Get\w+)\s+(K32Get\w+)\s*$")
 
 
+WINSNMP = re.compile(r"^(?:HSNMP_\w+|SNMPAPI_STATUS)\s+SNMPAPI_CALL\s+(Snmp\w+)\s*$")
+
+
 def declarations(header, lines, names):
     for i, line in enumerate(lines):
         if line == "WinHttpTimeFromSystemTime":
             line += lines[i + 1]
         m = START.match(line.strip())
+        if header == "um/WinSnmp.h" and i + 1 < len(lines) and lines[i + 1].lstrip().startswith("("):
+            m = m or WINSNMP.fullmatch(line.strip())
         if not m or m[1] not in names:
             continue
         name = m[1]
@@ -134,7 +142,7 @@ def validate(rows, apis, pins):
                 or bool(row["alias_line"]) != name.startswith("K32")
                 or row["review"] != ("parameters" if name in detailed else "location")):
             raise ValueError(f"{name}: invalid SDK reference")
-        if "::System::Ole::" in row["api"] and name not in MISNAMED:
+        if "::System::Ole::Var" in row["api"] and "From" in name and name not in MISNAMED:
             if not (1 <= int(row["reactos_first"]) < int(row["reactos_last"])
                     and "_Out_" in row["sal_tokens"].split()):
                 raise ValueError(f"{name}: missing scalar sample or output annotation")

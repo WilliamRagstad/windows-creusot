@@ -73,7 +73,7 @@ def generate():
     return snapshot, data
 
 
-def translate(work, source):
+def translate(work, source, features, target):
     shutil.copyfile(ROOT / "tests/consumer/Cargo.lock", work / "Cargo.lock")
     (work / "Cargo.toml").write_text(f"""
 [package]
@@ -88,7 +88,7 @@ resolver = "3"
 [dependencies]
 creusot-std = "=0.16.0"
 windows = "=0.101.0"
-windows-creusot = {{ path = {json.dumps(str(ROOT / "specs"))}, default-features = false, features = ["all-contracts"] }}
+windows-creusot = {{ path = {json.dumps(str(ROOT / "specs"))}, default-features = false, features = {json.dumps(features)} }}
 """)
     (work / "src").mkdir()
     (work / "src/lib.rs").write_text(source)
@@ -97,7 +97,7 @@ windows-creusot = {{ path = {json.dumps(str(ROOT / "specs"))}, default-features 
     env["LD_LIBRARY_PATH"] = f"{sysroot}/lib:{env.get('LD_LIBRARY_PATH', '')}"
     if shutil.which("creusot-rustc"):
         env.setdefault("CREUSOT_RUSTC", shutil.which("creusot-rustc"))
-    env["CARGO_TARGET_DIR"] = str(work / "target")
+    env["CARGO_TARGET_DIR"] = str(target)
     subprocess.run(
         ["cargo", NIGHTLY, "creusot", "--only", "coma", "--output-dir", str(work / "out"),
          "--", "--locked", "--target", "x86_64-pc-windows-gnu"],
@@ -131,23 +131,52 @@ def inspect_goal(body, probe, api):
                     f"{name}: unexpected {kind} source {path}")
 
 
-def consumer(data):
+def shards(entries):
+    """Keep distinct binding sets independent. A new domain always enters the audit."""
+    groups = {}
+    for api in entries:
+        name = api["feature"]
+        group = (name if name.startswith(("proof-handles-", "wdk-", "proof-win32-"))
+                 else "baseline")
+        groups.setdefault(group, set()).add(name)
+    return {key: sorted(value) for key, value in groups.items()}
+
+
+def consumer(data, selected=None):
     (ROOT / "target").mkdir(exist_ok=True)
+    groups = shards(data["apis"])
+    if selected:
+        groups = {name: groups[name] for name in selected}
+    inspected = set()
     with tempfile.TemporaryDirectory(prefix="win32-calls-", dir=ROOT / "target") as directory:
-        work = Path(directory)
-        translate(work, data["source"])
-        goals = {p.stem: p for p in (work / "out").rglob("probe_*.coma")}
-        for i, api in enumerate(data["apis"]):
-            probe = f"probe_{i}"
-            require(probe in goals, f"{api['id']}: missing downstream Coma goal")
-            inspect_goal(goals[probe].read_text(), probe, api)
-    print(f"Checked downstream attachment for {len(data['apis'])} Windows functions")
+        for group, features in groups.items():
+            batch = json.loads(subprocess.check_output(
+                ["cargo", "run", "--quiet", "--locked", "--example", "external", "--", *features],
+                cwd=ROOT, text=True))
+            expected = [api for api in data["apis"] if api["feature"] in features]
+            require(expected and batch["apis"] == expected, f"{group}: shard drift")
+            work = Path(directory) / group
+            work.mkdir()
+            target = os.environ.get("WC_ATTACHMENT_TARGET", ROOT / "target" / "attachment-cache")
+            translate(work, batch["source"], features, Path(target).resolve())
+            goals = {p.stem: p for p in (work / "out").rglob("probe_*.coma")}
+            for i, api in enumerate(expected):
+                probe = f"probe_{i}"
+                require(probe in goals, f"{api['id']}: missing downstream Coma goal")
+                inspect_goal(goals[probe].read_text(), probe, api)
+                require(api["id"] not in inspected, f"repeated probe: {api['id']}")
+                inspected.add(api["id"])
+            print(f"{group}: verified all {len(expected)} imported contracts", flush=True)
+    if not selected:
+        require(len(inspected) == len(data["apis"]), "incomplete downstream coverage")
+    print(f"Checked downstream attachment for {len(inspected)} Windows functions")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="refresh metadata/contracts.json")
     parser.add_argument("--consumer", action="store_true", help="check imported pre/postconditions")
+    parser.add_argument("--group", action="append", help="limit downstream checks to these feature batches")
     args = parser.parse_args()
     snapshot, data = generate()
     rendered = json.dumps(snapshot, indent=2) + "\n"
@@ -157,8 +186,8 @@ def main():
     print(f"Windows free functions: {len(entries)}; clauses: "
           f"{sum(len(a['requires']) for a in entries)} requires, "
           f"{sum(len(a['ensures']) for a in entries)} ensures")
-    if args.consumer:
-        consumer(data)
+    if args.consumer or args.group:
+        consumer(data, args.group)
     if args.write:
         SNAPSHOT.write_text(rendered)
 

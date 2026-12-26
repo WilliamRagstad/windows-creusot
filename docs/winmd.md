@@ -1,6 +1,6 @@
 # Checking native WinMD signatures
 
-The standalone [WinMD checker](../tools/winmd) compares the 73 CLI functions’ x64 imports with
+The standalone [WinMD checker](../tools/winmd) compares the CLI functions’ x64 imports with
 a [reviewed snapshot](../tools/winmd/snapshot.json). It pairs each native row
 with its full Rust ID and projected signature from
 [bindings.json](../metadata/bindings.json). Run the [Rust binding check](bindings.md)
@@ -61,3 +61,18 @@ When updating `windows`, align the two metadata package versions, lockfile,
 source revision and version check with the reviewed binding inventory. Review
 both sides of the diff before replacing the snapshot. Changes to native buffer
 metadata warrant a separate review of the affected contracts.
+
+## Projected input requirements
+
+The second executable emits the full x64 import table through standard output.
+It reuses the locked metadata. The [namespace generator](../scripts/projection.py)
+joins the records with Rust imports and writes the derived call restrictions.
+
+```sh
+cargo run --locked --offline --manifest-path tools/winmd/Cargo.toml --bin obligations
+```
+
+[Matching rules and examples](projection.md) describe what the generated
+preconditions establish and which memory and lifetime obligations remain.
+The flat table contains some shared imports used by WDK. It does not contain
+a complete kernel import catalogue.
