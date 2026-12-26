@@ -9,6 +9,7 @@ import re
 import runpy
 import shutil
 import subprocess
+import sys
 import tempfile
 from typing import NamedTuple
 
@@ -563,13 +564,25 @@ fn exercise() -> Result<()> {
     let mut failures = 0usize;
     /* EXERCISE */
     bridges(0);
-    scalar_scenarios()?;
-    json_scenarios()?;
-    collection_scenarios()?;
-    stream_scenarios()?;
-    property_scenarios()?;
+    for (name, check) in [
+        ("scalar", scalar_scenarios as fn() -> Result<()>),
+        ("JSON", json_scenarios),
+        ("collections", collection_scenarios),
+        ("streams", stream_scenarios),
+        ("property values", property_scenarios),
+    ] {
+        eprintln!("Running WinRT {name} fixtures");
+        match std::panic::catch_unwind(check) {
+            Ok(Ok(())) => (),
+            Ok(Err(error)) => {
+                eprintln!("FAILED WinRT {name} fixture: {error:?}");
+                failures += 1;
+            }
+            Err(_) => failures += 1,
+        }
+    }
     /* LEARNING */
-    assert_eq!(failures, 0, "WinRT static value checks failed");
+    assert_eq!(failures, 0, "WinRT native checks failed");
     Ok(())
 }
 
@@ -602,7 +615,13 @@ def native_source(methods):
 def exercise(work, rows, portable=False):
     """The positive test and the deliberately false assertion run in separate processes."""
     command = ["cargo", "run", "--offline" if portable else "--locked"]
-    proc = subprocess.run(command, cwd=work, check=True, text=True, stdout=subprocess.PIPE)
+    try:
+        proc = subprocess.run(command, cwd=work, check=True, text=True, stdout=subprocess.PIPE)
+    except subprocess.CalledProcessError as error:
+        if error.stdout:
+            print("Last WinRT calls before failure", file=sys.stderr)
+            print("\n".join(error.stdout.splitlines()[-16:]), file=sys.stderr)
+        raise
     report = evidence(rows, proc.stdout)
     control = subprocess.run([*command, "--", "--mutant"], cwd=work, capture_output=True)
     marker = b"empty HRESULT mismatch" if portable else b"windows::UI::Colors::Transparent returned"

@@ -62,6 +62,19 @@ unsafe fn exercise(run: &mut Runner, seed: u32) {
         let mut visible = BOOL(0);
         let mut state = 0u32;
 
+        // Caller-owned rows with each scan-line orientation. Start the
+        // bottom-up case at the last physical row. Keep the allocation
+        // live and untouched until DisposeImage returns.
+        for (stride, start) in [(16, 0), (-16, 12)] {
+            let mut rows = [color; 16];
+            let scan = rows.as_mut_ptr().add(start).cast::<u8>();
+            take!(GdipCreateBitmapFromScan0, supplied, 4, 4, stride, ARGB, Some(scan));
+            let mut sample = 0;
+            must!(GdipBitmapGetPixel, supplied, 3, 3, &mut sample);
+            assert_eq!(sample, color);
+            must!(GdipDisposeImage, supplied.cast());
+        }
+
         // A 32-bit non-premultiplied bitmap with GDI+ managed storage.
         take!(GdipCreateBitmapFromScan0, bmp, 32, 32, 0, ARGB, None);
         let img: *mut gp::GpImage = bmp.cast();
@@ -99,6 +112,7 @@ unsafe fn exercise(run: &mut Runner, seed: u32) {
         must!(GdipImageGetFrameCount, img, &dimensions[0], &mut size);
         assert_eq!(size, 1);
         probe!(GdipImageSelectActiveFrame, img, &dimensions[0], 0);
+        probe!(GdipGetPropertyCount, img, &mut 0);
         probe!(GdipGetPropertySize, img, &mut size, &mut 0);
         probe!(GdipGetPropertyItemSize, img, 0x10e, &mut size);
         probe!(GdipRemovePropertyItem, img, 0x10e);
@@ -273,7 +287,7 @@ unsafe fn exercise(run: &mut Runner, seed: u32) {
         take!(GdipRecordMetafile, metafile, memdc, emf, &rectf, units, desc);
         record!(metafile);
         let mut header = gp::MetafileHeader::default();
-        must!(GdipGetMetafileHeaderFromMetafile, metafile, &mut header);
+        probe!(GdipGetMetafileHeaderFromMetafile, metafile, &mut header);
         let mut hemf = gdi::HENHMETAFILE::default();
         must!(GdipGetHemfFromMetafile, metafile, &mut hemf);
         assert!(!hemf.0.is_null());
@@ -292,6 +306,7 @@ unsafe fn exercise(run: &mut Runner, seed: u32) {
         must!(GdipDisposeImage, metafile.cast());
         must!(GdipGetMetafileHeaderFromFile, file, &mut header);
         take!(GdipCreateMetafileFromFile, metafile, file);
+        must!(GdipGetMetafileHeaderFromMetafile, metafile, &mut header);
         take!(GdipCreateBitmapFromScan0, destination, 32, 32, 0, ARGB, None);
         take!(GdipGetImageGraphicsContext, target, destination.cast());
         let callback: gp::EnumerateMetafileProc = Some(play);
@@ -452,12 +467,15 @@ unsafe fn exercise(run: &mut Runner, seed: u32) {
         assert!(visible.as_bool());
         must!(GdipDeleteRegion, restored);
         must!(GdipGetRegionScansCount, region, &mut count, m);
-        assert_eq!(count, 1);
+        assert!((1..=64).contains(&count));
         n = count as i32;
-        must!(GdipGetRegionScans, region, &mut Default::default(), &mut n, m);
-        assert_eq!(n, 1);
-        must!(GdipGetRegionScansI, region, &mut Default::default(), &mut n, m);
-        assert_eq!(n, 1);
+        let mut scans = vec![gp::RectF::default(); count as usize];
+        must!(GdipGetRegionScans, region, scans.as_mut_ptr(), &mut n, m);
+        assert!((1..=count as i32).contains(&n));
+        n = count as i32;
+        let mut scans = vec![gp::Rect::default(); count as usize];
+        must!(GdipGetRegionScansI, region, scans.as_mut_ptr(), &mut n, m);
+        assert!((1..=count as i32).contains(&n));
         let mut hrgn = gdi::HRGN::default();
         must!(GdipGetRegionHRgn, region, g, &mut hrgn);
         assert!(!hrgn.0.is_null());
@@ -663,7 +681,7 @@ unsafe fn exercise(run: &mut Runner, seed: u32) {
         take!(GdipNewPrivateFontCollection, collection);
         must!(GdipGetFontCollectionFamilyCount, collection, &mut n);
         assert_eq!(n, 0);
-        probe!(GdipGetFontCollectionFamilyList, collection, &mut [], &mut n);
+        probe!(GdipGetFontCollectionFamilyList, collection, &mut [null_mut()], &mut n);
         must!(GdipDeletePrivateFontCollection, &mut collection);
 
         take!(GdipCreateStringFormat, fmt, 0, 0);

@@ -43,7 +43,7 @@ class NativeProbeTests(unittest.TestCase):
     def test_poststate_and_quantifiers(self):
         self.assertIn("name.contains(&0)", self.source)
         self.assertIn("types.len() == old_length", self.source)
-        self.assertIn("scan0.is_none()", self.source)
+        self.assertIn(".all(|row|", self.source)
         self.assertIn("!valid(gp::Status(22)) && !valid(gp::Status(-1))", self.source)
         with self.assertRaises(ValueError):
             run.emit("forall<i: Int> 0 <= i ==> (^name)@[i]@ == 0")
@@ -92,7 +92,9 @@ fn main() {
     assert!(!logic::buffer(0, 1));
     assert!(logic::buffer(0, 0));
     assert!(logic::scanlines(None, 1, 1, 0, 0x26200a));
-    assert!(!logic::scanlines(Some(&1), 1, 1, 0, 0x26200a));
+    assert!(logic::scanlines(Some(&1), 1, 1, 4, 0x26200a));
+    assert!(!logic::scanlines(Some(&1), 1, 1, 2, 0x26200a));
+    assert!(!logic::scanlines(Some(4usize as *const u8), 1, 2, -4, 0x26200a));
 }
 """.replace("PRE", pre).replace("POST", post).replace("FAMILY", family)
         with tempfile.TemporaryDirectory() as work:

@@ -4,9 +4,11 @@ use windows::Win32::Globalization as icu;
 #[cfg(windows)]
 mod native;
 
+#[cfg(any(test, windows))]
 struct Contract {
     id: &'static str,
     guards: u64,
+    available: bool,
     pre: fn(&[i128], &mut u64) -> Result<(), &'static str>,
     post: fn(&[i128], i128, &mut u64) -> Result<(), &'static str>,
 }
@@ -17,6 +19,7 @@ struct Suite {
     seen: [u64; 93],
 }
 
+#[cfg(any(test, windows))]
 include!(concat!(env!("OUT_DIR"), "/suite.rs"));
 
 #[cfg(windows)]
@@ -30,6 +33,10 @@ fn main() {
     let mut rows = vec![];
     for (i, c) in CONTRACTS.iter().enumerate() {
         let n = suite.calls[i];
+        if !c.available {
+            assert_eq!(n, 0);
+            continue;
+        }
         assert!(n > 0, "{} not exercised", c.id);
         assert_eq!(
             suite.seen[i], c.guards,
@@ -44,7 +51,11 @@ fn main() {
         "ICU checked {} calls over {} APIs and reached all {} postcondition implication guards",
         suite.calls.iter().sum::<u64>(),
         rows.len(),
-        CONTRACTS.iter().map(|c| c.guards.count_ones()).sum::<u32>()
+        CONTRACTS
+            .iter()
+            .filter(|c| c.available)
+            .map(|c| c.guards.count_ones())
+            .sum::<u32>()
     );
 }
 
@@ -114,6 +125,7 @@ mod tests {
     fn count_only_active_implications() {
         let c = contract("u_strHasMoreChar32Than");
         let mut seen = 0;
+        assert!(c.available);
         assert_eq!(c.guards.count_ones(), 3);
         (c.post)(&[0x1000, 4, 2], 0, &mut seen).unwrap();
         assert_eq!(seen, 0);

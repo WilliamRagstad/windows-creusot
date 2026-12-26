@@ -78,11 +78,11 @@ def models():
         params, body = raw.split(") -> bool {", 1)
         body = " ".join(body.split("pearlite! {", 1)[1].rsplit("}", 1)[0].split())
         if name == "scanlines":
-            # The only exercised constructor asks GDI+ to allocate storage.
-            # Do not silently accept the uncompiled, quantified Some case.
-            prefix, marker, _ = body.partition("match scan0 { None => true, Some(p) =>")
-            require(marker and prefix.endswith("&& "), "review scanlines")
-            body = "let _ = (stride, format); " + prefix + "scan0.is_none()"
+            # Iterate the exact finite domain of the scan-line quantifier.
+            # Both offsets and row lengths use mathematical (widened) operands.
+            prefix, marker, tail = body.partition("(forall<row: Int> 0 <= row && row < height@ ==>")
+            require(marker and tail.endswith(") ), }"), "review scanlines")
+            body = prefix + "(0..(height as i128)).all(|row| " + tail
         params = params.replace(": Int", ": i128")
         out.append(f"pub fn {name}({params}) -> bool {{ {scalar(body)} }}")
     return "\n".join(out) + "\n}"

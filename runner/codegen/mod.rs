@@ -40,7 +40,7 @@ impl Clauses {
                 return Err(Error::new_spanned(attr, "unsupported contract attribute"));
             }
         }
-        if ensures.is_empty() {
+        if ensures.is_empty() && requires.is_empty() {
             return Err(Error::new_spanned(&item.sig, "contract has no ensures"));
         }
         Ok(Self { requires, ensures })
@@ -82,6 +82,13 @@ pub fn compile(tokens: TokenStream) -> Result<Generated> {
         let mut decision = Decision::new(qualified);
         if item.vis != syn::Visibility::Inherited {
             return Err(Error::new_spanned(&item, "expected inherited visibility"));
+        } else if clauses.ensures.is_empty() {
+            // Only reviewed domain-only contracts can omit a result predicate.
+            // Dropping the last postcondition elsewhere is still a build error.
+            if decision.id != "windows::Wdk::Storage::FileSystem::RtlRandomEx" {
+                return Err(Error::new_spanned(api, "contract has no ensures"));
+            }
+            decision.block("input-only", "only seed preconditions are established");
         } else if let Some(adapter) = automation::adapter(&path, &item.sig) {
             automation.extend(adapter.generate(api, &clauses, &mut decision));
         } else if let Some(definition) = compile_item(&path, &item, &symbol, clauses, &mut decision)

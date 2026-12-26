@@ -186,6 +186,8 @@ fn main() {
     println!("cargo:rerun-if-changed={CAPTURE}");
     let metadata: Value = serde_json::from_slice(&fs::read(CAPTURE).unwrap()).unwrap();
     assert_eq!(metadata["version"], "0.101.0");
+    println!("cargo:rerun-if-env-changed=ICU_ABSENT");
+    let absent = env::var("ICU_ABSENT").unwrap_or_default();
     let mut callers = vec![];
     let mut contracts = vec![];
     for api in metadata["apis"]
@@ -247,13 +249,23 @@ fn main() {
         let index = callers.len();
         let result = observe(&syn::parse_quote!(result), form(ret));
         let n_args = args.len();
+        let available = !absent.split(',').any(|entry| entry == name.to_string());
         contracts.push(quote! {
             Contract {
-                id: #id, guards: #mask,
+                id: #id, guards: #mask, available: #available,
                 pre: |args, seen| { assert_eq!(args.len(), #n_args); #pre },
                 post: |args, result, seen| { assert_eq!(args.len(), #n_args); #post },
             }
         });
+        if !available {
+            // Unavailable imports must not be referenced by this image.
+            // Fixtures can omit a call, but can never read a synthetic result.
+            callers.push(quote! {
+                #[allow(unused_variables, dead_code)]
+                unsafe fn #name(&mut self, #(#params),*) {}
+            });
+            continue;
+        }
         callers.push(quote!{
             unsafe fn #name(&mut self, #(#params),*) -> #ret {
                 let contract = &CONTRACTS[#index];
@@ -271,8 +283,20 @@ fn main() {
         });
     }
     assert_eq!(callers.len(), 93, "review the new ICU capture and fixtures");
+    for (flag, entry) in [
+        ("icu_map", "ucpmap_getRange"),
+        ("icu_trie", "ucptrie_getRange"),
+        ("icu_mutable", "umutablecptrie_getRange"),
+    ] {
+        println!("cargo:rustc-check-cfg=cfg({flag})");
+        if !absent.split(',').any(|s| s == entry) {
+            println!("cargo:rustc-cfg={flag}");
+        }
+    }
     let generated = quote! {
-        #[allow(unused_variables, unused_parens)]
+        // Each independent check returns early. Keep the captured comparison
+        // structure intact even when two comparisons express a closed range.
+        #[allow(unused_variables, unused_parens, clippy::possible_missing_else, clippy::manual_range_contains)]
         static CONTRACTS: [Contract;93] = [#(#contracts),*];
         #[cfg(windows)]
         #[allow(non_snake_case,clippy::too_many_arguments)]

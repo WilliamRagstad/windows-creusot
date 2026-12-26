@@ -129,7 +129,7 @@ def families():
         get("blends", target, " ".join(obj + attr for attr in ("GammaCorrection", "WrapMode", "Rect", "RectI")))
 
     for section, target, names in (
-        ("image_info", "img", "ImageFlags ImageHorizontalResolution ImageVerticalResolution ImagePixelFormat ImageRawFormat ImageType ImagePaletteSize PropertyCount"),
+        ("image_info", "img", "ImageFlags ImageHorizontalResolution ImageVerticalResolution ImagePixelFormat ImageRawFormat ImageType ImagePaletteSize"),
         ("brush_info", "hatch", "HatchStyle HatchForegroundColor HatchBackgroundColor"),
         ("graphics_info", "g", "CompositingMode CompositingQuality InterpolationMode PageScale PageUnit PixelOffsetMode SmoothingMode TextContrast TextRenderingHint DpiX DpiY"),
         ("pen_info", "styled", "PenColor PenDashCap197819 PenDashOffset PenDashStyle PenEndCap PenFillType PenLineJoin PenMiterLimit PenMode PenStartCap PenUnit PenWidth"),

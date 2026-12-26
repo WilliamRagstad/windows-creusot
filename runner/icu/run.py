@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -20,25 +21,72 @@ def ids():
     return planned
 
 
+def dll(name):
+    # The pinned windows-rs bindings use three different import libraries.
+    if name.startswith("ucol_"):
+        return "icuin.dll"
+    if name.startswith(("ucpmap_", "ucptrie_", "umutablecptrie_", "u_getIntPropertyMap")):
+        return "icu.dll"
+    return "icuuc.dll"
+
+
+def imports(name):
+    yield name
+    if name == "ucpmap_getRange":
+        yield "u_getIntPropertyMap"
+    if name in ("ucptrie_getRange", "umutablecptrie_getRange"):
+        yield from ("umutablecptrie_open", "umutablecptrie_close")
+    if name == "ucptrie_getRange":
+        yield from ("umutablecptrie_buildImmutable", "ucptrie_close")
+
+
+def unavailable(planned):
+    import ctypes
+    libs = {}
+    skipped = []
+    for key in planned:
+        missing = []
+        for name in imports(key.rsplit("::", 1)[-1]):
+            lib = dll(name)
+            if lib not in libs:
+                # LOAD_LIBRARY_SEARCH_SYSTEM32
+                libs[lib] = ctypes.WinDLL(lib, winmode=0x800)
+            if not hasattr(libs[lib], name):
+                missing.append(f"{lib}!{name}")
+        if missing:
+            reason = "missing Windows ICU export " + ", ".join(missing)
+            print(f"{key}: {reason}", flush=True)
+            skipped.append({"id": key, "reason": reason})
+    return skipped
+
+
 def native(output, planned):
     output = output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     output.unlink(missing_ok=True)
     if sys.platform != "win32":
         raise SystemExit("Native ICU conformance requires Windows")
+    skipped = unavailable(planned)
+    absent = {row["id"] for row in skipped}
+    expected = sorted(set(planned) - absent)
+    if not expected:
+        raise ValueError("no ICU calls available")
+    excluded = ",".join(sorted(key.rsplit("::", 1)[-1] for key in absent))
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         report = Path(tmp) / "icu.json"
         subprocess.run(
             ["cargo", "run", "--release", "--locked", "--", str(report)],
-            cwd=PACKAGE, check=True,
+            cwd=PACKAGE, check=True, env=dict(os.environ, ICU_ABSENT=excluded),
         )
         obj = json.loads(report.read_text(encoding="utf-8"))
         rows = obj["observations"]
-        if obj["schema"] != 1 or sorted(row["id"] for row in rows) != planned:
+        if obj["schema"] != 1 or sorted(row["id"] for row in rows) != expected:
             raise ValueError("incomplete or unexpected ICU observations")
         for row in rows:
             if row["kind"] != "contract" or type(row["calls"]) is not int or row["calls"] < 1:
                 raise ValueError(f"invalid ICU observation {row}")
+        obj["skipped"] = skipped
+        report.write_text(json.dumps(obj, indent=2), encoding="utf-8")
         report.replace(output)
 
 

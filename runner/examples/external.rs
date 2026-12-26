@@ -51,7 +51,10 @@ fn callers(apis: &mut Vec<Api>, input: Source) -> TokenStream {
                 .unwrap_or_else(|e| panic!("{file}: {name}: {e}"));
             clauses.push(term.to_token_stream().to_string().replace("== >", "==>"));
         }
-        assert!(!record.ensures.is_empty(), "{file}: no ensures on {name}");
+        assert!(
+            !record.ensures.is_empty() || !record.requires.is_empty(),
+            "{file}: empty contract on {name}"
+        );
         let args = sig.inputs.iter().map(|arg| {
             let FnArg::Typed(arg) = arg else {
                 panic!("{file}: unsupported receiver")

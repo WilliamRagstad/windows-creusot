@@ -131,8 +131,12 @@ The fourteen defining-item contracts are outside the 671-module census.
 
 ## Reproduce the checks
 
-Run `cargo fetch --locked` in the workspace first. Each mode uses a new
-temporary consumer. Use the same Creusot toolchain and environment as
+Use `python3 scripts/winrt_values.py --plan winrt-plan.json` to enumerate
+the mandatory and optional native API IDs. This only reads source files.
+It needs no Windows installation or Cargo cache.
+
+For the following checks, run `cargo fetch --locked` in the workspace
+first. Use the same Creusot toolchain and environment as
 [scripts/check-consumer.sh](../scripts/check-consumer.sh) for translation.
 
 ```sh
@@ -142,22 +146,63 @@ python3 scripts/winrt_values.py --consumer
 python3 scripts/winrt_values.py --cross-check
 ```
 
-The first command audits the exact static adapters and UI Automation
-getters against the locked bindings. The portable mode runs the pinned Error and
-HSTRING implementations without Windows. Consumer mode checks imported
-clauses for every dedicated WinRT method plus the 14 bridge calls. Cross-check
-compiles the Windows campaign for x86_64-pc-windows-gnu.
+The first command audits the static adapters and UI Automation getters
+against the locked bindings. Portable mode runs the pinned Error and
+HSTRING implementations and requires an intentionally incorrect HRESULT
+assertion to fail. Consumer mode checks imported clauses for every
+dedicated WinRT method and the 14 bridge calls. Cross-check compiles the
+Windows campaign for x86_64-pc-windows-gnu. None of these modes writes
+native Windows observations.
 
-On a supported, fully provisioned Windows client run
-`python scripts/winrt_values.py --native`. The process initializes an MTA.
-All 544 static calls must return successfully. The checker interprets
-their selected clauses, checks every component and varies the four short
-ID conversions over five inputs each. It also exercises local object and
-async fixtures. Missing activation or a service error fails the campaign.
-No network request, model inference, hardware connection or disk transfer
-is part of the test. The ML classes have only translation checks here.
-Cross-compilation gives no native conformance evidence.
+### Windows execution
 
+```powershell
+python scripts/winrt_values.py --native --output winrt.json
+```
+
+The process initializes an MTA and executes 921 mandatory API cases.
+The plan lists a further 31 WinML getters with optional fixture setup.
+Omitting `--output` runs the same checks without saving a report.
+
+| Evidence | API IDs | What is tested |
+| --- | ---: | --- |
+| `contract` | 544 | The runner compiles the static success predicates into Rust assertions. Four short-ID conversions each run on five inputs, yielding 560 observations. A failed activation or unexpected error fails the campaign. |
+| `contract` | up to 31 | Concrete tensor, image and model descriptor getters check the feature and tensor kinds from the imported predicates. |
+| `scenario` | 47 | [Local fixtures](../runner/winrt/scenarios.rs) test dedicated WinRT methods. They flip individual GUID bits, vary ARGB channels, check aliasing, validate parsed values and exercise unsuccessful parses. |
+| `scenario` | 316 | Additional projected methods cover all 66 remaining JSON calls, host and HTTP getters, new GUIDs, [boxed scalars and arrays](../runner/winrt/properties.rs), buffer lifetimes and [in-memory streams](../runner/winrt/streams.rs). |
+| `scenario` | 14 | [Error and string bridges](../runner/winrt/bridges.rs) exercise conversions, clones and borrowed UTF-16. These IDs sit outside the module census. |
+
+For a `scenario`, the runner compares actual results with independent
+fixture expectations. For example, the data writer emits a 16-bit value
+in each byte order. A separate raw read checks its exact bytes before
+the typed reader decodes the record. The tests join asynchronous transfers
+before detaching a stream or closing it. These assertions exercise
+selected executions. They cannot establish every clause, provider
+invariant or possible input. The three UI Automation getters still
+require an independently observed live provider and have no runner entry.
+
+[WinML setup](../runner/winrt/learning.rs) uses concrete tensors, an
+[in-memory video frame][frame] and two tiny ONNX graphs. The graphs
+supply image, tensor, sequence and map metadata through
+[LearningModel.LoadFromStream][load]. They perform no inference and
+reference no external data. To regenerate the embedded bytes, run
+`python runner/winrt/models.py` with ONNX 1.24.0 and rustfmt installed.
+This optional step runs the ONNX checker. The Windows runner uses the
+checked-in bytes and requires no Python ONNX package. If setup fails,
+the report names each affected getter and its setup HRESULT under
+`skipped`. After construction, an error or incorrect kind fails the test.
+
+The report counts only calls instrumented in the successful process.
+Incidental setup, independent reads for comparison and local async
+provider checks receive no additional credit. The runner rejects unknown,
+missing and conflicting IDs. A second process calls
+`Colors::Transparent` with the alpha predicate changed from 0 to 255.
+Only the expected assertion failure passes that control. A build error
+or another failure prevents report generation. The control contributes
+no observations.
+
+[frame]: https://learn.microsoft.com/en-us/uwp/api/windows.ai.machinelearning.imagefeaturevalue.createfromvideoframe
+[load]: https://learn.microsoft.com/en-us/uwp/api/windows.ai.machinelearning.learningmodel.loadfromstream
 [windows]: https://github.com/microsoft/windows-rs/tree/ac9f713f12ba61f08ad93636c7b5d602988b8320/crates/libs/windows/src/Windows
 [colors]: https://learn.microsoft.com/en-us/uwp/api/windows.ui.colors
 [dark]: https://learn.microsoft.com/en-us/uwp/api/windows.ui.colors.darkseagreen

@@ -1,12 +1,12 @@
 //! Single-use worker for the generated GDI+ probes. Never linked by consumers.
 #![allow(non_snake_case)]
+use std::os::windows::ffi::OsStrExt;
 use std::ptr::{null, null_mut};
-use windows::Win32::Graphics::GdiPlus as gp;
-use windows::core::{BOOL, GUID, PCWSTR};
 use windows::Win32::Graphics::Gdi as gdi;
+use windows::Win32::Graphics::GdiPlus as gp;
 use windows::Win32::System::Com as com;
 use windows::Win32::UI::WindowsAndMessaging as ui;
-use std::os::windows::ffi::OsStrExt;
+use windows::core::{BOOL, GUID, PCWSTR};
 
 struct Runner;
 include!(env!("GDIP_CHECKS"));
@@ -20,7 +20,9 @@ fn main() {
     // Abort the worker on failed setup, without using potentially invalid outputs.
     let mut run = Runner;
     unsafe {
-        com::CoInitializeEx(None, com::COINIT_MULTITHREADED).ok().unwrap();
+        com::CoInitializeEx(None, com::COINIT_MULTITHREADED)
+            .ok()
+            .unwrap();
         let input = gp::GdiplusStartupInput {
             GdiplusVersion: 1,
             SuppressExternalCodecs: BOOL(1),

@@ -200,6 +200,7 @@ macro_rules! positions {
         .join()?;
         assert_eq!(bytes_in(&read)?, [21, 22]);
         call!(IInputStream::Close(&input))?;
+        call!($s::Seek(&stream, 0))?;
         call!($s::SetSize(&stream, 3))?;
         assert_eq!(call!($s::Size(&stream))?, 3);
         call!($s::Close(&stream))?;

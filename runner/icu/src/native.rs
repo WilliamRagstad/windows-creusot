@@ -188,7 +188,7 @@ fn conversions(s: &mut Suite) {
     scalars[CAP as usize] = 0xbeef;
     let dst = wide.as_mut_ptr();
     let dst32 = scalars.as_mut_ptr();
-    let locale = PCSTR(b"en_US\0".as_ptr());
+    let locale = PCSTR(c"en_US".as_ptr().cast());
     let mut len = 0;
     let mut subs = 0;
     // Distinct live inputs, outputs, counts, substitution and status cells.
@@ -282,7 +282,7 @@ fn conversions(s: &mut Suite) {
                 &mut UErrorCode(0),
             );
         }
-        s.u_unescape(PCSTR(b"\\u0041\\n\0".as_ptr()), dst, CAP);
+        s.u_unescape(PCSTR(c"\\u0041\\n".as_ptr().cast()), dst, CAP);
         let mut escape = [117u16, 48, 48, 52, 49];
         s.u_unescapeAt(Some(at), &mut 0, 5, (&raw mut escape).cast());
     }
@@ -294,13 +294,13 @@ fn objects(s: &mut Suite) {
     // All mutable objects are constructed by the OS ICU, used synchronously
     // and closed in this function. The property map is a borrowed singleton.
     let text = [65u16, 66, 67, 0];
-    let bytes = PCSTR(b"ABC\0".as_ptr());
+    let bytes = PCSTR(c"ABC".as_ptr().cast());
     let mut status = UErrorCode(0);
     unsafe {
         let bi = owned(
             ubrk_open(
                 UBRK_CHARACTER,
-                PCSTR(b"en_US\0".as_ptr()),
+                PCSTR(c"en_US".as_ptr().cast()),
                 text.as_ptr(),
                 3,
                 &mut status,
@@ -348,14 +348,18 @@ fn objects(s: &mut Suite) {
         }
 
         let mut status = UErrorCode(0);
+        #[cfg(icu_map)]
         let map = u_getIntPropertyMap(UCHAR_GENERAL_CATEGORY, &mut status);
         ready(status);
+        #[cfg(icu_map)]
         assert!(!map.is_null());
+        #[cfg(any(icu_trie, icu_mutable))]
         let mutable = owned(
             umutablecptrie_open(0, 255, &mut status),
             umutablecptrie_close,
             status,
         );
+        #[cfg(icu_trie)]
         let trie = owned(
             umutablecptrie_buildImmutable(
                 mutable.0,
@@ -370,8 +374,11 @@ fn objects(s: &mut Suite) {
             -1, 0, 65, 0xd7ff, 0xd800, 0xdbff, 0xdc00, 0xdfff, 0x10ffff, 0x110000,
         ] {
             for mode in [0, 1, 2].map(UCPMapRangeOption) {
+                #[cfg(icu_map)]
                 s.ucpmap_getRange(map, start, mode, 1, null_mut(), null(), &mut 0);
+                #[cfg(icu_trie)]
                 s.ucptrie_getRange(trie.0, start, mode, 1, null_mut(), null(), &mut 0);
+                #[cfg(icu_mutable)]
                 s.umutablecptrie_getRange(mutable.0, start, mode, 1, null_mut(), null(), &mut 0);
             }
         }

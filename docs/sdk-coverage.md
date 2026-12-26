@@ -116,11 +116,11 @@ partial tests, if any.
 
 - **CLI** counts [wincheck functions](../metadata/bindings.json).
 - **OLE** counts [Automation conversions](../runner/tests/automation.rs) in a separate Windows test.
-- **Proof only** counts functions without generated native calls.
+- **Other** counts functions outside those two backends. See [native coverage](native-runner.md) for additional campaigns.
 - **Masks** counts [types](../metadata/flags.json) with 6 method contracts each.
 - **Handles** counts [types](../metadata/handles.json) with one sentinel predicate each.
 
-| Win32 namespace | Raw | CLI | OLE | Proof only | Masks | Handles |
+| Win32 namespace | Raw | CLI | OLE | Other | Masks | Handles |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | **Total** | 18,121 | 76 | 55 | 1363 | 856 | 221 |
 | `(root)` | 0 | 0 | 0 | 0 | 0 | 0 |

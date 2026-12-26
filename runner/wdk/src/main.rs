@@ -10,7 +10,12 @@ fn main() {
     let calls = native::exercise();
     let mut rows = vec![];
     for (id, count) in &calls {
-        rows.push(serde_json::json!({"id":id, "kind":"scenario", "calls":count}));
+        let kind = if id.ends_with("::RtlRandomEx") {
+            "domain"
+        } else {
+            "scenario"
+        };
+        rows.push(serde_json::json!({"id":id, "kind":kind, "calls":count}));
     }
     let report = serde_json::json!({"schema":1,"observations":rows});
     std::fs::write(output, serde_json::to_vec_pretty(&report).unwrap()).unwrap();

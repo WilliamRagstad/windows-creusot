@@ -2335,9 +2335,7 @@
     },
     {
       "contract": "specs/src/windows/Wdk/Storage/FileSystem/kernel.rs",
-      "ensures": [
-        "result @ < i32 :: MAX @"
-      ],
+      "ensures": [],
       "feature": "wdk-kernel",
       "id": "windows::Wdk::Storage::FileSystem::RtlRandomEx",
       "requires": [

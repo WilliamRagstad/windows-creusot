@@ -68,13 +68,20 @@ def driver(suite, shard=None):
     return [sys.executable, str(script)] + (["--shard", shard] if shard else [])
 
 
-def plan(suite, shard=None):
+def plan(suite, shard=None, build=None):
     if suite == "properties":
         return properties_plan()
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "plan.json"
         subprocess.run(driver(suite, shard) + ["--plan", path], check=True, cwd=ROOT)
-        return read(path)
+        p = read(path)
+        # Some server images lack the newer ICU trie entry points. The
+        # executable must still check every available export.
+        if suite == "icu" and build == 20348:
+            possible = {"ucpmap_getRange", "ucptrie_getRange", "umutablecptrie_getRange"}
+            p["optional"] = [k for k in p["ids"] if k.split("::")[-1] in possible]
+            p["ids"] = sorted(set(p["ids"]) - set(p["optional"]))
+        return p
 
 
 def index_plan(p):
@@ -102,12 +109,15 @@ def validate(suite, p, obj):
         if suite in ("properties", "icu", "values", "gdiplus"):
             require(kind == "contract", f"{key}: expected contract monitor")
         if suite in ("state", "wdk"):
-            require(kind == "scenario", f"{key}: expected independent observation")
+            expected = "domain" if key.endswith("::RtlRandomEx") else "scenario"
+            require(kind == expected, f"{key}: expected {expected}")
         remaining.remove(key)
     for row in skipped:
         key, reason = row["id"], row["reason"]
         require(key in optional and key in remaining and isinstance(reason, str) and reason.strip(),
                 f"{suite}: invalid skip {key}")
+        if suite == "icu":
+            require(reason.startswith("missing Windows ICU export "), f"{key}: no import evidence")
         remaining.remove(key)
     require(not remaining, f"{suite}: missing observations {sorted(remaining)[:4]}")
     return rows, skipped
@@ -124,7 +134,7 @@ def run(suite, build, commit, dest, shard=None):
     suffix = "-" + shard.replace("/", "-") if shard else ""
     target = dest / f"{suite}{suffix}.native.json"
     target.unlink(missing_ok=True)
-    p = plan(suite, shard)
+    p = plan(suite, shard, build)
     with tempfile.TemporaryDirectory() as tmp:
         if suite == "properties":
             obj = properties(Path(tmp), build)
@@ -241,7 +251,7 @@ def main():
     if args.suite:
         run(args.suite, args.build, args.commit, args.dest.resolve(), args.shard)
         return
-    plans = {suite: plan(suite) for suite in SUITES}
+    plans = {suite: plan(suite, build=args.build) for suite in SUITES}
     items = inventory()
     claimed = set()
     for suite, p in plans.items():

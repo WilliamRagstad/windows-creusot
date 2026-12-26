@@ -12,6 +12,8 @@ macro_rules! call {
     ($owner:ident::$method:ident($($arg:expr),* $(,)?)) => {{
         let response = $owner::$method($($arg),*);
         if let Err(ref error) = response {
+            eprintln!("WinRT {}::{} at generated line {} returned 0x{:08X}",
+                      stringify!($owner), stringify!($method), line!(), error.code().0 as u32);
             assert!(error.code().0 < 0, "{}::{} returned a non-failure error: {error:?}",
                     stringify!($owner), stringify!($method));
         }
@@ -243,7 +245,8 @@ fn collection_scenarios() -> Result<()> {
     assert!(call!(JsonArray::GetNumber(&mixed)).is_err());
     assert!(call!(JsonArray::GetBoolean(&mixed)).is_err());
     for start in [0, 3, 4] {
-        let mut items = [None, None, None];
+        // Keep the entire requested range inside the source array.
+        let mut items = vec![None; (5 - start).min(3) as usize];
         let count = call!(JsonArray::GetMany(&mixed, start, &mut items))?;
         assert!(count as usize <= items.len());
         assert_eq!(count, (5 - start).min(3));

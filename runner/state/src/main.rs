@@ -6,7 +6,7 @@ use windows::{
     Win32::{
         Foundation::*,
         Graphics::Gdi::*,
-        System::{Memory::*, Threading::*},
+        System::{Memory::*, Threading::*, WindowsProgramming::PUBLIC_OBJECT_BASIC_INFORMATION},
     },
     core::{BOOL, Free, HRESULT, NTSTATUS, WIN32_ERROR},
 };
@@ -120,8 +120,11 @@ fn events(c: &mut Counts) -> windows::core::Result<()> {
                         Some(&mut needed)
                     )
                 );
-                assert!(status.0 < 0 && (1..=4096).contains(&needed));
-                let mut info = [0u64; 512];
+                // The zero-length rejection need not write ReturnLength.
+                assert!(status.0 < 0, "NtQueryObject accepted zero bytes");
+                let mut info = PUBLIC_OBJECT_BASIC_INFORMATION::default();
+                let size = size_of_val(&info) as u32;
+                assert!(needed == 0 || needed == size, "unexpected size {needed}");
                 let mut written = 0;
                 let status = observe!(
                     c,
@@ -129,14 +132,15 @@ fn events(c: &mut Counts) -> windows::core::Result<()> {
                     NtQueryObject(
                         Some(dup),
                         OBJECT_INFORMATION_CLASS(0),
-                        Some(info.as_mut_ptr().cast()),
-                        needed,
+                        Some((&raw mut info).cast()),
+                        size,
                         Some(&mut written)
                     )
                 );
                 assert_eq!(status.0, 0);
-                assert_eq!(written, needed);
-                assert!(info.iter().any(|&v| v != 0));
+                assert_eq!(written, size);
+                assert_eq!(info.HandleCount, 2);
+                assert_ne!(info.GrantedAccess, 0);
                 release!(c, "Win32::Foundation::HANDLE::free", h);
                 let mut signalled = initial;
                 for action in [0, 0, 1, 0, 0, 1, 1, 2, 0, 1, 0] {

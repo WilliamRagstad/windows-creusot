@@ -1,12 +1,14 @@
 win32_spec! {
     mod windows.Wdk.Storage.FileSystem {
-        /// Both generators use a writable ULONG seed and the exclusive MAXLONG bound.
+        /// The seed must be writable and aligned for ULONG.
         #[requires(!seed.is_null_logic() && seed.addr_logic()@ % 4 == 0)]
         #[ensures(result@ < i32::MAX@)]
         unsafe fn RtlRandom(seed: *mut u32) -> u32;
 
+        /// The ntdll export exceeded the WDK kernel documentation's
+        /// exclusive MAXLONG bound on Server builds 20348 and 26100.
+        /// Callers may rely only on the seed requirements here.
         #[requires(!seed.is_null_logic() && seed.addr_logic()@ % 4 == 0)]
-        #[ensures(result@ < i32::MAX@)]
         unsafe fn RtlRandomEx(seed: *mut u32) -> u32;
 
         #[requires(!source.is_null_logic())]
