@@ -66,10 +66,13 @@ Object methods use the same conforming-provider assumption. In
 particular, constructors and non-null object getters must return a live
 interface on success. A null result on a successful ABI call would
 instead be represented by an empty error in the Rust projection.
-No claim is made about a failed call rolling back state. TryParse's
-modeled Boolean outcome requires its output to contain a value exactly
-when parsing succeeded. An actual HRESULT failure leaves the output
-unconstrained. The model omits numeric precision, object ordering and
+TryParse returning true requires a populated output. For the selected
+complete literals a normal return must report success. Single unmatched
+brackets and braces cannot be reported as successfully parsed values.
+[Server 2025 returned false with a populated JsonValue output](https://github.com/WilliamRagstad/windows-creusot/actions/runs/51869939282/job/160364462514)
+for a closing bracket. The binding clears the previous reference before
+the native call. A native implementation may then write a new object.
+On false or a failed HRESULT the client must ignore the output. The model omits numeric precision, object ordering and
 mutable collections. For temporal state use the [async](winrt-async.md)
 and [stream](streams.md) protocols.
 

@@ -84,6 +84,17 @@ class RuntimeValues(unittest.TestCase):
         with self.assertRaises(ValueError):
             render_native(conversion._replace(clause=conversion.clause.replace("shortid@", "0x0000")))
 
+    def test_failed_json_parse_does_not_constrain_the_output_slot(self):
+        for owner in ["JsonValue", "JsonArray", "JsonObject"]:
+            clause = self.by_name[owner, "TryParse"].clause
+            valid, invalid = clause.split("Ok(false) =>")
+            self.assertIn("Ok(true)", valid)
+            self.assertIn("match ^out", valid)
+            self.assertIn("None => false", valid)
+            self.assertNotIn("out", invalid)
+            self.assertIn("units(*input)", invalid)
+        self.assertIn("!simple_literal", self.by_name["JsonValue", "TryParse"].clause)
+
     def test_ui_automation_requires_a_typed_observation(self):
         getters = [m for m in self.methods if m.domain]
         self.assertEqual(len(getters), 3)

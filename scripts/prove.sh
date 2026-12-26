@@ -27,7 +27,7 @@ target=x86_64-pc-windows-gnu
     done
 )
 cargo "+$toolchain" creusot --span-mode off --no-cache -p windows-creusot -- \
-    --target "$target" --locked --features all-models,desktop-contracts
+    --target "$target" --locked --features all-models,desktop-contracts,wdk-services,projection
 for lemma in contains_implies_nonempty filetime_bounds clock_bounds physical_snapshot_bounds \
              rebase shutdown_is_monotone no_local_credit_left stale_after_reuse \
              size_controls_emptiness subset_preserves_points touching_is_disjoint \
@@ -42,6 +42,8 @@ for lemma in contains_implies_nonempty filetime_bounds clock_bounds physical_sna
              over_capacity_rejected length_cannot_initialize byte_consumes_one read_past_end_excluded \
              offset_preserves_extent offset_preserves_membership inflation_extent inflation_covers_input \
              clipboard_mutation_revokes clipboard_lock_blocks_close failed_cancellation_keeps_buffer lookup_settles_once \
-             outcome_stable close_revokes_aliases released_once append_reports_new_count last_delete_keeps_handle free_list_once; do
+             outcome_stable close_revokes_aliases released_once append_reports_new_count last_delete_keeps_handle free_list_once \
+             revoke_entire_view no_page_after_destroy failed_search_preserves_bitmap untimed_wait_cannot_time_out \
+             no_second_attempt blocked_while_in_use no_inferred_success; do
     test -s "$(find verif -name "$lemma.coma" -print -quit)"
 done

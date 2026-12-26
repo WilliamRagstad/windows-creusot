@@ -10,10 +10,22 @@ on:
       - 'tests/consumer/**'
       - 'why3find.json'
       - 'Cargo.*'
+  pull_request:
+    paths:
+      - '.github/workflows/proofs.yml'
+      - 'scripts/prove.sh'
+      - 'specs/src/models/**'
+      - 'specs/src/projection/ownership.rs'
+      - 'tests/consumer/**'
+      - 'why3find.json'
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: proof-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verify:

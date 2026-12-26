@@ -27,6 +27,27 @@ pub fn valid_tag(tag: JsonValueType) -> bool {
     pearlite! { 0 <= tag.0@ && tag.0@ <= 5 }
 }
 
+/// Small positive and negative witnesses for the Boolean returned by TryParse.
+/// No output slot is readable as a parsed value solely because it contains Some.
+#[logic(open)]
+pub fn simple_literal(s: Seq<u16>) -> bool {
+    pearlite! {
+        s == seq![110u16, 117u16, 108u16, 108u16] ||
+        s == seq![116u16, 114u16, 117u16, 101u16] ||
+        s == seq![102u16, 97u16, 108u16, 115u16, 101u16] ||
+        s == seq![34u16, 34u16] || s == seq![91u16, 93u16] ||
+        s == seq![123u16, 125u16] || s == seq![48u16]
+    }
+}
+
+#[logic(open)]
+pub fn malformed(s: Seq<u16>) -> bool {
+    pearlite! {
+        s.len() == 0 || s == seq![93u16] || s == seq![125u16]
+        || s == seq![91u16] || s == seq![123u16]
+    }
+}
+
 /// Selected complete JSON literals. Other inputs have only a tag bound.
 #[logic(open)]
 pub fn parsed(s: Seq<u16>, value: JsonValue) -> bool {
@@ -94,10 +115,11 @@ extern_spec! {
         fn Parse(input: &HSTRING) -> WinResult<Self>;
 
         #[ensures(match result {
-            Ok(ok) => match ^out {
-                Some(v) => ok && parsed(units(*input), v),
-                None => !ok,
+            Ok(true) => !malformed(units(*input)) && match ^out {
+                Some(v) => parsed(units(*input), v),
+                None => false,
             },
+            Ok(false) => !simple_literal(units(*input)),
             Err(e) => failed(e),
         })]
         fn TryParse(input: &HSTRING, out: &mut Option<Self>) -> WinResult<bool>;
@@ -110,10 +132,9 @@ extern_spec! {
         fn ValueType(&self) -> WinResult<JsonValueType>;
 
         #[ensures(match result {
-            Ok(ok) => match ^out {
-                Some(_) => ok && units(*input).len() >= 2,
-                None => !ok,
-            },
+            Ok(true) => units(*input).len() >= 2 && units(*input) != seq![123u16, 125u16]
+                && match ^out { Some(_) => true, None => false },
+            Ok(false) => units(*input) != seq![91u16, 93u16],
             Err(e) => failed(e),
         })]
         fn TryParse(input: &HSTRING, out: &mut Option<Self>) -> WinResult<bool>;
@@ -126,10 +147,9 @@ extern_spec! {
         fn ValueType(&self) -> WinResult<JsonValueType>;
 
         #[ensures(match result {
-            Ok(ok) => match ^out {
-                Some(_) => ok && units(*input).len() >= 2,
-                None => !ok,
-            },
+            Ok(true) => units(*input).len() >= 2 && units(*input) != seq![91u16, 93u16]
+                && match ^out { Some(_) => true, None => false },
+            Ok(false) => units(*input) != seq![123u16, 125u16],
             Err(e) => failed(e),
         })]
         fn TryParse(input: &HSTRING, out: &mut Option<Self>) -> WinResult<bool>;

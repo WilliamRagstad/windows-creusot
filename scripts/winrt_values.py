@@ -464,13 +464,26 @@ fn exercise() -> Result<()> {
         assert_eq!(v.ValueType()?, tag);
         if literal == "[]" { assert_eq!(v.GetArray()?.ValueType()?, tag); }
         if literal == "{}" { assert_eq!(v.GetObject()?.ValueType()?, tag); }
-        assert!(!JsonValue::TryParse(&HSTRING::from("]"), &mut out)?);
-        assert!(out.is_none());
+        // A failed parse may still write a COM object. The Boolean is authoritative.
+        for invalid in ["", "]", "}", "[", "{"] {
+            assert!(!JsonValue::TryParse(&HSTRING::from(invalid), &mut out)?);
+            println!("JsonValue rejected {invalid:?}, populated output = {}", out.is_some());
+        }
     }
     let mut array = Some(JsonArray::Parse(&HSTRING::from("[]"))?);
     let mut object = Some(JsonObject::Parse(&HSTRING::from("{}"))?);
-    assert!(!JsonArray::TryParse(&HSTRING::from("}"), &mut array)? && array.is_none());
-    assert!(!JsonObject::TryParse(&HSTRING::from("]"), &mut object)? && object.is_none());
+    for invalid in ["", "]", "}", "[", "{", "{}"] {
+        assert!(!JsonArray::TryParse(&HSTRING::from(invalid), &mut array)?);
+        println!("JsonArray rejected {invalid:?}, populated output = {}", array.is_some());
+        assert!(JsonArray::TryParse(&HSTRING::from("[]"), &mut array)?);
+        assert_eq!(array.as_ref().unwrap().ValueType()?, JsonValueType::Array);
+    }
+    for invalid in ["", "]", "}", "[", "{", "[]"] {
+        assert!(!JsonObject::TryParse(&HSTRING::from(invalid), &mut object)?);
+        println!("JsonObject rejected {invalid:?}, populated output = {}", object.is_some());
+        assert!(JsonObject::TryParse(&HSTRING::from("{}"), &mut object)?);
+        assert_eq!(object.as_ref().unwrap().ValueType()?, JsonValueType::Object);
+    }
     assert_eq!(failures, 0, "WinRT static value checks failed");
     println!("Passed all static value calls and local WinRT round trips");
     Ok(())
